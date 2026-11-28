@@ -10,6 +10,6 @@ The house rule `ux-control-earns-place` is in the claude-settings record `ux-hou
 
 Owner ruling, page item 79 a, 2026-11-19 23:23 CST: the End of mail day view opens from the empty query. Once one card is in today, an empty query shows the day's pile and what is not normal. Option b, a Day's end control in the header, is not chosen. Gain of a: no new control. Loss: the view appears without being asked for.
 
-Departs from: main's empty query shows the start hint (`HandScreen.answer`). The design notes for this part are `docs/design/duo-hand-gaps-notes.md`, part 7.
+Departs from: main's empty query shows the start hint (`HandScreen.answer`) until one card is in today. The design notes for this part are `docs/design/duo-hand-gaps-notes.md`, part 7.
 
 **Holds while:** the empty query is the way into the End of mail day view. Option b stays unbuilt.
