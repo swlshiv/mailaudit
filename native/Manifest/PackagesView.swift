@@ -63,7 +63,8 @@ struct PackagesView: View {
         }
         // The Find pill: on one page a bottom inset, on two pages an overlay on the right page above the bar. There this
         // margin replaces DuoSystemBar's, because the nearer contentMargins of one placement overrides the farther one, so
-        // the two never stack. It holds the bar and the pill, or the bar alone when no pill is drawn.
+        // the two never stack. With items it holds the bar and the pill, also while Card in Hand is open and no pill is
+        // drawn. With no items it holds the bar alone.
         .contentMargins(.bottom, pages == nil ? 0 : (model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height), for: .scrollContent)
         .findPill(show: model.hasItems && pages == nil, query: model.query) { find($0) }
         .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, query: model.query) { find($0) }

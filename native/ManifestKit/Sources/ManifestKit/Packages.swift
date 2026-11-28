@@ -113,8 +113,9 @@ public final class PackagesModel {
     /// groupPackages, then sortPackages "newest" (the web default, src/app.jsx). With the stamped filter on, the list is the
     /// bundle's stampedPackagesOf on the canceled-free items, refunded packages included (stamped-filter-on-the-pipeline).
     /// Every value is built first, then rows and every map are set in one step after the last await, as
-    /// MastheadModel.refresh does, so the view never draws a row without its maps. A failed call leaves its entry
-    /// empty and is thrown after.
+    /// MastheadModel.refresh does, so the view never draws a row without its maps. A failed call for one card's or
+    /// line's entry leaves that entry empty and is thrown after. A failed call that builds the list, Find's filter
+    /// included, throws before anything is set.
     public func load() async throws {
         let got = store.received()
         let held = store.stamps()
