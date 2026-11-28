@@ -1,4 +1,4 @@
-// The Find pill on the iPhone Duo's Packages page (lane duo-find: the Packages cases of PR 387's FindPillDuoUITests,
+// The Find pill on the iPhone Duo's Packages page (lane duo-find: the Packages cases of PR 387's DuoFindPillUITests,
 // ported onto main). Packages is one page on every posture (DuoSpread.spreads(.packages) is false), so the pill stays on
 // that page. `.closed` is the folded Duo and `.flat` the open one (DuoPose on main). Each case returns when the window is
 // not that pose (requirePose). Launch with -ManifestUITestSeed only (XCUIApplication.launchedOnSeed).
@@ -8,7 +8,7 @@ import ManifestKit
 import XCTest
 
 @MainActor
-final class FindPillDuoUITests: XCTestCase {
+final class DuoFindPillUITests: XCTestCase {
     override func setUp() {
         super.setUp()
         continueAfterFailure = false
@@ -22,7 +22,7 @@ final class FindPillDuoUITests: XCTestCase {
     }
 
     /// The folded Duo's Packages page draws the pill inside the window, with its field.
-    func testFoldedDuoPackagesShowsThePill() throws {
+    func testClosedDuoPackagesShowsThePill() throws {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.closed) else { return }
         openPackages(app)
@@ -33,7 +33,7 @@ final class FindPillDuoUITests: XCTestCase {
     }
 
     /// On the open Duo, the Packages page keeps the pill while a search runs, and the search narrows its rows to one.
-    func testOpenDuoPackagesKeepsThePillWhileSearching() throws {
+    func testFlatDuoPackagesKeepsThePillWhileSearching() throws {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.flat) else { return }
         openPackages(app)
