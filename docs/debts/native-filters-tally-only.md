@@ -1,6 +1,6 @@
-# The native client has no date filter, package sort or Packages search
+# The native client has no date filter, package sort or Packages hide-received
 
-**What.** Lane N6 built search, hide-received and the six sort keys on the Tally view only. `PackagesView` has no search and no hide-received, and `PackagesModel` sorts with the fixed key "newest". Neither native view has a date filter. The web has all of these on its ledger views. The stamped filter is built (step 6): the cell and its list read the bundle's `stampedPackagesOf`. The gap closes when a lane builds them, and a test pins each one.
+**What.** `PackagesView` has no hide-received, and `PackagesModel` sorts with the fixed key "newest". Neither native view has a date filter. The web has all of these on its ledger views, and it shares one Find query between Tally and Packages. Native keeps one query for each. Tally has search, hide-received and the six sort keys. Packages has search: the Find pill, `PackagesModel.setQuery` and the card's "show all" line, which `PackagesQueryTests` pins for the query. The stamped filter is built (step 6): the cell and its list read the bundle's `stampedPackagesOf`. The gap closes when a lane builds the rest, and a test pins each one.
 
 **Status:** open. No lane is briefed.
 

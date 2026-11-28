@@ -32,7 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Find pill's frame skip is ruled, not yet built (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area.
+- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area.
 
 ## Native debts
 
@@ -46,7 +46,8 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ledger-tab-unbuilt` — The native Ledger tab lacks the View group.
 - `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
 - `native-ask-has-no-cancel-focus` — The native ask does not move first focus to Cancel.
-- `native-filters-tally-only` — The native client has no date filter, package sort or Packages search.
+- `native-filters-tally-only` — The native client has no date filter, package sort or Packages hide-received.
+- `find-pill-hides-row-contrast` — The Find pill's contrast skip never checks row text under the pill.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
 - `native-envelope-has-no-photos` — Native envelopes have no photos.
 - `native-orphaned-colours-unbuilt` — The native Orphaned composer audits flag text with no element.
