@@ -14,7 +14,7 @@ Plan: docs/decisions/duo-ui-runs-on-pr-label.md#gate (native)
 
 ## What runs
 
-- `duo-ui` runs the three Duo classes on an iPhone Duo simulator. The list is `DUO_UI_TESTS` in the Makefile. The job folds the simulator with `hinge`, a simulator-folding tool pinned at commit `afb8f0bd`. It runs a flat pass, then a closed pass. The closed pass runs the two methods in `DUO_CLOSED_TESTS`.
+- `duo-ui` runs the Duo classes on an iPhone Duo simulator. The list is `DUO_UI_TESTS` in the Makefile. The job folds the simulator with `hinge`, a simulator-folding tool pinned at commit `afb8f0bd`. It runs a flat pass, then a closed pass. The closed pass runs the methods in `DUO_CLOSED_TESTS`.
 - `pro-ui-a`, `pro-ui-b`, `pro-ui-c` and `pro-ui-d` run `make ui-a`, `make ui-b1`, `make ui-b2` and `make ui-b3` on an iPhone 18 Pro simulator. Together they cover the classes `milestone-runs-full-suite` runs, without the Duo classes. `ui-b1` runs PackageBulk, PackageCard and PackagesShell. `ui-b2` runs PackageStamp. `ui-b3` runs every other class that is not in A or Duo. `make ui-b` still runs all of B for milestone.
 - `ci-done` runs after the five jobs. A red run posts one comment on the pull request. The comment wakes the session that watches the pull request (claude-settings rule `git-ci-done-comment-wakes`).
 - Each job builds once with `make app-build`. The tests then run without a build step.
