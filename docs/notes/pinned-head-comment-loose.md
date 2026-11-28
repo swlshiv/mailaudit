@@ -1,0 +1,1 @@
+- pinned-head-comment-loose: the comment on `testAccessibilityAuditWithTheRunningHeadPinned` (`native/ManifestUITests/MastheadBackupUITests.swift`) says any other finding fails "as the Packages audits do", but the `PackageBulkUITests` audits also skip the measured contrast flags. Seen: 2026-11-28 x1 Decision: audit-skips-measured-flags.
