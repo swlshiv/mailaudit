@@ -12,7 +12,7 @@ The GitHub 409 on rapid successive Contents writes was a reason too. It retired 
 
 The web no longer writes to this repo. The Push control left the UI on 2026-10-12.
 
-Source: GitHub state of `mailaudit-data`, reported 2026-11-28 (archived 16:11 CST).
+Source: the owner's word "Archive it", typed in chat 2026-11-28 16:11:04 CST (the grant); archived 16:11:14 CST; the owner confirmed it on waiting-page item 130 (archive the old data repo), answer a, 2026-11-28 17:00 CST.
 
 Kind: process
 
