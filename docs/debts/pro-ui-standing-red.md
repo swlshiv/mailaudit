@@ -22,6 +22,8 @@
 
 **Ruling.** Owner ruling 122 c, relayed by triage 2026-11-22 12:29 CST: the `pro-ui` label comes off pull request 388 (ready checks only). The owner said not to dig into the cause now. This debt is the known gap until a cause is found.
 
+**Ruling 125 a:** the `pro-ui` label also came off pull request 389, removed 2026-11-22 19:46Z. Pull request 389 has merged.
+
 **Assigned:** the mailaudit coordinator session.
 
 **Fix by:** none set. The owner said not to dig in now.
