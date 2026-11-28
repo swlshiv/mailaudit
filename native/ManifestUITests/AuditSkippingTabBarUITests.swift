@@ -45,6 +45,20 @@ func isMeasuredContrastFlag(_ type: XCUIAccessibilityAuditType, identifier: Stri
     isMeasuredContrastFlag(issue.auditType, identifier: issue.element?.identifier)
 }
 
+/// The Find pill's skip for a Packages audit (owner ruling 95 b, audit-skips-measured-flags): a contrast finding whose element
+/// shares area with the pill's frame, as isUnderFindPill decides. The pill's own field and clear control stay audited. `also`
+/// is the other ruled skip the audit runs with, if any. The pill's frame is read here, before the audit, so the closure holds
+/// it. With no pill on screen, nothing is skipped under it.
+@MainActor func findPillSkip(_ app: XCUIApplication, also ruled: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false })
+    -> (XCUIAccessibilityAuditIssue) -> Bool {
+    let pillElement = app.descendants(matching: .any).matching(identifier: FindPillID.pill).firstMatch
+    let pill: CGRect? = pillElement.exists ? pillElement.frame : nil
+    return { issue in
+        ruled(issue) || isUnderFindPill(contrast: issue.auditType == .contrast, identifier: issue.element?.identifier,
+                                        element: issue.element?.frame, pill: pill)
+    }
+}
+
 /// The system keyboard's prediction cell, which the app does not draw (decision audit-skips-measured-flags). The
 /// audit reports it with no identifier and no label, and names its class only in the detailed description:
 /// "This TUIPredictionViewCell is missing useful accessibility information." So it matches on that text, as one whole

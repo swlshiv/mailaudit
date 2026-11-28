@@ -128,6 +128,8 @@ final class PackagesShellUITests: XCTestCase {
         XCTAssertTrue(tab(app, title).isSelected, "the \(title) tab did not open before the audit")
         if title == "Tally" {
             try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
+        } else if title == "Packages" {
+            try app.auditSkippingTabBar(ruled: findPillSkip(app))
         } else {
             try app.auditSkippingTabBar()
         }
