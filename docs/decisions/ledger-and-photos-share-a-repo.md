@@ -1,6 +1,6 @@
 # The GitHub data repo holds the frozen history and the photo source
 
-The private repo `mailaudit-data` holds the frozen ledger history on branch `data`. It also holds the GitHub photo files on branch `main`, one file per photo, at `photos/<id>.<ext>`. That is the source of the one-time photo copy. Since the switch, no device writes the ledger there. Web photos go to the Worker, see `sync-revamp-cloudflare`.
+The private repo `mailaudit-data` holds the frozen ledger history on branch `data`. It also holds the GitHub photo files on branch `main`, one file per photo, at `photos/<id>.<ext>`. That is the source of the one-time photo copy. Since the switch, no device writes the ledger there. Web photos go to the Worker, see `sync-revamp-cloudflare`. The repo has been archived read-only since 2026-11-28 16:11 CST. Reads still work; writes are refused.
 
 **Holds while:** `photoName` in `src/photo-rules.mjs` names the photo files, and `REMOTE` in `src/entry.jsx` names the `data` branch.
 
@@ -10,7 +10,9 @@ The merge happened when `mailaudit` went public. The ledger had to leave it rega
 
 The GitHub 409 on rapid successive Contents writes was a reason too. It retired with the GitHub photo writes, see `photo-writes-wait-one-second`.
 
-On the web, a ledger POST goes first, and the photo push follows it. Neither takes a tap. The Push control left the UI on 2026-10-12.
+The web no longer writes to this repo. The Push control left the UI on 2026-10-12.
+
+Source: GitHub state of `mailaudit-data`, reported 2026-11-28 (archived 16:11 CST).
 
 Kind: process
 
