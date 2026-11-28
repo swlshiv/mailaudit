@@ -4,7 +4,7 @@ Kind: build
 
 Plan: docs/design/duo-hand-gaps-notes.md#the-eight-parts (native)
 
-**Status:** ruled 2026-11-19 23:23 CST (page item 79 a). Not built: the End of mail day view, part of debt `duo-hand-mockup-gaps`. The coordinator files the build.
+**Status:** ruled 2026-11-19 23:23 CST (page item 79 a). Built in PR 390 (the Hand end-of-day build, `HandScreen.swift`): the empty query opens the End of mail day view once one card is in today. Its two missing pieces are part of debt `duo-hand-mockup-gaps`.
 
 The house rule `ux-control-earns-place` is in the claude-settings record `ux-house-rules`, rule P. Its text stays there. This record holds how this repo applies it.
 
