@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find Pill Placement</title>
+<style>
+/* Tokens: shared/tokens.json. Light names are the native palette (Theme.swift reads the same file). Dark names are the
+   web's dark set: the native app is held to light (native/project.yml UIUserInterfaceStyle Light), so dark frames are
+   drawn for the brief and do not ship on iOS. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2E7A5E; --red:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --new:#2E7A5E; --today:#A8443C;
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+    --green:#6DBB98; --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; --new:#6DBB98; --today:#E3857B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+  --green:#6DBB98; --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; --new:#6DBB98; --today:#E3857B; color-scheme: dark;
+}
+
+/* Each device frame carries its own theme, so one figure shows light and dark side by side. */
+.th-light {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2E7A5E; --greenSoft:#E6E7D7; --red:#A8443C; --wax:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --shadow:rgba(28,43,36,0.06); --new:#2E7A5E; --today:#A8443C;
+  /* System keyboard and tab bar glass: iOS chrome, not app colours, so these sit outside the tokens. */
+  --kb:#D2D0D6; --key:#FFFFFF; --keyInk:#111111; --glass:rgba(242,233,218,0.62);
+}
+.th-dark {
+  --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+  --green:#6DBB98; --greenSoft:color-mix(in srgb, #6DBB98 18%, #27232E); --red:#E3857B; --wax:#E3857B;
+  --manila:#3A3122; --manilaInk:#E2CB96; --shadow:rgba(28,43,36,0.06); --new:#6DBB98; --today:#E3857B;
+  --kb:#2B2B2E; --key:#58585C; --keyInk:#FFFFFF; --glass:rgba(30,27,36,0.62);
+}
+
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.4; }
+main { max-width:1100px; margin:0 auto; padding:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-family:var(--cochin); font-size:28px; line-height:1.15; margin:16px 0 4px; }
+h2 { font-family:var(--cochin); font-size:22px; margin:32px 0 4px; }
+.sub { color:var(--inkSoft); margin:0 0 12px; max-width:72ch; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+nav a, nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"], nav button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+nav a:focus-visible, nav button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+nav .gap { width:16px; }
+figure { margin:24px 0 40px; }
+figure[hidden], section[hidden] { display:none; }
+figcaption { margin-top:8px; max-width:80ch; }
+figcaption b { font-family:var(--cochin); font-size:18px; }
+.pair { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+.pair.wide { flex-direction:column; }
+.cell { display:flex; flex-direction:column; gap:6px; }
+.cell > small { font-size:13px; color:var(--inkSoft); }
+.cell[hidden] { display:none; }
+.fit { overflow:hidden; }
+ul.facts { margin:8px 0 0; padding-left:20px; color:var(--inkSoft); font-size:14px; max-width:80ch; }
+
+/* ---- device frames: 1 CSS px = 1 pt ---- */
+.dev { position:relative; overflow:hidden; background:var(--paper); color:var(--ink); border:1px solid var(--ink); border-radius:16px;
+  font-family:-apple-system, system-ui, sans-serif; }
+.dev[data-device="iphone-duo-folded"] { width:466px; height:678px; }
+.dev[data-device="iphone-duo-unfolded"] { width:951px; height:669px; }
+.dev[data-device="iphone-regular"] { width:402px; height:874px; }
+.status { position:absolute; left:0; right:0; top:0; height:max(env(safe-area-inset-top), 20px); display:flex; justify-content:space-between;
+  align-items:center; padding:0 20px; font-size:12px; font-weight:600; z-index:6; background:var(--paper); }
+
+/* the scroll content: Cochin sets words, Menlo sets numbers (typography-cochin-and-mono) */
+.scroll { position:absolute; left:0; right:0; top:max(env(safe-area-inset-top), 20px); bottom:0; overflow:hidden; }
+.track { position:absolute; left:16px; right:16px; display:flex; flex-direction:column; gap:8px; }
+.mast { height:168px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-bottom:1px solid var(--line); }
+.seal { width:40px; height:40px; border-radius:50%; background:var(--wax); }
+.mast .title { font-family:var(--cochin); font-size:31px; letter-spacing:4px; line-height:36px; }
+.mast .house { font-family:var(--cochin); font-style:italic; font-size:14px; color:var(--inkSoft); }
+.mast .tallies { display:flex; gap:16px; font:12px var(--mono); color:var(--inkSoft); }
+.mast .tallies b { color:var(--ink); font-weight:600; }
+.ruled { height:32px; display:flex; border-bottom:1px solid var(--line); font:12px var(--mono); color:var(--inkSoft); }
+.ruled span { flex:1; display:flex; align-items:center; justify-content:center; border-left:1px solid var(--line); }
+.ruled span:first-child { border-left:0; }
+.handrow { height:44px; display:flex; justify-content:flex-end; align-items:center; }
+.mini { font:12px var(--mono); border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 10px; color:var(--ink); white-space:nowrap;
+  min-height:44px; display:inline-flex; align-items:center; }
+.card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 1px var(--shadow); }
+.card .bar { position:absolute; left:0; right:0; top:0; height:4px; border-radius:8px 8px 0 0; background:var(--line); }
+.hd { display:flex; align-items:center; gap:8px; padding:12px 12px 0; height:44px; }
+.hd .who { flex:1; min-width:0; display:flex; flex-direction:column; }
+.hd .who b { font-family:var(--cochin); font-size:15px; line-height:18px; }
+.hd .who span { font:11px/14px var(--mono); color:var(--inkSoft); }
+.slot { font-family:var(--cochin); font-weight:700; font-size:12.5px; padding:4px 8px; border-radius:999px; background:var(--manila); color:var(--manilaInk); min-height:28px; display:inline-flex; align-items:center; }
+.oid { height:45px; display:flex; align-items:center; padding:0 12px; font:11px var(--mono); color:var(--inkSoft); text-decoration:underline; }
+.ctl { height:52px; display:flex; align-items:center; gap:8px; padding:0 12px; }
+.ctl.split { justify-content:space-between; }
+.lines { border-top:1px solid var(--line); border-radius:0 0 8px 8px; overflow:hidden; }
+.line { display:flex; gap:8px; height:64px; padding-left:4px; border-top:1px solid var(--line); }
+.line:first-child { border-top:0; }
+.line .box { flex:0 0 45px; height:45px; margin-top:9px; display:grid; place-items:center; }
+.line .box i { width:30px; height:30px; border:1.5px solid var(--inkSoft); border-radius:6px; display:block; }
+.line .t { flex:1; min-width:0; padding:12px 12px 12px 0; font-family:var(--cochin); }
+.line .t b { font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+.line .t b span { font:12px var(--mono); color:var(--inkSoft); font-weight:400; }
+.line .t small { font-size:12px; color:var(--inkSoft); display:block; margin-top:4px; }
+.line.done { background:var(--greenSoft); }
+.line.done .box i { background:var(--green); border-color:var(--green); position:relative; }
+.line.done .box i::after { content:""; position:absolute; left:9px; top:4px; width:8px; height:14px; border:solid var(--card); border-width:0 3px 3px 0; transform:rotate(45deg); }
+.reveal { height:44px; display:flex; align-items:center; padding:0 12px; border-top:1px solid var(--line); font:11px var(--mono); color:var(--inkSoft); }
+.reveal u { margin-left:4px; }
+
+/* ---- the Find pill as PR 238 builds it (FindPill.swift): 48 pt min, opaque paper, 1 pt line stroke, accent while focused ---- */
+.find { position:absolute; z-index:5; height:48px; display:flex; align-items:center; gap:8px; padding:4px 6px 4px 16px;
+  background:var(--paper); border:1px solid var(--line); border-radius:999px; }
+.find.focused { border-color:var(--accent); }
+.find svg { flex:none; width:20px; height:20px; fill:none; stroke:var(--inkSoft); stroke-width:1.8; stroke-linecap:round; }
+/* The field holds two Cochin lines at rest (lineLimit 2...3), so its first line sits above the magnifier's centre. */
+.find .field { flex:1; min-width:0; height:38px; font-family:var(--cochin); font-size:16px; line-height:19px; color:var(--ink); white-space:nowrap; overflow:hidden; }
+.find .field.ph { color:var(--inkSoft); }
+.find .field .caret { display:inline-block; width:2px; height:17px; background:var(--accent); vertical-align:-3px; margin-left:1px; }
+.find .clear { flex:none; width:44px; height:44px; display:grid; place-items:center; }
+.find .clear i { width:20px; height:20px; border-radius:50%; background:var(--inkSoft); display:grid; place-items:center; color:var(--paper);
+  font:700 10px/1 -apple-system, system-ui, sans-serif; font-style:normal; }
+.find .clear.empty { outline:1px dotted var(--line); outline-offset:-1px; }
+
+/* the system tab bar (folded Duo, measured; 18 Pro, estimated) and the open Duo's custom bar (DuoSpine.swift DuoBar) */
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:83px; z-index:4; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border-top:1px solid var(--line); display:flex; align-items:flex-start; justify-content:space-around; padding:6px 8px 0; }
+.tab { width:72px; min-height:44px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--inkSoft); }
+.tab.on { color:var(--accent); }
+.tab svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.duobar { position:absolute; z-index:4; height:64px; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border:1px solid var(--line); box-shadow:0 4px 8px var(--shadow); display:flex; gap:4px; padding:4px; }
+.duobar .tab { flex:1; width:auto; justify-content:center; border-radius:999px; font-family:var(--cochin); font-size:12px; }
+.duobar .tab.on { background:color-mix(in srgb, var(--card) 90%, transparent); }
+.fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; z-index:3; background:color-mix(in srgb, var(--line) 55%, transparent); }
+.fold span { position:absolute; top:400px; left:50%; transform:translateX(-50%) rotate(-90deg); font:10.5px var(--mono); color:var(--inkSoft); letter-spacing:1.2px; white-space:nowrap; }
+
+/* the system keyboard */
+.keys { position:absolute; left:0; right:0; bottom:0; z-index:7; background:var(--kb); padding:8px 4px; }
+.keys .row { display:flex; gap:6px; margin-bottom:10px; justify-content:center; }
+.keys .k { height:42px; flex:0 1 38px; background:var(--key); border-radius:6px; display:grid; place-items:center; font-size:18px; color:var(--keyInk); }
+.keys .k.w { flex:0 1 220px; font-size:14px; } .keys .k.s { flex:0 1 84px; font-size:14px; }
+
+/* guides: measured or code-derived positions */
+.guide { position:absolute; left:0; right:0; height:0; border-top:1px dashed var(--accent); z-index:8; pointer-events:none; }
+.guide span { position:absolute; top:-15px; font:10.5px var(--mono); color:var(--accent); background:var(--paper); padding:0 3px; white-space:nowrap; }
+.guide.r span { right:8px; } .guide.l span { left:8px; }
+.vguide { position:absolute; top:0; bottom:0; width:0; border-left:1px dashed var(--accent); z-index:8; pointer-events:none; }
+
+/* tags: dashed outline on what main has today, and on what this lane adds */
+[data-tag] { position:relative; }
+[data-tag]::before { content:attr(data-tag); position:absolute; right:6px; top:-9px; font:600 10.5px/14px -apple-system, system-ui, sans-serif; padding:0 4px;
+  background:var(--paper); z-index:9; white-space:nowrap; }
+.find[data-tag]::before { top:-17px; right:16px; }
+.tag-new { outline:2px dashed var(--new); outline-offset:2px; } .tag-new::before { color:var(--new); }
+.tag-today { outline:2px dashed var(--today); outline-offset:2px; } .tag-today::before { color:var(--today); }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div class="banner">Sample. No seller, card, order, price or count on this page is real. Row and masthead heights are estimates from the code, not measurements.</div>
+<h1>Packages: where the Find pill sits</h1>
+<p class="sub">The pill as PR 238 builds it (branch <code>find-pill-skip</code>, <code>FindPill.swift</code>), placed by owner item 95 b: it floats with no paper band, 8 pt above the bar. Folded Duo first, then the open Duo, then the iPhone 18 Pro for parity. Each state draws light and dark. Dark does not ship on iOS: the app is held to light.</p>
+
+<nav aria-label="States">
+  <a href="#">All</a>
+  <a href="#s=folded-rest">Folded, at rest</a>
+  <a href="#s=folded-end">Folded, list end</a>
+  <a href="#s=folded-query">Folded, query</a>
+  <a href="#s=folded-keys">Folded, keys up</a>
+  <a href="#s=open-rest">Open, at rest</a>
+  <a href="#s=open-end">Open, list end</a>
+  <a href="#s=open-query">Open, query</a>
+  <a href="#s=open-keys">Open, keys up</a>
+  <a href="#s=pro-rest">18 Pro, at rest</a>
+  <a href="#s=pro-query">18 Pro, query</a>
+  <a href="#s=pro-keys">18 Pro, keys up</a>
+  <span class="gap"></span>
+  <button type="button" data-t="both">Light and dark</button>
+  <button type="button" data-t="light">Light only</button>
+  <button type="button" data-t="dark">Dark only</button>
+</nav>
+
+<section id="folded" aria-labelledby="h-folded">
+<h2 id="h-folded">iPhone Duo, folded: the outer screen, 466 x 678 pt</h2>
+<p class="sub">One page, system tab bar from y 595 (83 pt with the bottom inset), both measured (<code>duo-fold-and-keyboard</code>). The pill is a bottom safe-area inset: 8 pt, the pill, 8 pt. Status bar foot unmeasured, drawn at 20 pt.</p>
+<figure data-state="folded-rest"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-folded" data-fill="folded rest light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-folded" data-fill="folded rest dark"></div></div></div></div>
+  <figcaption><b>At rest.</b> Pill x 16 to 450, y 539 to 587, 8 pt above the bar. Stamp (y 326 to 378) and Mark all received (y 378 to 430) sit well above the pill top. Rows run on under the pill and the bar: no paper band (item 95 b). The dotted square at the pill's end is the clear button's 44 pt slot, laid out empty at rest; it is not drawn in the app.</figcaption></figure>
+<figure data-state="folded-end"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-folded" data-fill="folded end light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-folded" data-fill="folded end dark"></div></div></div></div>
+  <figcaption><b>List end.</b> The inset moves the scroll end to y 531, and the list's own 8 pt foot puts the last card's last line at y 523, 16 pt clear of the pill top.</figcaption></figure>
+<figure data-state="folded-query"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-folded" data-fill="folded query light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-folded" data-fill="folded query dark"></div></div></div></div>
+  <figcaption><b>Query with the clear button.</b> "bolt" keeps the pill at 48 pt (one short line). The clear button (item 46 a) is a 20 pt circle in a 44 x 44 slot; at rest that slot is laid out empty, so the field never changes width. Each card shows its matching lines and a 44 pt "+N more lines in this order" footer.</figcaption></figure>
+<figure data-state="folded-keys"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-folded" data-fill="folded keys light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-folded" data-fill="folded keys dark"></div></div></div></div>
+  <figcaption><b>Keys up.</b> The inset rides the keyboard: the pill sits 8 pt above the keyboard frame. Drawn with the taller of the two measured outer heights, 289 pt (frame from y 389), so the pill is y 333 to 381. Whether the outer keyboard draws a strip above its frame, as the open one does (44 pt), is unmeasured.</figcaption></figure>
+</section>
+
+<section id="open" aria-labelledby="h-open">
+<h2 id="h-open">iPhone Duo, open and half-open: the inner screen, 951 x 669 pt</h2>
+<p class="sub">Packages stays one page across the fold (<code>DuoSpread.spreads(.packages)</code> is false), so the cards cross the fold as they do on main. The custom bar sits under the right page whenever the spread is side by side, on Packages too. The pill uses the Card in Hand spread's right page (<code>findPillOnDuo</code>). Fold strip x 455.5 to 495.5 (measured). Half-open has no measured window size; it takes the same spread, drawn here at the open size.</p>
+<figure data-state="open-rest"><div class="pair wide">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-unfolded" data-fill="open rest light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-unfolded" data-fill="open rest dark"></div></div></div></div>
+  <figcaption><b>At rest.</b> Pill x 511.5 to 935.5, y 537 to 585: the right page less 16 pt each side, 84 pt (bar 76 + 8) up from the bottom. It never reaches the fold strip, which ends at 495.5. The bar is narrower (x 519.5 to 927.5), so the pill overhangs it by 8 pt each side, as built. Stamp and Mark all sit at y 378 to 482.</figcaption></figure>
+<figure data-state="open-end"><div class="pair wide">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-unfolded" data-fill="open end light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-unfolded" data-fill="open end dark"></div></div></div></div>
+  <figcaption><b>List end.</b> The list's bottom margin is <code>FindPillMetrics.duoRoom</code>, 140 pt, so the last line ends at y 521, 16 pt over the pill. <code>DuoSystemBar</code> also sets a 76 pt margin on the same scroll; which one wins, or whether they add, is unverified. Drawn with 140 alone.</figcaption></figure>
+<figure data-state="open-query"><div class="pair wide">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-unfolded" data-fill="open query light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-unfolded" data-fill="open query dark"></div></div></div></div>
+  <figcaption><b>Query with the clear button.</b> Same pill, same slot. The left page's rows filter too: Packages is one list.</figcaption></figure>
+<figure data-state="open-keys"><div class="pair wide">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-duo-unfolded" data-fill="open keys light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-duo-unfolded" data-fill="open keys dark"></div></div></div></div>
+  <figcaption><b>Keys up.</b> The overlay keeps its 84 pt lift above the keyboard's frame (y 449), so the pill sits at y 317 to 365, 40 pt above the drawn panel (y 405). Code-derived, not run: no UI test reads this pose. The bar is under the keys.</figcaption></figure>
+</section>
+
+<section id="pro" aria-labelledby="h-pro">
+<h2 id="h-pro">iPhone 18 Pro, for parity: 402 x 874 pt</h2>
+<p class="sub">402 x 874 is Apple's point size, unmeasured on a simulator (<code>test/screens.mjs</code>, FORMS). The tab bar is drawn at the folded Duo's measured 83 pt and the keyboard at its 289 pt: both are estimates here. Same pill, same inset as the folded Duo.</p>
+<figure data-state="pro-rest"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-regular" data-fill="pro rest light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-regular" data-fill="pro rest dark"></div></div></div></div>
+  <figcaption><b>At rest.</b> Pill x 16 to 386, y 735 to 783 (estimate, from an 83 pt bar). Stamp and Mark all sit far above it.</figcaption></figure>
+<figure data-state="pro-query"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-regular" data-fill="pro query light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-regular" data-fill="pro query dark"></div></div></div></div>
+  <figcaption><b>Query with the clear button.</b></figcaption></figure>
+<figure data-state="pro-keys"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-regular" data-fill="pro keys light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-regular" data-fill="pro keys dark"></div></div></div></div>
+  <figcaption><b>Keys up.</b> Pill 8 pt above the keyboard frame: y 529 to 577 with a 289 pt keyboard (estimate).</figcaption></figure>
+</section>
+</main>
+
+<script>
+// Sample data. Names are generic placeholders, never a real seller or order.
+const CARDS = [
+  { seller: 'Sample Seller One', date: '2026-07-01', order: '0000-AAAA-01', left: '3 left',
+    lines: [['Sample Card A', 'Sample Set · NM', '$0.42'], ['Sample Card B', 'Sample Set · NM', '$0.31', 1], ['Sample Card C', 'Sample Set · LP', '$0.55'], ['Sample Card D', 'Sample Set · NM', '$0.18']] },
+  { seller: 'Sample Seller Two', date: '2026-07-03', order: '0000-BBBB-02', left: '2 left',
+    lines: [['Sample Card E', 'Sample Set · NM', '$0.25'], ['Sample Card F', 'Sample Set · NM', '$0.60']] },
+  { seller: 'Sample Seller Three', date: '2026-07-04', order: '0000-CCCC-03', left: '4 left',
+    lines: [['Sample Card G', 'Sample Set · NM', '$0.12'], ['Sample Card H', 'Sample Set · MP', '$0.20'], ['Sample Card J', 'Sample Set · NM', '$0.35']] },
+];
+const QUERY_CARDS = [
+  { seller: 'Sample Seller One', date: '2026-07-01', order: '0000-AAAA-01', left: '3 left', more: 3, lines: [['Sample Bolt', 'Sample Set · NM', '$0.42']] },
+  { seller: 'Sample Seller Three', date: '2026-07-04', order: '0000-CCCC-03', left: '4 left', more: 2, lines: [['Sample Bolt', 'Sample Set · LP', '$0.38']] },
+];
+
+const MAG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>';
+const ICON = {
+  ledger: '<circle cx="11" cy="11" r="3.5"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M5 17l2-2M15 7l2-2"/>',
+  orphaned: '<rect x="2.5" y="5" width="17" height="12" rx="1.5"/><path d="M3 6l8 6 8-6"/>',
+  tally: '<path d="M8 3l-2 16M16 3l-2 16M3.5 8h16M2.5 14h16"/>',
+  packages: '<path d="M11 2.5l8 4v9l-8 4-8-4v-9z"/><path d="M3 6.5l8 4 8-4M11 10.5v9"/>',
+};
+const TABS = [['ledger', 'Ledger'], ['orphaned', 'Orphaned'], ['tally', 'Tally'], ['packages', 'Packages']];
+
+function card(c, tagCtl) {
+  const lines = c.lines.map(([n, d, p, done]) =>
+    `<div class="line${done ? ' done' : ''}"><span class="box"><i></i></span><span class="t"><b>${n}<span>${p}</span></b><small>${d}</small></span></div>`).join('');
+  const more = c.more ? `<div class="reveal">+${c.more} more lines in this order <u>show all</u></div>` : '';
+  const stamp = tagCtl ? ' class="mini tag-today" data-tag="Today: Stamp"' : ' class="mini"';
+  const mark = tagCtl ? ' class="mini tag-today" data-tag="Today: Mark all"' : ' class="mini"';
+  return `<div class="card"><span class="bar"></span>
+    <div class="hd"><div class="who"><b>${c.seller}</b><span>${c.date}</span></div><span class="slot">${c.left}</span></div>
+    <div class="oid">${c.order}</div>
+    <div class="ctl"><span${stamp}>Stamp</span></div>
+    <div class="ctl split"><span${mark}>Mark all received</span><span class="mini">Clear check&#8209;ins</span></div>
+    <div class="lines">${lines}${more}</div></div>`;
+}
+function head(open) {
+  return `<div class="mast"><div class="seal"></div><div class="title">MANIFEST</div><div class="house">C.H Postal Company</div>
+    <div class="tallies"><span><b>41</b> in</span><span><b>23</b> out</span><span><b>$18.40</b> owed</span></div></div>
+    <div class="ruled"><span>2 canceled</span><span>3 stamped</span></div>${open ? '<div class="handrow"><span class="mini">Card in Hand</span></div>' : ''}`;
+}
+function pill({ x, y, w, query, focused, id }) {
+  const field = query ? `<span class="field">${query}${focused ? '<span class="caret"></span>' : ''}</span>`
+                      : `<span class="field ph">Find card, set, seller, order${focused ? '<span class="caret"></span>' : ''}</span>`;
+  const clear = query ? '<span class="clear" aria-label="Clear search"><i>&#x2715;</i></span>' : '<span class="clear empty" aria-hidden="true"></span>';
+  return `<div class="find tag-new${focused ? ' focused' : ''}" id="${id}" role="search" data-tag="New: Find pill, as PR 238 builds it"
+    style="left:${x}px;top:${y}px;width:${w}px">${MAG}${field}${clear}</div>`;
+}
+function tabbar() {
+  return `<div class="tabbar">${TABS.map(([k, t]) => `<span class="tab${k === 'packages' ? ' on' : ''}"><svg viewBox="0 0 22 22">${ICON[k]}</svg>${t}</span>`).join('')}</div>`;
+}
+function duobar() {
+  return `<div class="duobar" style="left:519.5px;top:593px;width:408px">${TABS.map(([k, t]) => `<span class="tab${k === 'packages' ? ' on' : ''}"><svg viewBox="0 0 22 22">${ICON[k]}</svg>${t}</span>`).join('')}</div>`;
+}
+function keys(h, w) {
+  const row = s => `<div class="row">${[...s].map(c => `<span class="k">${c}</span>`).join('')}</div>`;
+  return `<div class="keys" style="height:${h}px">${row('qwertyuiop')}${row('asdfghjkl')}${row('zxcvbnm')}<div class="row"><span class="k s">123</span><span class="k w">space</span><span class="k s">search</span></div></div>`;
+}
+const g = (y, label, side = 'r', extra = '') => `<div class="guide ${side}" style="top:${y}px${extra}"><span>${label}</span></div>`;
+
+// Geometry, in pt. Folded and 18 Pro: the pill is a bottom inset above the system bar or the keyboard frame.
+// Open: the pill is an overlay on the right page, DuoBarMetrics.height (76) + 8 above the window or keyboard bottom.
+function frame(dev, state, theme) {
+  const id = `pill-${dev}-${state}-${theme}`;
+  const top = 20;  // status bar foot, unmeasured, drawn at the 20 pt floor
+  const D = {
+    folded: { device: 'iphone-duo-folded', W: 466, H: 678, bar: 595, kb: 289 },
+    pro:    { device: 'iphone-regular',    W: 402, H: 874, bar: 791, kb: 289 },
+    open:   { device: 'iphone-duo-unfolded', W: 951, H: 669, kbFrame: 449, kbDrawn: 405 },
+  }[dev];
+  const isOpen = dev === 'open';
+  const cards = state === 'query' ? QUERY_CARDS : CARDS;
+  let body = '', pillY, pillX, pillW, guides = '';
+
+  if (isOpen) {
+    pillX = 511.5; pillW = 424;
+    const lift = 76 + 8;
+    pillY = (state === 'keys' ? D.kbFrame : D.H) - lift - 48;
+  } else {
+    pillX = 16; pillW = D.W - 32;
+    pillY = (state === 'keys' ? D.H - D.kb : D.bar) - 8 - 48;
+  }
+
+  const content = (state === 'end' ? '' : head(isOpen)) + cards.map((c, i) => card(c, i === 0 && state === 'rest')).join('');
+  if (state === 'end') {
+    // The list scrolled to its end: the last card's bottom sits at the scroll end less the list's 8 pt foot.
+    const endY = isOpen ? D.H - 140 - 8 : pillY - 8 - 8;
+    body += `<div class="track" style="bottom:${D.H - top - endY + top}px;">${content}</div>`;
+    guides += g(endY, `last line ends y ${endY}`, 'l');
+  } else {
+    body += `<div class="track" style="top:0">${content}</div>`;
+  }
+
+  let chrome = '';
+  if (isOpen) {
+    chrome += `<div class="fold"><span>FOLD x 455.5 to 495.5</span></div>`;
+    if (state === 'keys') chrome += `<div style="position:absolute;left:0;right:0;top:${D.kbDrawn}px;bottom:0;z-index:7">${keys(D.H - D.kbDrawn)}</div>`
+      + g(D.kbDrawn, 'keys drawn from y 405', 'l') + g(D.kbFrame, 'keyboard frame from y 449', 'l', ';z-index:9');
+    else chrome += duobar() + g(593, 'bar top y 593', 'r', ';left:519.5px;right:24px');
+  } else {
+    if (state === 'keys') chrome += keys(D.kb) + g(D.H - D.kb, `keyboard frame from y ${D.H - D.kb}`, 'r');
+    else chrome += tabbar() + g(D.bar, `bar top y ${D.bar}`, 'r');
+  }
+  guides += g(pillY, `pill y ${pillY} to ${pillY + 48}`, 'l', isOpen ? ';left:511.5px' : '');
+
+  const query = state === 'query' ? 'bolt' : (state === 'keys' ? 'bo' : '');
+  return `<div class="status"><span>9:41</span><span>100%</span></div>
+      <div class="scroll">${body}</div>
+      ${chrome}${pill({ x: pillX, y: pillY, w: pillW, query, focused: state === 'keys', id })}${guides}`;
+}
+
+// The device shells are in the page; this fills each one. The scroll layer starts under the status bar, so track
+// offsets are relative to it; guides are window y.
+document.querySelectorAll('[data-fill]').forEach(el => {
+  const [dev, state, theme] = el.dataset.fill.split(' ');
+  el.innerHTML = frame(dev, state, theme);
+});
+
+// Scale each frame to its column so the page never scrolls sideways.
+function fit() {
+  document.querySelectorAll('.fit').forEach(w => {
+    const d = w.firstElementChild, natural = parseFloat(getComputedStyle(d).width);
+    const room = w.closest('.pair').clientWidth;
+    const s = Math.min(1, room / (natural + 2));
+    d.style.zoom = s;
+  });
+}
+
+// Deep links: #s=<state> shows one state, t=light|dark shows one theme and sets data-theme on the root.
+function route() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const s = h.get('s'), t = h.get('t');
+  document.querySelectorAll('figure').forEach(f => { f.hidden = !!s && f.dataset.state !== s; });
+  document.querySelectorAll('section').forEach(sec => { sec.hidden = ![...sec.querySelectorAll('figure')].some(f => !f.hidden); });
+  document.querySelectorAll('[data-theme-cell]').forEach(c => { c.hidden = !!t && c.dataset.themeCell !== t; });
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('nav a').forEach(a => {
+    const as = new URLSearchParams(a.getAttribute('href').slice(1)).get('s');
+    a.setAttribute('aria-current', String((as || null) === (s || null)));
+  });
+  document.querySelectorAll('nav button[data-t]').forEach(b => b.setAttribute('aria-pressed', String((t || 'both') === b.dataset.t)));
+  fit();
+}
+document.querySelectorAll('nav button[data-t]').forEach(b => b.addEventListener('click', () => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (b.dataset.t === 'both') h.delete('t'); else h.set('t', b.dataset.t);
+  location.hash = h.toString();
+}));
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+  // Keep the theme pick when the state changes.
+  const t = new URLSearchParams(location.hash.slice(1)).get('t');
+  const h = new URLSearchParams(a.getAttribute('href').slice(1));
+  if (t) h.set('t', t);
+  e.preventDefault(); location.hash = h.toString();
+}));
+addEventListener('hashchange', route); addEventListener('resize', fit); route();
+</script>
+</body>
+</html>
