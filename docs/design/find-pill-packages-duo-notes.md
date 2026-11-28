@@ -1,10 +1,10 @@
 # Find pill on Packages: placement notes
 
-Mockup: `find-pill-packages-duo.html` (beside this file). It draws the Find pill as PR 238 builds it, on branch `find-pill-skip` (PR 387 sits on PR 238). The source is `native/Manifest/FindPill.swift`, `FindPill`, `findPill` and `findPillOnDuo`. The pill is placed by owner item 95 b (2026-11-21 19:54 CST, decision `audit-skips-measured-flags`): it floats like the web, with no paper band, 8 pt above the bar.
+Mockup: `find-pill-packages-duo.html` (beside this file). It draws the Find pill as PR 238 builds it, on branch `find-pill-skip` (PR 387 sits on PR 238). The source is `native/Manifest/FindPill.swift`, `FindPill`, `findPill` and `findPillOnDuo`. The pill floats like the web, with no paper band (owner item 95 b, 2026-11-21 19:54 CST, decision `audit-skips-measured-flags`: the contrast skip on the pill's frame, which closed the paper-band item 101). The 8 pt gap above the bar comes from `findPill` and `findPillOnDuo`, as the web's `.mdl-pill` (12 + 64 + 8) does, and from Duo ruling Q5 (`duo-card-in-hand`).
 
 ## Departures
 
-No departures. Every placement and size on the page reads from PR 238's code as built.
+No departures. Every placement and size on the page reads from PR 238's code as built. Choice 3 names an alternative that is not drawn, as a question only.
 
 ## Read facts
 
@@ -25,10 +25,15 @@ No departures. Every placement and size on the page reads from PR 238's code as 
 
 1. **Folded Duo: pill above the system tab bar.** The pill is a bottom safe-area inset (`findPill`): 8 pt, the 48 pt pill, then 8 pt. It sits at y 539 to 587, and the bar starts at y 595 (measured). The list scrolls under it. At the list end the last line stops at y 523, 16 pt above the pill. Stamp (y 326 to 378) and Mark all received (y 378 to 430) sit above the pill at rest. Gain: one thumb reach, matching the web. Loss: one 48 pt band of list is covered while you scroll. Pick: as built.
 2. **Open and half-open Duo: pill on the right page.** The pill sits at x 511.5 to 935.5 and y 537 to 585. That is the right page less 16 pt on each side, and 84 pt (the bar's 76 + 8) up from the window bottom (`findPillOnDuo`, `FindPillMetrics`). The fold strip ends at x 495.5, so the pill never crosses it. The cards still cross the fold, as on main, because Packages is one page there (`DuoSpread.spreads(.packages)` is false). Gain: the pill sits over the bar it belongs to. Loss: the pill is 8 pt wider than the bar on each side, because the bar is inset 24 pt (`DuoBar`) and the pill 16 pt. Pick: as built.
-3. **Open Duo list margin.** `FindPillMetrics.duoRoom` is 140 pt, so the last line ends at y 521. `DuoSystemBar` also sets a 76 pt margin on the same scroll view. It is unverified which one wins, or whether the two add. The mockup draws 140 alone. The margin also covers the left page, which has neither bar nor pill, so 148 pt of empty paper shows there at the list end. Pick: as built. This is noted for the builder, not changed.
-4. **Keys up.** Folded and on the 18 Pro, the inset rides the keyboard: the pill sits 8 pt above the keyboard frame. On the open Duo, the overlay keeps its 84 pt lift above the frame, so the pill is at y 317 to 365. That is 40 pt above the drawn panel at y 405 (measured), and the bar is hidden under the keys. This is read from the code. No UI test reads this pose. Pick: as built.
-5. **18 Pro parity.** It uses the same pill and the same inset as the folded Duo. The tab bar is drawn at the folded Duo's measured 83 pt, and the keyboard at its 289 pt. Both are estimates on this phone. Pick: as built.
-6. **Half-open.** It takes the same side-by-side spread as open (`DuoSpread.layout`). Its window size is not measured, so it is drawn at the open size. The keyboard frame there is 801 pt wide (measured), which suggests the window differs.
+3. **Open Duo, keys up: keep the bar's lift.** On the open Duo, the overlay keeps its 84 pt lift above the keyboard frame, so the pill is at y 317 to 365. That is 40 pt above the drawn panel at y 405 (measured), and the bar is hidden under the keys. This is read from the code, and no UI test reads this pose. Gain: the pill clears the 44 pt drawn strip above the keyboard frame. Loss: the pill sits on the list, over the first card's trailing header, with no bar under it. The other way, not drawn, drops the lift while the keys are up, which puts the pill 8 pt above the frame. Pick: as built.
+   Departs from: PR 238 keeps the 84 pt lift with the keys up — the other way would drop it. Not blocking; nothing in this lane changes it.
+4. **18 Pro parity.** It uses the same pill and the same inset as the folded Duo. Gain: one pill on every phone and on the web. Loss: none seen. The tab bar is drawn at the folded Duo's measured 83 pt, and the keyboard at its 289 pt; both are estimates on this phone. Pick: as built.
+
+## Facts the code sets, for the builder
+
+- **Open Duo list margin.** `FindPillMetrics.duoRoom` is 140 pt, so the last line ends at y 521. `DuoSystemBar` also sets a 76 pt margin on the same scroll view. It is unverified which one wins, or whether the two add. The mockup draws 140 alone. The margin also covers the left page, which has neither bar nor pill, so 148 pt of empty paper shows there at the list end.
+- **Folded keys up.** The pill sits 8 pt above the outer keyboard's frame, drawn with the taller measured height, 289 pt. The open keyboard draws 44 pt above its frame. If the outer one does the same, the pill sits under the keys. That strip is not measured.
+- **Half-open.** It takes the same side-by-side spread as open (`DuoSpread.layout`). Its window size is not measured, so it is drawn at the open size. The keyboard frame there is 801 pt wide (measured), which suggests the window differs.
 
 ## Apple pages read
 

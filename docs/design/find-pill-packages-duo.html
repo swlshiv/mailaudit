@@ -170,7 +170,7 @@ ul.facts { margin:8px 0 0; padding-left:20px; color:var(--inkSoft); font-size:14
 <main>
 <div class="banner">Sample. No seller, card, order, price or count on this page is real. Row and masthead heights are estimates from the code, not measurements.</div>
 <h1>Packages: where the Find pill sits</h1>
-<p class="sub">The pill as PR 238 builds it (branch <code>find-pill-skip</code>, <code>FindPill.swift</code>), placed by owner item 95 b: it floats with no paper band, 8 pt above the bar. Folded Duo first, then the open Duo, then the iPhone 18 Pro for parity. Each state draws light and dark. Dark does not ship on iOS: the app is held to light.</p>
+<p class="sub">The pill as PR 238 builds it (branch <code>find-pill-skip</code>, <code>FindPill.swift</code>), floating with no paper band (owner item 95 b), 8 pt above the bar (<code>findPill</code>, as the web's <code>.mdl-pill</code>). Folded Duo first, then the open Duo, then the iPhone 18 Pro for parity. Each state draws light and dark. Dark does not ship on iOS: the app is held to light.</p>
 
 <nav aria-label="States">
   <a href="#">All</a>
@@ -183,6 +183,7 @@ ul.facts { margin:8px 0 0; padding-left:20px; color:var(--inkSoft); font-size:14
   <a href="#s=open-query">Open, query</a>
   <a href="#s=open-keys">Open, keys up</a>
   <a href="#s=pro-rest">18 Pro, at rest</a>
+  <a href="#s=pro-end">18 Pro, list end</a>
   <a href="#s=pro-query">18 Pro, query</a>
   <a href="#s=pro-keys">18 Pro, keys up</a>
   <span class="gap"></span>
@@ -240,6 +241,10 @@ ul.facts { margin:8px 0 0; padding-left:20px; color:var(--inkSoft); font-size:14
   <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-regular" data-fill="pro rest light"></div></div></div>
   <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-regular" data-fill="pro rest dark"></div></div></div></div>
   <figcaption><b>At rest.</b> Pill x 16 to 386, y 735 to 783 (estimate, from an 83 pt bar). Stamp and Mark all sit far above it.</figcaption></figure>
+<figure data-state="pro-end"><div class="pair">
+  <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-regular" data-fill="pro end light"></div></div></div>
+  <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-regular" data-fill="pro end dark"></div></div></div></div>
+  <figcaption><b>List end.</b> The last line ends at y 719, 16 pt above the pill top at 735 (estimate, from an 83 pt bar).</figcaption></figure>
 <figure data-state="pro-query"><div class="pair">
   <div class="cell" data-theme-cell="light"><small>Light (ships)</small><div class="fit"><div class="dev th-light" data-device="iphone-regular" data-fill="pro query light"></div></div></div>
   <div class="cell" data-theme-cell="dark"><small>Dark (web tokens; not shipped, native is held to light)</small><div class="fit"><div class="dev th-dark" data-device="iphone-regular" data-fill="pro query dark"></div></div></div></div>
