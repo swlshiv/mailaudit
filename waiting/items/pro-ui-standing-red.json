@@ -1,12 +1,14 @@
 {
   "added": "2026-11-22T18:18:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: the owner-ruled phone-screen changes (Orphaned composer margin, the held word, Hand end-of-day) merge.\nProblem (rule): the Pro-phone screen test shards (label pro-ui) show no green run on any pull request in the last 80 runs, the same 9 tests fail every time, and the merge tool refuses a red run, so no pull request with that label can merge.\nBased on (measured): runs 45025120326, 45025191429, 45025121981, 45025202524 and 44981596640 all fail the same 9 tests; a one-word change to the Hand box title (PR 388) fails the same set.\nBased on (read): debt tally-audit-contrast-flags calls three of these audits intermittent; main has no baseline run because the Duo shards do not run on main.\nDeparts from: main merges a native pull request only on a green run \u2014 option a lets one merge with a known failing set, option c skips one pull request's Pro shards.\nWaiting on: your answer; the coordinator keeps the native pull requests parked and the other lanes run.",
   "home": "debt tally-audit-contrast-flags; decision merge-green-only",
   "id": "pro-ui-standing-red",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T18:27:00Z",
-    "note": "c: drop the label on PR 388, and mark a debt; not digging into this blocker now (saved in git)."
+    "at": "2026-11-22T18:27:18.402Z",
+    "choice": "c",
+    "note": "C, and mark a debt -- i dont wanna dig into this blocker right now"
   },
   "n": 122,
   "options": [
@@ -60,7 +62,7 @@
       "label": "Drop the Pro label on the Hand word PR 388 only"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "The Pro-phone screen tests fail the same 9 tests on every run: how should native pull requests merge?",
   "why": "Fixing the 9 tests first keeps a green run meaning something (coordinator's recommendation); a on one pull request at a time only if you say so."
 }

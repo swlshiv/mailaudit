@@ -1,9 +1,15 @@
 {
   "added": "2026-11-22T02:11:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: every device gets the tracking update.\nProblem (rule): after you restore a backup, the restored tracking value has no new time stamp, so the server's newer tracking can overwrite it at the next sync; a decision says a later reply cannot undo a restore, so only you can allow this exception.\nBased on (ruling): decision a-restore-is-not-local: a later server reply cannot undo a restore.\nBased on (read): src/merge-rules.mjs, where the restore re-stamps check-ins, stamps and envelopes only, not tracking.\nBased on (read): the coordinator's plan with the refuter's check: each line carries an optional tracking time and the later time wins; the saved-state rule allows an optional defaulted field inside a key already saved.\nDeparts from: main lets a restore stick on the restoring device \u2014 option a lets newer server tracking win after a restore.\nWaiting on: your answer; the coordinator builds with a as the working default meanwhile.",
   "home": "decision a-restore-is-not-local; debt reimport-refresh-stays-on-device",
   "id": "restore-tracking-stamp",
   "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-11-22T02:26:37.000Z",
+    "choice": "a",
+    "note": "Recorded by triage at the owner's request in chat, 20:26 CST: the owner wants whichever tracking is latest to stick."
+  },
   "n": 115,
   "options": [
     {
@@ -42,7 +48,7 @@
       "label": "Stamp tracking on restore"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "After a restore, may the server's newer tracking overwrite the restored tracking?",
   "why": "Tracking comes from the source file, so a one-time overwrite costs little and saves a phone rebuild (coordinator's recommendation)."
 }

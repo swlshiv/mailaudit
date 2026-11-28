@@ -1,12 +1,14 @@
 {
   "added": "2026-11-16T05:44:00Z",
+  "closed": "2026-11-28T21:55:20Z",
   "context": "Goal: a CSV re-import refreshes tracking on every device, not only the one that imported.\nProblem (risk): the refresh runs on the importing device only and the Worker keeps its stored copy, so a second or fresh device keeps the old tracking value until it imports the same CSV, while a plain overwrite on the Worker would let a stale device revert newer tracking.\nBased on (read): the debt record reimport-refresh-stays-on-device: the Worker's sync merge keeps the stored copy, and the refresh does not touch the two-device merge either.\nBased on (ruling): your 15 Nov 13:38 CST ruling that a re-import refreshes only the tracking field, on the importing device, and the rule that the saved data's layout never changes.\nDeparts from: main, where the refresh stays on the importing device \u2014 option b adds a refresh map that the Worker applies, and option c adds a per-line tracking stamp.\nWaiting on: nothing stopped, since the fix that updates the importing device's own copy is live; the coordinator acts on your pick next.",
   "home": "debt reimport-refresh-stays-on-device (lane reimport-tracking-refresh; pull requests 342 and 350 merged 2026-11-16)",
   "id": "reimport-refresh-devices",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T18:27:00Z",
-    "note": "None of these: did the coordinator ever act? Message it (saved in git)."
+    "at": "2026-11-22T18:27:18.402Z",
+    "choice": "none",
+    "note": "did the coordinator ever act? message it/nudge it"
   },
   "n": 94,
   "options": [
@@ -47,8 +49,8 @@
   "owner": "coordinator session_01MVD32RMmHxq9LhRNihx66B",
   "recommended": "c",
   "ref": "PR 342 (the pull request that refreshes tracking on a re-import); debt reimport-refresh-stays-on-device (the refresh stays on the importing device); item 89 reimport-changed-lines (your ruling that a re-import refreshes tracking only); invariant saved-state-shape (the saved-state shape is fixed)",
-  "replied": "2026-11-22T18:29:00Z",
-  "reply": "You asked whether the coordinator ever acted and to nudge it (saved in git, 2026-11-22 12:27 CST). It reports it did: the records for the per-line tracking stamp landed on main in PR 391 (coordinator's 04:50 CST message; I have not read the merge myself). Not done yet: the live Worker deploy, which needs your word. I nudged the coordinator for the status and the deploy question. This reply replaces my older one, which named route b; the coordinator chose route c. 12:29 CST.",
+  "replied": "2026-11-28T21:55:20Z",
+  "reply": "Acted on: PR 391 merged and records the tracking time; the Worker deploy of 2026-11-23 is recorded in live-verification.",
   "repo": "shivinate7/mailaudit",
   "short": "Tracking refresh on all devices",
   "shown": [
@@ -73,7 +75,7 @@
       "label": "Send a refresh map, applied only if the Worker's copy is unchanged"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "A CSV re-import now refreshes tracking on the device that imports it. Should your other devices get it too?",
   "why": "Option c is the one a stale device cannot undo, and it costs your ruling on the saved data's layout; option b is smaller but a stale CSV can revert newer tracking."
 }

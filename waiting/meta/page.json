@@ -1,11 +1,17 @@
 {
-  "checked": "mailaudit origin/main 100b11b0, 2026-11-21 17:15 CST CST",
+  "checked": "origin/roadmap 734ab4b9 waiting copy, compared 2026-11-28 15:46 CST",
   "identity": {
     "brand": "#6f5ca6",
     "face": "serif",
     "mark": "M",
     "name": "mailaudit"
   },
-  "parked": [],
-  "writer": "Mailaudit Triage - Gmail (local session)"
+  "parked": [
+    {
+      "id": "cloud-env-branch-delete-token",
+      "note": "",
+      "ref": "claude-settings ruling r45, cloud environment settings: the GitHub token that lets sessions delete branches (was page item 108)"
+    }
+  ],
+  "writer": "Mailaudit Triage - Outlook (local session)"
 }

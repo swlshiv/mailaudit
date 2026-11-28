@@ -1,9 +1,15 @@
 {
   "added": "2026-11-22T01:13:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: the app has one name wherever you read it.\nProblem (goal): only the home-screen label now says CH Post; the app's own messages, the Hand screen and the Chrome extension still use older names, and only you say whether they should match.\nBased on (read): the leftover names on main: \"Mail Day\" in two web messages (src/app.jsx lines 2023 and 3878) and \"Mail day\" on the phone Hand screen (HandScreen.swift line 88); \"MANIFEST orders\" in the Chrome extension (manifest.json line 3, options.html line 7, core.mjs line 239).\nBased on (read): the coordinator's note of 2026-11-21 19:11 CST: the in-app masthead stays MANIFEST either way, as the masthead-is-not-project-name record says.\nDeparts from: main shows Mail Day, Mail day and MANIFEST orders beside CH Post \u2014 this renames them all to CH Post (option b); option a leaves them.\nWaiting on: your answer; nothing changes meanwhile.",
   "home": "decision masthead-is-not-project-name",
   "id": "ch-post-leftover-names",
   "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-11-22T01:54:52.309Z",
+    "choice": "b",
+    "note": ""
+  },
   "n": 114,
   "options": [
     {
@@ -42,7 +48,7 @@
       "label": "Rename them all to CH Post"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "Should the leftover Mail Day and MANIFEST names follow CH Post?",
   "why": "Only the home-screen label changed; renaming the rest touches the extension and the masthead the record keeps, so leaving them is the smaller step (coordinator's recommendation)."
 }

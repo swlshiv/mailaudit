@@ -5,8 +5,9 @@
   "id": "gh-read-grant-git-score",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T18:27:00Z",
-    "note": "None of these: what is the value of this? (saved in git)"
+    "at": "2026-11-22T18:27:18.402Z",
+    "choice": "none",
+    "note": "whats the value on this?"
   },
   "n": 121,
   "options": [

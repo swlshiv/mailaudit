@@ -1,5 +1,6 @@
 {
   "added": "2026-11-09T01:50:00Z",
+  "closed": "2026-11-28T21:55:20Z",
   "context": "Goal: a day's-end check of what came and what is short.\nProblem (goal): the view needs a way in.\nBased on (read): decision ux-control-earns-place (a control earns its place).\nDeparts from: main's empty query shows the start hint \u2014 it shows today's pile once a card is in today.\nAsked by lane duo-gaps-design-review (PR 237, mockup docs/design/duo-hand-gaps.html at 4362dc5). The picks per part live in docs/design/duo-hand-gaps-notes.md.",
   "designs": [
     {
@@ -25,6 +26,11 @@
   "home": "docs/design/duo-hand-gaps-notes.md (PR 237)",
   "id": "hand-end-of-day-open",
   "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-11-20T05:23:30.028Z",
+    "choice": "a",
+    "note": ""
+  },
   "n": 79,
   "options": [
     {
@@ -94,7 +100,7 @@
       "label": "A Day's end control"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "What opens the End of mail day view: an empty query, or a Day's end control?",
   "why": "No new control, and the day shows exactly when the pile is done."
 }

@@ -1,9 +1,15 @@
 {
   "added": "2026-11-22T00:22:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: a held card reads clearly, with one word for one thing.\nProblem (goal): you chose one word only for a held card, but no question yet asks which word stays, \"held\" or \"Suspense\", so the build cannot start; only you pick the word.\nBased on (ruling): your 2026-11-19 19:28 CST answer on the held-words question: one word only (filed in docs/decisions/duo-card-in-hand.md).\nBased on (read): the built Card in Hand screen says \"1 held\" on the card line and titles the box \"Suspense\".\nDeparts from: main uses both words, held for a card's state and Suspense for the place \u2014 this picks one word for both.\nWaiting on: your answer; the how-far-it-reaches question waits on this word.",
   "home": "decision duo-card-in-hand",
   "id": "held-word-which-stays",
   "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-11-22T01:54:52.309Z",
+    "choice": "a",
+    "note": ""
+  },
   "n": 113,
   "options": [
     {
@@ -42,7 +48,7 @@
       "label": "Suspense, everywhere"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "If a held card keeps one word only, is it held or Suspense?",
   "why": "Held already shows on the card line, the chip, the offer and Post, so it renames only the box and its title; this is read from the built strings, not measured."
 }

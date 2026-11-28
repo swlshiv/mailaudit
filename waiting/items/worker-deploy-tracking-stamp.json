@@ -1,12 +1,14 @@
 {
   "added": "2026-11-22T18:29:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: the tracking-stamp merge (the later tracking time wins) and the restore-stamp change work on the real Worker that holds your check-in data.\nProblem (risk): a live Worker deploy changes real check-in data and needs your word; the tracking-stamp merge is on main with tests, nothing is deployed to the live Worker, and the restore-stamp change is not built yet.\nBased on (read): the records, tests and code for the tracking-stamp merge are on main; the restore-stamp change builds after the Hand end-of-day change (PR 390), which is parked behind the red Pro-phone shards.\nBased on (ruling): your 2026-11-21 20:27 CST answers: the latest tracking wins, and restore stamps are ignored.\nDeparts from: main has no live deploy of the tracking-stamp merge \u2014 the Worker would run the new merge.\nWaiting on: your answer; the other lanes run, and the deploy waits.\nUnvetted: the question reviewer's check against past rulings could not run (its answer did not parse), so none of this was checked against them.",
   "home": "decision live-verification",
   "id": "worker-deploy-tracking-stamp",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T18:32:00Z",
-    "note": "b: deploy both together after PR 390 merges (saved in git)."
+    "at": "2026-11-22T18:32:23.420Z",
+    "choice": "b",
+    "note": ""
   },
   "n": 124,
   "options": [
@@ -46,7 +48,7 @@
       "label": "Deploy both together after PR 390 merges"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "When should the tracking-stamp merge go to the live Worker?",
   "why": "Deploying both together means one live change to your data, tested as a pair (coordinator's recommendation)."
 }

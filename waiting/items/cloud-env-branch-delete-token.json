@@ -1,5 +1,6 @@
 {
   "added": "2026-11-21T06:36:00Z",
+  "closed": "2026-11-28T21:58:00Z",
   "command": {
     "mac": "gh auth switch -u shivinate7 && git push origin --delete archive-duo-round2-records design-duo-post-bar-53 design-duo-post-pins red/duo-post-pins red/orphaned-composer-dismiss red/post-pins design/duo-round2 red/tracking-stamp rename-ch-post-118b-tests rename-ch-post-build rename-ch-post-tests rulings-115-116-107 tracking-stamp-build tracking-stamp-records-fix tracking-stamp-tests-fix record-run-393",
     "powershell": "gh auth switch -u shivinate7; git push origin --delete archive-duo-round2-records design-duo-post-bar-53 design-duo-post-pins red/duo-post-pins red/orphaned-composer-dismiss red/post-pins design/duo-round2 red/tracking-stamp rename-ch-post-118b-tests rename-ch-post-build rename-ch-post-tests rulings-115-116-107 tracking-stamp-build tracking-stamp-records-fix tracking-stamp-tests-fix record-run-393"
@@ -9,8 +10,9 @@
   "id": "cloud-env-branch-delete-token",
   "kind": "task",
   "lastAnswer": {
-    "at": "2026-11-22T06:31:00Z",
-    "note": "park (saved in git)"
+    "act": "park",
+    "at": "2026-11-22T06:31:16.688Z",
+    "note": ""
   },
   "links": [
     {
@@ -56,7 +58,7 @@
       "label": "Not now; leave the branches"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "Your ruling r45 is waiting on you: create the GitHub token for the cloud environment so sessions can delete branches",
   "why": "Your ruling r45 already approves it; only you can create a token."
 }

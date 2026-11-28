@@ -1,12 +1,14 @@
 {
   "added": "2026-11-22T18:26:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: the Orphaned composer sits the right distance above the keyboard.\nProblem (goal): your ruling set a 56 pt gap above the keys, but the build on PR 389 ships 12 pt, while the invariant and a debt record still say 56, so only you can say which number is right.\nBased on (ruling): your 2026-11-21 20:27 CST answer: build the Orphaned composer margin as drawn.\nBased on (read): on the iPhone the reported keyboard top already includes the 44 pt strip, so 56 pt above it was about 100 pt above the keys; the Duo gap is unmeasured.\nDeparts from: main and your ruling say 56 pt above the keys \u2014 the build ships 12 pt.\nWaiting on: your answer; PR 389 waits, the other lanes run.",
   "home": "invariant no-layout-shift-under-pointer; debt orphaned-composer-contrast",
   "id": "orphaned-margin-12-or-56",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T18:27:00Z",
-    "note": "a: accept 12 pt (saved in git)."
+    "at": "2026-11-22T18:27:39.562Z",
+    "choice": "a",
+    "note": ""
   },
   "n": 123,
   "options": [
@@ -46,7 +48,7 @@
       "label": "Bring back 56 pt"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "Is a 12 pt gap above the keys accepted for the Orphaned composer, or must 56 pt return?",
   "why": "On the iPhone 56 pt above the reported keyboard top already measured about 100 pt above the keys; this is my reading, and the Duo is unmeasured."
 }

@@ -1,0 +1,53 @@
+{
+  "added": "2026-11-28T21:57:11Z",
+  "context": "Goal: get the search pill onto native Packages (your report, 15:50 CST Nov 28: the folded Duo lost its search bar).\nProblem (rule): CI runs 9 Pro-phone screen tests that are red on every PR, a PR with a red run never merges, and the pill touches the screens those tests cover, so only you can say how it gets past them. The pro-ui label on a PR is what makes CI run those tests.\nBased on (read): docs/debts/pro-ui-standing-red.md:3 \u2014 nine tests fail on every pull request head since 2026-11-20.\nBased on (ruling): your answer of 2026-11-22 12:27 CST: drop the pro-ui label for PR 388 only and mark a debt. It named PR 388 only, so it may not cover this PR.\nDeparts from: main (no native Packages search) \u2014 adds only the search pill, built by lane duo-folded-search on branch claude/duo-folded-search-60703d.\nWaiting on: your answer; the lane builds and proves the pill and merges nothing until you answer.",
+  "holds": "The folded-Duo search pill PR cannot merge until you choose; the lane duo-folded-search builds and proves it meanwhile.",
+  "home": "debt pro-ui-standing-red",
+  "kind": "decision",
+  "n": 129,
+  "options": [
+    {
+      "gain": "The pill lands soon.",
+      "how": "Removing the label stops CI running the nine red tests; the PR merges on the other checks plus the lane's simulator screenshots.",
+      "id": "drop-label-this-pr",
+      "key": "a",
+      "label": "Drop the pro-ui label on the folded-Duo pill PR only, as your 2026-11-22 answer did for PR 388",
+      "links": [
+        {
+          "label": "Open pull requests (the pill PR is not open yet; the coordinator sends its number)",
+          "url": "https://github.com/swlshiv/mailaudit/pulls"
+        }
+      ],
+      "lose": "CI does not check the Pro-phone layout for this change."
+    },
+    {
+      "gain": "CI checks the pill on Pro phones.",
+      "how": "A separate lane fixes the nine red tests, then the pill merges.",
+      "id": "fix-red-first",
+      "key": "b",
+      "label": "Fix the pro-ui red first, in its own lane",
+      "lose": "The pill waits on a fix of unknown size."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "port": false,
+  "recommended": "a",
+  "ref": "waiting item 122 (pro-ui label drop for PR 388), debt pro-ui-standing-red, lane duo-folded-search (pill only, draft PR not open yet)",
+  "repo": "swlshiv/mailaudit",
+  "short": "Pill past red Pro tests",
+  "shown": [
+    {
+      "id": "drop-label-this-pr",
+      "key": "a",
+      "label": "Drop the pro-ui label on the folded-Duo pill PR only, as your 2026-11-22 answer did for PR 388"
+    },
+    {
+      "id": "fix-red-first",
+      "key": "b",
+      "label": "Fix the pro-ui red first, in its own lane"
+    }
+  ],
+  "status": "open",
+  "title": "How does the folded-Duo search pill PR merge past the 9 standing-red Pro-phone screen tests?",
+  "why": "It is the coordinator's pick: it repeats your earlier answer for one more PR and lands the pill soonest, while the debt stays open."
+}

@@ -1,12 +1,14 @@
 {
   "added": "2026-11-20T05:47:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: the End of mail day view shows what came in today and what is still short.\nProblem (rule): a restore from backup stamps every checked line with the restore's time, so right after a restore every envelope with a count reads as checked in today and every short one lands under \"Not normal today\" until midnight; fixing that needs a second stamp, which changes the saved data's layout, and your rule freezes that layout.\nBased on (read): the code review finding of lane hand-end-of-day: the received time is set by the restore code on the phone and by the merge code in the web app.\nBased on (ruling): you chose the empty query to open the End of mail day view (item 79 a, 2026-11-19 23:23 CST).\nDeparts from: main's empty query always shows the start hint \u2014 the view shows today's check-ins, and after a restore it counts the restored lines as today's.\nWaiting on: your answer; the builder builds option a meanwhile.",
   "home": "decision duo-card-in-hand; lane hand-end-of-day",
   "id": "hand-end-of-day-restore-stamp",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T01:58:00Z",
-    "note": "on this question, B seems more correct, can you explain this more? is doing B gonna be a lot of work / problem?"
+    "at": "2026-11-22T02:27:02.800Z",
+    "choice": "b",
+    "note": ""
   },
   "n": 107,
   "options": [
@@ -46,7 +48,7 @@
       "label": "Ignore restore stamps"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "After a restore from backup, may the End of mail day view count every restored line as checked in today?",
   "why": "A restore is rare, and ignoring its stamps adds a stamp to the saved data that the web app lacks."
 }

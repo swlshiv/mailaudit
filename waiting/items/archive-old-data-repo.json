@@ -1,0 +1,52 @@
+{
+  "added": "2026-11-28T22:07:00Z",
+  "context": "Goal: keep only what is in use on GitHub, without losing your old check-in history or photos. You asked what this repo does and whether it is still in use.\nProblem (rule): changing a repo's settings is an act on your account, so it needs your word.\nBased on (read): docs/decisions/ledger-and-photos-share-a-repo.md:3 \u2014 it holds the frozen ledger history and the old photo files, and no device writes the ledger there since the switch to the Cloudflare Worker.\nBased on (measured): GitHub shows its last push at 02:28 CDT, 2026-10-16, and it is not archived (read 2026-11-28).\nBased on (read): docs/decisions/older-versions-come-off-branch.md:7 \u2014 the web app's older-versions list reads this repo, but no device holds the GitHub token it needs, so that read is unproven.\nDeparts from: main (the repo is open to writes) \u2014 marks it archived, so it can only be read.\nWaiting on: nothing stopped; the asking session acts on your answer.",
+  "home": "decision ledger-and-photos-share-a-repo",
+  "kind": "decision",
+  "n": 130,
+  "options": [
+    {
+      "gain": "The old history and photos cannot be changed by mistake, and the repo reads as retired.",
+      "how": "A session archives it on your yes. Nothing is deleted, reading still works, and you can unarchive it later. Its backup alarm stays off, as it is now, since it would fire falsely every day.",
+      "id": "archive",
+      "key": "a",
+      "label": "Yes, archive it read-only",
+      "links": [
+        {
+          "label": "mailaudit-data settings",
+          "url": "https://github.com/swlshiv/mailaudit-data/settings"
+        }
+      ],
+      "lose": "Anything that has to write there needs it unarchived first."
+    },
+    {
+      "gain": "Nothing to undo if a write is ever needed.",
+      "how": "The repo stays open to writes and nothing changes.",
+      "id": "leave",
+      "key": "b",
+      "label": "No, leave it as it is",
+      "lose": "A stray write could change the old history, and the repo looks in use."
+    }
+  ],
+  "owner": "GitHub organization move catch-up",
+  "port": false,
+  "recommended": "a",
+  "ref": "swlshiv/mailaudit-data (the private repo that held the ledger and card photos before the Cloudflare Worker)",
+  "repo": "swlshiv/mailaudit",
+  "short": "Archive old data repo",
+  "shown": [
+    {
+      "id": "archive",
+      "key": "a",
+      "label": "Yes, archive it read-only"
+    },
+    {
+      "id": "leave",
+      "key": "b",
+      "label": "No, leave it as it is"
+    }
+  ],
+  "status": "open",
+  "title": "Should the old data repo, swlshiv/mailaudit-data, be archived read-only on GitHub?",
+  "why": "The Mailaudit coordinator recommends it: the repo is a frozen archive with no writer since 2026-10-16, and archiving can be undone."
+}

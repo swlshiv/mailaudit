@@ -1,12 +1,14 @@
 {
   "added": "2026-11-22T03:34:00Z",
+  "closed": "2026-11-28T21:55:21Z",
   "context": "Goal: the Chrome extension says CH Post wherever it names itself.\nProblem (rule): the extension's options page has a letterhead line that reads MANIFEST (extension/options.html, line 21); your ruling renames the extension's MANIFEST name, but a decision keeps the in-app masthead as MANIFEST, and this page uses the app's letterhead layout, so only you can say which this line is.\nBased on (ruling): your 2026-11-21 19:54 CST answer on the leftover names: rename every leftover name to CH Post (filed in git).\nBased on (ruling): decision masthead-is-not-project-name keeps the in-app masthead as MANIFEST.\nBased on (read): a reviewer of the rename found this one line; two tests pin the change.\nDeparts from: main shows MANIFEST on that line \u2014 option b changes it to CH Post, option a leaves it.\nWaiting on: your answer; the rename stays a draft meanwhile and the other lanes run.",
   "home": "decision masthead-is-not-project-name",
   "id": "extension-letterhead-name",
   "kind": "decision",
   "lastAnswer": {
-    "at": "2026-11-22T06:30:00Z",
-    "note": "b: the extension's name becomes CH Post (saved in git)."
+    "at": "2026-11-22T06:30:53.809Z",
+    "choice": "b",
+    "note": ""
   },
   "n": 118,
   "options": [
@@ -46,7 +48,7 @@
       "label": "It is the extension's name: it becomes CH Post"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "Should the extension's options page letterhead say MANIFEST or CH Post?",
   "why": "The letterhead copies the app's masthead look, so leaving it matches the masthead decision (coordinator's recommendation)."
 }
