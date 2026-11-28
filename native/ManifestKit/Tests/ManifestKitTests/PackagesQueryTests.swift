@@ -111,4 +111,71 @@ final class PackagesQueryTests: XCTestCase {
         XCTAssertEqual(model.rows.map(\.gk), ["D1::Delta Cards"],
                        "rows must follow the query typed during a reload: the reload set rows for the query it began with")
     }
+
+    // MARK: the card as built: a search cuts a card to its matching lines (decision search-filters-inside-package)
+
+    /// A search keeps the lines that match. Lightning Bolt is on A1, B1 and C1, one line each in the search's eyes, so each of
+    /// those cards is cut to that line. Urza's Saga is on D1 alone, so D1 is dropped. A1 hides its other two lines and counts them.
+    func testSearchCutsACardToItsMatchingLines() async throws {
+        let (model, _, _) = try makeModel("packages-query-lines")
+        try await model.load()
+        try await model.setQuery("Lightning")
+        XCTAssertEqual(Set(model.rows.map(\.gk)), ["A1::Alpha Cards", "B1::Beta Games", "C1::Gamma Cards"],
+                       "a search for Lightning Bolt keeps the three packages that hold it")
+        for card in model.rows {
+            XCTAssertEqual(card.items.map(\.name), ["Lightning Bolt"], "\(card.gk) shows a line other than its Lightning Bolt")
+        }
+        XCTAssertEqual(model.rows.first { $0.gk == "A1::Alpha Cards" }?.hiddenByFilters, 2,
+                       "A1 holds three lines and shows one, so two lines are counted as hidden")
+    }
+
+    /// A cut card's pill and bar cover the lines it shows. A1 has Lightning Bolt checked in, so the whole card reads three left
+    /// and a quarter done. Find for Lightning shows that line alone, and it is in: the card reads done, with no pill owed and no
+    /// partial bar.
+    func testCardFiguresCoverTheShownLinesOnly() async throws {
+        let (model, _, _) = try makeModel("packages-query-figures")
+        try await model.load()
+        try await model.checkIn(key: "A1|0|pLightningBolt", count: 1)
+        let whole = model.figures("A1::Alpha Cards")
+        XCTAssertEqual(whole.bar, 0.25, "the setup is real: one of the card's four copies is in, so the whole card is a quarter done")
+        XCTAssertEqual(whole.pill?.hasPrefix("3 left"), true, "the setup is real: the whole card reads three left")
+
+        try await model.setQuery("Lightning")
+        let cut = model.figures("A1::Alpha Cards")
+        XCTAssertNil(cut.pill, "the cut card shows one line, and that line is in, so it owes no pill")
+        XCTAssertNil(cut.bar, "the cut card shows one line, and that line is in, so it draws no partial bar")
+    }
+
+    /// Clear check-ins takes back only the lines the card shows. Counterspell is checked in on A1 and Find for Lightning hides it,
+    /// so Clear on that card takes back Lightning Bolt and leaves Counterspell checked.
+    func testClearNeverClearsALineFindHides() async throws {
+        let (model, _, store) = try makeModel("packages-query-clear")
+        try await model.load()
+        try await model.checkIn(key: "A1|0|pLightningBolt", count: 1)
+        try await model.checkIn(key: "A1|1|pCounterspell", count: 1)
+        try await model.setQuery("Lightning")
+        XCTAssertEqual(store.received()["A1|1|pCounterspell"], 1, "the setup is real: Counterspell is checked in before the Clear")
+
+        try await model.bulk(gk: "A1::Alpha Cards", on: false)
+        // A count of 0 removes the key (LedgerStore.setReceived), so an unchecked line reads as nil, the same as 0.
+        XCTAssertEqual(store.received()["A1|0|pLightningBolt"] ?? 0, 0, "Clear did not take back the line the card shows")
+        XCTAssertEqual(store.received()["A1|1|pCounterspell"], 1, "Clear took back a line Find hides")
+    }
+
+    /// Show all restores the whole order of the card it is pressed on, and only that card: B1 stays cut. A new query ends the reveal.
+    func testShowAllRestoresTheCardAndANewQueryEndsIt() async throws {
+        let (model, _, _) = try makeModel("packages-query-reveal")
+        try await model.load()
+        try await model.setQuery("Lightning")
+        XCTAssertEqual(model.rows.first { $0.gk == "A1::Alpha Cards" }?.items.count, 1,
+                       "the setup is real: A1 is cut to its Lightning Bolt before show all")
+
+        await model.toggleReveal("A1::Alpha Cards")
+        XCTAssertEqual(model.rows.first { $0.gk == "A1::Alpha Cards" }?.items.count, 3, "show all did not restore A1's three lines")
+        XCTAssertEqual(model.rows.first { $0.gk == "B1::Beta Games" }?.items.count, 1, "show all on A1 restored B1 as well")
+
+        try await model.setQuery("Counterspell")
+        XCTAssertEqual(model.rows.first { $0.gk == "A1::Alpha Cards" }?.items.map(\.name), ["Counterspell"],
+                       "a new query did not end the reveal: A1 still shows its whole order")
+    }
 }

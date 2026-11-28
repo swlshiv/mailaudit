@@ -26,7 +26,7 @@ final class FindPillSkipTests: XCTestCase {
     func testContrastThatOverlapsThePillIsSkipped() {
         XCTAssertTrue(underPill(), "contrast inside the pill")
         XCTAssertTrue(underPill(element: CGRect(x: 20, y: 700, width: 100, height: 40)), "contrast across the pill's top edge")
-        XCTAssertTrue(underPill(element: CGRect(x: 20, y: 770, width: 100, height: 40)), "contrast across the pill's bottom edge")
+        XCTAssertTrue(underPill(element: CGRect(x: 20, y: 750, width: 100, height: 40)), "contrast across the pill's bottom edge")
         XCTAssertTrue(underPill(element: CGRect(x: 20, y: 700, width: 100, height: 200)), "contrast on an element that spans the whole pill")
         XCTAssertTrue(underPill(identifier: nil), "contrast on an element with no identifier")
     }
