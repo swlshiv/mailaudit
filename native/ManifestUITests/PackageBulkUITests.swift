@@ -474,7 +474,7 @@ final class PackageBulkUITests: XCTestCase {
         let app = launch()
         checkIn(app, Self.bolt)
         XCTAssertTrue(el(app, "bulk-clear:\(Self.a1)").waitForExistence(timeout: 5), "no Clear before the audit")
-        try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
+        try app.auditSkippingTabBar(ruled: findPillSkip(app, also: skipMeasuredContrastFlags))
     }
 
     /// The Packages screen with Undo mark all in Mark all's slot.
@@ -482,7 +482,7 @@ final class PackageBulkUITests: XCTestCase {
         let app = launch()
         tap(app, "bulk-mark:\(Self.a1)")
         XCTAssertTrue(el(app, "bulk-undo:\(Self.a1)").waitForExistence(timeout: 5), "no Undo before the audit")
-        try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
+        try app.auditSkippingTabBar(ruled: findPillSkip(app, also: skipMeasuredContrastFlags))
     }
 
     /// The open Tally row with its two controls, alone on the list (see openBrainstorm). The Tally audits skip the ruled

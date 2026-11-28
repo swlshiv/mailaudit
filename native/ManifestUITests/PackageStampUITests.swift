@@ -462,7 +462,7 @@ final class PackageStampUITests: XCTestCase {
         let app = launch()
         stamp(app, Self.a1, kind: "claim", note: "called twice")
         XCTAssertTrue(el(app, "stamp-band:\(Self.a1)").waitForExistence(timeout: 5), "no band before the audit")
-        try app.auditSkippingTabBar()
+        try app.auditSkippingTabBar(ruled: findPillSkip(app))
     }
 
     /// The open editor, with no kind picked and its note field not focused, so no keyboard is up.
@@ -470,7 +470,7 @@ final class PackageStampUITests: XCTestCase {
         let app = launch()
         tap(app, "stamp-button:\(Self.a1)")
         XCTAssertTrue(el(app, "stamp-editor:\(Self.a1)").waitForExistence(timeout: 5), "the editor did not open before the audit")
-        try app.auditSkippingTabBar()
+        try app.auditSkippingTabBar(ruled: findPillSkip(app))
     }
 
     /// Remove stamp armed, with its ask on screen.
@@ -479,6 +479,6 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, Self.a1, kind: "claim")
         openEditor(app, Self.a1)
         arm(app, Self.a1)
-        try app.auditSkippingTabBar()
+        try app.auditSkippingTabBar(ruled: findPillSkip(app))
     }
 }
