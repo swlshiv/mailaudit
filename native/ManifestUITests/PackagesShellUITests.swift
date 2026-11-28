@@ -122,7 +122,8 @@ final class PackagesShellUITests: XCTestCase {
     /// Every tab's audit skips what the tab bar covers (owner ruling 2026-10-27, audit-skips-measured-flags). Packages
     /// also skips a contrast finding under the Find pill (owner ruling 95 b), and the Tally audit also skips the ruled
     /// contrast flags. The pill skip lives in the shared helper, so this test passes no pill skip. No skip covers the
-    /// Tally meta line. Every skip lives in AuditSkippingTabBarUITests.
+    /// Tally meta line. Every owner-ruled skip lives in AuditSkippingTabBarUITests, except the disabled-element contrast that
+    /// OrphanedUITests holds (inactiveContrast).
     func auditTab(_ title: String) throws {
         let app = launch()
         tab(app, title).tap()

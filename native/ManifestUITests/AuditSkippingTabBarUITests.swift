@@ -8,7 +8,8 @@
 // The shared helper also skips a contrast finding under the Find pill (owner ruling 95 b): an element whose frame shares
 // area with the pill's, read through isUnderFindPill and FindPillID. The helper reads the pill's frame itself and skips
 // nothing when no pill is drawn, so the Ledger, Orphaned and Tally audits are unchanged. The pill is drawn on Packages
-// only. Every skip the owner rules on lives here, in the shared area (audit-skips-measured-flags, owner item 99).
+// only. Every skip the owner rules on lives here, in the shared area (audit-skips-measured-flags, owner item 99), except
+// the disabled-element contrast that OrphanedUITests holds (inactiveContrast, ruled 2026-10-21).
 // The helper's other ruled skips: skipMeasuredContrastFlags, the contrast skip on five named elements, and
 // skipKeyboardPredictionCells, the system keyboard's cells in the two composer audits. The Tally audits call
 // skipMeasuredContrastFlags. No skip covers the Tally meta line: its audit raises no finding
