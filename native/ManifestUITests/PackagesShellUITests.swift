@@ -119,17 +119,16 @@ final class PackagesShellUITests: XCTestCase {
 
     // MARK: accessibility audit, one screen per method
 
-    /// Every tab's audit skips what the tab bar covers (owner ruling 2026-10-27, audit-skips-measured-flags), and the
-    /// Tally audit also skips the ruled contrast flags. No skip covers the Tally meta line. The skips live in
-    /// AuditSkippingTabBarUITests.
+    /// Every tab's audit skips what the tab bar covers (owner ruling 2026-10-27, audit-skips-measured-flags). Packages
+    /// also skips a contrast finding under the Find pill (owner ruling 95 b), and the Tally audit also skips the ruled
+    /// contrast flags. The pill skip lives in the shared helper, so this test passes no pill skip. No skip covers the
+    /// Tally meta line. Every skip lives in AuditSkippingTabBarUITests.
     func auditTab(_ title: String) throws {
         let app = launch()
         tab(app, title).tap()
         XCTAssertTrue(tab(app, title).isSelected, "the \(title) tab did not open before the audit")
         if title == "Tally" {
             try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
-        } else if title == "Packages" {
-            try app.auditSkippingTabBar(ruled: findPillSkip(app))
         } else {
             try app.auditSkippingTabBar()
         }
