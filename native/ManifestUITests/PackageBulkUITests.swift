@@ -315,8 +315,10 @@ final class PackageBulkUITests: XCTestCase {
         ScreenKit.assertStill(rest, app, anchor: anchor, "Undo was tapped", prefixes: Self.framed)
 
         tap(app, "bulk-clear:\(gk)")
-        XCTAssertTrue(el(app, "bulk-clear-confirm:\(gk)").waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
-        tap(app, "bulk-clear-confirm:\(gk)")
+        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped directly: a wait and a
+        // hittable check before the tap used up the lapse on the CI runner.
+        guard snap(app)["bulk-clear-confirm:\(gk)"] != nil else { return XCTFail("the first tap on Clear did not arm it") }
+        el(app, "bulk-clear-confirm:\(gk)").tap()
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "Clear did not clear Lightning Bolt")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Clear was confirmed", prefixes: Self.framed)
     }
