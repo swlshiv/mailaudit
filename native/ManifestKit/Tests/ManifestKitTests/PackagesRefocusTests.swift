@@ -3,9 +3,8 @@
 // never moves on un-check, a stepper minus, Clear, Undo, a failed save, an empty or blank query, the setting
 // off, or a load from sync. The setting is device-local and lives in UserDefaults, never in ledger.json.
 //
-// The moving cases fail on an XCTAssert on the base, through the stubs in ShowingRedStubs.swift. The
-// staying cases pass on the stubs too: they pin a no-move the stub already gives, and they guard the
-// product from moving on those presses.
+// Every case reads and writes its setting in a throwaway UserDefaults suite, never in the standard
+// defaults, so no case leaves a value on the Mac.
 import Foundation
 import XCTest
 @testable import ManifestKit
@@ -16,7 +15,7 @@ final class PackagesRefocusTests: XCTestCase {
     private func makeModel(query: String = "alpha", refocus: Bool = true, received: [String: Int] = [:],
                        label: String = "refocus") async throws -> (PackagesModel, LedgerStore, ViewOptions) {
         let store = try ShowingFixtures.store(in: self, label: label, received: received)
-        let options = ViewOptions()
+        let options = ViewOptions(defaults: try throwawayDefaults())
         options.refocusAfterCheckIn = refocus
         let model = PackagesModel(engine: try ShowingFixtures.engine(), store: store, options: options)
         try await model.load()
@@ -140,7 +139,7 @@ final class PackagesRefocusTests: XCTestCase {
         addTeardownBlock { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path) }
         let store = LedgerStore(fileURL: url, now: { ShowingFixtures.now })
         try store.load()
-        let options = ViewOptions()
+        let options = ViewOptions(defaults: try throwawayDefaults())
         options.refocusAfterCheckIn = true
         let model = PackagesModel(engine: try ShowingFixtures.engine(), store: store, options: options)
         try await model.load()

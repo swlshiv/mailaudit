@@ -472,7 +472,7 @@ final class TallyModelTests: XCTestCase {
     /// Under the default Showing a product whose copies are all in is not listed, as on load in the web.
     func testTallyDropsAProductFullyInOnLoad() async throws {
         let (model, _, _) = try await makeModel(received: ["A1|0|pLightningBolt": 1, "D1|0|pUrzasSaga": 1])
-        XCTAssertNil(row(model, "Urza's Saga"), "a product with every copy in must drop under the default Showing")
+        XCTAssertFalse(model.rows.contains { $0.name == "Urza's Saga" }, "a product with every copy in must drop under the default Showing")
         XCTAssertNotNil(row(model, "Lightning Bolt"), "control: Lightning Bolt has copies owed and stays listed")
     }
 
@@ -488,7 +488,7 @@ final class TallyModelTests: XCTestCase {
         let (model, _, _) = try await makeModel(received: [:])
         try await model.checkIn(key: "D1|0|pUrzasSaga", count: 1)
         try await model.viewOpened()
-        XCTAssertNil(row(model, "Urza's Saga"), "viewOpened ends the sticky copy, so the fully-in product drops under Unreceived")
+        XCTAssertFalse(model.rows.contains { $0.name == "Urza's Saga" }, "viewOpened ends the sticky copy, so the fully-in product drops under Unreceived")
     }
 
     // MARK: a check-in writes the store
