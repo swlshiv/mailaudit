@@ -106,6 +106,49 @@ public final class PackagesModel {
     private var bulkUndoHeld = 0
     /// The check-ins the held Undo would take back now: the one source of the Undo hint's count. 0 when none is held.
     public var bulkUndoCount: Int { bulkUndoGk == nil ? 0 : bulkUndoHeld }
+
+    /// The Mark all Undo of a card that is no longer listed (Showing: Unreceived drops a package its Mark all completes). The
+    /// shared Undo notice takes the card's place, `index` in `rows`, so the Undo keeps a control (undo-removes-only-its-delta).
+    public struct VacatedUndo: Equatable, Sendable {
+        public let gk, seller: String
+        public let count, index: Int
+        public var line: String { BulkNotice.line(count: count, seller: seller) }
+    }
+    /// The held Undo's notice. nil while its card is listed.
+    public var vacatedUndo: VacatedUndo? {
+        guard let gk = bulkUndoGk, let pkg = (liveRows + sourceRows).first(where: { $0.gk == gk }) else { return nil }
+        return vacated(gk: gk, seller: pkg.seller, count: bulkUndoCount)
+    }
+    /// The notices whose Undo another write ended while the card was off the list. Each keeps its slot, drawn inert, so nothing
+    /// below it moves under the pointer (no-layout-shift-under-pointer). endBulkUndo() drops them all, dismissVacated its own.
+    public var lapsedUndos: [VacatedUndo] { lapsed.compactMap { vacated(gk: $0.gk, seller: $0.seller, count: $0.count) } }
+    private var lapsed: [(gk: String, seller: String, count: Int)] = []
+
+    /// Where the sorted source holds a package, or past its end: the order of the notices that share one index.
+    public func place(of gk: String) -> Int { sourceRows.firstIndex { $0.gk == gk } ?? sourceRows.count }
+
+    private func vacated(gk: String, seller: String, count: Int) -> VacatedUndo? {
+        guard !rows.contains(where: { $0.gk == gk }) else { return nil }
+        let before = Set(sourceRows.prefix(place(of: gk)).map(\.gk))
+        return VacatedUndo(gk: gk, seller: seller, count: count, index: rows.filter { before.contains($0.gk) }.count)
+    }
+
+    /// Ends the held Undo because another write has run. A held Undo whose card is off the list leaves its notice behind, inert.
+    private func lapseBulkUndo() {
+        if let v = vacatedUndo {
+            lapsed.removeAll { $0.gk == v.gk }
+            lapsed.append((v.gk, v.seller, v.count))
+        }
+        dropHeld()  // the takes and the held count go too, so a later Mark all never counts a lapsed Undo's stale takes
+    }
+
+    /// Drops the held Undo: its card, its takes, its check-in times and its held count.
+    private func dropHeld() {
+        bulkUndoGk = nil
+        bulkUndoTakes = []
+        bulkUndoChecked = .none
+        bulkUndoHeld = 0
+    }
     /// The store's postsSaved when checkInError was last set: only a Post after that is a good write that outdates the failure line.
     @ObservationIgnored private var errorPosts = 0
 
@@ -460,7 +503,7 @@ public final class PackagesModel {
             throw error
         }
         checkInError = nil
-        endBulkUndo()
+        lapseBulkUndo()
         received = store.received()
         if count > 0 { sticky.insert(key) }  // as the web's setCount: the line stays listed until the filters change
         if count > before { requestRefocus() }
@@ -509,7 +552,10 @@ public final class PackagesModel {
         if !takes.isEmpty { requestRefocus() }  // takes are the copies a Mark all added; a Clear has none
         // A Mark all that adds nothing has nothing to undo, so the held Undo stays. A Clear, or a Mark all that adds, ends it.
         // A new Undo sets its gk only after its count is known, so the hint never shows a count from before the press.
-        if !on || !takes.isEmpty { endBulkUndo() }
+        if !on || !takes.isEmpty {
+            lapseBulkUndo()
+            if on { lapsed.removeAll { $0.gk == gk } }  // the card is held again, so one notice per card
+        }
         let counted = takes.isEmpty ? bulkUndoTakes : takes
         if on && !counted.isEmpty {
             let n: Int
@@ -536,7 +582,7 @@ public final class PackagesModel {
         guard let gk = bulkUndoGk else { return }
         let takes = bulkUndoTakes
         let checked = bulkUndoChecked
-        endBulkUndo()
+        dropHeld()  // not endBulkUndo(): the lapsed notices keep their slots (no-layout-shift-under-pointer)
         do {
             let counts = try await BulkRules.undone(takes, received: store.received(), engine: engine)
             try store.commitReceived(counts, checkIn: false, checkedInBack: checked)
@@ -551,12 +597,17 @@ public final class PackagesModel {
         try await relist()
     }
 
-    /// A tab change, a restore or a Reset: the held Undo is gone.
+    /// A tab change, a restore or a Reset: the held Undo is gone, and so are the notices left by earlier ones.
     public func endBulkUndo() {
-        bulkUndoGk = nil
-        bulkUndoTakes = []
-        bulkUndoChecked = .none
-        bulkUndoHeld = 0
+        dropHeld()
+        lapsed = []
+    }
+
+    /// Dismisses one vacated notice. It ends the held Undo only when the notice is the held one's, and every other notice
+    /// keeps its slot (no-layout-shift-under-pointer).
+    public func dismissVacated(gk: String) {
+        if bulkUndoGk == gk { dropHeld() }
+        lapsed.removeAll { $0.gk == gk }
     }
 
     /// Stamps the package (the one stamp writer, StampWriter), then reads the ledger again: a refund leaves the list,
@@ -599,7 +650,7 @@ public final class PackagesModel {
             fail("\(failure) \(error.localizedDescription)")
             throw error
         }
-        endBulkUndo()
+        lapseBulkUndo()
         do { try await load() } catch {
             fail("Saved, but the list could not refresh. \(error.localizedDescription)")
             throw error

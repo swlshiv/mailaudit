@@ -48,9 +48,16 @@ struct PackagesView: View {
                 }
                 if let notice { Text(notice).font(.footnote).padding(8) }
                 LazyVStack(spacing: 8) {
-                    ForEach(model.rows, id: \.gk) { pkg in
+                    // A Mark all that completes its package drops the card under Unreceived, and its Undo with it: the shared notice
+                    // takes the card's place. One whose Undo another write ended stays, inert, so the cards below do not move.
+                    // Notices that share an index keep the cards' own order, so a new one never pushes in above an older one.
+                    let notices = ((model.vacatedUndo.map { [(notice: $0, inert: false)] } ?? []) + model.lapsedUndos.map { (notice: $0, inert: true) })
+                        .sorted { model.place(of: $0.notice.gk) < model.place(of: $1.notice.gk) }
+                    ForEach(Array(model.rows.enumerated()), id: \.element.gk) { i, pkg in
+                        ForEach(notices.filter { $0.notice.index == i }, id: \.notice.gk) { vacatedNotice($0.notice, inert: $0.inert) }
                         PackageRow(pkg: pkg, model: model, masthead: masthead, onChange: onChange)
                     }
+                    ForEach(notices.filter { $0.notice.index >= model.rows.count }, id: \.notice.gk) { vacatedNotice($0.notice, inert: $0.inert) }
                     if let line = model.emptyLine { empty(line) }
                 }
                 .padding(.horizontal, 16)
@@ -72,6 +79,12 @@ struct PackagesView: View {
         .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, query: model.query) { find($0) }
         .environment(\.findRefocus, model.refocusRequest)  // outside both pill modifiers, so either pill reads it
         .task { await run { try await model.viewOpened() } }  // a view change ends the sticky lines, as on the web
+    }
+
+    private func vacatedNotice(_ v: PackagesModel.VacatedUndo, inert: Bool) -> some View {
+        UndoNoticeBar(line: v.line, undoID: "bulk-vacated-undo:\(v.gk)",
+                      undo: { await bulkWrite(masthead: masthead, onChange: onChange) { try await model.undoBulk() } },
+                      dismiss: { model.dismissVacated(gk: v.gk) }, inert: inert)
     }
 
     /// The web's empty list: one sentence, and one Clear search only while a search is what empties it.
@@ -134,12 +147,7 @@ struct PackageRow: View {
     }
 
     private func write(_ act: () async throws -> Void) async {
-        masthead.saving()
-        var landed = true
-        do { try await act() } catch { landed = false }  // the model has put the reason in checkInError, which the screen shows
-        var refreshed = true
-        do { try await onChange() } catch { refreshed = false }  // a failed Tally or Orphaned read would leave them counting the old check-ins
-        await masthead.finished(failed: !landed || !refreshed)
+        await bulkWrite(masthead: masthead, onChange: onChange, act)
     }
 
     /// The item lines, clipped to the card's bottom corners because their fills are square. The card clips nothing
@@ -286,4 +294,15 @@ struct PackageRow: View {
                 .accessibilityHidden(true)
         }
     }
+}
+
+/// A bulk write as the masthead shows it: saving, the write, the other tabs' read of the new counts, then finished (as a
+/// stamp write does). The card's Mark all, Clear and Undo and the vacated notice's Undo run through it.
+@MainActor private func bulkWrite(masthead: MastheadModel, onChange: () async throws -> Void, _ act: () async throws -> Void) async {
+    masthead.saving()
+    var landed = true
+    do { try await act() } catch { landed = false }  // the model has put the reason in checkInError, which the screen shows
+    var refreshed = true
+    do { try await onChange() } catch { refreshed = false }  // a failed Tally or Orphaned read would leave them counting the old check-ins
+    await masthead.finished(failed: !landed || !refreshed)
 }
