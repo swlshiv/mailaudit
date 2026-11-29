@@ -27,10 +27,11 @@ UI_ONLY_B1 := $(addprefix -only-testing:ManifestUITests/,$(UI_TESTS_B1))
 UI_SKIP_B1 := $(addprefix -skip-testing:ManifestUITests/,$(UI_TESTS_B1))
 UI_ONLY_B2 := $(addprefix -only-testing:ManifestUITests/,$(UI_TESTS_B2))
 UI_SKIP_B2 := $(addprefix -skip-testing:ManifestUITests/,$(UI_TESTS_B2))
-# Known-red Tally audits, as Class/method (owner, page item 132 option a, 2026-11-28 20:32 CST; debt tally-audit-contrast-flags).
-# ui-a, ui-b1 and ui-b3 skip them only with KNOWN_RED=1, which only the pro-ui pull request run sets.
+# Known-red audits, as Class/method. The three Tally audits: owner, page item 132 option a, 2026-11-28 20:32 CST (debt
+# tally-audit-contrast-flags). The armed Remove audit: owner, page item 133 option a, 2026-11-28 21:53 CST (debt
+# native-armed-audit-misses-ask). Each Pro shard skips them only with KNOWN_RED=1, which only the pro-ui pull request run sets.
 # The milestone workflow, ui-test and runs without the flag still run them.
-UI_KNOWN_RED := MastheadBackupUITests/testAccessibilityAuditMastheadOnTally PackagesShellUITests/testAccessibilityAuditTallyScreen TallyUITests/testAccessibilityAuditTallyScreenWithRows
+UI_KNOWN_RED := MastheadBackupUITests/testAccessibilityAuditMastheadOnTally PackagesShellUITests/testAccessibilityAuditTallyScreen TallyUITests/testAccessibilityAuditTallyScreenWithRows PackageStampUITests/testAccessibilityAuditStampRemoveArmed
 UI_SKIP_KNOWN_RED := $(if $(filter 1,$(KNOWN_RED)),$(addprefix -skip-testing:ManifestUITests/,$(UI_KNOWN_RED)))
 # The Duo test methods that call requirePose(.closed), as Class/method. They run in the closed pose; every other Duo test runs flat.
 # scripts/ci-sim.sh duo-counts proves each id names a method in the Swift sources.
@@ -75,7 +76,7 @@ ui-b1: project
 
 # Pro shard b2: only the UI_TESTS_B2 classes.
 ui-b2: project
-	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_ONLY_B2)
+	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_ONLY_B2) $(UI_SKIP_KNOWN_RED)
 
 # Pro shard b3: every class that is not Duo, A, B1 or B2.
 ui-b3: project
