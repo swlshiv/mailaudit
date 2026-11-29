@@ -117,7 +117,8 @@ private struct FindField: UIViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: CentredTextView, context: Context) -> CGSize? {
-        let width = proposal.replacingUnspecifiedDimensions().width
+        // With no width proposed, the one the field has now: a made-up narrow width would wrap the text and grow the field.
+        let width = proposal.width ?? uiView.bounds.width
         return CGSize(width: width, height: uiView.height(width: width, mostLines: mostLines))
     }
 
