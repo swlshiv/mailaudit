@@ -120,16 +120,21 @@ extension EnvironmentValues {
 /// no tap and is not in the accessibility tree, and the audit never reads a second, invisible "Manifest".
 private struct RunningHead: View {
     static let height: CGFloat = 46
+    /// No shrunk text in the head goes below this size, at any Dynamic Type size.
+    private static let smallestText: CGFloat = 10
     let figure: String
+    @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .caption) private var figureSize: CGFloat = 11
 
     var body: some View {
         HStack(spacing: 8) {
             WaxSeal(size: 22).accessibilityHidden(true)
             MastheadPaint.style(.runningTitle).text("Manifest", size: 16, relativeTo: .headline)
-                .lineLimit(1).minimumScaleFactor(0.625)
+                .lineLimit(1).minimumScaleFactor(min(1, Self.smallestText / titleSize))
             Spacer(minLength: 0)
             if !figure.isEmpty {
-                MastheadPaint.style(.runningFigure).text(figure, size: 11, relativeTo: .caption).lineLimit(1).minimumScaleFactor(0.91)
+                MastheadPaint.style(.runningFigure).text(figure, size: 11, relativeTo: .caption)
+                    .lineLimit(1).minimumScaleFactor(min(1, Self.smallestText / figureSize))
             }
         }
         .padding(.horizontal, 16)
