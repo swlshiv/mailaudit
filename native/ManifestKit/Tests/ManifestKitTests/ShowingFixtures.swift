@@ -37,10 +37,10 @@ enum ShowingFixtures {
 
     /// A ledger file with `items`, `received` and `stamps` written in before the load.
     static func ledgerURL(in test: XCTestCase, label: String, received: [String: Int] = [:],
-                          stamps: [String: Any] = [:]) throws -> URL {
+                          stamps: [String: Any] = [:], lines: [[String: Any]]? = nil) throws -> URL {
         let dir = try PhotoTestKit.tempDir(label)
         test.addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
-        let doc: [String: Any] = ["mailday": 1, "items": items, "received": received, "stamps": stamps]
+        let doc: [String: Any] = ["mailday": 1, "items": lines ?? items, "received": received, "stamps": stamps]
         let url = dir.appending(path: "ledger.json")
         try JSONSerialization.data(withJSONObject: doc).write(to: url)
         return url
@@ -48,8 +48,9 @@ enum ShowingFixtures {
 
     /// The store over that ledger, read on load as the app reads it.
     static func store(in test: XCTestCase, label: String, received: [String: Int] = [:],
-                      stamps: [String: Any] = [:]) throws -> LedgerStore {
-        let store = LedgerStore(fileURL: try ledgerURL(in: test, label: label, received: received, stamps: stamps), now: { now })
+                      stamps: [String: Any] = [:], lines: [[String: Any]]? = nil) throws -> LedgerStore {
+        let url = try ledgerURL(in: test, label: label, received: received, stamps: stamps, lines: lines)
+        let store = LedgerStore(fileURL: url, now: { now })
         try store.load()
         return store
     }
