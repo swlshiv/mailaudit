@@ -7,13 +7,11 @@ function normalizeRow(row) {
   return out;
 }
 
+/* The optional amp; makes a double-escaped value decode both levels (&amp;lt; reads <): names and
+   sellers are merge keys (imports-merge-never-replace), so no stored value may change. */
 function decodeEntities(s) {
-  return s
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
+  const text = { quot: '"', "#39": "'", "#039": "'", apos: "'", lt: "<", gt: ">" };
+  return s.replace(/&(?:amp;)?(quot|#0?39|apos|lt|gt);|&amp;/g, (_, name) => (name ? text[name] : "&"));
 }
 
 export function parseItems(rows) {
