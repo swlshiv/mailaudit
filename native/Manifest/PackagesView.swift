@@ -49,7 +49,7 @@ struct PackagesView: View {
                     ForEach(model.rows, id: \.gk) { pkg in
                         PackageRow(pkg: pkg, model: model, masthead: masthead, onChange: onChange)
                     }
-                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { noMatch }
+                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch { find("") } }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
@@ -69,17 +69,32 @@ struct PackagesView: View {
         .findPill(show: model.hasItems && pages == nil, query: model.query) { find($0) }
         .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, query: model.query) { find($0) }
     }
+}
 
-    /// The web's list that a search emptied: one sentence and one Clear search.
-    private var noMatch: some View {
+/// The web's list that a search emptied (src/app.jsx, "No cards match that search."): one sentence and one Clear search,
+/// in the list. The masthead stands above it, so on a short screen it can land under the keys. It asks the screen to put
+/// it above them, when it appears and when the keys arrive.
+private struct NoMatch: View {
+    let clear: () -> Void
+    @Environment(\.scrollTo) private var scrollTo
+    private static let row = "package-no-match"
+
+    var body: some View {
         VStack(spacing: 8) {
             Text("No cards match that search.")
                 .font(.cochin(14, relativeTo: .body)).foregroundStyle(Parchment.inkSoft).multilineTextAlignment(.center)
-            Button { find("") } label: { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
+            Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
                 .accessibilityLabel("Clear search")
                 .accessibilityIdentifier("package-clear")
         }
         .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 8)
+        .id(Self.row)
+        // One turn later, so the shorter list has been laid out when the screen measures it.
+        .task {
+            await Task.yield()
+            scrollTo(Self.row)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in scrollTo(Self.row) }
     }
 }
 
