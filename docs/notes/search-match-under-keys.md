@@ -1,1 +1,0 @@
-- search-match-under-keys: while a Packages search is typed with the keyboard up, the masthead stays on top and the matching card sits under the pill and the keys on the folded and open iPhone Duo. On the 18 Pro only the card's header shows. A design review failed the Duo screens for it. Seen: 2026-11-29 x1 Decision: search-filters-inside-package.
