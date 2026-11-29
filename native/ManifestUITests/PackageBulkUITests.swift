@@ -94,7 +94,7 @@ final class PackageBulkUITests: XCTestCase {
 
     /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out. A check-in is a Button (ItemLine).
     func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:") {
-        ScreenKit.checkIn(app, key, prefix: prefix, type: .button)
+        ScreenKit.checkIn(app, key, prefix: prefix)
     }
 
     func isIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:") -> Bool {
