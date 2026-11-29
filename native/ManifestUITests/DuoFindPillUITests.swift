@@ -46,4 +46,24 @@ final class DuoFindPillUITests: XCTestCase {
         XCTAssertTrue(app.element(FindPillID.pill).exists, "the find pill left the open Duo's Packages page after a search")
         XCTAssertEqual(app.elements(prefix: "package-row:").count, 1, "a search for Urza leaves other than one package on the open Duo")
     }
+
+    /// The folded Duo: a query that matches nothing draws the empty list's Clear search (package-clear), hittable and wholly
+    /// above the keyboard and above the pill, as the phone case in FindPillUITests checks (owner report, 2026-11-28 23:48 CST).
+    func testClosedDuoEmptyListClearSearchIsAboveTheKeyboard() throws {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.closed) else { return }
+        openPackages(app)
+        let field = app.element(FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
+        field.tap()
+        field.typeText("zzz-no-such-card")
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "scope: the keyboard did not open on the folded Duo")
+        let clear = app.element("package-clear")
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the empty list's Clear search is missing on the folded Duo")
+        XCTAssertTrue(clear.isHittable, "the empty list's Clear search is not hittable with the keyboard up on the folded Duo")
+        XCTAssertLessThanOrEqual(clear.frame.maxY, keyboard.frame.minY, "the keyboard covers the empty list's Clear search on the folded Duo")
+        XCTAssertLessThanOrEqual(clear.frame.maxY, app.element(FindPillID.pill).frame.minY,
+                                 "the empty list's Clear search sits under the find pill on the folded Duo")
+    }
 }
