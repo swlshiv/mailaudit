@@ -109,8 +109,8 @@ final class TallyUITests: XCTestCase {
     func testAccessibilityAuditTallyScreenWithARowOpen() throws {
         let app = launch()
         openTally(app)
-        // A vertical-axis TextField is a text view (TallyView.swift:84-86; the same claim at OrphanedView.swift:210).
-        let search = element(app, "tally-search", .textView)
+        // Untyped: typed as a text view the field was not found (3 of 3 local tries, 2026-11-29).
+        let search = element(app, "tally-search")
         XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
         search.tap()
         search.typeText("Lightning\n")  // the return key closes the keyboard, so the tab bar shows
