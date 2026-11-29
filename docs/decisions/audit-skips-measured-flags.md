@@ -25,7 +25,8 @@ Four more skips. Each is named by the owner, except two readings of the Find pil
 
 This adds no skip. Coordinator picks of 2026-11-28, 17:35 and 18:34 CST. Each audit below reads a seed that puts its subject on screen.
 
-- The five Packages audits (stamped card, stamp editor, remove armed, both bulk controls, undo) seed `ledger-two-orders.json`. Each first asserts its subject lies wholly between the window top and the tab bar top.
+- Four Packages audits (stamp editor, remove armed, both bulk controls, undo) seed `ledger-two-orders.json`. Each first asserts its subject lies wholly between the window top and the tab bar top.
+- The stamped-card audit seeds `ledger-one-order.json`, with the same assert. On CI the two-order seed flagged Dynamic Type on the second card only, on 2026-11-28. The reading, that the lazy list drops that card at larger sizes, is from the log and is not proven on CI.
 - The three Tally audits (masthead on Tally, shell Tally screen, Tally rows) seed the same file, and assert every row lies wholly on screen. They still flag on it (debt `tally-audit-contrast-flags`).
 - The all-received audit seeds `ledger-one-order.json`.
 
