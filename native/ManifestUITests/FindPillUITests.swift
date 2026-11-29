@@ -208,7 +208,9 @@ final class FindPillUITests: XCTestCase {
 
     /// A query that matches nothing draws the list's one sentence and its Clear search (package-clear), in the place the web
     /// gives it (src/app.jsx, under the sentence). With the keyboard up, that button must be hittable and wholly above the
-    /// keyboard and above the pill, so the keyboard does not cover it. It passes on the old pill, so it is a pin, not the red.
+    /// keyboard and above the pill, so the keyboard does not cover it. The keys must be up: a minimized keyboard fails the guard
+    /// first (ScreenKit.requireKeysUp). It is red on the old pill with the keys up: the Clear search sat under the find pill
+    /// (496.7 pt against 486 pt).
     func testEmptyListClearSearchIsAboveTheKeyboard() throws {
         let app = launchPackages()
         let field = ScreenKit.el(app, FindPillID.field)
@@ -216,7 +218,7 @@ final class FindPillUITests: XCTestCase {
         field.tap()
         field.typeText("zzz-no-such-card")
         let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "scope: the keyboard did not open on the find field")
+        _ = ScreenKit.requireKeysUp(app)
         let clear = ScreenKit.el(app, "package-clear")
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the empty list's Clear search is missing for a query no package holds")
         XCTAssertTrue(clear.isHittable, "the empty list's Clear search is not hittable with the keyboard up")
