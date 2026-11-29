@@ -31,10 +31,12 @@ struct PackagesView: View {
     /// that spreads over this tab.
     private var pages: (left: CGRect, right: CGRect)? { spread.pages(for: .cardInHand) }
 
+    private func run(_ op: () async throws -> Void) async {
+        do { try await op(); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
+    }
+
     private func find(_ query: String) {
-        Task {
-            do { try await model.setQuery(query); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
-        }
+        Task { await run { try await model.setQuery(query) } }
     }
 
     var body: some View {
@@ -52,10 +54,20 @@ struct PackagesView: View {
                 }
                 if let notice { Text(notice).font(.footnote).padding(8) }
                 LazyVStack(spacing: 8) {
-                    ForEach(model.rows, id: \.gk) { pkg in
+                    // A Mark all that completes its package drops the card under Unreceived, and its Undo with it: the shared notice
+                    // takes the card's place. One whose Undo another write ended stays, inert, so the cards below do not move.
+                    // Notices that share an index keep the cards' own order, so a new one never pushes in above an older one.
+                    let notices = ((model.vacatedUndo.map { [(notice: $0, inert: false)] } ?? []) + model.lapsedUndos.map { (notice: $0, inert: true) })
+                        .sorted { model.place(of: $0.notice.gk) < model.place(of: $1.notice.gk) }
+                    ForEach(Array(model.rows.enumerated()), id: \.element.gk) { i, pkg in
+                        ForEach(notices.filter { $0.notice.index == i }, id: \.notice.gk) { vacatedNotice($0.notice, inert: $0.inert) }
                         PackageRow(pkg: pkg, model: model, masthead: masthead, onChange: onChange)
                     }
-                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch(finding: finding) { typed = "" } }
+                    ForEach(notices.filter { $0.notice.index >= model.rows.count }, id: \.notice.gk) { vacatedNotice($0.notice, inert: $0.inert) }
+                    // Clear search empties the field, and the query follows it.
+                    if let line = model.emptyLine {
+                        NoMatch(line: line, finding: finding, clear: model.query.isEmpty ? nil : { typed = "" })
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
@@ -74,35 +86,48 @@ struct PackagesView: View {
         .contentMargins(.bottom, pages == nil ? 0 : (model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height), for: .scrollContent)
         .findPill(show: model.hasItems && pages == nil, text: $typed, holdsKeys: $finding)
         .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, text: $typed, holdsKeys: $finding)
+        .environment(\.findRefocus, model.refocusRequest)  // outside both pill modifiers, so either pill reads it
         // A view made again over a model that holds a query shows it in the field.
         .onAppear { if typed.isEmpty { typed = model.query } }
         .onChange(of: typed) { _, new in find(new) }
+        .task { await run { try await model.viewOpened() } }  // a view change ends the sticky lines, as on the web
+    }
+
+    private func vacatedNotice(_ v: PackagesModel.VacatedUndo, inert: Bool) -> some View {
+        UndoNoticeBar(line: v.line, undoID: "bulk-vacated-undo:\(v.gk)",
+                      undo: { await bulkWrite(masthead: masthead, onChange: onChange) { try await model.undoBulk() } },
+                      dismiss: { model.dismissVacated(gk: v.gk) }, inert: inert)
     }
 }
 
-/// The web's list that a search emptied (src/app.jsx, "No cards match that search."): one sentence and one Clear search,
-/// in the list. The masthead stands above it, so on a short screen it can land under the keys. While the Find field holds
-/// them, it asks the screen to put it above them, when it appears and when they arrive. Another field's keys move nothing.
+/// The web's empty list (src/app.jsx, "No cards match that search."): the model's sentence, and one Clear search only while
+/// a search is what empties it, in the list. The masthead stands above it, so on a short screen it can land under the keys.
+/// Under a search, while the Find field holds them, it asks the screen to put it above them: when it appears, when the
+/// search starts and when they arrive. Another field's keys move nothing.
 private struct NoMatch: View {
+    let line: String
     let finding: Bool
-    let clear: () -> Void
+    /// nil with no search: nothing to clear, and the screen is not moved.
+    let clear: (() -> Void)?
     @Environment(\.scrollTo) private var scrollTo
     private static let row = "package-no-match"
 
-    private func raiseAboveKeys() { if finding { scrollTo(Self.row) } }
+    private func raiseAboveKeys() { if finding, clear != nil { scrollTo(Self.row) } }
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("No cards match that search.")
+            Text(line)
                 .font(.cochin(14, relativeTo: .body)).foregroundStyle(Parchment.inkSoft).multilineTextAlignment(.center)
-            Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
-                .accessibilityLabel("Clear search")
-                .accessibilityIdentifier("package-clear")
+            if let clear {
+                Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
+                    .accessibilityLabel("Clear search")
+                    .accessibilityIdentifier("package-clear")
+            }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 8)
         .id(Self.row)
         // One turn later, so the shorter list has been laid out when the screen measures it.
-        .task {
+        .task(id: clear != nil) {
             await Task.yield()
             raiseAboveKeys()
         }
@@ -155,12 +180,7 @@ struct PackageRow: View {
     }
 
     private func write(_ act: () async throws -> Void) async {
-        masthead.saving()
-        var landed = true
-        do { try await act() } catch { landed = false }  // the model has put the reason in checkInError, which the screen shows
-        var refreshed = true
-        do { try await onChange() } catch { refreshed = false }  // a failed Tally or Orphaned read would leave them counting the old check-ins
-        await masthead.finished(failed: !landed || !refreshed)
+        await bulkWrite(masthead: masthead, onChange: onChange, act)
     }
 
     /// The item lines, clipped to the card's bottom corners because their fills are square. The card clips nothing
@@ -307,4 +327,15 @@ struct PackageRow: View {
                 .accessibilityHidden(true)
         }
     }
+}
+
+/// A bulk write as the masthead shows it: saving, the write, the other tabs' read of the new counts, then finished (as a
+/// stamp write does). The card's Mark all, Clear and Undo and the vacated notice's Undo run through it.
+@MainActor private func bulkWrite(masthead: MastheadModel, onChange: () async throws -> Void, _ act: () async throws -> Void) async {
+    masthead.saving()
+    var landed = true
+    do { try await act() } catch { landed = false }  // the model has put the reason in checkInError, which the screen shows
+    var refreshed = true
+    do { try await onChange() } catch { refreshed = false }  // a failed Tally or Orphaned read would leave them counting the old check-ins
+    await masthead.finished(failed: !landed || !refreshed)
 }
