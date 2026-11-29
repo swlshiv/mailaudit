@@ -26,7 +26,7 @@ Four more skips. Each is named by the owner, except two readings of the Find pil
 This adds no skip. Coordinator picks of 2026-11-28, 17:35 and 18:34 CST. Each audit below reads a seed that puts its subject on screen.
 
 - The five Packages audits (stamped card, stamp editor, remove armed, both bulk controls, undo) seed `ledger-two-orders.json`. Each first asserts its subject lies wholly between the window top and the tab bar top.
-- The three Tally audits (masthead on Tally, shell Tally screen, Tally rows) seed the same file, and assert every row lies wholly on screen.
+- The three Tally audits (masthead on Tally, shell Tally screen, Tally rows) seed the same file, and assert every row lies wholly on screen. They still flag on it (debt `tally-audit-contrast-flags`).
 - The all-received audit seeds `ledger-one-order.json`.
 
 Why: with the full seed, the pinned running head covers text. The contrast flags sit at y 92-113, and the head at y 62-108. Scrolling back to the top instead puts the audited card under the tab bar: the card top sits at y 788-815, and the bar top at y 791. The audit then reads nothing of its subject. A skip under the pinned head was refused.
