@@ -54,6 +54,32 @@ final class LedgerSyncUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
+    /// The Showing row on Ledger toggles its value, and Packages then lists a received card once Showing is Everything. Under
+    /// Everything Mark all keeps A1 on the list, so A1 is checked in there first. Then the row goes to Unreceived, which hides
+    /// A1, and back to Everything, which lists it again with its slot on Received.
+    func testTheShowingRowTogglesAndPackagesThenShowsReceivedCards() throws {
+        let app = launch()
+        let value = try need(app, "ledger-showing-value")
+        XCTAssertTrue(value.label.contains("Unreceived"), "anchor: every load starts on Unreceived, the row reads \(value.label)")
+        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything")
+
+        app.tabBars.buttons["Packages"].tap()
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "scope: A1 is not on the Packages list")
+        ScreenKit.tap(app, "bulk-mark:\(PackageBulkUITests.a1)")
+        ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "Mark all did not mark A1 received")
+
+        app.tabBars.buttons["Ledger"].tap()
+        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.wait("label CONTAINS 'Unreceived'", for: value, "the Showing row did not toggle back to Unreceived")
+        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything again")
+
+        app.tabBars.buttons["Packages"].tap()
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "Everything does not list the received card A1")
+        ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "A1's slot does not read Received under Everything")
+    }
+
     /// The element, scrolled into reach, or a failed assertion that names it.
     func need(_ app: XCUIApplication, _ id: String) throws -> XCUIElement {
         let found = try XCTUnwrap(el(app, id).waitForExistence(timeout: 10) ? el(app, id) : nil, "\(id) is missing")

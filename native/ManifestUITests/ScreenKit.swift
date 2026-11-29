@@ -72,6 +72,18 @@ enum ScreenKit {
         app.reveal(el(app, "tally-row:\(name)"), whole: true)
     }
 
+    /// Sets Showing to Everything on Ledger, then opens `tab`. Every load starts on Unreceived (ruled-head-showing-unreceived), so
+    /// a case that needs a completed card to stay on the list calls this first. A value already on Everything is left as it is.
+    @MainActor static func showEverything(_ app: XCUIApplication, then tab: String = "Packages",
+                                          file: StaticString = #filePath, line: UInt = #line) {
+        app.tabBars.buttons["Ledger"].tap()
+        let value = el(app, "ledger-showing-value")
+        XCTAssertTrue(value.waitForExistence(timeout: 5), "the Showing row's value is missing on Ledger", file: file, line: line)
+        if value.label.contains("Unreceived") { tap(app, "ledger-showing", file: file, line: line) }
+        wait("label CONTAINS 'Everything'", for: value, "Showing did not change to Everything", file: file, line: line)
+        app.tabBars.buttons[tab].tap()
+    }
+
     /// Keeps one screenshot of the app in the test's results under `name`, kept past the run.
     @MainActor static func attach(_ app: XCUIApplication, _ name: String, to test: XCTestCase) {
         let shot = XCTAttachment(screenshot: app.screenshot())

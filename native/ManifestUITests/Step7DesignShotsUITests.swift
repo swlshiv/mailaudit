@@ -32,8 +32,9 @@ final class Step7DesignShotsUITests: XCTestCase {
 
     /// The Packages tab, with the A1 card whole on screen. A nil width runs at the device's own width. It stops the test when
     /// the card is not there, so no shot of another tab is kept.
-    func packagesWithA1(_ width: Int?) -> XCUIApplication {
+    func packagesWithA1(_ width: Int?, everything: Bool = false) -> XCUIApplication {
         let app = ScreenKit.launch(width: width)  // taps the Packages tab
+        if everything { ScreenKit.showEverything(app) }  // a shot whose Mark all completes A1 keeps A1 listed
         let card = "package-row:\(Self.gk)"
         XCTAssertTrue(ScreenKit.mount(app, card), "\(card) is missing: the Packages tab is not up at \(Self.widthName(width))")
         revealCard(app)
@@ -101,7 +102,7 @@ final class Step7DesignShotsUITests: XCTestCase {
 
     /// Undo shown: Mark all checked in the card's lines, and its slot now reads Undo mark all.
     func packagesUndo(_ width: Int?) {
-        let app = packagesWithA1(width)
+        let app = packagesWithA1(width, everything: true)
         ScreenKit.tap(app, "bulk-mark:\(Self.gk)")
         assertShown(app, ["bulk-undo:\(Self.gk)"])
         ScreenKit.wait("label BEGINSWITH 'Undo check in'", for: ScreenKit.el(app, "checkin:\(PackageBulkUITests.brain)"),

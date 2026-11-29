@@ -134,6 +134,7 @@ final class PackageBulkUITests: XCTestCase {
     func testEveryBulkControlHasA44ptHitRegionInsideItsCard() throws {
         for width in [320, 375] {
             let app = launch(width: width)
+            ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
             let gk = Self.a1
             checkIn(app, Self.bolt)  // one copy in: Mark all and Clear both apply
             let mark = el(app, "bulk-mark:\(gk)"), clear = el(app, "bulk-clear:\(gk)")
@@ -177,6 +178,7 @@ final class PackageBulkUITests: XCTestCase {
     /// stays in. Brainstorm reads 0 of 2 again.
     func testMarkAllChecksInTheWholeCardAndUndoTakesBackOnlyThat() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
         let gk = Self.a1
         checkIn(app, Self.bolt)
         wait("value == '1/14'", for: el(app, "tally-cards"), "control: one card in at rest")
@@ -210,6 +212,7 @@ final class PackageBulkUITests: XCTestCase {
     /// is back in its slot, because a line is owed again.
     func testAHandCheckInAfterMarkAllEndsTheUndo() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
         let gk = Self.a1
         tap(app, "bulk-mark:\(gk)")
         XCTAssertTrue(el(app, "bulk-undo:\(gk)").waitForExistence(timeout: 5), "control: Mark all offers its Undo")
@@ -282,6 +285,7 @@ final class PackageBulkUITests: XCTestCase {
     /// ask's 4 seconds.
     func testTheClearAskNamesOneCheckInInTheSingular() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once its one copy is in
         let gk = Self.d1
         XCTAssertTrue(ScreenKit.mount(app, "package-row:\(gk)"), "\(gk) is not on the list")  // the fourth card: the lazy list mounts it on a scroll
         checkIn(app, Self.urza)
@@ -298,6 +302,7 @@ final class PackageBulkUITests: XCTestCase {
     /// slot, to the same frame. Compared relative to the card's top, so a scroll to reach a control is not a move.
     func testNothingMovesOnMarkAllUndoOrClear() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
         let gk = Self.a1, anchor = "package-row:\(gk)"
         checkIn(app, Self.bolt)  // Clear shows before and after Mark all, so its slot is compared
         app.reveal(el(app, anchor), whole: true)
@@ -326,6 +331,7 @@ final class PackageBulkUITests: XCTestCase {
     /// by hand Mark all is hidden, and Clear must not move for that. The bulk row and the Stamp slot above it stay through both.
     func testAnInapplicableControlKeepsItsSlotHidden() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
         let gk = Self.a1, anchor = "package-row:\(gk)"
         app.reveal(el(app, anchor), whole: true)
         func place(_ id: String) -> CGRect? { ScreenKit.relative(frames(snap(app)), to: anchor)[id] }
@@ -467,6 +473,25 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertFalse(el(app, "tally-bulk-undo:\(name)").exists, "a Clear offers an Undo: the ask is its guard")
     }
 
+    /// A Mark all that drops its card under Unreceived keeps the Undo as a notice in the card's slot, and the notice's Undo
+    /// brings the card back and ends the notice (bulk-vacated-undo:<gk>).
+    func testTheVacatedUndoBringsTheCardBack() throws {
+        let app = launch()
+        let gk = Self.a1
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(gk)"), "scope: \(gk) is not on the list at rest")
+
+        tap(app, "bulk-mark:\(gk)")
+
+        XCTAssertTrue(el(app, "bulk-vacated-undo:\(gk)").waitForExistence(timeout: 5),
+                      "Mark all dropped the card and kept no Undo notice in its slot")
+        wait("exists == false", for: el(app, "package-row:\(gk)"), "anchor: Mark all completes \(gk), so Unreceived drops it")
+
+        tap(app, "bulk-vacated-undo:\(gk)")
+
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(gk)"), "the notice's Undo did not bring \(gk) back")
+        wait("exists == false", for: el(app, "bulk-vacated-undo:\(gk)"), "the notice stayed after its Undo")
+    }
+
     // MARK: accessibility audits, one screen per method, at rest. None is taken with the ask armed: see the header.
 
     /// The Packages screen with Mark all and Clear both on the card. Skips what the tab bar covers and the ruled contrast flags.
@@ -480,6 +505,7 @@ final class PackageBulkUITests: XCTestCase {
     /// The Packages screen with Undo mark all in Mark all's slot.
     func testAccessibilityAuditPackagesWithTheUndo() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
         tap(app, "bulk-mark:\(Self.a1)")
         XCTAssertTrue(el(app, "bulk-undo:\(Self.a1)").waitForExistence(timeout: 5), "no Undo before the audit")
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)

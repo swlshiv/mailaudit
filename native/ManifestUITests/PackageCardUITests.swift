@@ -115,6 +115,7 @@ final class PackageCardUITests: XCTestCase {
     /// after that scroll, so they also prove the scroll checked nothing in.
     func testCheckInsMoveNothingWhileTheBarComesAndGoes() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once its last line is checked in
         let gk = Self.package
         let clear = element(app, "bulk-clear:\(gk)"), pill = element(app, "card-pill:\(gk)")
         let row = element(app, "package-row:\(gk)")
@@ -280,6 +281,7 @@ final class PackageCardUITests: XCTestCase {
     /// A VoiceOver reader hears the status the card shows.
     func testOrderStatusSlotValueIsThePillTextThenReceived() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once its last line is checked in
         let gk = Self.package
         let slot = element(app, "card-slot:\(gk)")
         let pill = element(app, "card-pill:\(gk)")

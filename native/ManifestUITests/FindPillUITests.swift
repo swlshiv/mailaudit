@@ -103,4 +103,43 @@ final class FindPillUITests: XCTestCase {
             issue.element?.identifier != FindPillID.field
         }
     }
+
+    // MARK: Keep typing (the Ledger setting, saved on this device)
+
+    /// Keep typing is on: a seeded launch clears the saved value, so it starts on. After a check-in under a query the keyboard
+    /// comes back up on the Find field, and the whole query is selected, so one letter typed next replaces it.
+    func testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected() throws {
+        let app = ScreenKit.launch(width: 375)
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.d1), "scope: D1 is not on the Packages list")
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Urza")
+
+        ScreenKit.checkIn(app, PackageBulkUITests.urza)
+
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "Keep typing is on, but no keyboard came back on the find field after the check-in")
+        app.typeText("B")
+        XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "B",
+                       "the query was not selected: one letter typed after the check-in did not replace it")
+    }
+
+    /// Keep typing is off (turned off on Ledger): a check-in under a query leaves the keyboard down. Nothing refocuses the field.
+    func testKeepTypingOffLeavesTheKeyboardDownAfterACheckIn() throws {
+        let app = ScreenKit.launch(width: 375)
+        app.tabBars.buttons["Ledger"].tap()
+        ScreenKit.tap(app, "ledger-keep-typing")
+        app.tabBars.buttons["Packages"].tap()
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.d1), "scope: D1 is not on the Packages list")
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Urza")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "anchor: the keyboard is up while the query is typed")
+
+        ScreenKit.checkIn(app, PackageBulkUITests.urza)
+
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Keep typing is off, but the check-in brought the keyboard back")
+    }
 }
