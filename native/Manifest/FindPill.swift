@@ -1,11 +1,11 @@
 import ManifestKit
 import SwiftUI
 
-/// The floating search pill of the Packages tab (src/app.jsx `.mdl-pill`; phone-nav-is-bottom-bar, Find). The text
-/// follows `query` and reports each change. A clear button shows while the field holds text (owner item 46, answer a,
-/// 2026-11-08 10:55 CST; departs from the web's `.mdl-pill`, whose input has none). It sets the text to "", as the empty
-/// list's Clear search does. Its 44 x 44 slot is laid out while the field is empty too, as a clear spacer, so the field
-/// never changes width as the first character lands (no-layout-shift-under-pointer).
+/// The floating search pill of the Packages tab (src/app.jsx `.mdl-pill`; phone-nav-is-bottom-bar, Find). The screen
+/// holds `text`; the pill writes what is typed into it. A clear button shows while the field holds text (owner item 46,
+/// answer a, 2026-11-08 10:55 CST; departs from the web's `.mdl-pill`, whose input has none). It sets the text to "", as the
+/// empty list's Clear search does. Its 44 x 44 slot is laid out while the field is empty too, as a clear spacer, so the
+/// field never changes width as the first character lands (no-layout-shift-under-pointer).
 ///
 /// The field is `FindField`, a text view of our own, 44pt tall or more with its text in the middle. A SwiftUI field's hit
 /// region is as tall as its lines, so one line is under the 44pt the accessibility audit asks (measured), and reserved
@@ -13,9 +13,7 @@ import SwiftUI
 /// one. The web's input is one line that scrolls sideways. The whole pill takes a tap and focuses the field. The Return key
 /// submits: it adds no newline and puts the keys away.
 struct FindPill: View {
-    let query: String
-    let change: (String) -> Void
-    @State private var text = ""
+    @Binding var text: String
     @State private var focused = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -47,9 +45,6 @@ struct FindPill: View {
         .onTapGesture { focused = true }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(FindPillID.pill)
-        .onAppear { text = query }
-        .onChange(of: query) { _, new in if new != text { text = new } }
-        .onChange(of: text) { _, new in change(new) }
     }
 
     @ViewBuilder private var clearSlot: some View {
@@ -126,9 +121,10 @@ private struct FindField: UIViewRepresentable {
         var field: FindField
         init(_ field: FindField) { self.field = field }
 
-        func textViewDidBeginEditing(_ view: UITextView) { field.focused = true }
-        func textViewDidEndEditing(_ view: UITextView) { field.focused = false }
-        func textViewDidChange(_ view: UITextView) { field.text = view.text }
+        // Each writes only a change, so a call that only repeats the value writes no state during a view update.
+        func textViewDidBeginEditing(_ view: UITextView) { if !field.focused { field.focused = true } }
+        func textViewDidEndEditing(_ view: UITextView) { if field.focused { field.focused = false } }
+        func textViewDidChange(_ view: UITextView) { if field.text != view.text { field.text = view.text } }
 
         /// Return, or a paste that holds newlines: the text goes in without them and the keys go away.
         func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText: String) -> Bool {
@@ -186,9 +182,9 @@ extension View {
     /// The Find pill 8pt above the tab bar, and a clear stretch of list above it. The bottom inset moves the last card clear
     /// of the pill, and the pill lifts above the keyboard with it. `show` is false on a ledger with no items and on the open
     /// Duo.
-    func findPill(show: Bool, query: String, change: @escaping (String) -> Void) -> some View {
+    func findPill(show: Bool, text: Binding<String>) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            if show { FindPill(query: query, change: change).padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8) }
+            if show { FindPill(text: text).padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8) }
         }
     }
 
@@ -197,11 +193,11 @@ extension View {
     /// draws nothing. An overlay, not an inset: the bar's own room is a scroll margin for the same reason (DuoSystemBar).
     /// The overlay reads the window's bottom (`ignoresSafeArea(.container)`) and the keyboard still lifts it. Apply it to the
     /// view that fills the window.
-    func findPillOnDuo(show: Bool, right: CGRect?, query: String, change: @escaping (String) -> Void) -> some View {
+    func findPillOnDuo(show: Bool, right: CGRect?, text: Binding<String>) -> some View {
         overlay {
             Color.clear.overlay(alignment: .bottomLeading) {
                 if show, let right {
-                    FindPill(query: query, change: change)
+                    FindPill(text: text)
                         .frame(width: right.width - 32)
                         .padding(.leading, right.minX + 16)
                         .padding(.bottom, DuoBarMetrics.height + 8)

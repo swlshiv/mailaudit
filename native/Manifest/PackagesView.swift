@@ -19,6 +19,10 @@ struct PackagesView: View {
     var handOpen = false
     /// The last Find that failed, so the cards on screen are never silently stale.
     @State private var failure: String?
+    /// The Find text, held here for both places of the pill and for the empty list's Clear search. The model's query follows
+    /// it. It is not copied back as the query changes: the query lags the typing, and an earlier one would replace what was
+    /// typed since.
+    @State private var typed = ""
     @Environment(\.duoSpread) private var spread
 
     /// The two pages of an open Duo, else nil. Packages is one page on every posture, so it asks as Card in Hand, the screen
@@ -49,7 +53,7 @@ struct PackagesView: View {
                     ForEach(model.rows, id: \.gk) { pkg in
                         PackageRow(pkg: pkg, model: model, masthead: masthead, onChange: onChange)
                     }
-                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch { find("") } }
+                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch { typed = "" } }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
@@ -66,8 +70,11 @@ struct PackagesView: View {
         // the two never stack. With items it holds the bar and the pill, also while Card in Hand is open and no pill is
         // drawn. With no items it holds the bar alone.
         .contentMargins(.bottom, pages == nil ? 0 : (model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height), for: .scrollContent)
-        .findPill(show: model.hasItems && pages == nil, query: model.query) { find($0) }
-        .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, query: model.query) { find($0) }
+        .findPill(show: model.hasItems && pages == nil, text: $typed)
+        .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, text: $typed)
+        // A view made again over a model that holds a query shows it in the field.
+        .onAppear { if typed.isEmpty { typed = model.query } }
+        .onChange(of: typed) { _, new in find(new) }
     }
 }
 
