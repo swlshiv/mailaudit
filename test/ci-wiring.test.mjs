@@ -1791,17 +1791,24 @@ function fixtureMakefile(o = {}) {
   // Duo, A, B1 and B2. Each option breaks one of them.
   const b1 = o.b1 ?? "TallyUITests";
   const b2 = o.b2 ?? "PackageStampUITests";
+  // knownRed: the ids the shard recipes skip only with KNOWN_RED=1, as UI_SKIP_KNOWN_RED does in the real Makefile.
+  const kr = o.knownRed ? ` $(if $(filter 1,$(KNOWN_RED)),${flagsFor("skip-testing", o.knownRed)})` : "";
   const shards = o.shards
     ? [
         ...(o.noB1 ? [] : [`UI_TESTS_B1 := ${b1}`]),
         ...(o.noB2 ? [] : [`UI_TESTS_B2 := ${b2}`]),
         "ui-b1:",
-        runIt(o.uiB1 ?? `xcodebuild test ${flagsFor("only-testing", b1)}`),
+        runIt((o.uiB1 ?? `xcodebuild test ${flagsFor("only-testing", b1)}`) + kr),
         "ui-b2:",
-        runIt(o.uiB2 ?? `xcodebuild test ${flagsFor("only-testing", b2)}`),
-        ...(o.noB3 ? [] : ["ui-b3:", runIt(o.uiB3 ?? `xcodebuild test ${flagsFor("skip-testing", `${duo} ${a} ${b1} ${b2}`)}`)]),
+        runIt((o.uiB2 ?? `xcodebuild test ${flagsFor("only-testing", b2)}`) + kr),
+        ...(o.noB3 ? [] : ["ui-b3:", runIt((o.uiB3 ?? `xcodebuild test ${flagsFor("skip-testing", `${duo} ${a} ${b1} ${b2}`)}`) + kr)]),
       ]
     : [];
+  // duoFlat: a ui-duo-flat recipe, and the DUO_CLOSED_TESTS list it reads, set to duoClosed as the real Makefile sets it.
+  const duoFlat =
+    o.duoFlat === undefined
+      ? []
+      : [`DUO_CLOSED_TESTS := ${o.duoClosed ?? "DuoShellUITests/testClosedKeepsSystemBar"}`, "ui-duo-flat:", runIt(o.duoFlat)];
   return [
     `DUO_UI_TESTS := ${duo}`,
     ...(o.noA ? [] : [`UI_TESTS_A := ${a}`]),
@@ -1812,6 +1819,7 @@ function fixtureMakefile(o = {}) {
     "ui-b:",
     runIt(uiB),
     ...shards,
+    ...duoFlat,
     "",
   ].join("\n");
 }
@@ -1871,6 +1879,8 @@ const MS_HEAD = [
 ];
 const msFile = (...jobs) => [...MS_HEAD, ...jobs.flat()].join("\n") + "\n";
 const MS_GOOD = msFile(msJob("part-a", 45, "make ui-a"), msJob("part-b", 50, "make ui-b"));
+// MS_GOOD with one more step after part-b's make line. The step text is YAML lines, each ending in a newline.
+const msWithStep = (step) => mutate(MS_GOOD, "        run: make ui-b\n", "        run: make ui-b\n" + step);
 const MS_RED = [
   ["a: a push trigger is added", mutate(MS_GOOD, "on:\n", "on:\n  push:\n    branches: [main]\n"), "a"],
   ["a: a schedule trigger is added", mutate(MS_GOOD, "on:\n", 'on:\n  schedule:\n    - cron: "0 5 * * *"\n'), "a"],
@@ -1978,8 +1988,23 @@ const MS_RED = [
   ["k8: a class is in no pro shard", MS_GOOD, "k8", shardInputs({ uiB3: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/TallyUITests -skip-testing:ManifestUITests/PackageStampUITests -skip-testing:ManifestUITests/ShelfUITests" }), "run in no pro shard"],
   ["k8: a Duo class runs in ui-b1", MS_GOOD, "k8", shardInputs({ uiB1: "xcodebuild test -only-testing:ManifestUITests/TallyUITests -only-testing:ManifestUITests/DuoHandUITests" }), "Duo DuoHandUITests runs in a pro shard"],
   ["k8: the B shards miss a class that make ui-b runs", MS_GOOD, "k8", shardInputs({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/ShelfUITests" }), "not what make ui-b runs"],
+  // kr8 and kr9, the method-level skips. A Class/method skip is allowed only as a granted id on a pro shard with KNOWN_RED=1,
+  // or as a DUO_CLOSED_TESTS id on ui-duo-flat. Each row breaks that rule, in a make target (kr8) or in a workflow text (kr9).
+  ["kr8: ui-b skips a method no grant names", MS_GOOD, "kr8", { makefile: fixtureMakefile({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/TallyUITests/testAccessibilityAuditStampEditor" }) }, "ui-b skips TallyUITests/testAccessibilityAuditStampEditor"],
+  ["kr8: ui-b skips the PackageStamp method the mutant names, with the shards", MS_GOOD, "kr8", shardInputs({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor" }), "ui-b skips PackageStampUITests/testAccessibilityAuditStampEditor"],
+  ["kr8: ui-test skips a method no grant names", MS_GOOD, "kr8", { makefile: fixtureMakefile({ uiTest: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/TallyUITests/testAccessibilityAuditStampEditor" }) }, "ui-test skips TallyUITests/testAccessibilityAuditStampEditor"],
+  ["kr8: a pro shard without KNOWN_RED skips a granted id", MS_GOOD, "kr8", shardInputs({ uiB2: "xcodebuild test -only-testing:ManifestUITests/PackageStampUITests -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampRemoveArmed" }), "ui-b2 skips PackageStampUITests/testAccessibilityAuditStampRemoveArmed"],
+  ["kr8: a pro shard with KNOWN_RED=1 adds an id no grant names", MS_GOOD, "kr8", shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed TallyUITests/testAccessibilityAuditUnlisted" }), "ui-b1 with KNOWN_RED=1 skips TallyUITests/testAccessibilityAuditUnlisted"],
+  ["kr8: ui-b skips a Duo closed id", MS_GOOD, "kr8", { makefile: fixtureMakefile({ duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests", uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/DuoShellUITests/testClosedKeepsSystemBar" }) }, "ui-b skips DuoShellUITests/testClosedKeepsSystemBar"],
+  ["kr8: ui-duo-flat skips a method outside DUO_CLOSED_TESTS", MS_GOOD, "kr8", { makefile: fixtureMakefile({ duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/DuoShellUITests/testClosedKeepsSystemBar -skip-testing:ManifestUITests/DuoShellUITests/testUnlisted" }) }, "ui-duo-flat skips DuoShellUITests/testUnlisted"],
+  // kr9: a workflow text holds a method skip. A YAML string, a quoted hash, a lone apostrophe, a block line and a script each fail.
+  ["kr9: milestone.yml runs an inline xcodebuild with a method skip", msWithStep("      - name: extra\n        run: xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n"), "kr9", {}, "holds a method-level skip PackageStampUITests/testAccessibilityAuditStampEditor"],
+  ["kr9: a method skip after a quoted hash in a run line", msWithStep('      - name: extra\n        run: echo "# ok" && xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n'), "kr9", {}, "holds a method-level skip PackageStampUITests/testAccessibilityAuditStampEditor"],
+  ["kr9: a method skip after a lone apostrophe in a run line", msWithStep("      - name: extra\n        run: echo don't && xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n"), "kr9", {}, "holds a method-level skip PackageStampUITests/testAccessibilityAuditStampEditor"],
+  ["kr9: a method skip on the second line of a run block", msWithStep("      - name: extra\n        run: |\n          echo ok\n          xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n"), "kr9", {}, "holds a method-level skip PackageStampUITests/testAccessibilityAuditStampEditor"],
+  ["kr9: scripts/ci-sim.sh holds a method skip", MS_GOOD, "kr9", { ciFiles: [{ file: "scripts/ci-sim.sh", text: "xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n" }] }, "holds a method-level skip PackageStampUITests/testAccessibilityAuditStampEditor"],
 ];
-const MS_CHECKS = ["a", "a2", "b", "c", "k1", "k2", "k3", "k4", "k5", "k6"];
+const MS_CHECKS = ["a", "a2", "b", "c", "k1", "k2", "k3", "k4", "k5", "k6", "kr8", "kr9"];
 for (const [name, text, id, extra = {}, cause] of MS_RED) {
   const results = milestoneChecks({ msText: text, wfText: null, read: () => null, ...FIX_INPUTS, ...extra });
   const bad = results.filter((r) => !r.ok);
@@ -2013,7 +2038,7 @@ for (const [name, extra] of SHARD_GOOD) {
   const results = milestoneChecks({ msText: MS_GOOD, wfText: null, read: () => null, ...FIX_INPUTS });
   const bad = results.filter((r) => MS_CHECKS.includes(r.label.split(" ")[0]) && !r.ok);
   expect(
-    "fixture good: the two-job milestone file passes a, a2, b, c and k1 to k6",
+    "fixture good: the two-job milestone file passes a, a2, b, c, k1 to k6, kr8 and kr9",
     bad.length === 0,
     bad.map((r) => `${r.label} (${r.detail})`).join("; ")
   );
@@ -2086,11 +2111,17 @@ const MS_GREEN = [
       msJob("part-b", 50, "make ui-b")
     ),
   ],
+  // kr8 and kr9 controls. A granted id skips only with KNOWN_RED=1 on a pro shard, and a Duo closed id on ui-duo-flat. A method
+  // skip in a YAML comment or a shell comment is text, not a skip, so it passes.
+  ["the granted ids skip only with KNOWN_RED=1 on the pro shards", MS_GOOD, shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed TallyUITests/testAccessibilityAuditTallyScreenWithRows" })],
+  ["ui-duo-flat skips its DUO_CLOSED_TESTS id", MS_GOOD, { makefile: fixtureMakefile({ duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/DuoShellUITests/testClosedKeepsSystemBar" }) }],
+  ["a method skip in a YAML comment is text", mutate(MS_GOOD, "jobs:\n", "# -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\njobs:\n")],
+  ["a method skip in a shell comment in a run block is text", msWithStep("      - name: notes\n        run: |\n          # xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n          echo ok\n")],
 ];
-for (const [name, text] of MS_GREEN) {
-  const results = milestoneChecks({ msText: text, wfText: null, read: () => null, ...FIX_INPUTS });
+for (const [name, text, extra = {}] of MS_GREEN) {
+  const results = milestoneChecks({ msText: text, wfText: null, read: () => null, ...FIX_INPUTS, ...extra });
   const bad = results.filter((r) => MS_CHECKS.includes(r.label.split(" ")[0]) && !r.ok);
-  expect(`fixture good: ${name} passes a to k5`, bad.length === 0, bad.map((r) => `${r.label} (${r.detail})`).join("; "));
+  expect(`fixture good: ${name} passes the checks in MS_CHECKS`, bad.length === 0, bad.map((r) => `${r.label} (${r.detail})`).join("; "));
 }
 
 // Scanner cases. Each reader gets a comment opener inside a string, a multi-line string, and a lone
