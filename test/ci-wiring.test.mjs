@@ -90,6 +90,11 @@
 //   k8  each UI test class outside Duo runs in exactly one pro shard (make ui-a, ui-b1, ui-b2, ui-b3), no Duo class runs
 //       in one, and the B shards together run what make ui-b runs.
 //
+//   k8flag  the k8 claim with KNOWN_RED=1 on the make line, so the known-red shards keep each class in one shard;
+//   kr1 to kr4  the known-red list, UI_KNOWN_RED: each id is a real Class/method, the pro shards ui-a, ui-b1 and ui-b3
+//       skip exactly those ids when KNOWN_RED=1 and no target skips one without it, and each id is named in the Tally
+//       audit debt, so a closed debt shrinks the list. The owner's answer is waiting item 132 option a, 2026-11-28 20:32 CST.
+//       A method-level skip (Class/method) does not count as skipping its class in k8.
 // The dispatch switch and the merge ignore list are read from the repo:
 //   m1  milestone-due's dispatch step needs MILESTONE_AUTO_DISPATCH to be 'on', and that env
 //       value is 'on' exactly when milestone-proof is in the rollup's needs;
@@ -723,6 +728,7 @@ function milestoneChecks({ msText, wfText, read, makefile, classes }) {
       nativeSelfCheck({ scopeJob: jobs.scope, read })
     ),
     ...uiTestChecks({ makefile, classes, msDoc: ms.doc, msErr: ms.err }),
+    ...knownRedChecks({ makefile, classes, debtText: readOrNull(KNOWN_RED_DEBT), swiftTexts: swiftSources() }),
   ];
 }
 
@@ -868,7 +874,9 @@ const UI_DIR = resolve(ROOT, "native/ManifestUITests");
 const UI_RUN = /xcodebuild test\b|\bsim-test\b/;
 const SIM_IOS_27_1 = /\bxcrun simctl create\b.*\bcom\.apple\.CoreSimulator\.SimRuntime\.iOS-27-1(?![\w-])/;
 const ONLY_FLAG = /-only-testing:ManifestUITests\/(\w+)/g;
-const SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+)/g;
+// A class-level skip names only the class. A method-level skip, Class/method, skips one test and leaves its class running.
+const SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+)(?![\w/])/g;
+const METHOD_SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+\/\w+)(?![\w/])/g;
 const JOB_MINUTES = [45, 50];
 const duoOf = (classes) => classes.filter((c) => c.startsWith("Duo")).sort();
 const listOf = (value) => value.split(/\s+/).filter((w) => w !== "");
@@ -886,6 +894,8 @@ const stepEnv = (job, step, name) => {
 function makeRun(makefile, args, env = {}) {
   const base = { ...process.env };
   delete base.UI_TEST;
+  // KNOWN_RED comes from the caller's argument list only, never from the environment of the run.
+  delete base.KNOWN_RED;
   const r = spawnSync("make", ["-f", "-", ...args], {
     input: makefile,
     cwd: ROOT,
@@ -1040,10 +1050,11 @@ function shellStrip(line) {
 }
 
 // The make -n expansion of one make line, with the UI_TEST that its step sets and any extra env.
-function expandLine(makefile, targets, uiTest, extraEnv = {}) {
+// extraArgs are make variables on the command line, such as KNOWN_RED=1, as the pro workflow passes them.
+function expandLine(makefile, targets, uiTest, extraEnv = {}, extraArgs = []) {
   if (targets.length === 0) return { error: "a make line names no target" };
   const env = uiTest === undefined ? { ...extraEnv } : { ...extraEnv, UI_TEST: uiTest };
-  const r = makeRun(makefile, ["-n", ...targets], env);
+  const r = makeRun(makefile, ["-n", ...targets, ...extraArgs], env);
   return r.ok ? { text: joinContinued(r.out) } : { error: `make -n ${targets.join(" ")} failed: ${r.err}` };
 }
 
@@ -1128,6 +1139,7 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
     k6: "k6 each UI-test job's xcodebuild gets the simulator id that CI sets",
     k7: "k7 UI_TESTS_B1 and UI_TESTS_B2 are set, non-empty, and name only UI test classes outside Duo and A, with no overlap",
     k8: "k8 each UI test class outside Duo runs in exactly one pro shard, and the B shards run what make ui-b runs",
+    k8flag: "k8flag with KNOWN_RED=1 each UI test class outside Duo still runs in exactly one pro shard",
   };
   const out = [];
   const add = (id, fn) => {
@@ -1278,16 +1290,18 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
   // three B shards together run what make ui-b runs (the milestone's part-b). UI_TEST is echo, so make prints each
   // flag with its leading dash: with no UI_TEST, make reads a dash that starts an expanded line as an ignore-error mark.
   const PRO_SHARDS = ["ui-a", "ui-b1", "ui-b2", "ui-b3"];
-  add("k8", () => {
+  // The pro-shard claim, with the make arguments given: [] for the default run, and KNOWN_RED=1 for the
+  // pro workflow's run. Returns the problems, one string each.
+  const proShardProblems = (extraArgs) => {
     const shards = PRO_SHARDS.map((target) => {
-      const r = expandLine(makefile, [target], "echo");
+      const r = expandLine(makefile, [target], "echo", {}, extraArgs);
       if (r.error) return { target, error: r.error };
       const only = flagsIn(r.text, ONLY_FLAG);
       const skip = flagsIn(r.text, SKIP_FLAG);
       return { target, selected: (only.size > 0 ? [...only] : classes).filter((c) => !skip.has(c)) };
     });
     const broken = shards.filter((s) => s.error).map((s) => s.error);
-    if (broken.length > 0) return { ok: false, detail: broken.join("; ") };
+    if (broken.length > 0) return broken;
     const runsIn = (c) => shards.filter((s) => s.selected.includes(c)).map((s) => s.target);
     const outside = classes.filter((c) => !duo.includes(c));
     const problems = [];
@@ -1297,7 +1311,7 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
     if (more.length > 0) problems.push(`${more.join(" ")} run in more than one pro shard`);
     const inDuo = duo.filter((c) => runsIn(c).length > 0);
     if (inDuo.length > 0) problems.push(`Duo ${inDuo.join(" ")} runs in a pro shard`);
-    const whole = expandLine(makefile, ["ui-b"], "echo");
+    const whole = expandLine(makefile, ["ui-b"], "echo", {}, extraArgs);
     if (whole.error) {
       problems.push(whole.error);
     } else {
@@ -1307,8 +1321,12 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
       const bShards = [...new Set(shards.filter((s) => s.target !== "ui-a").flatMap((s) => s.selected))];
       if (!sameList(bShards, partB)) problems.push(`the B shards run ${bShards.sort().join(" ") || "none"}, not what make ui-b runs`);
     }
-    return { ok: problems.length === 0, detail: problems.join("; ") };
-  });
+    return problems;
+  };
+  const verdict = (problems) => ({ ok: problems.length === 0, detail: problems.join("; ") });
+  add("k8", () => verdict(proShardProblems([])));
+  // k8flag: the same claim in the pro workflow's run, where the three shards also skip the known-red methods.
+  add("k8flag", () => verdict(proShardProblems(["KNOWN_RED=1"])));
 
   // k6 has one result per UI-test job, so a red shows which job's destination is wrong.
   const gated6 = gate();
@@ -1320,6 +1338,98 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
       out.push({ label: `k6 ${j.id} the simulator id reaches xcodebuild as the real UDID`, ok: r.ok, detail: r.detail });
     }
 
+  return out;
+}
+
+// ---- The known-red list, kr1 to kr4 ----
+// UI_KNOWN_RED names the Class/method ids that the pro-ui pull request run skips. Its three shards (ui-a, ui-b1, ui-b3)
+// add one -skip-testing per id when KNOWN_RED=1 is on the make line, and no target skips a listed id without it.
+// Source: the owner's answer, waiting item 132 option a, 2026-11-28 20:32 CST. Only the pro-ui run skips them: the
+// milestone and local runs still run every class. KNOWN_RED_DEBT is the debt each listed id must name.
+const KNOWN_RED_SHARDS = ["ui-a", "ui-b1", "ui-b3"];
+const KNOWN_RED_OFF = ["ui-test", "ui-b", "ui-b2"];
+const KNOWN_RED_DEBT = resolve(ROOT, "docs/debts/tally-audit-contrast-flags.md");
+const KNOWN_RED_NONE = "UI_KNOWN_RED lists no id in the Makefile";
+const swiftSources = () => (existsSync(UI_DIR) ? readdirSync(UI_DIR).filter((n) => n.endsWith(".swift")).map((n) => readFileSync(join(UI_DIR, n), "utf8")) : []);
+const methodSkipsIn = (text) => [...new Set([...text.matchAll(METHOD_SKIP_FLAG)].map((m) => m[1]))];
+
+function knownRedChecks({ makefile, classes, debtText, swiftTexts }) {
+  const LABEL = {
+    kr1: "kr1 each UI_KNOWN_RED id is Class/method, naming a UI test class and a test method in that class's file",
+    kr2: "kr2 with KNOWN_RED=1, make ui-a, ui-b1 and ui-b3 skip exactly the listed ids, and add no other skip",
+    kr3: "kr3 without KNOWN_RED no target skips a listed id, and ui-test, ui-b and ui-b2 skip none even with it",
+    kr4: "kr4 each UI_KNOWN_RED id is named in the Tally audit debt, so a closed debt makes the list shrink",
+  };
+  const out = [];
+  const add = (id, fn) => {
+    let r;
+    try {
+      r = fn();
+    } catch (e) {
+      r = { ok: false, detail: e.message };
+    }
+    out.push({ label: LABEL[id], ok: Boolean(r.ok), detail: r.detail ?? "" });
+  };
+  if (typeof makefile !== "string" || !Array.isArray(classes)) {
+    for (const id of Object.keys(LABEL)) out.push({ label: LABEL[id], ok: false, detail: "no Makefile or no UI test sources" });
+    return out;
+  }
+  const ids = listOf(makeVars(makefile, ["UI_KNOWN_RED"]).UI_KNOWN_RED.value);
+  const verdict = (problems) => ({ ok: problems.length === 0, detail: problems.join("; ") });
+  const expand = (target, args) => expandLine(makefile, [target], "echo", {}, args);
+
+  add("kr1", () => {
+    if (ids.length === 0) return { ok: false, detail: KNOWN_RED_NONE };
+    const problems = [];
+    for (const id of ids) {
+      const [cls, method, ...rest] = id.split("/");
+      if (!method || rest.length > 0) problems.push(`${id} is not Class/method`);
+      else if (!classes.includes(cls)) problems.push(`${id} names ${cls}, which is no UI test class`);
+      else {
+        const file = swiftTexts.find((t) => new RegExp(`\\bclass ${cls}\\b`).test(t)) ?? "";
+        if (!new RegExp(`\\bfunc ${method}\\s*\\(`).test(file)) problems.push(`${id} names no test method in ${cls}`);
+      }
+    }
+    return verdict(problems);
+  });
+
+  add("kr2", () => {
+    if (ids.length === 0) return { ok: false, detail: KNOWN_RED_NONE };
+    const problems = [];
+    for (const t of KNOWN_RED_SHARDS) {
+      const plain = expand(t, []);
+      const flagged = expand(t, ["KNOWN_RED=1"]);
+      if (plain.error || flagged.error) {
+        problems.push(plain.error ?? flagged.error);
+        continue;
+      }
+      const want = [...flagsIn(plain.text, SKIP_FLAG), ...ids].sort();
+      const got = [...flagsIn(flagged.text, SKIP_FLAG), ...methodSkipsIn(flagged.text)].sort();
+      if (!sameList(got, want)) problems.push(`${t} with KNOWN_RED=1 skips ${got.join(" ") || "none"}; want ${want.join(" ")}`);
+    }
+    return verdict(problems);
+  });
+
+  add("kr3", () => {
+    if (ids.length === 0) return { ok: false, detail: KNOWN_RED_NONE };
+    const problems = [];
+    const check = (t, args) => {
+      const r = expand(t, args);
+      if (r.error) return problems.push(r.error);
+      const hit = methodSkipsIn(r.text).filter((x) => ids.includes(x));
+      if (hit.length > 0) problems.push(`${t} skips ${hit.join(" ")}${args.length ? " with KNOWN_RED=1" : " without KNOWN_RED"}`);
+    };
+    for (const t of KNOWN_RED_SHARDS) check(t, []);
+    for (const t of KNOWN_RED_OFF) check(t, ["KNOWN_RED=1"]);
+    return verdict(problems);
+  });
+
+  add("kr4", () => {
+    if (ids.length === 0) return { ok: false, detail: KNOWN_RED_NONE };
+    if (debtText === null) return { ok: false, detail: `${KNOWN_RED_DEBT} is missing` };
+    const missing = ids.filter((id) => !new RegExp(`\\b${id.replace("/", "\\.")}(?!\\w)`).test(debtText));
+    return verdict(missing.map((id) => `${id} is not named in the Tally audit debt`));
+  });
   return out;
 }
 
@@ -1855,6 +1965,13 @@ const SHARD_GOOD = [
   ["fixture good: one class per shard, with a rest class", shardInputs()],
   ["fixture good: the rest is empty", shardInputs({}, [...FIX_CLASSES, "PackageStampUITests"])],
   ["fixture good: full size, 30 classes in four shards", FULL_SHARD_INPUTS],
+  // A method-level skip names one test. Its class still runs in the one shard that selects the class.
+  [
+    "fixture good: a method-level skip in ui-a does not skip its class",
+    shardInputs({
+      uiA: "xcodebuild test -only-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests/testAccessibilityAuditMastheadOnTally",
+    }),
+  ],
 ];
 for (const [name, extra] of SHARD_GOOD) {
   const bad = milestoneChecks({ msText: MS_GOOD, wfText: null, read: () => null, ...FIX_INPUTS, ...extra }).filter(
