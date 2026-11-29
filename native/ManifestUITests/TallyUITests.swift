@@ -250,7 +250,7 @@ final class TallyUITests: XCTestCase {
             XCTAssertLessThanOrEqual(sort.frame.maxX, inset + 375 + 1, "\(label): the sort control ends outside the 375pt frame")
 
             var clipped: [String] = []
-            try app.performAccessibilityAudit(for: .textClipped) { issue in
+            try app.auditContrastFirst(for: .textClipped) { issue in
                 guard let frame = issue.element?.frame, frame.intersects(sort.frame) else { return true }
                 clipped.append(issue.compactDescription)
                 return false
@@ -267,7 +267,7 @@ final class TallyUITests: XCTestCase {
             let app = launch(width: width)
             let packages = app.tabBars.buttons["Packages"]
             if packages.waitForExistence(timeout: 5) { packages.tap() }
-            try app.performAccessibilityAudit(for: .textClipped) { issue in
+            try app.auditContrastFirst(for: .textClipped) { issue in
                 found.append("\(width)pt: \(issue.compactDescription)")
                 return true
             }
