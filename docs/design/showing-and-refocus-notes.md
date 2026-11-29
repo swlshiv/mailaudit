@@ -63,7 +63,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
    - A line's check box that raises the count refocuses. So does Mark All Received.
    - An un-check, "One fewer", Stamp and Clear Check-ins do not refocus.
    - Nothing refocuses while the search is empty.
-   - A check-in on Tally refocuses in the same way, because the one pill serves both lists.
+   - Tally does not refocus. The pill is on Packages only.
    - The sticky line (item 6) clears once the query changes (`app.jsx`, the effect that resets `sticky` on `query`).
 
 6. **No move under the thumb** (`#s=f-before`, `#s=f-refocus`).
@@ -85,8 +85,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
      - Option: a "Show Everything" control that sets Showing to Everything.
    - Gain: the list is not a dead end (`ux-unknown-is-not-empty`, one sentence and one control).
    - Loss: it puts a second home for Showing on the list.
-   - Pick: the control.
-   - Departs from: web, which shows no control. The "Hide the Show Everything control" button gives the web's version.
+   - Pick: no control, as on the web (`building-port-keeps-behaviour`). The "Hide the Show Everything control" button draws what is built.
 
 9. **Tally's Hide received switch goes** (`#s=f-tally-today`, `#s=f-tally`).
    - Showing on the Ledger tab drives both lists, as the web's one `hideDone` does.
@@ -144,8 +143,8 @@ Done before hand-off.
 - Open, see item 10: the open Duo Ledger card crosses the fold.
 - Open, see item 3: an appending search now takes one more tap.
 
-## Input Needed
+## Lane answers, 2026-11-29
 
-- Item 1, `Owner grant: yes`: the new View row and its per-device key.
-- Item 15: which branch the builder starts from.
-- Question from the critique: if a check-in completes an order, should the card stay until the view changes, the way a sticky line does?
+- Item 1: the owner asked for the setting. The coordinator confirmed the per-device key.
+- Item 15: the lane starts from b4629e78 and ports only the Showing slice (coordinator pick, 02:48 CST).
+- Critique question: the card leaves at once, as on the web.
