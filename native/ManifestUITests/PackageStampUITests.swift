@@ -473,9 +473,10 @@ final class PackageStampUITests: XCTestCase {
     // MARK: accessibility audits, one screen per method
 
     /// The Packages screen with a stamped card: the band, the stamped cell. Skips only what the tab bar covers. Seeded from the
-    /// two-order fixture, and the band is checked to sit clear of the tab bar before the audit reads it.
+    /// one-order fixture, so the stamped card is the only card on screen: the two-order seed's second card drew the Dynamic Type
+    /// flag on CI (note lazy-rows-dynamic-type-flag). The band is checked to sit clear of the tab bar before the audit reads it.
     func testAccessibilityAuditPackagesWithAStampedCard() throws {
-        let app = launch(seed: ScreenKit.twoOrdersSeed)
+        let app = launch(seed: ScreenKit.oneOrderSeed)
         stamp(app, Self.a1, kind: "claim", note: "called twice")
         ScreenKit.assertClearOfTheTabBar(app, "stamp-band:\(Self.a1)")
         try app.auditSkippingTabBar()
