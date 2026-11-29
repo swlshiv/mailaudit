@@ -197,6 +197,9 @@ final class TallyUITests: XCTestCase {
         let app = launch(width: 375)
         openTally(app)
         open(app, "Urza's Saga", firstCopy: "D1|0|pUrzasSaga")
+        // The control sits under the tab bar at 375pt. XCTest's tap scrolls the list to reach it and moves every row, so the
+        // control is brought whole onto the screen first, and the before-frames are read after that.
+        app.reveal(element(app, "tally-checkin:D1|0|pUrzasSaga"), whole: true)
         let controlId = "tally-checkin:D1|0|pUrzasSaga"
         let control = element(app, controlId)
         XCTAssertTrue(control.exists, "the copy has no check-in control")
