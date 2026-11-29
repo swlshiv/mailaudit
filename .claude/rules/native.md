@@ -36,6 +36,16 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 ## Native debts
 
+- `native-opens-on-ledger` — The native app opens on Ledger, not Packages.
+- `native-row-tap-box-only` — Only the box checks in a native item row.
+- `native-card-no-collapse` — A native package card does not collapse.
+- `native-assign-undo-stale` — The native assign Undo acts on stale data.
+- `native-reset-ask-never-lapses` — An armed native Reset or Restore never lapses.
+- `native-composer-input-rules` — The native envelope composer differs on input.
+- `native-advisory-lines-short` — Native working screens show two sync advisory lines.
+- `native-motion-unbuilt` — Native check-in motion is not built.
+- `native-apply-no-holds` — A native sync reply holds for a press only.
+- `native-tally-resorts-on-return` — Native Tally re-sorts after a Packages bulk press.
 - `native-ui-tests-not-in-ci` — Native UI tests and builds are not in CI.
 - `native-sync-live-unrun` — The native sync POST, socket and photo paths are unrun against the Worker.
 - `native-sync-glue-unpinned` — No test drives the native sync glue in the app.
@@ -93,7 +103,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-post-bar-unmeasured-s-m` — The pinned Post bar of Card in Hand is read at L and AX5 (`duo-card-in-hand`), the slim head at AX3 and AX5; the bar at S, M and AX3 is unmeasured, and its offer word is ruled "held" (page item 97, option b, 2026-11-21 19:58 CST).
 - `hand-stale-checkin-error` — A good post leaves an old check-in error showing.
 - `stamped-toggle-clears-error` — The stamped toggle clears a failed check-in's error.
-- `checkin-error-bar-is-sans` — The native check-in error bar is set in sans on material.
+- `checkin-error-bar-is-sans` — The native Packages error bar is set in sans on material.
 - `hand-open-under-bar-at-l` — At AccessibilityL the Card in Hand control sits under the tab bar.
 - `hand-tap-label-unpinned` — No test pins the tapped name's sideways place.
 - `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured (a `DuoShellUITests` comment caps the bar at 76 pt); low priority, after restyle's step 8.
