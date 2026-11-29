@@ -58,7 +58,7 @@ final class DuoFindPillUITests: XCTestCase {
         field.tap()
         field.typeText("zzz-no-such-card")
         let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "scope: the keyboard did not open on the folded Duo")
+        _ = ScreenKit.requireKeysUp(app)
         let clear = app.element("package-clear")
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the empty list's Clear search is missing on the folded Duo")
         XCTAssertTrue(clear.isHittable, "the empty list's Clear search is not hittable with the keyboard up on the folded Duo")
