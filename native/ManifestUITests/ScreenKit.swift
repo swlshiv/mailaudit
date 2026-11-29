@@ -20,11 +20,16 @@ enum ScreenKit {
         let isEnabled: Bool
     }
 
+    /// The fixtures in shared/fixtures that a test seeds from by name. The bundled ledger.json is the default seed.
+    static let twoOrdersSeed = "ledger-two-orders.json", oneOrderSeed = "ledger-one-order.json"
+
     /// The seeded app on a tab (Packages unless told), at the width the shell tests pass (-ManifestUITestWidth). A nil width
-    /// passes no width, so the app runs at the device's own width.
-    @MainActor static func launch(width: Int? = 375, tab: String = "Packages") -> XCUIApplication {
+    /// passes no width, so the app runs at the device's own width. `seed` is a fixture name, passed right after
+    /// -ManifestUITestSeed (ManifestApp.seedResource reads it); nil seeds the bundled ledger.json.
+    @MainActor static func launch(width: Int? = 375, tab: String = "Packages", seed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed"]
+        if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         app.launchArguments = args
         app.launch()
@@ -70,6 +75,44 @@ enum ScreenKit {
         tap(app, "tally-toggle:\(name)", file: file, line: line)
         XCTAssertTrue(el(app, "tally-copy:\(copy)").waitForExistence(timeout: 5), "the \(name) row did not list its copies", file: file, line: line)
         app.reveal(el(app, "tally-row:\(name)"), whole: true)
+    }
+
+    /// The frame lies wholly between the window's top and the tab bar's top, so the tab bar covers none of it and an audit
+    /// reads it whole. A tab bar or window that does not resolve reads as a zero frame, so the check fails there.
+    @MainActor static func assertFrameClearOfTheTabBar(_ app: XCUIApplication, _ f: CGRect, _ what: String,
+                                                       file: StaticString = #filePath, line: UInt = #line) {
+        let top = app.windows.firstMatch.frame.minY, bar = app.tabBars.firstMatch.frame.minY
+        XCTAssertTrue(f.minY >= top && f.maxY <= bar,
+                      "\(what) is \(f.minY) to \(f.maxY), not wholly between the window top \(top) and the tab bar top \(bar)", file: file, line: line)
+    }
+
+    /// The element `id` exists, and its frame is wholly clear of the tab bar (assertFrameClearOfTheTabBar). Called before an
+    /// audit, so the audit reads the subject whole.
+    @MainActor static func assertClearOfTheTabBar(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        let e = el(app, id)
+        XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing before the audit", file: file, line: line)
+        assertFrameClearOfTheTabBar(app, e.frame, id, file: file, line: line)
+    }
+
+    /// The frame is at least 44pt each way: the floor of every control the owner taps, on a frame already read (a snapshot).
+    /// A frame comes back with float noise (a minHeight 44 row reads 43.99999999999997), so the floor has a thousandth of a
+    /// point of slack, as assertHitRegion(_:) has. The global assertHitRegion takes an element and reads it itself.
+    static func assertHitRegionFrame(_ f: CGRect, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertGreaterThanOrEqual(f.width, 44 - 0.001, "\(what) is \(f.width)pt wide, under 44pt", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(f.height, 44 - 0.001, "\(what) is \(f.height)pt high, under 44pt", file: file, line: line)
+    }
+
+    /// At least `atLeast` elements whose identifier starts with `prefix` come up within 5 seconds, and each lies wholly clear of
+    /// the tab bar (assertFrameClearOfTheTabBar). Read before an audit, as assertClearOfTheTabBar is.
+    @MainActor static func assertRowsClearOfTheTabBar(_ app: XCUIApplication, prefix: String, atLeast: Int,
+                                                      file: StaticString = #filePath, line: UInt = #line) {
+        let nth = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).element(boundBy: atLeast - 1)
+        wait("exists == true", for: nth, "fewer than \(atLeast) \(prefix) rows came up", file: file, line: line)
+        let rows = snapshot(app, prefixes: [prefix], file: file, line: line)
+        XCTAssertGreaterThanOrEqual(rows.count, atLeast, "\(rows.count) \(prefix) rows read, under \(atLeast)", file: file, line: line)
+        for (id, seen) in rows.sorted(by: { $0.key < $1.key }) {
+            assertFrameClearOfTheTabBar(app, seen.frame, id, file: file, line: line)
+        }
     }
 
     /// Keeps one screenshot of the app in the test's results under `name`, kept past the run.
