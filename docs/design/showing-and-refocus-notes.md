@@ -16,7 +16,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
    - What:
      - It is row 2 of the Ledger tab's View group, under Showing.
      - Title: "Keep typing".
-     - Sub line: "After a check-in, the keyboard returns while the search has text. This device only."
+     - Sub line: "After a check-in, the keyboard stays up while the search has text. This device only."
      - At the trailing edge, a system switch, tinted with the accent.
      - The whole row is the control, as Showing's row is (`LedgerRow`, 52 pt minimum). It reads as one element: label "Keep typing", the switch's on or off value, and the sub line as the hint.
      - Default: on. It is stored per device. It does not sync, and it is not in the saved ledger.
@@ -73,6 +73,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
    - Loss: fewer rows show while the keys are up. On the folded Duo, about two short cards fit above the pill.
 
 7. **Showing on Packages, a port of the web** (`src/view-rules.mjs` `filterPackages`, `src/app.jsx` `sticky`).
+   - Already built on `origin/find-pill-skip`: the Kit's `Packages.filtered` passes `hideDone` and `sticky`, and `setHideReceived` and `setQuery` clear `sticky`. This lane's base has none of it (`Packages.swift` passes `hideDone: false`). The mockup tags it "Today on find-pill-skip".
    - Under Unreceived, a line that was received earlier is hidden.
    - A line just checked stays shown, in green, until Showing, the query, the range or the view changes.
    - The built footer `PackagesView.revealFooter` now counts the hidden received lines too: "+N more lines in this order", then "show all" underlined.
@@ -80,7 +81,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
 
 8. **Empty list under Unreceived, with no query** (`#s=f-empty`).
    - What:
-     - The sentence is the web's: "Everything here has been checked in." (`app.jsx`, the empty list). Native Packages has no such state today, because `noMatch` draws only with a query.
+     - The sentence is the web's: "Everything here has been checked in." (`app.jsx`, the empty list). It is built on find-pill-skip (`PackagesView`, the empty view), with no control when the query is empty. This lane's base has no such state, because `noMatch` draws only with a query.
      - Option: a "Show Everything" control that sets Showing to Everything.
    - Gain: the list is not a dead end (`ux-unknown-is-not-empty`, one sentence and one control).
    - Loss: it puts a second home for Showing on the list.
@@ -129,12 +130,14 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
 15. **Base branch.**
     - This lane's base (b4629e78) has no View group in `LedgerTab`. Its `TallyView.controls` still holds the search field, the sort and the Hide received switch.
     - `origin/find-pill-skip` has the View group (`LedgerTab.viewGroup`), and its Tally has none of those three controls.
+    - That branch also has Showing on Packages (item 7) and the empty sentence (item 8). Starting from it leaves only the Keep typing row, the refocus, Tally's switch on this base and the optional empty-list control as new work.
     - The builder needs that branch first, or a base that already contains it.
 
 ## Critique (impeccable, design review only, native)
 
 Done before hand-off.
-- Fixed: the sub line was cut to fewer words.
+- Fixed: the sub line was cut to fewer words, and it says "stays up", which matches item 3 (the keys never drop).
+- Fixed: the sticky line and the empty sentence were retagged as Today on find-pill-skip.
 - Fixed: the Packages frame was redrawn so the pill does not cover the footer.
 - Fixed: the footer's tag was changed from New to Today. It is built.
 - Open, see item 7: the card that leaves at once on its last check-in moves the cards below it.

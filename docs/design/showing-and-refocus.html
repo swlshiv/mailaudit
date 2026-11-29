@@ -256,14 +256,14 @@ body.hide-dots .opt-dots { display:none; }
   <span class="grp">View</span>
   <div class="lcard">
     <div class="lrow tag-today" data-tag="Today: built on find-pill-skip"><span class="lt"><b>Showing</b></span><span class="v">● Unreceived</span></div>
-    <div class="lrow tag-new" data-tag="New: row 2" data-row="keep"><span class="lt"><b>Keep typing</b><span>After a check-in, the keyboard returns while the search has text. This device only.</span></span><span class="sw on" role="img" aria-label="On"></span></div>
+    <div class="lrow tag-new" data-tag="New: row 2" data-row="keep"><span class="lt"><b>Keep typing</b><span>After a check-in, the keyboard stays up while the search has text. This device only.</span></span><span class="sw on" role="img" aria-label="On"></span></div>
   </div>
 </template>
 <template id="view-off">
   <span class="grp">View</span>
   <div class="lcard">
     <div class="lrow"><span class="lt"><b>Showing</b></span><span class="v">● Unreceived</span></div>
-    <div class="lrow tag-new" data-tag="New: off" data-row="keep"><span class="lt"><b>Keep typing</b><span>After a check-in, the keyboard returns while the search has text. This device only.</span></span><span class="sw" role="img" aria-label="Off"></span></div>
+    <div class="lrow tag-new" data-tag="New: off" data-row="keep"><span class="lt"><b>Keep typing</b><span>After a check-in, the keyboard stays up while the search has text. This device only.</span></span><span class="sw" role="img" aria-label="Off"></span></div>
   </div>
 </template>
 <template id="data-grp">
@@ -284,7 +284,7 @@ body.hide-dots .opt-dots { display:none; }
       <span class="oid">SAMPLE-0003-C</span>
     </div>
     <div class="brow"><span class="hit"><span class="mini">Stamp</span></span><span class="hit"><span class="mini">Mark All Received</span></span></div>
-    <div class="line done tag-new" data-tag="New: just checked, still shown"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.42</span></b><small>Sample Set · NM</small></span></div>
+    <div class="line done tag-today" data-tag="Today on find-pill-skip: just checked, still shown"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.42</span></b><small>Sample Set · NM</small></span></div>
     <div class="line"><span class="box"><i></i></span><span class="t"><b>Path to Exile<span>$0.31</span></b><small>Sample Set · NM</small></span></div>
     <div class="reveal tag-today" data-tag="Today: revealFooter; now also counts received lines">+2 more lines in this order <u>show all</u></div>
   </div>
@@ -404,7 +404,7 @@ body.hide-dots .opt-dots { display:none; }
     <div data-fill="find-empty"></div>
     <div data-fill="bar-pkg"></div>
   </div></div>
-  <figcaption><b>Packages under Showing ● Unreceived, no search.</b> Port of the web (<code>filterPackages</code>, <code>sticky</code> in <code>app.jsx</code>). Lightning Bolt was just checked: it stays on the card, green, so nothing jumps under the thumb, until Showing, the search or the range changes. Two lines received earlier are hidden; the built footer (<code>PackagesView.revealFooter</code>) is the way back, and now counts them too. When a check-in finishes a whole order, the card leaves at once, as on the web.</figcaption>
+  <figcaption><b>Packages under Showing ● Unreceived, no search.</b> Port of the web (<code>filterPackages</code>, <code>sticky</code> in <code>app.jsx</code>), already built on find-pill-skip (<code>Packages.filtered</code>, <code>setHideReceived</code>); this lane's base has none of it. Lightning Bolt was just checked: it stays on the card, green, so nothing jumps under the thumb, until Showing, the search or the range changes. Two lines received earlier are hidden; the built footer (<code>PackagesView.revealFooter</code>) is the way back, and now counts them too. When a check-in finishes a whole order, the card leaves at once, as on the web.</figcaption>
 </figure>
 
 <figure id="f-before" data-state="f-before">
@@ -424,7 +424,7 @@ body.hide-dots .opt-dots { display:none; }
     <div data-fill="find-selected"></div>
     <div data-fill="kb"></div>
   </div></div>
-  <figcaption><b>After the check-in, Keep typing on.</b> The line turns green where it was: same y as the frame before, no scroll. The keys stay up, and the whole query is selected, so the next name typed replaces "bolt"; Return or the clear button work as before. No edit menu shows over the list.
+  <figcaption><b>After the check-in, Keep typing on.</b> The line turns green where it was: same y as the frame before, no scroll. The keys stay up (they never drop), and the whole query is selected, so the next name typed replaces "bolt"; Return or the clear button work as before. No edit menu shows over the list.
   <span class="departs">Departs from: web. The web leaves focus where the press put it; native refocuses and selects the query (coordinator, 02:48 CST).</span></figcaption>
 </figure>
 
@@ -442,13 +442,13 @@ body.hide-dots .opt-dots { display:none; }
   <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
     <div data-fill="status"></div>
     <div class="scroll"><div data-fill="mast"></div><div data-fill="ruled-pkg"></div>
-      <div class="list"><div class="empty"><span class="tag-new" data-tag="New on native: web sentence">Everything here has been checked in.</span>
+      <div class="list"><div class="empty"><span class="tag-today" data-tag="Today on find-pill-skip">Everything here has been checked in.</span>
         <span class="hit opt tag-new" data-tag="Option: departs from web" id="focus-emptyctl"><span class="mini">Show Everything</span></span></div></div>
     </div>
     <div data-fill="find-empty"></div>
     <div data-fill="bar-pkg"></div>
   </div></div>
-  <figcaption><b>Packages, all checked in, no search.</b> The web's sentence. The control sets Showing to Everything, so the list is never a dead end (<code>ux-unknown-is-not-empty</code>). "Hide the Show Everything control" shows the web's version.
+  <figcaption><b>Packages, all checked in, no search.</b> The web's sentence, built on find-pill-skip (<code>PackagesView</code> empty). The control sets Showing to Everything, so the list is never a dead end (<code>ux-unknown-is-not-empty</code>). "Hide the Show Everything control" shows the web's version.
   <span class="departs">Departs from: web. The web shows the sentence with no control (<code>app.jsx</code>, empty list).</span></figcaption>
 </figure>
 
