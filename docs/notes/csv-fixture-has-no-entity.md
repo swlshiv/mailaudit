@@ -1,0 +1,1 @@
+- csv-fixture-has-no-entity: The harvest's double-escaped list (about line 551 of test/view-rules.test.mjs) proves little. The one CSV fixture, shared/fixtures/orderwand.csv, holds no HTML entity, and the listed values are the test's own probe literals. Found in review round 1 of the decode fix. Seen: 2026-11-28 x1

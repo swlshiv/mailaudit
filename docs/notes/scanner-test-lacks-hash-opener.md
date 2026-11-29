@@ -1,0 +1,1 @@
+- scanner-test-lacks-hash-opener: The string-scanner cases in test/view-rules.test.mjs (V1.20 to V1.22, about line 554) test `/*` and `//` inside a string, but no `#` opener, which the scanner rule `building-scanner-respects-strings` lists. Found in review round 1 of the decode fix. Seen: 2026-11-28 x1
