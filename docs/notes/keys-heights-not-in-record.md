@@ -1,0 +1,1 @@
+- keys-heights-not-in-record: `ScreenKit.requireKeysUp` calls the keyboard heights 245 pt (folded Duo) and 226 pt (18 Pro) measured. A UI run read them on 2026-11-29, and `measurements/duo-fold-and-keyboard.md` holds only 263 pt (open Duo). Seen: 2026-11-29 x1 Decision: duo-ui-runs-on-pr-label.
