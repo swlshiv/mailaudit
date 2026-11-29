@@ -947,7 +947,8 @@ function swiftCode(src) {
     } while (depth > 0 && i < n);
   }
   function literal(hashes) {
-    const multi = hashes === 0 && at('"""');
+    // After hashes, three quotes open a multi-line string only at a line end: #"""# is one quote.
+    const multi = at('"""') && (hashes === 0 || /^[ \t\r]*\n/.test(src.slice(i + 3)));
     const close = (multi ? '"""' : '"') + "#".repeat(hashes);
     const interp = `\\${"#".repeat(hashes)}(`;
     i += multi ? 3 : 1;
@@ -1033,10 +1034,10 @@ function repoTestClasses() {
 
 // ---- The audit call, aud1 and aud2 ----
 // One call with every audit type judges contrast on a screen that its own text-size checks have moved
-// (measurements/audit-contrast-sampling). auditContrastFirst splits the types into calls, so it is the one
+// (audit-contrast-sampling). auditContrastFirst splits the types into calls, so it is the one
 // place that may call performAccessibilityAudit.
 const AUDIT_TOKEN = /\bperformAccessibilityAudit\b/g;
-const AUDIT_LOOP = /\bfor (\w+) in auditPasses\([^)]*\)\s*\{[^{}]*\bperformAccessibilityAudit\(for: \1\b/;
+const AUDIT_LOOP = /\bfor (\w+) in auditPasses\([\s\S]*?\bperformAccessibilityAudit\(for: \1\b/;
 const auditCallsIn = (code) => (code.match(AUDIT_TOKEN) ?? []).length;
 
 // The text between the braces of each func auditContrastFirst, in code that swiftCode has already read.
@@ -1077,7 +1078,7 @@ function auditCallChecks(files) {
     },
   ];
 }
-const auditSources = (dir = UI_DIR) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".swift")).map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") })) : []);
+const auditSources = (dir = UI_DIR) => (existsSync(dir) ? readdirSync(dir, { recursive: true }).filter((n) => n.endsWith(".swift")).map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") })) : []);
 
 // The commands of a run script, one per line. A backslash at a line end joins the next line. A #
 // starts a comment only outside quotes and after a space, as sh reads it.
