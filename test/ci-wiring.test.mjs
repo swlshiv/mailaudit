@@ -93,10 +93,11 @@
 //   k8flag  the k8 claim with KNOWN_RED=1 on the make line, so the known-red shards keep each class in one shard;
 //   kr1 to kr4 and kr7  the known-red list, UI_KNOWN_RED: each id is a real Class/method, the four pro shards ui-a, ui-b1,
 //       ui-b2 and ui-b3 skip exactly those ids when KNOWN_RED=1 and no target skips one without it, each granted id is named
-//       in its own debt and in no other, and the list holds exactly the five ids the owner's grants name. The owner's answers
-//       are page item 133, option a, 2026-11-28 21:53 CST, which adds the armed audit to item 132's three Tally ids, and page
-//       item 134 d, 2026-11-28 23:48 CST, which adds the Orphaned composer audit under its own debt. Item 134 d reaches that
-//       audit by the coordinator's reading (2026-11-28 23:54 CST), not by its own words.
+//       in its own debt and in no other, and the list holds exactly the two ids the owner's grants name, so a Tally audit back
+//       in the list fails. The three Tally audits are not granted: their contrast cause is fixed (coordinator, 2026-11-29
+//       12:05 CST, page item 132 a). The owner's answers are page item 133, option a, 2026-11-28 21:53 CST, which grants the
+//       armed audit, and page item 134 d, 2026-11-28 23:48 CST, which grants the Orphaned composer audit under its own debt.
+//       Item 134 d reaches that audit by the coordinator's reading (2026-11-28 23:54 CST), not by its own words.
 //       A method-level skip (Class/method) cuts its class in k5 and k8. The one exemption is a granted id on a pro shard
 //       with KNOWN_RED=1, which skips that test alone.
 //   kr8  each method-level skip in any make target, with KNOWN_RED off and on, is a granted id on a
@@ -1385,17 +1386,14 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
 // ---- The known-red list, kr1 to kr4 and kr7 ----
 // UI_KNOWN_RED names the Class/method ids that the pro-ui pull request run skips. Its four pro shards (ui-a, ui-b1,
 // ui-b2, ui-b3) add one -skip-testing per id when KNOWN_RED=1 is on the make line, and no target skips a listed id without it.
-// Source: the owner's answers, page item 133, option a, 2026-11-28 21:53 CST (the armed audit, with item 132's three Tally
-// ids), and page item 134 d, 2026-11-28 23:48 CST, which the coordinator read as covering the Orphaned composer audit
-// (2026-11-28 23:54 CST). Only the pro-ui run skips them: the milestone and local runs still run every class.
+// Source: the owner's answers, page item 133, option a, 2026-11-28 21:53 CST (the armed audit), and page item 134 d,
+// 2026-11-28 23:48 CST, which the coordinator read as covering the Orphaned composer audit (2026-11-28 23:54 CST).
+// Only the pro-ui run skips them: the milestone and local runs still run every class.
 const KNOWN_RED_SHARDS = ["ui-a", "ui-b1", "ui-b2", "ui-b3"];
 const KNOWN_RED_OFF = ["ui-test", "ui-b"];
-// The five ids the owner's grants name, each with the debt slug that must name it. A listed id must be one of these.
+// The two ids the owner's grants name, each with the debt slug that must name it. A listed id must be one of these.
 // The debt names each id as Class.method (dotted), the form kr4 matches; the Makefile keeps Class/method.
 const KNOWN_RED_GRANTS = {
-  "MastheadBackupUITests/testAccessibilityAuditMastheadOnTally": "tally-audit-contrast-flags",
-  "PackagesShellUITests/testAccessibilityAuditTallyScreen": "tally-audit-contrast-flags",
-  "TallyUITests/testAccessibilityAuditTallyScreenWithRows": "tally-audit-contrast-flags",
   "PackageStampUITests/testAccessibilityAuditStampRemoveArmed": "native-armed-audit-misses-ask",
   "OrphanedUITests/testAccessibilityAuditOrphanedComposerReady": "orphaned-composer-contrast",
 };
@@ -1412,7 +1410,7 @@ function knownRedChecks({ makefile, classes, debtTexts, swiftTexts }) {
     kr2: "kr2 with KNOWN_RED=1, make ui-a, ui-b1, ui-b2 and ui-b3 skip exactly the listed ids, and add no other skip",
     kr3: "kr3 without KNOWN_RED no target skips a listed id, and ui-test and ui-b skip none even with it",
     kr4: "kr4 each id the owner's grants name is named, as Class.method, in its own debt and in no other debt",
-    kr7: "kr7 UI_KNOWN_RED holds exactly the five ids the owner's grants name, no more and no fewer",
+    kr7: "kr7 UI_KNOWN_RED holds exactly the two ids the owner's grants name, no more and no fewer",
   };
   const out = [];
   const add = (id, fn) => {
@@ -2264,7 +2262,7 @@ const MS_GREEN = [
   ],
   // kr8 and kr9 controls. A granted id skips only with KNOWN_RED=1 on a pro shard, and a Duo closed id on ui-duo-flat. A method
   // skip in a YAML comment or a shell comment is text, not a skip, so it passes.
-  ["the granted ids skip only with KNOWN_RED=1 on the pro shards", MS_GOOD, shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed TallyUITests/testAccessibilityAuditTallyScreenWithRows" })],
+  ["the granted ids skip only with KNOWN_RED=1 on the pro shards", MS_GOOD, shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed OrphanedUITests/testAccessibilityAuditOrphanedComposerReady" })],
   ["ui-duo-flat skips its DUO_CLOSED_TESTS id", MS_GOOD, { makefile: fixtureMakefile({ duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/DuoShellUITests/testClosedKeepsSystemBar" }) }],
   ["a method skip in a YAML comment is text", mutate(MS_GOOD, "jobs:\n", "# -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\njobs:\n")],
   ["a method skip in a shell comment in a run block is text", msWithStep("      - name: notes\n        run: |\n          # xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n          echo ok\n")],
