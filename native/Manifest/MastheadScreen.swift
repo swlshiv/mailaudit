@@ -126,9 +126,10 @@ private struct RunningHead: View {
         HStack(spacing: 8) {
             WaxSeal(size: 22).accessibilityHidden(true)
             MastheadPaint.style(.runningTitle).text("Manifest", size: 16, relativeTo: .headline)
+                .lineLimit(1).minimumScaleFactor(0.5)
             Spacer(minLength: 0)
             if !figure.isEmpty {
-                MastheadPaint.style(.runningFigure).text(figure, size: 11, relativeTo: .caption).lineLimit(1)
+                MastheadPaint.style(.runningFigure).text(figure, size: 11, relativeTo: .caption).lineLimit(1).minimumScaleFactor(0.5)
             }
         }
         .padding(.horizontal, 16)
