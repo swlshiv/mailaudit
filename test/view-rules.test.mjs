@@ -363,18 +363,21 @@ DOUBLE_ESCAPED.forEach(([raw, out], k) => {
   );
 });
 
-/* V1.13, the decode equals the old chain on every string of up to five tokens. oldDecodeEntities is the old chain,
-   frozen: each replace runs once, in this order. Each string is a name, a seller and a set name of one row, so the
-   product decodes it through parseItems. A leading A keeps every name non-empty. */
+/* V1.13, the decode equals the old chain on every string of up to five tokens. Each string is a name, a seller and a
+   set name of one row, so the product decodes it through parseItems. A leading A keeps every name non-empty. Amp; is
+   mixed-case: the chain leaves &Amp; alone, so a case-insensitive product regex differs from it. */
+// Frozen copy of the old decoder, kept to prove the outputs match. It never sees user input.
 function oldDecodeEntities(s) {
   return s
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+    .split("&amp;").join("&")
+    .split("&quot;").join('"')
+    .split("&#39;").join("'")
+    .split("&#039;").join("'")
+    .split("&apos;").join("'")
+    .split("&lt;").join("<")
+    .split("&gt;").join(">");
 }
-const TOKENS = ["&", "amp;", "quot;", "#39;", "#039;", "apos;", "lt;", "gt;", "x", ";", "#"];
+const TOKENS = ["&", "amp;", "Amp;", "quot;", "#39;", "#039;", "apos;", "lt;", "gt;", "x", ";", "#"];
 const MAX_TOKENS = 5;
 const probes = ["A"];
 let frontier = ["A"];
