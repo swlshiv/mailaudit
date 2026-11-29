@@ -428,4 +428,18 @@ final class PackageBulkModelTests: XCTestCase {
         XCTAssertEqual(model.lapsedUndos.map(\.gk), [Self.gk, Self.eGk],
                        "undo on F1 ends its own notice only: A1's and E1's notices must stay")
     }
+
+    /// F1 lapses first, then E1, so the lapse order is the reverse of the cards' order. E1's and F1's notices both sit at index 1
+    /// (A1 is the only card still listed before them), so they share a place, and place(of:) puts E1 first. They keep that order.
+    func testTwoNoticesThatShareAnIndexKeepTheCardsOwnOrder() async throws {
+        let (model, _) = try await rig(received: [:], unreceived: true)
+        try await bulking(model).bulk(gk: Self.fGk, on: true)
+        try await bulking(model).bulk(gk: Self.eGk, on: true)
+        try await bulking(model).bulk(gk: "R1::Seller S", on: true)
+
+        XCTAssertEqual(model.lapsedUndos.map(\.index), [1, 1], "anchor: E1's and F1's notices share index 1")
+        XCTAssertLessThan(model.place(of: Self.eGk), model.place(of: Self.fGk), "anchor: E1 comes before F1 in the sorted source")
+        XCTAssertEqual(model.lapsedUndos.map(\.gk), [Self.eGk, Self.fGk],
+                       "notices that share an index keep the cards' own order, E1 then F1, not the order they lapsed in")
+    }
 }
