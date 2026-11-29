@@ -1,1 +1,1 @@
-- web-dock-two-envelope-icons: On the web dock, the Orphaned and Packages tabs use near-identical envelope icons. The phone uses a cube for Packages and "#" for Tally. The web uses sliders. Seen: 2026-11-28.
+- web-dock-two-envelope-icons: On the web dock, the Orphaned and Packages tabs use near-identical envelope icons. The phone uses a cube for Packages and "#" for Tally. For Tally the web uses sliders. Seen: 2026-11-28.
