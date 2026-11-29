@@ -170,8 +170,8 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Candidate meta line | One line. | Wraps. | Purpose | `native-candidate-lines-wrap` |
 | Candidate seller | Ellipsis at full size. | Shrinks to half size. | Gap | — |
 | Assign, recorded cards only, Undo bar | One tap, Undo in place. | Same. | Same | `assign-checks-recorded-cards` |
-| Undo after the envelope changed | Refused. | Writes the old envelope over the change. | Gap | `native-assign-undo-stale` |
-| Undo after Reset or restore | Cleared. | Stays live. | Gap | `native-assign-undo-stale` |
+| Undo after the envelope changed | Refused. | Same. | Same | `undo-removes-only-its-delta` |
+| Undo after Reset or restore | Cleared. | Same. | Same | `undo-removes-only-its-delta` |
 | Colours, tab badge, count line, empty line | By meaning. | Same. An empty Save keeps the system disabled look. | Same | `orphaned-colours-by-meaning` |
 | Composer contrast and flag audits | Checked on the web. | Open audit findings. | Gap | `orphaned-composer-contrast`, `native-orphaned-colours-unbuilt` |
 | Large text header, Undo padding | Fit. | Header breaks mid-word. Undo pads less. | Gap | `native-axl-rows-break`, `native-undo-notice-padding` |
