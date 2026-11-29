@@ -26,10 +26,10 @@ env:
   BUILD_CMD: make app-build
   DUO_FLAT_CMD: make ui-duo-flat
   DUO_CLOSED_CMD: make ui-duo-closed
-  PRO_A_CMD: make ui-a KNOWN_RED=1
-  PRO_B_CMD: make ui-b1 KNOWN_RED=1
-  PRO_C_CMD: make ui-b2 KNOWN_RED=1
-  PRO_D_CMD: make ui-b3 KNOWN_RED=1
+  PRO_A_CMD: make ui-a
+  PRO_B_CMD: make ui-b1
+  PRO_C_CMD: make ui-b2
+  PRO_D_CMD: make ui-b3
   # The tests run without a build step: the job builds once with BUILD_CMD, then make runs UI_TEST in place of sim-test.
   # -retry-tests-on-failure with 2 iterations runs a failed test once more. The step summary lists each test that needed it.
   UI_TEST: xcodebuild test-without-building -destination "platform=iOS Simulator,id=$$SIM_UDID" -collect-test-diagnostics never -retry-tests-on-failure -test-iterations 2 -resultBundlePath "$$RESULT_BUNDLE"
