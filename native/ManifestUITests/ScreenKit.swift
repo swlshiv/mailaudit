@@ -78,12 +78,16 @@ enum ScreenKit {
     }
 
     /// The frame lies wholly between the window's top and the tab bar's top, so the tab bar covers none of it and an audit
-    /// reads it whole. A tab bar or window that does not resolve reads as a zero frame, so the check fails there.
+    /// reads it whole. An empty frame fails, whether it is the subject's, the window's or the tab bar's. A zero frame would
+    /// otherwise pass whenever the window top is 0, so each empty frame is its own failure.
     @MainActor static func assertFrameClearOfTheTabBar(_ app: XCUIApplication, _ f: CGRect, _ what: String,
                                                        file: StaticString = #filePath, line: UInt = #line) {
-        let top = app.windows.firstMatch.frame.minY, bar = app.tabBars.firstMatch.frame.minY
-        XCTAssertTrue(f.minY >= top && f.maxY <= bar,
-                      "\(what) is \(f.minY) to \(f.maxY), not wholly between the window top \(top) and the tab bar top \(bar)", file: file, line: line)
+        let window = app.windows.firstMatch.frame, bar = app.tabBars.firstMatch.frame
+        guard !f.isEmpty else { return XCTFail("\(what) reads as an empty frame, so it cannot be read clear of the tab bar", file: file, line: line) }
+        guard !window.isEmpty else { return XCTFail("the window reads as an empty frame, so \(what) has no window top to sit below", file: file, line: line) }
+        guard !bar.isEmpty else { return XCTFail("the tab bar reads as an empty frame, so \(what) has no bar top to sit above", file: file, line: line) }
+        XCTAssertTrue(f.minY >= window.minY && f.maxY <= bar.minY,
+                      "\(what) is \(f.minY) to \(f.maxY), not wholly between the window top \(window.minY) and the tab bar top \(bar.minY)", file: file, line: line)
     }
 
     /// The element `id` exists, and its frame is wholly clear of the tab bar (assertFrameClearOfTheTabBar). Called before an

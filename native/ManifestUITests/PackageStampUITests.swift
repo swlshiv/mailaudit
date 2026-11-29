@@ -490,14 +490,17 @@ final class PackageStampUITests: XCTestCase {
         try app.auditSkippingTabBar()
     }
 
-    /// Remove stamp armed, with its ask on screen. The editor is checked before the arming tap, and nothing slow follows that
-    /// tap: the ask lapses 4 seconds after it, and the audit runs after it (debt native-armed-audit-misses-ask).
+    /// Remove stamp armed, with its ask on screen. The editor is checked before the arming tap. The ask must come up right
+    /// after that tap, and then the audit runs. The ask lapses 4 seconds after the tap, so the audit mostly sees it gone
+    /// (debt native-armed-audit-misses-ask).
     func testAccessibilityAuditStampRemoveArmed() throws {
         let app = launch(seed: ScreenKit.twoOrdersSeed)
         stamp(app, Self.a1, kind: "claim")
         openEditor(app, Self.a1)
         ScreenKit.assertClearOfTheTabBar(app, "stamp-editor:\(Self.a1)")
         el(app, "stamp-remove:\(Self.a1)").tap()
+        XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)").waitForExistence(timeout: 5),
+                      "Remove stamp did not arm: its ask never came up")
         try app.auditSkippingTabBar()
     }
 }
