@@ -27,7 +27,7 @@ The app defines one fixed set of color tokens, each with a named role. Every tok
 
 Everything carrying information clears 4.5:1.
 
-`green` is a reversible coordinator pick of 2026-11-28 18:29 CST. The old value, `#2E7A5E`, put the all-received footer line, "ALL ACCOUNTED FOR", below 4.5:1 on web and phone. `#2B7358` is the smallest uniform darkening that clears paper, greenSoft and card. The lighter `#2D765B` clears paper only, at 4.35:1 on greenSoft. On manila the new green gives 4.15:1, below the floor. No green text on manila was looked for, so that use is unmeasured.
+`green` is a reversible coordinator pick of 2026-11-28 18:29 CST. The old value, `#2E7A5E`, put the all-received footer line, "ALL ACCOUNTED FOR", below 4.5:1 on web and phone. `#2B7358` clears paper, greenSoft and card. The lighter `#2D765B` clears paper only, at 4.35:1 on greenSoft. On manila the new green gives 4.15:1, below the floor. No green text on manila was looked for, so that use is unmeasured.
 
 Two values are load-bearing in a non-obvious way. Do not nudge them casually: `inkSoft` and `manilaInk`. The See also records give the reasons.
 
