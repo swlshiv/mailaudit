@@ -1031,6 +1031,54 @@ function repoTestClasses() {
   }
 }
 
+// ---- The audit call, aud1 and aud2 ----
+// One call with every audit type judges contrast on a screen that its own text-size checks have moved
+// (measurements/audit-contrast-sampling). auditContrastFirst splits the types into calls, so it is the one
+// place that may call performAccessibilityAudit.
+const AUDIT_TOKEN = /\bperformAccessibilityAudit\b/g;
+const AUDIT_LOOP = /\bfor (\w+) in auditPasses\([^)]*\)\s*\{[^{}]*\bperformAccessibilityAudit\(for: \1\b/;
+const auditCallsIn = (code) => (code.match(AUDIT_TOKEN) ?? []).length;
+
+// The text between the braces of each func auditContrastFirst, in code that swiftCode has already read.
+function auditHelperBodies(code) {
+  return [...code.matchAll(/\bfunc auditContrastFirst\b[^{}]*\{/g)].map((head) => {
+    const start = head.index + head[0].length;
+    let i = start;
+    for (let depth = 1; i < code.length; i++) {
+      if (code[i] === "{") depth++;
+      else if (code[i] === "}" && --depth === 0) break;
+    }
+    return code.slice(start, i);
+  });
+}
+
+// files: one { name, text } per Swift file of the UI test target.
+function auditCallChecks(files) {
+  const read = files.map((f) => {
+    const code = swiftCode(f.text);
+    return { name: f.name, code, bodies: auditHelperBodies(code) };
+  });
+  const outside = read
+    .map((f) => ({ name: f.name, n: auditCallsIn(f.code) - f.bodies.reduce((sum, b) => sum + auditCallsIn(b), 0) }))
+    .filter((f) => f.n !== 0);
+  const bodies = read.flatMap((f) => f.bodies);
+  return [
+    {
+      id: "aud1",
+      label: "aud1 performAccessibilityAudit is called only inside auditContrastFirst",
+      ok: files.length > 0 && outside.length === 0,
+      detail: files.length === 0 ? "no UI test sources" : outside.map((f) => `${f.name} calls it ${f.n} time(s) outside the helper`).join("; "),
+    },
+    {
+      id: "aud2",
+      label: "aud2 one auditContrastFirst makes one audit call per entry of auditPasses",
+      ok: bodies.length === 1 && AUDIT_LOOP.test(bodies[0]),
+      detail: bodies.length === 1 ? "its body has no loop over auditPasses that makes the call" : `found ${bodies.length} func auditContrastFirst, want 1`,
+    },
+  ];
+}
+const auditSources = () => (existsSync(UI_DIR) ? readdirSync(UI_DIR).filter((n) => n.endsWith(".swift")).map((name) => ({ name, text: readFileSync(join(UI_DIR, name), "utf8") })) : []);
+
 // The commands of a run script, one per line. A backslash at a line end joins the next line. A #
 // starts a comment only outside quotes and after a space, as sh reads it.
 function shellLines(text) {
@@ -2113,6 +2161,39 @@ for (const [name, src, want] of SWIFT_CASES) {
   const got = testClassesOf(swiftDecls(src));
   expect(`swift reader: ${name}`, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
 }
+// Audit call cases. Each case is the text of one or more Swift files, and the checks that must fail on them.
+const AUD_HELPER = [
+  "extension XCUIApplication {",
+  "  func auditContrastFirst(for types: T = .all, _ handler: @escaping (I) throws -> Bool) throws {",
+  "    for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }",
+  "  }",
+  "}",
+  "",
+].join("\n");
+const AUD_ONE_CALL = AUD_HELPER.replace("for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }", "try performAccessibilityAudit(for: types, handler)");
+const AUD_BARE = "func t() throws { try app.performAccessibilityAudit() }\n";
+const AUD_CASES = [
+  ["the helper alone passes", [AUD_HELPER], []],
+  ["a call in a line comment is not a call", [`${AUD_HELPER}// app.performAccessibilityAudit()\n`], []],
+  ["a call in a nested block comment is not a call", [`${AUD_HELPER}/* a /* b */ app.performAccessibilityAudit() */\n`], []],
+  ["a call named in a string after a comment opener is not a call", [`${AUD_HELPER}let s = "// performAccessibilityAudit()"\n`], []],
+  ["a call named in a multi-line string is not a call", [`${AUD_HELPER}let t = """\nperformAccessibilityAudit()\n"""\n`], []],
+  ["a call named in a raw string is not a call", [`${AUD_HELPER}let r = #"a "performAccessibilityAudit()" b"#\n`], []],
+  ["a bare call outside the helper fails", [AUD_HELPER + AUD_BARE], ["aud1"]],
+  ["a bare call in another file fails", [AUD_HELPER, AUD_BARE], ["aud1"]],
+  ["a bare call after a line comment opener in a string fails", [`${AUD_HELPER}let u = "http://x"; ${AUD_BARE}`], ["aud1"]],
+  ["a bare call after a block comment opener in a string fails", [`${AUD_HELPER}let u = "/* x"\n${AUD_BARE}`], ["aud1"]],
+  ["a bare call after a lone quote in a comment fails", [`${AUD_HELPER}// say "no and don't\n${AUD_BARE}`], ["aud1"]],
+  ["a helper that makes one call with every type fails", [AUD_ONE_CALL], ["aud2"]],
+  ["a second helper fails", [AUD_HELPER, AUD_ONE_CALL], ["aud2"]],
+  ["no helper fails both", [AUD_BARE], ["aud1", "aud2"]],
+  ["no source file fails both", [], ["aud1", "aud2"]],
+];
+for (const [name, texts, want] of AUD_CASES) {
+  const failed = auditCallChecks(texts.map((text, i) => ({ name: `F${i}.swift`, text }))).filter((r) => !r.ok).map((r) => r.id);
+  expect(`audit call: ${name}`, JSON.stringify(failed) === JSON.stringify(want), `failed checks: ${JSON.stringify(failed)}, want ${JSON.stringify(want)}`);
+}
+
 const SHELL_CASES = [
   ["a # inside quotes is not a comment", 'echo "#" && make ui-a', ['echo "#" && make ui-a']],
   ["a comment after a command is cut", "echo ok # make ui-a", ["echo ok"]],
@@ -4350,6 +4431,11 @@ for (const r of docsJobChecks(DOCS_GOOD)) expect(`fixture good: ${r.label}`, r.o
   for (const r of shardChecks({ wfText: wf, pkgText: pkg, partCount: PART_COUNT })) show(r);
   for (const r of partSelectChecks({ select: partFromEnv, gateOf: partGate, count: PART_COUNT })) show(r);
   for (const r of docsJobChecks(wf)) show(r);
+}
+
+// The real files: every Swift file of the UI test target.
+{
+  for (const r of auditCallChecks(auditSources())) show(r);
 }
 
 if (failures) {
