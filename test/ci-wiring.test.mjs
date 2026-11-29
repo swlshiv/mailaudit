@@ -92,9 +92,10 @@
 //
 //   k8flag  the k8 claim with KNOWN_RED=1 on the make line, so the known-red shards keep each class in one shard;
 //   kr1 to kr4 and kr7  the known-red list, UI_KNOWN_RED: each id is a real Class/method, the four pro shards ui-a, ui-b1,
-//       ui-b2 and ui-b3 skip exactly those ids when KNOWN_RED=1 and no target skips one without it, each id is named in its
-//       own debt and in no other, and the list holds exactly the four ids the owner's grants name. The owner's answer is
-//       page item 133, option a, 2026-11-28 21:53 CST, which adds the armed audit to item 132's three Tally ids.
+//       ui-b2 and ui-b3 skip exactly those ids when KNOWN_RED=1 and no target skips one without it, each granted id is named
+//       in its own debt and in no other, and the list holds exactly the five ids the owner's grants name. The owner's answers
+//       are page item 133, option a, 2026-11-28 21:53 CST, which adds the armed audit to item 132's three Tally ids, and page
+//       item 134 d, 2026-11-28 23:48 CST, which adds the Orphaned composer audit under its own debt.
 //       A method-level skip (Class/method) does not count as skipping its class in k8.
 // The dispatch switch and the merge ignore list are read from the repo:
 //   m1  milestone-due's dispatch step needs MILESTONE_AUTO_DISPATCH to be 'on', and that env
@@ -1345,16 +1346,19 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
 // ---- The known-red list, kr1 to kr4 and kr7 ----
 // UI_KNOWN_RED names the Class/method ids that the pro-ui pull request run skips. Its four pro shards (ui-a, ui-b1,
 // ui-b2, ui-b3) add one -skip-testing per id when KNOWN_RED=1 is on the make line, and no target skips a listed id without it.
-// Source: the owner's answer, page item 133, option a, 2026-11-28 21:53 CST, which adds the armed audit to item 132's three
-// Tally ids. Only the pro-ui run skips them: the milestone and local runs still run every class.
+// Source: the owner's answers, page item 133, option a, 2026-11-28 21:53 CST (the armed audit, with item 132's three Tally
+// ids), and page item 134 d, 2026-11-28 23:48 CST (the Orphaned composer audit). Only the pro-ui run skips them: the
+// milestone and local runs still run every class.
 const KNOWN_RED_SHARDS = ["ui-a", "ui-b1", "ui-b2", "ui-b3"];
 const KNOWN_RED_OFF = ["ui-test", "ui-b"];
-// The four ids the owner's grants name, each with the debt slug that must name it. A listed id must be one of these.
+// The five ids the owner's grants name, each with the debt slug that must name it. A listed id must be one of these.
+// The debt names each id as Class.method (dotted), the form kr4 matches; the Makefile keeps Class/method.
 const KNOWN_RED_GRANTS = {
   "MastheadBackupUITests/testAccessibilityAuditMastheadOnTally": "tally-audit-contrast-flags",
   "PackagesShellUITests/testAccessibilityAuditTallyScreen": "tally-audit-contrast-flags",
   "TallyUITests/testAccessibilityAuditTallyScreenWithRows": "tally-audit-contrast-flags",
   "PackageStampUITests/testAccessibilityAuditStampRemoveArmed": "native-armed-audit-misses-ask",
+  "OrphanedUITests/testAccessibilityAuditOrphanedComposerReady": "orphaned-composer-contrast",
 };
 const KNOWN_RED_DEBT_SLUGS = [...new Set(Object.values(KNOWN_RED_GRANTS))];
 const readKnownRedDebts = () =>
@@ -1368,8 +1372,8 @@ function knownRedChecks({ makefile, classes, debtTexts, swiftTexts }) {
     kr1: "kr1 each UI_KNOWN_RED id is Class/method, naming a UI test class and a test method in that class's file",
     kr2: "kr2 with KNOWN_RED=1, make ui-a, ui-b1, ui-b2 and ui-b3 skip exactly the listed ids, and add no other skip",
     kr3: "kr3 without KNOWN_RED no target skips a listed id, and ui-test and ui-b skip none even with it",
-    kr4: "kr4 each UI_KNOWN_RED id is named in its own debt and in no other debt",
-    kr7: "kr7 UI_KNOWN_RED holds exactly the four ids the owner's grants name, no more and no fewer",
+    kr4: "kr4 each id the owner's grants name is named, as Class.method, in its own debt and in no other debt",
+    kr7: "kr7 UI_KNOWN_RED holds exactly the five ids the owner's grants name, no more and no fewer",
   };
   const out = [];
   const add = (id, fn) => {
@@ -1436,17 +1440,15 @@ function knownRedChecks({ makefile, classes, debtTexts, swiftTexts }) {
   });
 
   add("kr4", () => {
-    if (ids.length === 0) return { ok: false, detail: KNOWN_RED_NONE };
     const gone = KNOWN_RED_DEBT_SLUGS.filter((slug) => debtTexts[slug] == null);
     if (gone.length > 0) return verdict(gone.map((slug) => `docs/debts/${slug}.md is missing`));
     const problems = [];
-    for (const id of ids) {
-      // An id that no grant names has no owner debt to check here; kr7 fails that id.
-      if (!Object.hasOwn(KNOWN_RED_GRANTS, id)) continue;
+    // The grants are the claim, so a granted id the list lacks still gets its debt checked. kr7 fails any extra id.
+    for (const id of Object.keys(KNOWN_RED_GRANTS)) {
       const dotted = new RegExp(`\\b${id.replace("/", "\\.")}(?!\\w)`);
       const named = KNOWN_RED_DEBT_SLUGS.filter((slug) => dotted.test(debtTexts[slug]));
       if (named.length !== 1 || named[0] !== KNOWN_RED_GRANTS[id]) {
-        problems.push(`${id} is named in ${named.join(", ") || "no debt"}, want only ${KNOWN_RED_GRANTS[id]}`);
+        problems.push(`${id} is named as Class.method in ${named.join(", ") || "no debt"}, want only ${KNOWN_RED_GRANTS[id]}`);
       }
     }
     return verdict(problems);
