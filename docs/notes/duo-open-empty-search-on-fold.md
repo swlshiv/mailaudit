@@ -1,1 +1,0 @@
-- duo-open-empty-search-on-fold: on the open and half-open iPhone Duo, the empty search's sentence and "Clear search" are centred on the whole window, across the fold strip (button x 425 to 527 pt, strip 455.5 to 495.5 pt). The mockup draws no empty state there. Seen: 2026-11-29 x1 Decision: duo-card-in-hand.
