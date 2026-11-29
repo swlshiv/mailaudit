@@ -10,7 +10,7 @@ The owner ruled on 2026-10-12, on GitHub sync: "i thought we are eliminating pus
 
 **Status:** built in L11b, commit `12e8721`, on `web/l11-bottom-bar`, and carried by L11c, commit `b62aebd`. The look of the Ledger screen is not ruled.
 
-**Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options". The working screens render no option rows. The advisory line stays on the working screens.
+**Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options". The working screens render no option rows. The advisory line stays on the working screens. `native/Manifest/LedgerTab.swift` draws the native View group only while the ledger holds items.
 
 ## The Ledger tab
 
@@ -19,6 +19,8 @@ The owner ruled on 2026-10-12, on GitHub sync: "i thought we are eliminating pus
 - Showing. Its value is `● Unreceived` or `○ Everything`.
 - Sorted by.
 - Orders from.
+
+The native View group holds Showing, then Keep typing, which is native only (`find-refocus-after-check-in`). It lacks Sorted by and Orders from (debt `native-ledger-tab-unbuilt`). The native Tally keeps its search field and its sort menu on its own screen.
 
 **Data.**
 

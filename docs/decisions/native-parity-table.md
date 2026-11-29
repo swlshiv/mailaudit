@@ -17,7 +17,7 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 Each client draws its own screen. The logic has one home, see `rules-run-in-javascriptcore`.
 
 - Packages, Tally and Orphaned, and the bottom bar that switches between them (`phone-nav-is-bottom-bar`).
-- Search, hide-received, the date filter, the six Tally sort keys and the package sort. Native Tally has search, hide-received and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
+- Search, Showing, the date filter, the six Tally sort keys and the package sort. Native has one Showing for Packages and Tally, on the Ledger tab, in the place of the Tally's own hide-received toggle; `PackagesShowingTests`, `PackagesShowingAPITests` and `TallyModelTests` test it. Native Tally has search and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
@@ -47,6 +47,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 | scenePhase resume and the camera usage string | native-only | They are platform plumbing. The usage string is not in Info.plist yet, see `native-photo-screens-unwired`. |
 | Photo blobs as files in the `photos` folder | native-only | The web app keeps them in IndexedDB. Native keeps one file per blob beside the ledger, see `native-files-are-frozen`. |
 | Duo two-page view: Card in Hand, the tab bar and the fold layout | native-only | The two pages read the Duo fold through a native API. See `duo-card-in-hand`. |
+| Refocus on Find after a check-in, and its Keep typing setting | native-only | The owner asked for it on the phone. The web refocuses nothing. See `find-refocus-after-check-in`. |
 
 ## See also
 

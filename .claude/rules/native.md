@@ -32,6 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
+- `find-refocus-after-check-in` — On native, a check-in under a search gives the Find pill focus again, with the query selected. The Keep typing setting turns it off.
 - `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area.
 
 ## Native debts
@@ -43,10 +44,11 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-kept-copy-has-no-route` — The native app has no route to the kept copy.
 - `native-dialog-ban-unpinned` — Nothing pins the ban on native dialogs.
 - `native-restore-pill-tap-unpinned` — No test taps the leading part of the native Restore pill.
-- `native-ledger-tab-unbuilt` — The native Ledger tab lacks the View group.
+- `native-ledger-tab-unbuilt` — The native Ledger tab lacks Sorted by and Orders from.
+- `native-mark-all-undo-drops` — A Mark all that completes a native package takes its Undo away.
 - `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
 - `native-ask-has-no-cancel-focus` — The native ask does not move first focus to Cancel.
-- `native-filters-tally-only` — The native client has no date filter, package sort or Packages hide-received.
+- `native-filters-tally-only` — The native client has no date filter or package sort.
 - `find-pill-hides-row-contrast` — The Find pill's contrast skip never checks row text under the pill.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
 - `native-envelope-has-no-photos` — Native envelopes have no photos.
