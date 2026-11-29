@@ -1,7 +1,6 @@
 // Packages Showing cases that need the new API: the Showing default, a Showing change and viewOpened
 // ending the sticky lines, the empty texts, one Showing shared with Tally, the resume reset, and the
-// choice kept out of ledger.json. They call the red stubs in ShowingRedStubs.swift, so each fails on an
-// XCTAssert on the base, never on a compile error. The builder deletes the stubs when the product lands.
+// choice kept out of ledger.json.
 //
 // Each case names one cause in its message. A control line in a case is the part that already holds.
 import Foundation

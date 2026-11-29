@@ -1,9 +1,7 @@
-// Packages Showing cases the base can show red (the web is the expectation: src/app.jsx hideDone,
-// sticky, bulkSet, revealed, and filterPackages in src/view-rules.mjs). They use only the base's API,
-// so each runs on the base and fails on an XCTAssert. The cases that need the new API are in
-// PackagesShowingAPITests, behind the red stubs in ShowingRedStubs.swift.
+// Packages Showing cases (the web is the expectation: src/app.jsx hideDone, sticky, bulkSet, revealed,
+// and filterPackages in src/view-rules.mjs).
 //
-// Each case names one cause in its message. A control line in each case is the part that holds on the base.
+// Each case names one cause in its message. A control line in each case is the part that already holds.
 import Foundation
 import XCTest
 @testable import ManifestKit

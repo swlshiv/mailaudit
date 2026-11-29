@@ -106,21 +106,38 @@ final class FindPillUITests: XCTestCase {
     }
 
     // MARK: Keep typing (the Ledger setting, saved on this device)
+    //
+    // Both cases check in one line of A1 (three lines) under the query "Lightning". A1 stays listed: its other two lines are
+    // unreceived. A one-line card would drop off the list on its own check-in under Unreceived, and these cases measure the
+    // keyboard, not the list.
+
+    /// Mounts A1, types "Lightning" with the keys up, then puts the keys away with Return. Both keep-typing cases start here, so
+    /// the check-in alone decides whether the keys come back.
+    func typeLightningThenPutKeysAway(_ app: XCUIApplication) {
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Lightning")
+        _ = ScreenKit.requireKeysUp(app)
+        field.typeText(XCUIKeyboardKey.return.rawValue)
+        ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away before the check-in")
+        XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "Lightning", "anchor: Return left the query in the field")
+    }
 
     /// Keep typing is on: a seeded launch clears the saved value, so it starts on. After a check-in under a query the keyboard
     /// comes back up on the Find field, and the whole query is selected, so one letter typed next replaces it.
     func testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected() throws {
         let app = ScreenKit.launch(width: 375)
-        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.d1), "scope: D1 is not on the Packages list")
-        let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
-        field.tap()
-        field.typeText("Urza")
+        typeLightningThenPutKeysAway(app)
 
-        ScreenKit.checkIn(app, PackageBulkUITests.urza)
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
 
+        XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
+                      "scope: A1 left the list on the check-in of one line; its other two are unreceived")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
                       "Keep typing is on, but no keyboard came back on the find field after the check-in")
+        _ = ScreenKit.requireKeysUp(app)
         app.typeText("B")
         XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "B",
                        "the query was not selected: one letter typed after the check-in did not replace it")
@@ -132,15 +149,12 @@ final class FindPillUITests: XCTestCase {
         app.tabBars.buttons["Ledger"].tap()
         ScreenKit.tap(app, "ledger-keep-typing")
         app.tabBars.buttons["Packages"].tap()
-        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.d1), "scope: D1 is not on the Packages list")
-        let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
-        field.tap()
-        field.typeText("Urza")
-        XCTAssertTrue(app.keyboards.firstMatch.exists, "anchor: the keyboard is up while the query is typed")
+        typeLightningThenPutKeysAway(app)
 
-        ScreenKit.checkIn(app, PackageBulkUITests.urza)
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
 
+        XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
+                      "scope: A1 left the list on the check-in of one line; its other two are unreceived")
         XCTAssertFalse(app.keyboards.firstMatch.exists, "Keep typing is off, but the check-in brought the keyboard back")
     }
 
