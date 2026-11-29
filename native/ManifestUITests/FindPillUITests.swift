@@ -107,10 +107,10 @@ final class FindPillUITests: XCTestCase {
 
     // MARK: centring: the typed text against the icons (owner report, 2026-11-28 23:48 CST)
     //
-    // The pill reserves two lines at rest (FindPill.swift, lineLimit 2...3). The field's frame is therefore centred on the
-    // pill, but the typed text sits in the top line. A frame measure reads the layout box, which passes on that defect, so
-    // the typed-ink cases read the drawn ink from the pill's own screenshot as well. The clear control is the icon the cases
-    // read: it shows only with text, and it is centred on the pill. The magnifier has no element of its own.
+    // The field is a text view at least 44 pt tall, with its text in the middle (FindPill.swift). A frame measure reads the
+    // layout box, so the typed-ink cases read the drawn ink from the pill's own screenshot as well. The clear control is
+    // the icon the cases read: it shows only with text, and its 44 pt slot is centred on the pill. The magnifier has no
+    // element of its own.
 
     /// Packages on a phone window, at the default size or at the given accessibility size (a UIPreferredContentSizeCategoryName).
     func launchPackages(size: String? = nil) -> XCUIApplication {
@@ -162,8 +162,8 @@ final class FindPillUITests: XCTestCase {
         return CGFloat(top + bottom) / 2 / scale
     }
 
-    /// The field's frame is centred on the clear control. This passes on the two-line defect: the layout box is centred, and
-    /// the text is not. It is the frame measure, kept so the ink cases below are read against a case that shows the gap.
+    /// The field's frame is centred on the clear control at the default size. The frame is the layout box; the ink cases
+    /// below read where the text is drawn.
     func testFieldFrameIsCentredOnTheClearControl() throws {
         let app = launchPackages()
         let field = ScreenKit.el(app, FindPillID.field)
@@ -175,14 +175,13 @@ final class FindPillUITests: XCTestCase {
         XCTAssertEqual(field.frame.midY, clear.frame.midY, accuracy: 1, "the field's frame is not centred on the clear control")
     }
 
-    /// The typed text's drawn ink is centred on the clear control at the default size, within 3 pt. A real centring lands within
-    /// about 1 pt. The two-line defect puts the text about 9 pt above the centre, so this case fails there.
+    /// The typed text's drawn ink is centred on the clear control at the default size, within 3 pt. The text sits in the
+    /// middle of the field's 44 pt height, so the ink and the clear control share one centre.
     func testTypedInkIsCentredOnTheClearControlAtDefaultSize() throws {
         try assertTypedInkIsCentred(launchPackages(), "at the default size")
     }
 
-    /// The same ink reading at accessibility size XXXL, where the field holds one line (FindPill.swift). A centred line passes.
-    /// It passes on the old pill, so it is a pin, not the red: the red is the default-size case above.
+    /// The same ink reading at accessibility size XXXL, where the field holds one line (FindPill.swift). The same 3 pt bound.
     func testTypedInkIsCentredOnTheClearControlAtAccessibilitySize() throws {
         try assertTypedInkIsCentred(launchPackages(size: "UICTContentSizeCategoryAccessibilityXXXL"), "at accessibility size XXXL")
     }
