@@ -214,11 +214,14 @@ public final class VersionsModel {
     public private(set) var listError: String?
     public private(set) var ask: VersionAsk?
     public private(set) var error: RowError?
+    private static let lapseMs = 4000
+    private let sleep: @Sendable (Int) async -> Void
+    @ObservationIgnored private var lapse: Task<Void, Never>?
 
     public init(
         store: LedgerStore, versions: VersionStore,
         sleep: @escaping @Sendable (Int) async -> Void = { ms in try? await Task.sleep(for: .milliseconds(ms)) }
-    ) { self.store = store; self.versions = versions }
+    ) { self.store = store; self.versions = versions; self.sleep = sleep }
 
     public func refresh() {
         do {
@@ -236,15 +239,15 @@ public final class VersionsModel {
     }
 
     public func pressReset() {
-        guard case .reset = ask else { ask = .reset(cards: ledgerCards() + envelopeCards()); return }
-        ask = nil; error = nil
+        guard case .reset = ask else { arm(.reset(cards: ledgerCards() + envelopeCards())); return }
+        disarm(); error = nil
         do { try store.reset() } catch { self.error = RowError(site: .reset, message: "The ledger could not be reset.") }
         refresh()
     }
 
     public func pressRestore(_ id: String) {
-        guard case .restore(let armed, _) = ask, armed == id else { ask = .restore(id: id, cards: ledgerCards()); return }
-        ask = nil; error = nil
+        guard case .restore(let armed, _) = ask, armed == id else { arm(.restore(id: id, cards: ledgerCards())); return }
+        disarm(); error = nil
         do { try store.restore(id) }
         catch VersionError.unreadable { error = RowError(site: .version(id), message: VersionNotice.unreadable) }
         catch VersionError.corrupt { error = RowError(site: .version(id), message: VersionNotice.corrupt) }
@@ -252,5 +255,18 @@ public final class VersionsModel {
         refresh()
     }
 
-    public func cancelAsk() { ask = nil }
+    public func cancelAsk() { disarm() }
+
+    /// The web's shared `arm` (src/app.jsx): one ask and one timer, and a lapse only disarms.
+    private func arm(_ next: VersionAsk) {
+        disarm()
+        ask = next
+        lapse = Task { [weak self, sleep = self.sleep] in
+            await sleep(Self.lapseMs)
+            // A cancelled timer's sleep still returns here, and must not clear a newer ask.
+            if !Task.isCancelled { self?.ask = nil }
+        }
+    }
+
+    private func disarm() { lapse?.cancel(); ask = nil }
 }
