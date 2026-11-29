@@ -76,15 +76,16 @@ final class PackageStampUITests: XCTestCase {
 
     func launch(width: Int = 375, seed: String? = nil) -> XCUIApplication { ScreenKit.launch(width: width, seed: seed) }
 
-    func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { ScreenKit.el(app, id) }
+    func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
 
     func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5,
               file: StaticString = #filePath, line: UInt = #line) {
         ScreenKit.wait(predicate, for: e, message, timeout: timeout, file: file, line: line)
     }
 
-    func tap(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
-        ScreenKit.tap(app, id, file: file, line: line)
+    func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
+             file: StaticString = #filePath, line: UInt = #line) {
+        ScreenKit.tap(app, id, type, file: file, line: line)
     }
 
     /// The first stamp: Stamp, a kind, an optional note, Save. It ends with the editor gone.
@@ -94,15 +95,15 @@ final class PackageStampUITests: XCTestCase {
 
     /// Opens the editor of a stamped card from its band.
     func openEditor(_ app: XCUIApplication, _ gk: String) {
-        tap(app, "stamp-band:\(gk)")
-        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "the band did not open the editor on \(gk)")
+        tap(app, "stamp-band:\(gk)", .button)  // the band is a Button (StampViews.swift, bandButton)
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)", .other).waitForExistence(timeout: 5), "the band did not open the editor on \(gk)")
     }
 
     /// Remove stamp, armed: the first tap, and nothing after it. The ask lapses 4 seconds after this tap, and a query takes 1
     /// to 3 seconds on a slow runner, so no wait follows it. The caller reads the ask from one snapshot taken right after this
     /// call (seen), or taps the ask directly; a missing ask fails in either.
     func arm(_ app: XCUIApplication, _ gk: String) {
-        tap(app, "stamp-remove:\(gk)")
+        tap(app, "stamp-remove:\(gk)", .button)  // Remove stamp is a Button (StampViews.swift, buttons)
     }
 
     /// The card parts and stamp controls on screen, by identifier, from one snapshot of the app's tree: frame, label and
@@ -427,17 +428,18 @@ final class PackageStampUITests: XCTestCase {
     func testNothingMovesWhenAStampIsSavedOrRemoved() throws {
         let app = launch()
         let gk = Self.a1, anchor = "package-row:\(Self.a1)"
-        app.reveal(el(app, anchor), whole: true)
+        app.reveal(el(app, anchor, .other), whole: true)  // a package card is a container (PackagesView.swift)
         let rest = relative(snapshot(app).filter { !$0.key.hasPrefix("stamp-") }, to: anchor)
 
         stamp(app, gk, kind: "claim")
-        wait("exists == true", for: el(app, "stamp-band:\(gk)"), "no band after Save")
+        wait("exists == true", for: el(app, "stamp-band:\(gk)", .button), "no band after Save")
         assertStill(rest, app, anchor: anchor, "the stamp was saved")
 
         openEditor(app, gk)
         arm(app, gk)
-        el(app, "stamp-ask-confirm:\(gk)").tap()
-        wait("exists == true", for: el(app, "stamp-button:\(gk)"), "no Stamp button after Remove")
+        // The ask lapses 4 seconds after the arming tap. Its confirm is the one typed query after that tap: a Button in AskPanel.
+        tap(app, "stamp-ask-confirm:\(gk)", .button)
+        wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
     }
 

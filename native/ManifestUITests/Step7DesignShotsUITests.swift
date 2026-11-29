@@ -78,6 +78,18 @@ final class Step7DesignShotsUITests: XCTestCase {
         }
     }
 
+    /// An armed two-tap ask, read as one state. The confirm is waited for first, typed as a Button (AskPanel, StampViews.swift);
+    /// then one snapshot reads it and its Cancel together. The ask lapses 4 seconds after its tap, so nothing else is queried
+    /// before the shot that follows.
+    func assertArmedAsk(_ app: XCUIApplication, confirm: String, cancel: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(ScreenKit.el(app, confirm, .button).waitForExistence(timeout: 5),
+                      "\(confirm) is missing from the state this shot shows", file: file, line: line)
+        let read = ScreenKit.snapshot(app, prefixes: [confirm, cancel], file: file, line: line)
+        for id in [confirm, cancel] where read[id] == nil {
+            XCTFail("\(id) is missing from the state this shot shows", file: file, line: line)
+        }
+    }
+
     // MARK: the Packages card
 
     /// Packages at rest: the A1 card with one copy in, so Clear shows beside Mark all, with the Stamp slot and the bulk row.
@@ -94,8 +106,8 @@ final class Step7DesignShotsUITests: XCTestCase {
     func packagesClearArmed(_ width: Int?) {
         let app = packagesWithA1(width)
         ScreenKit.checkIn(app, PackageBulkUITests.bolt)
-        ScreenKit.tap(app, "bulk-clear:\(Self.gk)")
-        assertShown(app, ["bulk-clear-confirm:\(Self.gk)", "bulk-clear-cancel:\(Self.gk)"])
+        ScreenKit.tap(app, "bulk-clear:\(Self.gk)", .button)  // Clear is a Button (BulkViews.swift, clearSlot)
+        assertArmedAsk(app, confirm: "bulk-clear-confirm:\(Self.gk)", cancel: "bulk-clear-cancel:\(Self.gk)")
         ScreenKit.attach(app, Self.shotName(width, "packages-clear-armed"), to: self)
         app.terminate()
     }
