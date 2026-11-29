@@ -130,7 +130,14 @@ extension XCUIApplication {
         guard whole else {
             var swipes = 0
             while !(element.exists && element.isHittable) && swipes < 5 {
-                swipeUp()
+                if findPillFrame != nil {
+                    // The pill floats over the list's bottom edge, and a swipe that starts on it moves nothing (owner ruling
+                    // 95 b). XCTest does not expose where a swipe starts, so a drawn pill takes a 200 pt drag from above it.
+                    let from = listBottom - 40
+                    dragUp(from: from, to: from - 200)
+                } else {
+                    swipeUp()
+                }
                 swipes += 1
                 _ = element.waitForExistence(timeout: 1)
             }
