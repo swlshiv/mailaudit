@@ -1,0 +1,1 @@
+- web-import-mailbox-emoji: The system mailbox emoji on the web import screen clashes with the palette. Seen: 2026-11-28.

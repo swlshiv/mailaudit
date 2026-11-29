@@ -1,0 +1,1 @@
+- web-375-edit-discard-small: At 375px on the web, Edit and Discard are about 22px tall and the stepper is about 32px. Reviewer A's touch-size guidance: steppers about 33pt tall, Stamp about 30pt tall. Seen: 2026-11-28.

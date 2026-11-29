@@ -1,0 +1,1 @@
+- web-orphaned-375-line-splits: At 375px on the web orphaned screen, the line "ENVELOPE · date · 1 CARD" splits, and "over" sits alone on a line. Seen: 2026-11-28.
