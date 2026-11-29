@@ -1933,19 +1933,23 @@ function fixtureMakefile(o = {}) {
   return [
     `DUO_UI_TESTS := ${duo}`,
     ...(o.noA ? [] : [`UI_TESTS_A := ${a}`]),
+    // uiBIndirect: the ui-b recipe reaches the test runner through UI_RUN, so its line holds no $(UI_TEST) word.
+    ...(o.uiBIndirect ? ["UI_RUN = $(UI_TEST)"] : []),
     "ui-test:",
     `\t@echo ${uiTest}`,
     "ui-a:",
     runIt(uiA),
     "ui-b:",
-    runIt(uiB),
+    o.uiBIndirect ? `\t$(UI_RUN)${uiB.slice("xcodebuild test".length)}` : runIt(uiB),
     ...shards,
     ...duoFlat,
     "",
   ].join("\n");
 }
 const FIX_MAKEFILE = fixtureMakefile();
-const FIX_INPUTS = { makefile: FIX_MAKEFILE, classes: FIX_CLASSES };
+// The workflow files and scripts a UI job runs, as kr9 reads them. Every fixture passes this explicit list.
+const FIX_CI = [{ file: "scripts/ci-sim.sh", text: "make ui-a\n" }];
+const FIX_INPUTS = { makefile: FIX_MAKEFILE, classes: FIX_CLASSES, ciFiles: FIX_CI };
 
 // The pro-shard fixtures. The shard classes add PackageStamp (the B2 class) and Shelf (a class only the rest target runs).
 // The full-size set has 30 classes: three in A, twelve in B1, nine in B2, six in the rest, and one Duo class.
@@ -2109,6 +2113,18 @@ const MS_RED = [
   ["k8: a class is in no pro shard", MS_GOOD, "k8", shardInputs({ uiB3: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/TallyUITests -skip-testing:ManifestUITests/PackageStampUITests -skip-testing:ManifestUITests/ShelfUITests" }), "run in no pro shard"],
   ["k8: a Duo class runs in ui-b1", MS_GOOD, "k8", shardInputs({ uiB1: "xcodebuild test -only-testing:ManifestUITests/TallyUITests -only-testing:ManifestUITests/DuoHandUITests" }), "Duo DuoHandUITests runs in a pro shard"],
   ["k8: the B shards miss a class that make ui-b runs", MS_GOOD, "k8", shardInputs({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/ShelfUITests" }), "not what make ui-b runs"],
+  // A method-level skip cuts its class in k5 and k8, as main's check reads it. Only a granted id on a pro shard with KNOWN_RED=1
+  // leaves its class running, and a method no grant names does not get that exemption.
+  ["k8: a method-level skip in ui-a cuts its class", MS_GOOD, "k8", shardInputs({ uiA: "xcodebuild test -only-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests/testAccessibilityAuditMastheadOnTally" }), "AuditSkippingTabBarUITests run in no pro shard"],
+  ["k8flag: a method skip no grant names cuts its class with KNOWN_RED=1", MS_GOOD, "k8flag", shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditUnlisted" }), "PackageStampUITests run in no pro shard"],
+  ["k5: part-b skips one test of TallyUITests, which cuts the class", MS_GOOD, "k5", { makefile: fixtureMakefile({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/TallyUITests/testAccessibilityAuditTallyScreen" }) }, "dropped TallyUITests"],
+  // kr8 reads every make target, so a recipe that reaches xcodebuild through a variable is read too.
+  ["kr8: ui-b runs through UI_RUN = $(UI_TEST) and skips a PackageStamp method", MS_GOOD, "kr8", shardInputs({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor", uiBIndirect: true }), "ui-b skips PackageStampUITests/testAccessibilityAuditStampEditor"],
+  // kr9 reads each workflow and script a UI job runs. An unread, empty or missing file or list fails it, never passes.
+  ["kr9: scripts/ci-sim.sh is unread, so its text is null", MS_GOOD, "kr9", { ciFiles: [{ file: "scripts/ci-sim.sh", text: null }] }, "scripts/ci-sim.sh is unread"],
+  ["kr9: scripts/ci-sim.sh is empty", MS_GOOD, "kr9", { ciFiles: [{ file: "scripts/ci-sim.sh", text: "" }] }, "scripts/ci-sim.sh is empty"],
+  ["kr9: the file list is empty", MS_GOOD, "kr9", { ciFiles: [] }, "the file list is empty"],
+  ["kr9: no file list is given", MS_GOOD, "kr9", { ciFiles: undefined }, "cannot be read"],
   // kr8 and kr9, the method-level skips. A Class/method skip is allowed only as a granted id on a pro shard with KNOWN_RED=1,
   // or as a DUO_CLOSED_TESTS id on ui-duo-flat. Each row breaks that rule, in a make target (kr8) or in a workflow text (kr9).
   ["kr8: ui-b skips a method no grant names", MS_GOOD, "kr8", { makefile: fixtureMakefile({ uiB: "xcodebuild test -skip-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/TallyUITests/testAccessibilityAuditStampEditor" }) }, "ui-b skips TallyUITests/testAccessibilityAuditStampEditor"],
@@ -2141,13 +2157,6 @@ const SHARD_GOOD = [
   ["fixture good: one class per shard, with a rest class", shardInputs()],
   ["fixture good: the rest is empty", shardInputs({}, [...FIX_CLASSES, "PackageStampUITests"])],
   ["fixture good: full size, 30 classes in four shards", FULL_SHARD_INPUTS],
-  // A method-level skip names one test. Its class still runs in the one shard that selects the class.
-  [
-    "fixture good: a method-level skip in ui-a does not skip its class",
-    shardInputs({
-      uiA: "xcodebuild test -only-testing:ManifestUITests/AuditSkippingTabBarUITests -skip-testing:ManifestUITests/AuditSkippingTabBarUITests/testAccessibilityAuditMastheadOnTally",
-    }),
-  ],
 ];
 for (const [name, extra] of SHARD_GOOD) {
   const bad = milestoneChecks({ msText: MS_GOOD, wfText: null, read: () => null, ...FIX_INPUTS, ...extra }).filter(
