@@ -10,7 +10,7 @@
 
 So the colours are not the likely cause.
 
-**Cause.** The keyboard covers the elements. On 2026-11-29, on the iPhone 18 Pro simulator, screenshots of the failing screen showed Save, Cancel and "1 card" under the keys. The audit judges a covered box on whatever covers it (`audit-contrast-sampling`). `keepSaveClear` in `native/Manifest/OrphanedView.swift` is meant to hold the Save row 12 pt above the keys. Why it misses is unmeasured. Running contrast in a call of its own does not clear this flag: CI failed 2 of 2 (run 46242977295). One local run passed.
+**Cause.** The keyboard covers the elements. On 2026-11-29, on the iPhone 18 Pro simulator, screenshots of the failing screen showed Save, Cancel and "1 card" under the keys. The audit judges a covered box on whatever covers it. `keepSaveClear` in `native/Manifest/OrphanedView.swift` is meant to hold the Save row 12 pt above the keys. Why it misses is unmeasured. Running contrast in a call of its own does not clear this flag: CI failed 2 of 2 (run 46242977295). One local run passed.
 
 **Route.** A named skip needs an owner grant (decision `audit-skips-measured-flags`). The coordinator sent the question to the owner as waiting-page item 84, which cites that decision. Item 84 closed at 20:18 CST on 2026-11-21, replaced by item 116: a margin above the keyboard, or a named skip on the Save frame. The designer's mockup and its size and frame picks are parked on branch `lane/orphaned-composer-contrast` at `99e1b30`. None of those picks is built, and no Mac runs are spent on them. The "1 card" count has no id, so a skip for it needs one first (designer's notes).
 

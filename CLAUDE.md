@@ -20,7 +20,7 @@ This file is an index, and it holds no argument of its own. Rulings sit in recor
 
 - `invariants/` holds a rule that must not break. 8 records.
 - `docs/decisions/` holds a ruling and the reason it still holds.
-- `measurements/` holds a measured figure and how to re-measure it. 13 records.
+- `measurements/` holds a measured figure and how to re-measure it. 12 records.
 - `docs/debts/` holds one known gap per file, each pointing at its decision.
 - `docs/plans/` holds work not yet shipped. `docs/specs/` holds how a shipped feature works now. `docs/todo.md` holds tasks a session caught and did not do. `.claude/rules/` holds rules for one folder.
 
