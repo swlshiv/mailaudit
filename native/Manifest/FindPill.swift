@@ -14,6 +14,8 @@ import SwiftUI
 /// submits: it adds no newline and puts the keys away.
 struct FindPill: View {
     @Binding var text: String
+    /// Written for the screen: true while the field holds the keys.
+    @Binding var holdsKeys: Bool
     @State private var focused = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -36,7 +38,8 @@ struct FindPill: View {
                 }
             clearSlot
         }
-        .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 4)
+        // 2pt above and below the 44pt field makes the pill's 48pt (FindPillMetrics.height).
+        .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 2)
         .frame(maxWidth: .infinity, minHeight: FindPillMetrics.height)
         // Opaque paper, no material: list text under a translucent pill shows through and fails the contrast audit.
         .background(Capsule().fill(Parchment.paper))
@@ -45,6 +48,8 @@ struct FindPill: View {
         .onTapGesture { focused = true }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(FindPillID.pill)
+        .onChange(of: focused) { _, now in holdsKeys = now }
+        .onDisappear { holdsKeys = false }
     }
 
     @ViewBuilder private var clearSlot: some View {
@@ -182,9 +187,9 @@ extension View {
     /// The Find pill 8pt above the tab bar, and a clear stretch of list above it. The bottom inset moves the last card clear
     /// of the pill, and the pill lifts above the keyboard with it. `show` is false on a ledger with no items and on the open
     /// Duo.
-    func findPill(show: Bool, text: Binding<String>) -> some View {
+    func findPill(show: Bool, text: Binding<String>, holdsKeys: Binding<Bool>) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            if show { FindPill(text: text).padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8) }
+            if show { FindPill(text: text, holdsKeys: holdsKeys).padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8) }
         }
     }
 
@@ -193,11 +198,11 @@ extension View {
     /// draws nothing. An overlay, not an inset: the bar's own room is a scroll margin for the same reason (DuoSystemBar).
     /// The overlay reads the window's bottom (`ignoresSafeArea(.container)`) and the keyboard still lifts it. Apply it to the
     /// view that fills the window.
-    func findPillOnDuo(show: Bool, right: CGRect?, text: Binding<String>) -> some View {
+    func findPillOnDuo(show: Bool, right: CGRect?, text: Binding<String>, holdsKeys: Binding<Bool>) -> some View {
         overlay {
             Color.clear.overlay(alignment: .bottomLeading) {
                 if show, let right {
-                    FindPill(text: text)
+                    FindPill(text: text, holdsKeys: holdsKeys)
                         .frame(width: right.width - 32)
                         .padding(.leading, right.minX + 16)
                         .padding(.bottom, DuoBarMetrics.height + 8)
