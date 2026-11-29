@@ -1,1 +1,0 @@
-- harvest-skips-double-escaped: The parse-path harvest in test/view-rules.test.mjs (about lines 380 and 503) skips any value with a double escape, so such a value is listed and never compared with the old decode. Found in review round 1 of the decode fix. Seen: 2026-11-28 x1

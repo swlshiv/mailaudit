@@ -1,1 +1,0 @@
-- set-name-not-compared: src/view-rules.mjs decodes set names through the fixed decodeEntities (about line 35), but the harvest comparison in test/view-rules.test.mjs covers only name and seller, so a change to set-name decoding goes unchecked by it. Found in review round 1 of the decode fix. Seen: 2026-11-28 x1

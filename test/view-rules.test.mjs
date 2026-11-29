@@ -121,9 +121,6 @@
 
 const DAY = 86400000;
 import { failLine } from "./fail-line.mjs";
-import { readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 const loaded = await import("../src/view-rules.mjs").then(
   (m) => m,
   (e) => {
@@ -335,13 +332,17 @@ eq(parseItems([{ ...TCG, "Set Name": "Sold by Alpha Cards" }])?.[0]?.set, "", "V
 eq(parseItems([{ ...TCG, "Set Name": "SOLD BY beta" }])?.[0]?.set, "", "V1.10 the Sold by match ignores case");
 eq(parseItems([{ ...TCG, "Set Name": "Sold Out Edition" }])?.[0]?.set, "Sold Out Edition", "V1.11 a set name that only starts with sold is kept");
 
-/* ── V1.12 to V1.16, the decode is one level per escape (orderwand-csv). The &amp; decode runs last, so
-   &amp;lt; reads &lt;, not <. Code scanning alerts 102 and 103 name this bug. Each value is its own eq, so a
-   failure names one value. The single-escaped values are green controls and must not change. */
+/* ── V1.12 to V1.16, the decode. A double-escaped value decodes both levels, as the old chain did: &amp;lt; reads <.
+   The stored name, seller and set name of such a value must not change, so the new decode equals the old chain.
+   V1.13 holds that over every short string. Each value is its own eq, so a failure names one value. The
+   single-escaped values are green controls and must not change. */
 const DOUBLE_ESCAPED = [
-  ["&amp;lt;", "&lt;"],
-  ["&amp;quot;", "&quot;"],
-  ["&amp;#39;", "&#39;"],
+  ["&amp;lt;", "<"],
+  ["&amp;gt;", ">"],
+  ["&amp;quot;", '"'],
+  ["&amp;#39;", "'"],
+  ["&amp;#039;", "'"],
+  ["&amp;apos;", "'"],
 ];
 const SINGLE_ESCAPED = [
   ["&amp;", "&"],
@@ -353,21 +354,18 @@ const SINGLE_ESCAPED = [
   ["&gt;", ">"],
 ];
 const sellers = (rows) => (Array.isArray(rows) ? rows.map((r) => r.seller) : rows);
-DOUBLE_ESCAPED.forEach(([raw, once], k) => {
-  eq(names(parseItems([{ ...TCG, "Product Name": `Card ${raw} x` }])), [`Card ${once} x`], `V1.12.${k + 1} a double-escaped product name ${raw} decodes one level, to ${once}`);
-  eq(sellers(parseItems([{ ...TCG, Party: `Alpha ${raw} x` }])), [`Alpha ${once} x`], `V1.13.${k + 1} a double-escaped seller ${raw} decodes one level, to ${once}`);
+DOUBLE_ESCAPED.forEach(([raw, out], k) => {
+  const [found] = parseItems([{ ...TCG, "Product Name": `Card ${raw} x`, Party: `Alpha ${raw} x`, "Set Name": `Set ${raw} x` }]);
+  eq(
+    [found?.name, found?.seller, found?.set],
+    [`Card ${out} x`, `Alpha ${out} x`, `Set ${out} x`],
+    `V1.12.${k + 1} a double-escaped ${raw} decodes both levels, to ${out}, in a name, a seller and a set name`
+  );
 });
-SINGLE_ESCAPED.forEach(([raw, out], k) => {
-  eq(names(parseItems([{ ...TCG, "Product Name": `Card ${raw} x` }])), [`Card ${out} x`], `V1.14.${k + 1} a single-escaped product name ${raw} decodes to ${out}`);
-  eq(sellers(parseItems([{ ...TCG, Party: `Alpha ${raw} x` }])), [`Alpha ${out} x`], `V1.15.${k + 1} a single-escaped seller ${raw} decodes to ${out}`);
-});
-eq(names(parseItems([{ ...TCG, "Product Name": "Card &amp;amp; x" }])), ["Card &amp; x"], "V1.16 a double-escaped ampersand decodes one level, and no more");
 
-/* V1.17 to V1.19, the parse-path check over every value the repo holds. oldDecodeEntities is the decode before the
-   fix, frozen here as the old behaviour. The new behaviour is parseItems. A value that differs fails, unless it is
-   double-escaped. Those are listed, not judged. The sources: every CSV under shared/ and test/, every entity-bearing
-   string literal in test/*.mjs and worker/*.test.mjs (read by stringValues), and every entity-bearing string in the
-   JSON under shared/ and test/. */
+/* V1.13, the decode equals the old chain on every string of up to five tokens. oldDecodeEntities is the old chain,
+   frozen: each replace runs once, in this order. Each string is a name, a seller and a set name of one row, so the
+   product decodes it through parseItems. A leading A keeps every name non-empty. */
 function oldDecodeEntities(s) {
   return s
     .replace(/&amp;/g, "&")
@@ -376,185 +374,31 @@ function oldDecodeEntities(s) {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 }
-const ENTITY_RE = /&(?:amp|quot|lt|gt|apos|#0?39);/;
-const DOUBLE_RE = /&amp;(?:amp|quot|lt|gt|apos|#0?39);/;
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-function filesUnder(dir, ext) {
-  const out = [];
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...filesUnder(p, ext));
-    else if (e.name.endsWith(ext)) out.push(p);
+const TOKENS = ["&", "amp;", "quot;", "#39;", "#039;", "apos;", "lt;", "gt;", "x", ";", "#"];
+const MAX_TOKENS = 5;
+const probes = ["A"];
+let frontier = ["A"];
+for (let depth = 0; depth < MAX_TOKENS; depth++) {
+  const next = [];
+  for (const s of frontier) for (const t of TOKENS) next.push(s + t);
+  for (const s of next) probes.push(s);
+  frontier = next;
+}
+const probeItems = parseItems(probes.map((v) => ({ ...TCG, "Product Name": v, Party: v, "Set Name": v })));
+ok(probeItems.length === probes.length, `V1.13 scope: ${probes.length} probe strings went in, ${probeItems.length} items came out`);
+const probeDiffs = [];
+probeItems.forEach((it, k) => {
+  const want = oldDecodeEntities(probes[k]);
+  for (const field of ["name", "seller", "set"]) {
+    if (it?.[field] !== want) probeDiffs.push(`${JSON.stringify(probes[k])} ${field}: old ${JSON.stringify(want)}, new ${JSON.stringify(it?.[field])}`);
   }
-  return out;
-}
-function csvRows(text) {
-  const rows = [];
-  let cur = [];
-  let field = "";
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c !== '"') field += c;
-      else if (text[i + 1] === '"') { field += '"'; i++; }
-      else quoted = false;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { cur.push(field); field = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      cur.push(field);
-      rows.push(cur);
-      cur = [];
-      field = "";
-    } else field += c;
-  }
-  if (field !== "" || cur.length) { cur.push(field); rows.push(cur); }
-  const kept = rows.filter((r) => !(r.length === 1 && r[0] === ""));
-  if (!kept.length) return [];
-  const [head, ...body] = kept;
-  return body.map((r) => Object.fromEntries(head.map((h, k) => [h, r[k] ?? ""])));
-}
-function rowField(row, name) {
-  const key = Object.keys(row).find((k) => k.trim().toLowerCase() === name);
-  return key === undefined ? "" : row[key] ?? "";
-}
-function leafStrings(v) {
-  if (typeof v === "string") return [v];
-  if (Array.isArray(v)) return v.flatMap(leafStrings);
-  if (v && typeof v === "object") return Object.values(v).flatMap(leafStrings);
-  return [];
-}
-/* The string values of one JS source, read the way a tokenizer reads it: a // or a block comment hides its quotes,
-   a string hides comment openers, a template literal may run over lines, a regex literal may hold a quote, and a
-   template's ${...} is read as code, so a nested template is not mistaken for the end of the outer one. A template
-   with a ${...} gives no value, since its text is not a fixed value. */
-function stringValues(src) {
-  const out = [];
-  const n = src.length;
-  let i = 0;
-  let prev = ""; // the last significant code character, to tell a regex from a division
-  const unescape = (c) => ({ n: "\n", t: "\t" })[c] ?? c;
-  function quoted(q) {
-    let v = "";
-    i++;
-    while (i < n && src[i] !== q && src[i] !== "\n") {
-      if (src[i] === "\\") { v += unescape(src[i + 1]); i += 2; } else v += src[i++];
-    }
-    i++;
-    return v;
-  }
-  function template() {
-    let v = "";
-    let hasExpr = false;
-    i++;
-    while (i < n && src[i] !== "`") {
-      if (src[i] === "\\") { v += unescape(src[i + 1]); i += 2; }
-      else if (src[i] === "$" && src[i + 1] === "{") { hasExpr = true; i += 2; code(true); }
-      else v += src[i++];
-    }
-    i++;
-    return hasExpr ? null : v;
-  }
-  function regex() {
-    i++;
-    let inClass = false;
-    while (i < n && src[i] !== "\n") {
-      const c = src[i];
-      if (c === "\\") { i += 2; continue; }
-      if (c === "[") inClass = true;
-      else if (c === "]") inClass = false;
-      else if (c === "/" && !inClass) break;
-      i++;
-    }
-    i++;
-    while (i < n && /[a-z]/i.test(src[i])) i++;
-  }
-  function code(untilBrace) {
-    let depth = 0;
-    while (i < n) {
-      const c = src[i];
-      const d = src[i + 1];
-      if (c === "/" && d === "/") { while (i < n && src[i] !== "\n") i++; continue; }
-      if (c === "/" && d === "*") { const e = src.indexOf("*/", i + 2); i = e < 0 ? n : e + 2; continue; }
-      if (c === '"' || c === "'") { out.push(quoted(c)); prev = c; continue; }
-      if (c === "`") { const v = template(); if (v !== null) out.push(v); prev = "`"; continue; }
-      if (c === "/" && (prev === "" || "(,=:[!&|?{};+-*%<>~^".includes(prev))) { regex(); prev = "/"; continue; }
-      if (c === "{") depth++;
-      if (c === "}") { if (untilBrace && depth === 0) { i++; return; } depth--; }
-      if (!/\s/.test(c)) prev = c;
-      i++;
-    }
-  }
-  code(false);
-  return out;
-}
-
-const LITERAL_SOURCES = [
-  ...readdirSync(path.join(ROOT, "test")).filter((f) => f.endsWith(".mjs")).map((f) => path.join(ROOT, "test", f)),
-  ...readdirSync(path.join(ROOT, "worker")).filter((f) => f.endsWith(".test.mjs")).map((f) => path.join(ROOT, "worker", f)),
-];
-const harvest = { csvFiles: 0, csvRows: 0, csvNames: 0, csvSellers: 0, literals: 0, jsonValues: 0 };
-const literalSeen = [];
-const diffs = [];
-const doubled = [];
-function judge(where, field, raw, got) {
-  const text = raw.trim();
-  if (DOUBLE_RE.test(text)) { doubled.push(`${where} ${field} ${JSON.stringify(text)}`); return false; }
-  const old = oldDecodeEntities(text);
-  if (old !== got) diffs.push(`${where} ${field}: raw ${JSON.stringify(text)}, old ${JSON.stringify(old)}, new ${JSON.stringify(got)}`);
-  return true;
-}
-function probeValue(where, value) {
-  const [item] = parseItems([{ ...TCG, "Product Name": value, Party: value }]);
-  if (!item) return false;
-  judge(where, "name", value, item.name);
-  judge(where, "seller", value, item.seller);
-  return true;
-}
-const csvFiles = [...filesUnder(path.join(ROOT, "shared"), ".csv"), ...filesUnder(path.join(ROOT, "test"), ".csv")];
-harvest.csvFiles = csvFiles.length;
-for (const file of csvFiles) {
-  const rel = path.relative(ROOT, file);
-  csvRows(readFileSync(file, "utf8")).forEach((row, k) => {
-    harvest.csvRows++;
-    const where = `${rel} row ${k + 1}`;
-    const [item] = parseItems([row]);
-    if (!item) return; // not a TCG purchase: the parser drops it, old and new alike
-    const rawParty = rowField(row, "party") || rowField(row, "seller") || "Unknown seller";
-    judge(where, "name", rowField(row, "product name"), item.name);
-    harvest.csvNames++;
-    judge(where, "seller", rawParty, item.seller);
-    harvest.csvSellers++;
-  });
-}
-for (const file of LITERAL_SOURCES) {
-  const rel = path.relative(ROOT, file);
-  for (const value of stringValues(readFileSync(file, "utf8"))) {
-    if (!ENTITY_RE.test(value)) continue;
-    literalSeen.push(value);
-    if (probeValue(`${rel} literal`, value)) harvest.literals++;
-  }
-}
-for (const file of [...filesUnder(path.join(ROOT, "shared"), ".json"), ...filesUnder(path.join(ROOT, "test"), ".json")]) {
-  const rel = path.relative(ROOT, file);
-  let json;
-  try { json = JSON.parse(readFileSync(file, "utf8")); } catch (e) { ok(false, `V1.19 ${rel} is valid JSON: ${e.message.split("\n")[0]}`); continue; }
-  for (const value of leafStrings(json)) {
-    if (!ENTITY_RE.test(value)) continue;
-    if (probeValue(`${rel} json`, value)) harvest.jsonValues++;
-  }
-}
-ok(harvest.csvFiles > 0 && harvest.csvNames > 0, "V1.17 scope: the CSV fixtures under shared/ and test/ were read and held names");
-ok(literalSeen.includes("LT's Hobbies&amp;Games2"), "V1.18 scope: the literal scan reaches the entity seller in test/view-rules.test.mjs");
-eq(diffs, [], "V1.17 the new decode matches the old decode on every harvested value, except the double-escaped ones listed below");
-console.log(`harvest: ${harvest.csvFiles} CSV files, ${harvest.csvRows} CSV rows (${harvest.csvNames} names, ${harvest.csvSellers} sellers compared), ${harvest.literals} entity literals, ${harvest.jsonValues} JSON values; double-escaped: ${doubled.length ? doubled.join("; ") : "none"}`);
-
-/* the scanner's own cases: a comment opener inside a string, a multi-line template literal, a lone quote in a comment */
-eq(stringValues('const a = "Moe\'s /* x */ &lt;// y";'), ["Moe's /* x */ &lt;// y"], "V1.20 a comment opener inside a string is part of the string");
-eq(stringValues("const b = `one &amp;lt;\ntwo`;"), ["one &amp;lt;\ntwo"], "V1.21 a multi-line template literal is one value, newline and all");
-eq(stringValues("// the owner's rule\nconst c = \"&lt;\";"), ["&lt;"], "V1.22 a lone quote in a comment starts no string");
-eq(stringValues(""), [], "V1.23 an empty source has no values");
+});
+ok(probeDiffs.length === 0, `V1.13 the decode equals the old chain on all ${probes.length} strings; ${probeDiffs.length} fields differ, e.g. ${probeDiffs.slice(0, 4).join("; ")}`);
+SINGLE_ESCAPED.forEach(([raw, out], k) => {
+  eq(names(parseItems([{ ...TCG, "Product Name": `Card ${raw} x` }])), [`Card ${out} x`], `V1.14.${k + 1} a single-escaped product name ${raw} decodes to ${out}`);
+  eq(sellers(parseItems([{ ...TCG, Party: `Alpha ${raw} x` }])), [`Alpha ${out} x`], `V1.15.${k + 1} a single-escaped seller ${raw} decodes to ${out}`);
+});
+eq(names(parseItems([{ ...TCG, "Product Name": "Card &amp;amp; x" }])), ["Card &amp; x"], "V1.16 an escaped ampersand, &amp;amp;, decodes to &amp;, since the &amp; step runs once");
 
 /* ── V2. lost-mail flags count from the order date (lost-mail-flags-use-order-date) ─ */
 /* source: test/app.test.mjs group 37 (37.11, 37.12) and the untracked-only rule */
