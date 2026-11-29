@@ -1,8 +1,14 @@
 {
   "added": "2026-11-28T22:07:00Z",
+  "closed": "2026-11-28T23:01:07Z",
   "context": "Goal: keep only what is in use on GitHub, without losing your old check-in history or photos. You asked what this repo does and whether it is still in use.\nProblem (rule): changing a repo's settings is an act on your account, so it needs your word.\nBased on (read): docs/decisions/ledger-and-photos-share-a-repo.md:3 \u2014 it holds the frozen ledger history and the old photo files, and no device writes the ledger there since the switch to the Cloudflare Worker.\nBased on (measured): GitHub shows its last push at 02:28 CDT, 2026-10-16, and it is not archived (read 2026-11-28).\nBased on (read): docs/decisions/older-versions-come-off-branch.md:7 \u2014 the web app's older-versions list reads this repo, but no device holds the GitHub token it needs, so that read is unproven.\nDeparts from: main (the repo is open to writes) \u2014 marks it archived, so it can only be read.\nWaiting on: nothing stopped; the asking session acts on your answer.",
   "home": "decision ledger-and-photos-share-a-repo",
   "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-11-28T23:00:54.660Z",
+    "choice": "a",
+    "note": ""
+  },
   "n": 130,
   "options": [
     {
@@ -32,6 +38,8 @@
   "port": false,
   "recommended": "a",
   "ref": "swlshiv/mailaudit-data (the private repo that held the ledger and card photos before the Cloudflare Worker)",
+  "replied": "2026-11-28T23:05:00Z",
+  "reply": "Done. The coordinator reports it archived the repo at 16:11 CST Nov 28 on your words in its chat, \"Archive it\". GitHub shows it archived from that time. Your answer here at 17:00 CST confirms it.",
   "repo": "swlshiv/mailaudit",
   "short": "Archive old data repo",
   "shown": [
@@ -46,7 +54,7 @@
       "label": "No, leave it as it is"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "Should the old data repo, swlshiv/mailaudit-data, be archived read-only on GitHub?",
   "why": "The Mailaudit coordinator recommends it: the repo is a frozen archive with no writer since 2026-10-16, and archiving can be undone."
 }

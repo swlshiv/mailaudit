@@ -1,6 +1,6 @@
 {
   "added": "2026-11-21T07:48:00Z",
-  "context": "Goal: you cull the design-churn mockups down to the ones worth building.\nProblem (goal): all 11 finishable mockups are finished and gathered (228 mockup files; merged to main under docs/design-churn, docs only, 2026-11-21 14:31 CST), nothing is built or merged, and only you can cull; the page cannot hold them all as pictures.\nBased on (read): the coordinator's note of 2026-11-21 13:54 CST: the README table in docs/design-churn on main lists each mockup and its notes; each notes file lists its owner questions and \"Owner grant: yes\" items; the coordinator recommends you mark each mockup keep or drop from that table.\nBased on (read): two facts every designer reports: no large-phone size is written anywhere (the phone-size question is still open), and the mockup checker faults the ruled Cochin content font on every mockup (a fix that belongs in the shared settings repo, not this one).\nDeparts from: main has no design-churn review \u2014 this adds one owner review.\nWaiting on: your answer; the coordinator does nothing further meanwhile.",
+  "context": "Goal: you cull the design-churn mockups down to the ones worth building.\nProblem (goal): all 11 finishable mockups are gathered in the live copy of the repo, in the design-churn folder (296 files on 2026-11-28, documents only), nothing is built, and only you can cull; the page cannot hold them all as pictures.\nBased on (notes): the coordinator's note of 2026-11-21 13:54 CST: the folder's front table lists each mockup and its notes; each notes file lists its questions for you; the coordinator recommends you mark each mockup keep or drop from that table.\nBased on (ruling): your 2026-11-21 19:58 CST answer: only iPhone 18, iPhone Max and iPhone Duo matter, and mockups are drawn at the folded Duo size.\nBased on (notes): the designers reported that the mockup checker faults the Cochin content font you ruled for, on every mockup (a fix that belongs in the shared settings repo).\nDeparts from: no design-churn review yet \u2014 this adds one owner review.\nWaiting on: your answer; the coordinator does nothing further meanwhile.",
   "home": "branch design-churn, docs/design-churn",
   "id": "design-churn-review",
   "kind": "task",
@@ -10,19 +10,19 @@
       "url": "https://claude.ai/artifact/F83UecjXn2SjgFeSp5gMDE"
     },
     {
-      "label": "Design-churn files on GitHub (main, backup)",
-      "url": "https://github.com/shivinate7/mailaudit/tree/main/docs/design-churn"
+      "label": "Design-churn files on GitHub",
+      "url": "https://github.com/swlshiv/mailaudit/tree/main/docs/design-churn"
     }
   ],
   "n": 110,
   "options": [
     {
       "gain": "You see everything and choose freely.",
-      "how": "You open the README table, review the mockups and notes, and mark each \"Owner grant: yes\" item keep or cull.",
+      "how": "You open the folder's front table, review the mockups and notes, and mark each mockup keep or drop.",
       "id": "review-all",
       "key": "a",
       "label": "I review the whole folder myself",
-      "lose": "About 200 files, most of them as links, not pictures on this page."
+      "lose": "About 300 files, most of them as links, not pictures on this page."
     },
     {
       "gain": "The best few arrive as pictures on this page, which is where you work.",
@@ -33,10 +33,10 @@
       "lose": "A mockup outside the short list waits for a later pass."
     }
   ],
-  "owner": "coordinator session_01MVD32RMmHxq9LhRNihx66B",
+  "owner": "Mailaudit Coordinator - Outlook",
   "recommended": "b",
   "ref": "design-churn planner rounds 1 and 2 (ideas, ideas-r2)",
-  "repo": "shivinate7/mailaudit",
+  "repo": "swlshiv/mailaudit",
   "short": "Review design-churn mockups and cull",
   "shown": [
     {
@@ -52,5 +52,5 @@
   ],
   "status": "open",
   "title": "Review the design-churn mockups and cull: the whole folder yourself, or a short list on the page first?",
-  "why": "You asked for pictures inside this page, and about 200 files do not fit there; a short list does."
+  "why": "You asked for pictures inside this page, and about 300 files do not fit there; a short list does."
 }

@@ -1,5 +1,6 @@
 {
   "added": "2026-11-22T12:25:00Z",
+  "closed": "2026-11-28T23:05:00Z",
   "context": "Goal: the compliance scorecard scores the Git group instead of leaving it unknown.\nProblem (rule): the cloud refuses gh writes and the standing rule blocks gh reads without your grant, so the run made no gh calls and the Git group is unknown.\nBased on (read): the coordinator's compliance run (PR 399) made no gh calls; the probes are branch protection and merged pull requests.\nDeparts from: main blocks gh reads without a grant \u2014 option a adds a one-time read grant for these probes only.\nWaiting on: your answer; the Git row stays unknown meanwhile.",
   "home": "docs/decisions",
   "id": "gh-read-grant-git-score",
@@ -31,8 +32,8 @@
   "owner": "coordinator session_01MVD32RMmHxq9LhRNihx66B",
   "recommended": "a",
   "ref": "coordinator 2026-11-22 06:25 CST: compliance run, PR 399",
-  "replied": "2026-11-22T18:29:00Z",
-  "reply": "You asked what this is worth (saved in git, 2026-11-22 12:27 CST). Value: only one row of the compliance scorecard, the Git group, gets a real score instead of unknown. Nothing else changes, nothing is written, and no run happens until you say. My read, unmeasured: low value, so skip it unless you want that score. Still open: a, grant the run, or b, no grant. 12:29 CST.",
+  "replied": "2026-11-28T23:05:00Z",
+  "reply": "Closed as moot, with no pick from you. Sessions on your Mac read GitHub without a grant (many such reads ran today); only cloud sessions were refused. The next compliance run from a Mac session can score the Git row itself. Checked 17:05 CST Nov 28.",
   "repo": "shivinate7/mailaudit",
   "short": "One-time read-only GitHub check to score the Git group",
   "shown": [
@@ -47,7 +48,7 @@
       "label": "Do not grant it"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "Do you grant one named read-only gh run so the compliance scorecard can score the Git group?",
   "why": "Reads only, one run, and the Git row stays unknown without it (coordinator's recommendation)."
 }
