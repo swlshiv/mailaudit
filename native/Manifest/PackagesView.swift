@@ -25,10 +25,12 @@ struct PackagesView: View {
     /// that spreads over this tab.
     private var pages: (left: CGRect, right: CGRect)? { spread.pages(for: .cardInHand) }
 
+    private func run(_ op: () async throws -> Void) async {
+        do { try await op(); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
+    }
+
     private func find(_ query: String) {
-        Task {
-            do { try await model.setQuery(query); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
-        }
+        Task { await run { try await model.setQuery(query) } }
     }
 
     var body: some View {
@@ -49,7 +51,7 @@ struct PackagesView: View {
                     ForEach(model.rows, id: \.gk) { pkg in
                         PackageRow(pkg: pkg, model: model, masthead: masthead, onChange: onChange)
                     }
-                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { noMatch }
+                    if let line = model.emptyLine { empty(line) }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
@@ -68,16 +70,20 @@ struct PackagesView: View {
         .contentMargins(.bottom, pages == nil ? 0 : (model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height), for: .scrollContent)
         .findPill(show: model.hasItems && pages == nil, query: model.query) { find($0) }
         .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, query: model.query) { find($0) }
+        .environment(\.findRefocus, model.refocusRequest)  // outside both pill modifiers, so either pill reads it
+        .task { await run { try await model.viewOpened() } }  // a view change ends the sticky lines, as on the web
     }
 
-    /// The web's list that a search emptied: one sentence and one Clear search.
-    private var noMatch: some View {
+    /// The web's empty list: one sentence, and one Clear search only while a search is what empties it.
+    private func empty(_ line: String) -> some View {
         VStack(spacing: 8) {
-            Text("No cards match that search.")
+            Text(line)
                 .font(.cochin(14, relativeTo: .body)).foregroundStyle(Parchment.inkSoft).multilineTextAlignment(.center)
-            Button { find("") } label: { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
-                .accessibilityLabel("Clear search")
-                .accessibilityIdentifier("package-clear")
+            if !model.query.isEmpty {
+                Button { find("") } label: { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
+                    .accessibilityLabel("Clear search")
+                    .accessibilityIdentifier("package-clear")
+            }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 8)
     }

@@ -17,19 +17,31 @@ struct ManifestApp: App {
     @State private var engine: RulesEngine?
     @State private var sync: SyncClient?
     @State private var gate: PressGate?
+    /// Showing and "Keep typing", shared by the Packages and Tally models and the Ledger tab's View group.
+    @State private var options: ViewOptions
     @Environment(\.scenePhase) private var scenePhase
     private let links = PendingKeyLinks()
     private static let log = Logger(subsystem: "dev.shivinate.manifest", category: "key-link")
 
-    init() { Parchment.load(); Parchment.paintTabBadge() }
+    init() {
+        Parchment.load()
+        Parchment.paintTabBadge()
+        // A seeded UI run starts on the default "Keep typing", so a run never reads an earlier one's. Cleared before the read.
+        if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { UserDefaults.standard.removeObject(forKey: ViewOptions.refocusKey) }
+        _options = State(initialValue: ViewOptions())
+    }
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, width: Self.forcedWidth)
+            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, options: options, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, onShowingChange: { await showingChanged() }, failure: failure, notice: notice, handKit: handKit, width: Self.forcedWidth)
                 .background { PressWatcher(gate: gate) }
                 .task { await boot() }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { _ = await sync?.resume() } }
+                    if phase == .background, let store { options.leftForeground(in: store) }
+                    if phase == .active {
+                        Task { _ = await sync?.resume() }
+                        Task { await resumeShowing() }
+                    }
                 }
                 .onOpenURL { url in
                     // The key goes to the Keychain and the URL is dropped (native-key-via-url-scheme).
@@ -96,9 +108,9 @@ struct ManifestApp: App {
             }
             #endif
             notice = LedgerNotice.damagedLine(dropped: store.droppedCount)
-            let m = PackagesModel(engine: e, store: store)
+            let m = PackagesModel(engine: e, store: store, options: options)
             try await m.load()
-            let t = TallyModel(engine: e, store: store)
+            let t = TallyModel(engine: e, store: store, options: options)
             try await t.load()
             let o = OrphanedModel(engine: e, store: store)
             try await o.load()
@@ -148,6 +160,20 @@ struct ManifestApp: App {
         sync = client
         client.connect()
         Task { _ = await client.pull() }
+    }
+
+    /// Coming back after a real absence starts Showing over, and only Showing: the query and the reveals stay
+    /// (ruled-head-resume-is-reopening). ViewOptions decides it, against the store's clock.
+    private func resumeShowing() async {
+        guard let store, let engine, (try? await options.returnedToForeground(in: store, engine: engine)) == true else { return }
+        await showingChanged()
+    }
+
+    /// Showing changed: both lists end their sticky lines and filter again, in the order they hold. A failed read keeps the
+    /// rows on screen, and the tab reads them again, and says so, when it next comes on screen.
+    private func showingChanged() async {
+        try? await model?.viewOpened()
+        try? await tally?.viewOpened()
     }
 
     /// A reset or restore changed the ledger: every view reads it again.

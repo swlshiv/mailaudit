@@ -7,7 +7,8 @@ private func paint(_ part: LedgerPaint.Part, armed: Bool = false) -> Color {
     LedgerPaint.token(part, armed: armed).map(Parchment.color) ?? .clear
 }
 
-/// The Ledger tab: the Data group (Sync, History, Backup) and the Reset box (ledger-tab-holds-options).
+/// The Ledger tab: the View group (Showing, Keep typing), shown only with items, the Data group (Sync, History, Backup)
+/// and the Reset box (ledger-tab-holds-options).
 /// History and Reset read their stores whether or not the ledger opened (recovery-control-not-state-gated);
 /// Sync has no row when the ledger will not open, because the app then starts no sync client.
 /// An ask arms in place and has its own Cancel; no native dialog appears (no-native-dialogs). Sync and History close each other (history-sync-close-each-other).
@@ -15,6 +16,12 @@ struct LedgerTab: View {
     let masthead: MastheadModel?
     let store: LedgerStore?
     let versions: VersionsModel?
+    /// Showing and "Keep typing", shared with the Packages and Tally models.
+    let options: ViewOptions
+    /// Whether the ledger holds any item: the View group is drawn only then.
+    let hasItems: Bool
+    /// Called after Showing changed, so both lists filter again.
+    let onShowingChange: () async -> Void
     /// nil when the app runs without a sync client: the Sync row is then not drawn.
     let sync: SyncClient?
     /// Whether the Sync panel is open. The advisory line on a working screen opens it from outside.
@@ -34,9 +41,8 @@ struct LedgerTab: View {
                     .foregroundStyle(paint(.title)).frame(maxWidth: .infinity)
                     .padding(.top, masthead == nil ? 16 : 0)
                     .accessibilityAddTraits(.isHeader)
-                Text("Data").textCase(.uppercase).font(.mono(11, relativeTo: .caption)).tracking(2.2)
-                    .foregroundStyle(paint(.groupLabel)).padding(.leading, 4).padding(.top, 16).padding(.bottom, 8)
-                    .accessibilityAddTraits(.isHeader)
+                if hasItems { viewGroup }
+                groupLabel("Data")
                 VStack(alignment: .leading, spacing: 0) {
                     if let sync { syncRow(sync) }
                     if let versions { history(versions, first: sync == nil) }
@@ -57,6 +63,36 @@ struct LedgerTab: View {
         historyOpen = false
         openRow = nil
         versions?.cancelAsk()
+    }
+
+    private func groupLabel(_ title: String) -> some View {
+        Text(title).textCase(.uppercase).font(.mono(11, relativeTo: .caption)).tracking(2.2)
+            .foregroundStyle(paint(.groupLabel)).padding(.leading, 4).padding(.top, 16).padding(.bottom, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: View
+
+    /// Showing, as the web's View group (src/app.jsx), then "Keep typing", a setting of this device
+    /// (find-refocus-after-check-in).
+    private var viewGroup: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            groupLabel("View")
+            VStack(alignment: .leading, spacing: 0) {
+                LedgerRow(title: "Showing", value: options.hideDone ? "\u{25CF} Unreceived" : "\u{25CB} Everything",
+                          id: "ledger-showing", valueID: "ledger-showing-value", first: true, pressed: options.hideDone) {
+                    options.hideDone.toggle()
+                    Task { await onShowingChange() }
+                }
+                LedgerRow(title: "Keep typing",
+                          sub: "After a check-in, the keyboard stays up while the search has text. This device only.",
+                          id: "ledger-keep-typing",
+                          isOn: Binding(get: { options.refocusAfterCheckIn }, set: { options.refocusAfterCheckIn = $0 })) {
+                    options.refocusAfterCheckIn.toggle()
+                }
+            }
+            .modifier(Card())
+        }
     }
 
     // MARK: Sync
@@ -247,9 +283,10 @@ private struct ErrorBox: View {
     }
 }
 
-/// One row of a group card (src/app.jsx LedgerRow): a Cochin title with an optional sub line, a mono value at the right and
-/// a "›" on a row that opens something. The texts are drawn over a button that holds the hit region, so the value is an element
-/// of its own (the Sync value reads On, Set up or Check). The rule sits on top of every row but the first.
+/// One row of a group card (src/app.jsx LedgerRow): a Cochin title with an optional sub line, a mono value or a system
+/// switch at the right and a "›" on a row that opens something. The texts are drawn over a button that holds the hit region,
+/// so the value is an element of its own (the Sync value reads On, Set up or Check). The rule sits on top of every row but
+/// the first.
 private struct LedgerRow: View {
     let title: String
     var sub: String?
@@ -261,6 +298,10 @@ private struct LedgerRow: View {
     var valueID: String?
     var first = false
     var expandedValue: String?
+    /// For a one-tap choice such as Showing: whether it is on, spoken as selected (the web's aria-pressed).
+    var pressed: Bool?
+    /// For a setting that turns on or off: the switch the row draws. The row is then one switch to VoiceOver.
+    var isOn: Binding<Bool>?
     let action: () -> Void
 
     var body: some View {
@@ -280,6 +321,7 @@ private struct LedgerRow: View {
                 Text("\u{203A}").font(.cochin(22, relativeTo: .title3)).foregroundStyle(paint(.disclosure))
                     .rotationEffect(.degrees(open ? 90 : 0)).accessibilityHidden(true)
             }
+            if let isOn { Toggle(title, isOn: isOn).labelsHidden().tint(Parchment.accent) }
         }
         .padding(.vertical, 8).padding(.horizontal, 16)
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
@@ -288,10 +330,31 @@ private struct LedgerRow: View {
             Button(action: action) { Color.clear.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(title)
-                .accessibilityValue(expandedValue ?? "")
+                .accessibilityValue(expandedValue ?? value ?? "")
+                .accessibilityAddTraits(pressed == true ? .isSelected : [])
                 .accessibilityIdentifier(id)
         }
         .overlay(alignment: .top) { if !first { Rule() } }
+        .modifier(OneSwitch(title: title, hint: sub ?? "", id: id, isOn: isOn))
+    }
+}
+
+/// A switch row read as one switch: the title is its label, the sub line its hint. The row's tap turns the switch, which
+/// takes no touch of its own, so the row gives the selection haptic. A row with no switch is left as it is.
+private struct OneSwitch: ViewModifier {
+    let title: String
+    let hint: String
+    let id: String
+    let isOn: Binding<Bool>?
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let isOn {
+            content
+                .sensoryFeedback(.selection, trigger: isOn.wrappedValue)
+                .accessibilityRepresentation { Toggle(title, isOn: isOn).accessibilityHint(hint).accessibilityIdentifier(id) }
+        } else {
+            content
+        }
     }
 }
 

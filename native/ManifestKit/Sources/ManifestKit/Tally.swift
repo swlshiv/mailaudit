@@ -44,6 +44,8 @@ public struct TallyRow: Equatable, Sendable {
 public final class TallyModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
+    /// Showing, shared with the Packages and the Ledger tab's View group.
+    @ObservationIgnored private let options: ViewOptions
     @ObservationIgnored private var groups = "[]"
     /// Product name to place, set by the last sort and kept while the user checks in
     /// (tally-sort-keys-are-six, no-layout-shift-under-pointer).
@@ -59,7 +61,10 @@ public final class TallyModel {
     public private(set) var readouts: [String: String] = [:]
     public private(set) var sort: TallySort = .missing
     public private(set) var query = ""
-    public private(set) var hideReceived = false
+    /// Showing: true is Unreceived (src/app.jsx `hideDone`).
+    public var hideReceived: Bool { options.hideDone }
+    /// Whether the ledger holds any item: an empty ledger never reads as all checked in.
+    public private(set) var hasItems = false
     /// Set when the last check-in could not be saved; nil after one that was.
     public private(set) var checkInError: String?
     /// The product the held Mark all Undo is for, as PackagesModel.bulkUndoGk is for a package. nil when there is none.
@@ -72,9 +77,10 @@ public final class TallyModel {
     /// The check-ins the held Undo would take back now, as PackagesModel.bulkUndoCount. 0 when none is held.
     public var bulkUndoCount: Int { bulkUndoName == nil ? 0 : bulkUndoHeld }
 
-    public init(engine: RulesEngine, store: LedgerStore) {
+    public init(engine: RulesEngine, store: LedgerStore, options: ViewOptions = ViewOptions()) {
         self.engine = engine
         self.store = store
+        self.options = options
     }
 
     private func json(_ value: Any) throws -> String {
@@ -96,11 +102,12 @@ public final class TallyModel {
     public func load() async throws {
         let live = try await LiveItems.of(store.items(), stamps: store.stamps(), engine: engine)
         groups = try await engine.call("tallyGroups", "[\(live)]")
+        hasItems = !store.items().isEmpty
         try await resort()
     }
 
-    /// The Tally view came on screen: another view may have changed the counts. Like the web, a
-    /// view change ends the sticky copies and keeps the order.
+    /// The Tally view came on screen, or Showing changed on another tab: another view may have changed the counts. Like the
+    /// web, a view change ends the sticky copies and keeps the order.
     public func viewOpened() async throws {
         sticky = []
         try await refresh()
@@ -119,7 +126,7 @@ public final class TallyModel {
 
     public func setHideReceived(_ on: Bool) async throws {
         if on != hideReceived { sticky = [] }
-        hideReceived = on
+        options.hideDone = on
         try await refresh()
     }
 

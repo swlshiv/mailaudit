@@ -17,6 +17,9 @@ struct FindPill: View {
     let change: (String) -> Void
     @State private var text = ""
     @FocusState private var focused: Bool
+    /// The field's selection. nil before each change of `text` made here, so no index into the old text is left behind.
+    @State private var selection: TextSelection?
+    @Environment(\.findRefocus) private var refocus
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The web's words at normal sizes. At accessibility sizes the sentence is cut, because a placeholder does not wrap in a
@@ -31,8 +34,8 @@ struct FindPill: View {
             Image(systemName: "magnifyingglass").font(.system(size: 20)).foregroundStyle(Parchment.inkSoft)
                 .accessibilityHidden(true)
             TextField("Search", text: Binding(get: { text }, set: { v in
-                if v.contains("\n") { text = v.replacingOccurrences(of: "\n", with: ""); focused = false } else { text = v }
-            }), prompt: Text(promptText).foregroundStyle(Parchment.inkSoft), axis: .vertical)
+                if v.contains("\n") { selection = nil; text = v.replacingOccurrences(of: "\n", with: ""); focused = false } else { text = v }
+            }), selection: $selection, prompt: Text(promptText).foregroundStyle(Parchment.inkSoft), axis: .vertical)
                 .lineLimit(fieldLines).textFieldStyle(.plain).focused($focused).submitLabel(.search)
                 .font(.cochin(16, relativeTo: .body)).foregroundStyle(Parchment.ink)
                 .autocorrectionDisabled()
@@ -50,15 +53,21 @@ struct FindPill: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(FindPillID.pill)
         .onAppear { text = query }
-        .onChange(of: query) { _, new in if new != text { text = new } }
+        .onChange(of: query) { _, new in if new != text { selection = nil; text = new } }
         .onChange(of: text) { _, new in change(new) }
+        // A check-in asked for the field back (find-refocus-after-check-in), with the whole query selected so typing replaces
+        // it. A focused field stays focused, so the keys never drop. The selection is set on the next turn, after the focus.
+        .onChange(of: refocus) { _, _ in
+            focused = true
+            Task { selection = TextSelection(range: text.startIndex..<text.endIndex) }
+        }
     }
 
     @ViewBuilder private var clearSlot: some View {
         if text.isEmpty {
             Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
         } else {
-            Button { text = "" } label: {
+            Button { selection = nil; text = "" } label: {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Parchment.paper)
                     .frame(width: 20, height: 20).background(Circle().fill(Parchment.inkSoft))
                     .frame(width: 44, height: 44).contentShape(Rectangle())
@@ -68,6 +77,11 @@ struct FindPill: View {
             .accessibilityIdentifier(FindPillID.clear)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// PackagesModel.refocusRequest: each move asks the pill, on either home, to take focus again.
+    @Entry var findRefocus = 0
 }
 
 /// The pill's height, and the room it takes at the foot of the open Duo's list: the bar, 8 pt, the pill and 8 pt above it.
