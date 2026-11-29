@@ -22,7 +22,7 @@ So the colours are not the likely cause.
 - run 46218612856 (head `7bdc0302`, 2026-11-28): the first try only "Potentially inaccessible text" with no element; the second try contrast on `orphaned-save` and that same text flag.
 - run 46227314997 (head `f8b98b8e`, 2026-11-28), both tries: contrast on "1 card" and `orphaned-save`.
 
-**Pull request skip list.** The pro-ui pull request run leaves out this one test, `OrphanedUITests.testAccessibilityAuditOrphanedComposerReady` (`UI_KNOWN_RED` in the Makefile, applied with `KNOWN_RED=1`). The milestone run and local runs still run it. Owner, page item 134 d, 2026-11-28 23:48 CST (decision `audit-skips-measured-flags`).
+**Pull request skip list.** The pro-ui pull request run leaves out this one test, `OrphanedUITests.testAccessibilityAuditOrphanedComposerReady` (`UI_KNOWN_RED` in the Makefile, applied with `KNOWN_RED=1`). The milestone run and local runs still run it. Owner, page item 134 d, 2026-11-28 23:48 CST. The coordinator reads that item as covering this test (2026-11-28 23:54 CST, decision `audit-skips-measured-flags`).
 
 **Assigned:** the mailaudit coordinator session.
 

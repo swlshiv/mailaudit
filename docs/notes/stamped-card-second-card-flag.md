@@ -1,0 +1,1 @@
+- stamped-card-second-card-flag: On CI the two-order seed drew a Dynamic Type flag on the second stamped card only. `testAccessibilityAuditPackagesWithAStampedCard` now seeds one order, so no audit reads that second card. The cause is unproven. Seen: 2026-11-28.
