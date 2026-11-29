@@ -2379,6 +2379,7 @@ const AUD_CASES = [
   ["a call in a second loop over the types fails", [auditBody("for pass in auditPasses(types) { log(pass) }\n    for pass in [types] { try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
   ["a skipped pass fails", [auditBody("for pass in auditPasses(types) { if pass == .contrast { continue }\n      try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
   ["the helper's loop over several lines passes", [auditBody("for pass in auditPasses(types) {\n      // one call per pass\n      try performAccessibilityAudit(for: pass, handler)\n    }")], []],
+  ["a helper whose default drops a type fails", [AUD_HELPER.replace("= .all,", "= .all.subtracting(.contrast),")], ["aud2"]],
   ["no helper fails both", [AUD_BARE], ["aud1", "aud2"]],
   ["no source file fails both", [], ["aud1", "aud2"]],
 ];
