@@ -1,0 +1,1 @@
+- head-clip-test-frame-filter: `testRunningHeadTextIsNotClippedAt375` keeps only audit issues whose element lies wholly inside the running head, and accepts the rest. An issue with no element, or one partly outside the head, does not fail it. Seen: 2026-11-28.
