@@ -143,7 +143,12 @@ extension XCUIApplication {
         let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: 5) ? override ?? tabBar.frame : nil, "the tab bar is missing")
         let window = windowOverride ?? windows.firstMatch.frame
         var skipped: [String] = [], failing: [String] = [], ruledText: [String] = []
-        try performAccessibilityAudit { issue in
+        let first: XCUIAccessibilityAuditType = [.contrast, .elementDetection]
+        for (pass, types) in [first, XCUIAccessibilityAuditType.all.subtracting(first)].enumerated() {
+        let tag = Diag.begin(self)
+        try "\(pass)".write(toFile: DiagAuditUITests.out + tag + ".pass", atomically: true, encoding: .utf8)
+        let start = (skipped.count, failing.count, ruledText.count)
+        try performAccessibilityAudit(for: types) { issue in
             let frame = issue.element?.frame
             let text = "\(issue.compactDescription) | id=\(issue.element?.identifier ?? "nil") label=\(issue.element?.label ?? "nil") | frame=\(frame.map(String.init(describing:)) ?? "nil") | bar=\(bar) | window=\(window)"
             if isUnderTabBar(frame, bar: bar, window: window) {
@@ -158,7 +163,9 @@ extension XCUIApplication {
             }
             print("AUDIT-FAIL \(text)")
             failing.append(text)
-            return !record
+            return true  // scratch: record nothing, read every pass
+        }
+        Diag.end(self, tag, Array(skipped[start.0...]) + Array(failing[start.1...]) + Array(ruledText[start.2...]))
         }
         return (skipped, failing, ruledText)
     }
@@ -362,4 +369,38 @@ final class AuditSkippingTabBarUITests: XCTestCase {
             try app.auditSkippingTabBar(bar: Self.farAway, window: Self.tallWindow, record: true)
         }
     }
+}
+
+/// Scratch only: one screenshot and every labelled frame before and after each audit, with the findings.
+@MainActor enum Diag {
+    static var n = 0
+    static func frames(_ app: XCUIApplication) -> String {
+        var out: [String] = []
+        func walk(_ s: XCUIElementSnapshot) {
+            if !s.label.isEmpty || !s.identifier.isEmpty { out.append("\(s.elementType.rawValue)\t\(s.identifier)\t\(s.label.replacingOccurrences(of: "\n", with: " "))\t\(s.frame.minX),\(s.frame.minY),\(s.frame.width),\(s.frame.height)") }
+            s.children.forEach(walk)
+        }
+        if let s = try? app.snapshot() { walk(s) }
+        return out.joined(separator: "\n")
+    }
+    static func put(_ app: XCUIApplication, _ stem: String) {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: DiagAuditUITests.out + stem + ".png"))
+        try? frames(app).write(toFile: DiagAuditUITests.out + stem + ".frames", atomically: true, encoding: .utf8)
+    }
+    static func begin(_ app: XCUIApplication) -> String {
+        n += 1
+        let tag = "h-\(Int(Date().timeIntervalSince1970))-\(n)"
+        let name = XCTContext.diagName
+        try? name.write(toFile: DiagAuditUITests.out + tag + ".name", atomically: true, encoding: .utf8)
+        put(app, tag + "-before")
+        return tag
+    }
+    static func end(_ app: XCUIApplication, _ tag: String, _ lines: [String]) {
+        put(app, tag + "-after")
+        try? lines.joined(separator: "\n").write(toFile: DiagAuditUITests.out + tag + ".issues", atomically: true, encoding: .utf8)
+    }
+}
+extension XCTContext {
+    /// The running test, from the call stack's first ManifestUITests test symbol.
+    static var diagName: String { Thread.callStackSymbols.first { $0.contains("testA") } ?? "?" }
 }
