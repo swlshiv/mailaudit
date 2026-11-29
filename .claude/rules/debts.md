@@ -26,7 +26,7 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `token-state-and-bundle-unpinned` — Nothing pins the token's React-state or bundle guarantees.
 - `ruled-head-heights-unremeasured` — The ruled head heights have not been re-measured.
 - `photo-put-unrun-on-github` — The GitHub photo PUT and pull have never run.
-- `tally-audit-contrast-flags` — The Tally audit flags contrast and inaccessible text that the token pairs clear.
+- `tally-audit-contrast-flags` — Closed: the Tally audits judged contrast on an old screenshot; `auditPasses` fixes it.
 - `web-armed-restore-moves` — The web armed Restore moves under the pointer.
 - `reset-vs-worker-copy-unmeasured` — A Reset's effect on the Worker's copy is unmeasured.
 - `notes` — One-line findings not likely in normal work.

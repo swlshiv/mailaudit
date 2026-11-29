@@ -109,3 +109,4 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `duo-fold-and-keyboard` — Fold strip, keyboard frame and outer screen on the iPhone Duo simulator.
 - `native-card-load-time` — Native Packages load time on 600 packages.
+- `audit-contrast-sampling` — How the native accessibility audit judges contrast, and why it runs as two calls.

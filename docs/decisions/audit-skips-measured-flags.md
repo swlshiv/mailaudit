@@ -33,7 +33,8 @@ This adds no skip. Coordinator picks of 2026-11-28, 17:35, 18:34 and, for the st
 
 - Four Packages audits (stamp editor, remove armed, both bulk controls, undo) seed `ledger-two-orders.json`. Each first asserts its subject lies wholly between the window top and the tab bar top.
 - The stamped-card audit seeds `ledger-one-order.json`, with the same assert. On CI the two-order seed flagged Dynamic Type on the second card only, on 2026-11-28. The reading, that the lazy list drops that card at larger sizes, is from the log and is not proven on CI.
-- The three Tally audits (masthead on Tally, shell Tally screen, Tally rows) seed the same file, and assert every row lies wholly on screen. They still flag on it (debt `tally-audit-contrast-flags`).
+- The three Tally audits (masthead on Tally, shell Tally screen, Tally rows) seed the same file, and assert every row lies wholly on screen. The pull request run checks them: the cause of their flags is fixed (debt `tally-audit-contrast-flags`, closed).
+- Every audit that goes through `auditContrastFirst` makes the pixel checks, contrast and element detection, in a first call of their own, then every other type in a second (`auditPasses`). A call takes one screenshot when it starts, and the text-size checks move the screen inside it, so a single call judged contrast on the old picture. No type is left out.
 - The all-received audit seeds `ledger-one-order.json`.
 
 Why: with the full seed, the pinned running head covers text. The contrast flags sit at y 92-113, and the head at y 62-108. Scrolling back to the top instead puts the audited card under the tab bar: the card top sits at y 788-815, and the bar top at y 791. The audit then reads nothing of its subject. A skip under the pinned head was refused.
@@ -41,5 +42,5 @@ Why: with the full seed, the pinned running head covers text. The contrast flags
 ## See also
 
 - `palette-tokens-contrast-floor` — the floor the token pairs clear.
-- `tally-audit-contrast-flags` — the Tally flags this skip covers.
+- `tally-audit-contrast-flags` — the Tally audit flags, closed.
 - `native-orphaned-colours-unbuilt` — the Orphaned flags this skip covers.
