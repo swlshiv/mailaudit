@@ -1077,7 +1077,7 @@ function auditCallChecks(files) {
     },
   ];
 }
-const auditSources = () => (existsSync(UI_DIR) ? readdirSync(UI_DIR).filter((n) => n.endsWith(".swift")).map((name) => ({ name, text: readFileSync(join(UI_DIR, name), "utf8") })) : []);
+const auditSources = (dir = UI_DIR) => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".swift")).map((name) => ({ name, text: readFileSync(join(dir, name), "utf8") })) : []);
 
 // The commands of a run script, one per line. A backslash at a line end joins the next line. A #
 // starts a comment only outside quotes and after a space, as sh reads it.
@@ -2186,12 +2186,32 @@ const AUD_CASES = [
   ["a bare call after a lone quote in a comment fails", [`${AUD_HELPER}// say "no and don't\n${AUD_BARE}`], ["aud1"]],
   ["a helper that makes one call with every type fails", [AUD_ONE_CALL], ["aud2"]],
   ["a second helper fails", [AUD_HELPER, AUD_ONE_CALL], ["aud2"]],
+  ["a bare call after a raw multi-line string fails", [`${AUD_HELPER}let j = #"""\n{ a: 1 }\n"""#\n${AUD_BARE}`], ["aud1"]],
+  ["a call named in a raw multi-line string is not a call", [`${AUD_HELPER}let j = #"""\nperformAccessibilityAudit()\n"""#\n`], []],
+  ["a bare call after a raw string that holds one quote fails", [`${AUD_HELPER}let q = #"""#\n${AUD_BARE}`], ["aud1"]],
+  ["a bare call after a hash opener in a string fails", [`${AUD_HELPER}let u = "#\\" x"; ${AUD_BARE}`], ["aud1"]],
+  ["a condition in the helper's loop passes", [AUD_HELPER.replace("{ try performAccessibilityAudit(for: pass, handler) }", "{\n      if pass != [] { log(pass) }\n      try performAccessibilityAudit(for: pass, handler)\n    }")], []],
+  ["a nested call in the helper's loop head passes", [AUD_HELPER.replace("auditPasses(types)", "auditPasses(types.union(more()))")], []],
   ["no helper fails both", [AUD_BARE], ["aud1", "aud2"]],
   ["no source file fails both", [], ["aud1", "aud2"]],
 ];
 for (const [name, texts, want] of AUD_CASES) {
   const failed = auditCallChecks(texts.map((text, i) => ({ name: `F${i}.swift`, text }))).filter((r) => !r.ok).map((r) => r.id);
   expect(`audit call: ${name}`, JSON.stringify(failed) === JSON.stringify(want), `failed checks: ${JSON.stringify(failed)}, want ${JSON.stringify(want)}`);
+}
+
+// A UI test file in a subfolder is part of the target, so the reader must reach it.
+{
+  const dir = join(tmpdir(), `ci-wiring-audit-${process.pid}`);
+  try {
+    mkdirSync(join(dir, "sub"), { recursive: true });
+    writeFileSync(join(dir, "Helper.swift"), AUD_HELPER);
+    writeFileSync(join(dir, "sub", "Deep.swift"), AUD_BARE);
+    const failed = auditCallChecks(auditSources(dir)).filter((r) => !r.ok).map((r) => r.id);
+    expect("audit call: a bare call in a subfolder fails", JSON.stringify(failed) === JSON.stringify(["aud1"]), `failed checks: ${JSON.stringify(failed)}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 const SHELL_CASES = [
