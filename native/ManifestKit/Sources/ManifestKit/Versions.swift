@@ -215,7 +215,10 @@ public final class VersionsModel {
     public private(set) var ask: VersionAsk?
     public private(set) var error: RowError?
 
-    public init(store: LedgerStore, versions: VersionStore) { self.store = store; self.versions = versions }
+    public init(
+        store: LedgerStore, versions: VersionStore,
+        sleep: @escaping @Sendable (Int) async -> Void = { ms in try? await Task.sleep(for: .milliseconds(ms)) }
+    ) { self.store = store; self.versions = versions }
 
     public func refresh() {
         do {
