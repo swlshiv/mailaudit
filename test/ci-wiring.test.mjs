@@ -95,9 +95,11 @@
 //       ui-b2 and ui-b3 skip exactly those ids when KNOWN_RED=1 and no target skips one without it, each granted id is named
 //       in its own debt and in no other, and the list holds exactly the five ids the owner's grants name. The owner's answers
 //       are page item 133, option a, 2026-11-28 21:53 CST, which adds the armed audit to item 132's three Tally ids, and page
-//       item 134 d, 2026-11-28 23:48 CST, which adds the Orphaned composer audit under its own debt.
-//       A method-level skip (Class/method) does not count as skipping its class in k8.
-//   kr8  each method-level skip in a make target that runs $(UI_TEST), with KNOWN_RED off and on, is a granted id on a
+//       item 134 d, 2026-11-28 23:48 CST, which adds the Orphaned composer audit under its own debt. Item 134 d reaches that
+//       audit by the coordinator's reading (2026-11-28 23:54 CST), not by its own words.
+//       A method-level skip (Class/method) cuts its class in k5 and k8. The one exemption is a granted id on a pro shard
+//       with KNOWN_RED=1, which skips that test alone.
+//   kr8  each method-level skip in any make target, with KNOWN_RED off and on, is a granted id on a
 //        pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS id on ui-duo-flat, and no other;
 //   kr9  no workflow file or script a UI job runs holds a method-level skip, so every skip is read through the Makefile.
 // The dispatch switch and the merge ignore list are read from the repo:
@@ -690,7 +692,7 @@ function nativeSelfCheck({ scopeJob, read }) {
 
 // Returns { label, ok, detail } for a, a2, b, c, d, f, g, h, n and the UI-test checks. A missing or unparsable file
 // fails every check that reads it. ciFiles lists the other workflow files and the scripts a UI job runs (kr9).
-function milestoneChecks({ msText, wfText, read, makefile, classes, ciFiles = [] }) {
+function milestoneChecks({ msText, wfText, read, makefile, classes, ciFiles }) {
   const parsed = (text, what) => {
     if (text === null) return { err: `${what} is missing` };
     try {
@@ -734,12 +736,13 @@ function milestoneChecks({ msText, wfText, read, makefile, classes, ciFiles = []
     ),
     ...uiTestChecks({ makefile, classes, msDoc: ms.doc, msErr: ms.err }),
     ...knownRedChecks({ makefile, classes, debtTexts: readKnownRedDebts(), swiftTexts: swiftSources() }),
-    // Every file a UI job can read: the two milestone-checked workflows, then ciFiles. Null when ciFiles could not be read.
     ...methodSkipChecks({
       makefile,
-      ciFiles: Array.isArray(ciFiles)
-        ? [{ file: MILESTONE_OWN, text: msText }, { file: ".github/workflows/checks.yml", text: wfText }, ...ciFiles]
-        : null,
+      ownFiles: [
+        { file: MILESTONE_OWN, text: msText },
+        { file: ".github/workflows/checks.yml", text: wfText },
+      ],
+      ciFiles,
     }),
   ];
 }
@@ -886,13 +889,26 @@ const UI_DIR = resolve(ROOT, "native/ManifestUITests");
 const UI_RUN = /xcodebuild test\b|\bsim-test\b/;
 const SIM_IOS_27_1 = /\bxcrun simctl create\b.*\bcom\.apple\.CoreSimulator\.SimRuntime\.iOS-27-1(?![\w-])/;
 const ONLY_FLAG = /-only-testing:ManifestUITests\/(\w+)/g;
-// A class-level skip names only the class. A method-level skip, Class/method, skips one test and leaves its class running.
-const SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+)(?![\w/])/g;
+// A skip names its class. A method-level skip, Class/method, names one test, and the class it sits in is cut too, as
+// main's check reads it. skippedClasses holds the one exemption. CLASS_SKIP_FLAG counts only class-level skips (k2, kr2).
+const SKIP_ID = /-skip-testing:ManifestUITests\/(\w+)(\/\w+)?/g;
+const CLASS_SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+)(?![\w/])/g;
 const METHOD_SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+\/\w+)(?![\w/])/g;
 const JOB_MINUTES = [45, 50];
 const duoOf = (classes) => classes.filter((c) => c.startsWith("Duo")).sort();
 const listOf = (value) => value.split(/\s+/).filter((w) => w !== "");
 const flagsIn = (text, re) => new Set([...text.matchAll(re)].map((m) => m[1]));
+// The classes one make expansion skips. A method-level skip cuts its class too. The one exemption: a granted id on a pro
+// shard with KNOWN_RED=1 skips that test alone, and its class still runs. Nothing else gets the exemption.
+function skippedClasses(text, target, args = []) {
+  const granted = KNOWN_RED_SHARDS.includes(target) && args.includes("KNOWN_RED=1") ? Object.keys(KNOWN_RED_GRANTS) : [];
+  const out = new Set();
+  for (const m of String(text).matchAll(SKIP_ID)) {
+    if (m[2] !== undefined && granted.includes(m[1] + m[2])) continue;
+    out.add(m[1]);
+  }
+  return out;
+}
 const joinContinued = (text) => text.replace(/\\\r?\n/g, " ");
 const sameList = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 const stepEnv = (job, step, name) => {
@@ -1103,7 +1119,7 @@ function jobTests(job, makefile, classes, extraEnv = {}) {
   const text = parts.map((p) => p.text ?? "").join("\n");
   // The classes a run selects: the -only-testing set, or every class, less the -skip-testing set.
   const only = flagsIn(text, ONLY_FLAG);
-  const skip = flagsIn(text, SKIP_FLAG);
+  const skip = skippedClasses(text);
   const base = only.size > 0 ? [...only] : classes;
   return { error, text, ui: UI_RUN.test(text), selected: base.filter((c) => !skip.has(c)).sort() };
 }
@@ -1202,7 +1218,7 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
   add("k2", () => {
     const r = makeRun(makefile, ["-n", "ui-test"]);
     if (!r.ok) return { ok: false, detail: `make -n ui-test failed: ${r.err}` };
-    const skipped = flagsIn(joinContinued(r.out), SKIP_FLAG);
+    const skipped = flagsIn(joinContinued(r.out), CLASS_SKIP_FLAG);
     const missing = duo.filter((c) => !skipped.has(c));
     return {
       ok: duo.length > 0 && missing.length === 0,
@@ -1322,7 +1338,7 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
       const r = expandLine(makefile, [target], "echo", {}, extraArgs);
       if (r.error) return { target, error: r.error };
       const only = flagsIn(r.text, ONLY_FLAG);
-      const skip = flagsIn(r.text, SKIP_FLAG);
+      const skip = skippedClasses(r.text, target, extraArgs);
       return { target, selected: (only.size > 0 ? [...only] : classes).filter((c) => !skip.has(c)) };
     });
     const broken = shards.filter((s) => s.error).map((s) => s.error);
@@ -1341,7 +1357,7 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
       problems.push(whole.error);
     } else {
       const only = flagsIn(whole.text, ONLY_FLAG);
-      const skip = flagsIn(whole.text, SKIP_FLAG);
+      const skip = skippedClasses(whole.text, "ui-b", extraArgs);
       const partB = (only.size > 0 ? [...only] : classes).filter((c) => !skip.has(c));
       const bShards = [...new Set(shards.filter((s) => s.target !== "ui-a").flatMap((s) => s.selected))];
       if (!sameList(bShards, partB)) problems.push(`the B shards run ${bShards.sort().join(" ") || "none"}, not what make ui-b runs`);
@@ -1370,8 +1386,8 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
 // UI_KNOWN_RED names the Class/method ids that the pro-ui pull request run skips. Its four pro shards (ui-a, ui-b1,
 // ui-b2, ui-b3) add one -skip-testing per id when KNOWN_RED=1 is on the make line, and no target skips a listed id without it.
 // Source: the owner's answers, page item 133, option a, 2026-11-28 21:53 CST (the armed audit, with item 132's three Tally
-// ids), and page item 134 d, 2026-11-28 23:48 CST (the Orphaned composer audit). Only the pro-ui run skips them: the
-// milestone and local runs still run every class.
+// ids), and page item 134 d, 2026-11-28 23:48 CST, which the coordinator read as covering the Orphaned composer audit
+// (2026-11-28 23:54 CST). Only the pro-ui run skips them: the milestone and local runs still run every class.
 const KNOWN_RED_SHARDS = ["ui-a", "ui-b1", "ui-b2", "ui-b3"];
 const KNOWN_RED_OFF = ["ui-test", "ui-b"];
 // The five ids the owner's grants name, each with the debt slug that must name it. A listed id must be one of these.
@@ -1441,8 +1457,8 @@ function knownRedChecks({ makefile, classes, debtTexts, swiftTexts }) {
         problems.push(plain.error ?? flagged.error);
         continue;
       }
-      const want = [...flagsIn(plain.text, SKIP_FLAG), ...ids].sort();
-      const got = [...flagsIn(flagged.text, SKIP_FLAG), ...methodSkipsIn(flagged.text)].sort();
+      const want = [...flagsIn(plain.text, CLASS_SKIP_FLAG), ...ids].sort();
+      const got = [...flagsIn(flagged.text, CLASS_SKIP_FLAG), ...methodSkipsIn(flagged.text)].sort();
       if (!sameList(got, want)) problems.push(`${t} with KNOWN_RED=1 skips ${got.join(" ") || "none"}; want ${want.join(" ")}`);
     }
     return verdict(problems);
@@ -1488,20 +1504,16 @@ function knownRedChecks({ makefile, classes, debtTexts, swiftTexts }) {
 
 // ---- The method-level skips, kr8 and kr9 ----
 // A Class/method skip is allowed in two places: the granted ids, on a pro shard with KNOWN_RED=1, and the DUO_CLOSED_TESTS
-// ids, on ui-duo-flat. kr8 reads each make target that runs $(UI_TEST), with KNOWN_RED off and on. kr9 reads each workflow
+// ids, on ui-duo-flat. kr8 reads every make target, with KNOWN_RED off and on. kr9 reads each workflow
 // and script a UI job runs, so a skip written outside the Makefile fails too.
-// The make targets whose recipe runs $(UI_TEST): a rule line, then its tab-indented recipe lines. ui-test is always listed.
-function uiRunTargetsOf(makefile) {
-  const found = new Set(["ui-test"]);
-  let rule = null;
+// Every make target, each rule head. A recipe can reach the test runner through any variable, so kr8 reads them all.
+function makeTargetsOf(makefile) {
+  const found = [];
   for (const line of makefile.split("\n")) {
     const head = /^([A-Za-z][\w.-]*)\s*:(?!=)/.exec(line);
-    if (head) rule = head[1];
-    else if (line.startsWith("\t")) {
-      if (rule !== null && /\bUI_TEST\b/.test(line)) found.add(rule);
-    } else if (line.trim() !== "" && !line.trimStart().startsWith("#")) rule = null;
+    if (head && !found.includes(head[1])) found.push(head[1]);
   }
-  return [...found];
+  return found;
 }
 // Every string in a parsed workflow, keys included, so a skip in any value is read.
 function stringsIn(v, out = []) {
@@ -1523,9 +1535,9 @@ function methodSkipAllowed(target, args, duoClosed) {
   return [];
 }
 
-function methodSkipChecks({ makefile, ciFiles }) {
+function methodSkipChecks({ makefile, ownFiles, ciFiles }) {
   const LABEL = {
-    kr8: "kr8 each method-level skip in a make target that runs the UI tests is a granted id on a pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS id on ui-duo-flat",
+    kr8: "kr8 each method-level skip in any make target is a granted id on a pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS id on ui-duo-flat",
     kr9: "kr9 no workflow or script a UI job runs holds a method-level skip; a skip belongs in the Makefile, where kr8 reads it",
   };
   const out = [];
@@ -1543,7 +1555,7 @@ function methodSkipChecks({ makefile, ciFiles }) {
     if (typeof makefile !== "string") return { ok: false, detail: "no Makefile" };
     const duoClosed = listOf(makeVars(makefile, ["DUO_CLOSED_TESTS"]).DUO_CLOSED_TESTS.value);
     const problems = [];
-    for (const target of uiRunTargetsOf(makefile)) {
+    for (const target of makeTargetsOf(makefile)) {
       for (const args of [[], ["KNOWN_RED=1"]]) {
         const r = expandLine(makefile, [target], "echo", {}, args);
         if (r.error) {
@@ -1562,21 +1574,30 @@ function methodSkipChecks({ makefile, ciFiles }) {
 
   add("kr9", () => {
     if (!Array.isArray(ciFiles)) return { ok: false, detail: "the workflow files and scripts cannot be read" };
+    if (ciFiles.length === 0) return { ok: false, detail: "the file list is empty" };
     const problems = [];
-    // A file named twice is read once, and a null text is a missing file, which its own checks already fail.
-    for (const { file, text } of new Map(ciFiles.map((f) => [f.file, f])).values()) {
-      if (text == null) continue;
+    const scanned = new Set();
+    // A file named twice is read once. The milestone files are scanned when they read; a null one fails its own parse check.
+    const scan = (file, text) => {
+      if (scanned.has(file)) return;
+      scanned.add(file);
       let lines;
       if (file.endsWith(".yml")) {
         try {
           lines = stringsIn(parseWorkflow(text)).flatMap((s) => shellLines(s));
         } catch (e) {
           problems.push(`${file} does not parse: ${e.message}`);
-          continue;
+          return;
         }
       } else lines = shellLines(text);
       const ids = [...new Set(lines.flatMap((l) => methodSkipsIn(l)))];
       if (ids.length > 0) problems.push(`${file} holds a method-level skip ${ids.join(" ")}; a skip belongs in the Makefile, where kr8 reads it`);
+    };
+    for (const { file, text } of ownFiles) if (text != null) scan(file, text);
+    for (const { file, text } of ciFiles) {
+      if (text == null) problems.push(`${file} is unread`);
+      else if (text === "") problems.push(`${file} is empty`);
+      else scan(file, text);
     }
     return { ok: problems.length === 0, detail: problems.join("; ") };
   });
