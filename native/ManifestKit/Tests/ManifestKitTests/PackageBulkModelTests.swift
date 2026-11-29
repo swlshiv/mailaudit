@@ -29,6 +29,7 @@ final class PackageBulkModelTests: XCTestCase {
                                                 now: now ?? { clock.t }, envelopes: envelopes)
         let model = PackagesModel(engine: try engine ?? LiveFixture.engine(), store: store)
         try await model.load()
+        try await model.setHideReceived(false)  // Showing off: every line of a card is listed, as before Showing existed
         return (model, store)
     }
 

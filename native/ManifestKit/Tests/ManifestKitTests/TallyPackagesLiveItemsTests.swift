@@ -184,6 +184,7 @@ final class PackagesLiveItemsTests: XCTestCase {
         let e = try LiveFixture.engine()
         let m = PackagesModel(engine: e, store: try await LiveFixture.store(items: items, stamps: stamps, engine: e))
         try await m.load()
+        try await m.setHideReceived(false)  // Showing off: the live-items rows keep every line
         return m
     }
 
