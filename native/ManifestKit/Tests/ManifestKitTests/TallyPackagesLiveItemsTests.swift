@@ -120,6 +120,7 @@ final class TallyLiveItemsTests: XCTestCase {
         let e = try LiveFixture.engine()
         let model = TallyModel(engine: e, store: try await LiveFixture.store(items: items, stamps: stamps, engine: e))
         try await model.load()
+        try await model.setHideReceived(false)  // Showing off: the live-items rows keep every copy
         return model.rows
     }
 

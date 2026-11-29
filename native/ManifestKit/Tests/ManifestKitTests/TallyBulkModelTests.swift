@@ -26,6 +26,7 @@ final class TallyBulkModelTests: XCTestCase {
                                                 now: { clock.t }, envelopes: envelopes)
         let model = TallyModel(engine: try engine ?? LiveFixture.engine(), store: store)
         try await model.load()
+        try await model.setHideReceived(false)  // Showing off: every helper model lists each copy, as before Showing existed
         return (model, store)
     }
 
