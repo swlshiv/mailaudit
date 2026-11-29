@@ -121,7 +121,10 @@ public final class PackagesModel {
     }
     /// The notices whose Undo another write ended while the card was off the list. Each keeps its slot, drawn inert, so nothing
     /// below it moves under the pointer (no-layout-shift-under-pointer). endBulkUndo() drops them all, dismissVacated its own.
-    public var lapsedUndos: [VacatedUndo] { lapsed.compactMap { vacated(gk: $0.gk, seller: $0.seller, count: $0.count) } }
+    /// They come in the cards' own order, not the order they ended in.
+    public var lapsedUndos: [VacatedUndo] {
+        lapsed.sorted { place(of: $0.gk) < place(of: $1.gk) }.compactMap { vacated(gk: $0.gk, seller: $0.seller, count: $0.count) }
+    }
     private var lapsed: [(gk: String, seller: String, count: Int)] = []
 
     /// Where the sorted source holds a package, or past its end: the order of the notices that share one index.
