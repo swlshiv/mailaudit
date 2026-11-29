@@ -60,19 +60,20 @@ enum ScreenKit {
     }
 
     /// Waits 2 seconds for the element, then scrolls toward it with reveal: the Packages list is lazy, so a card far down is not
-    /// in the accessibility tree until the list has scrolled near it. Returns whether it exists.
-    @MainActor @discardableResult static func mount(_ app: XCUIApplication, _ id: String) -> Bool {
-        let e = el(app, id)
+    /// in the accessibility tree until the list has scrolled near it. Returns whether it exists. Pass the type the view draws:
+    /// a package card is a container (PackagesView.swift, package-row), so it is .other.
+    @MainActor @discardableResult static func mount(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> Bool {
+        let e = el(app, id, type)
         if !e.waitForExistence(timeout: 2) { app.reveal(e) }
         return e.exists
     }
 
     /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out until its label reads Undo.
-    /// `type` is the check-in's element type: a check-in is a Button (ItemLine), so a caller passes .button.
-    @MainActor static func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:", type: XCUIElement.ElementType = .any,
+    /// Both prefixes are one Button, the check-in Button with checkInID (ItemLine.swift), so every caller is typed .button here.
+    @MainActor static func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:",
                                    file: StaticString = #filePath, line: UInt = #line) {
-        tap(app, prefix + key, type, file: file, line: line)
-        wait("label BEGINSWITH 'Undo check in'", for: el(app, prefix + key, type), "the check-in of \(key) did not land", file: file, line: line)
+        tap(app, prefix + key, .button, file: file, line: line)
+        wait("label BEGINSWITH 'Undo check in'", for: el(app, prefix + key, .button), "the check-in of \(key) did not land", file: file, line: line)
     }
 
     /// Opens the Tally row `name` by its toggle (a Button), waits for its copy `copy` to list, and brings the whole row on screen.
@@ -136,15 +137,18 @@ enum ScreenKit {
     /// The first stamp: Stamp, a kind, an optional note, Save. It ends with the editor gone.
     @MainActor static func stamp(_ app: XCUIApplication, _ gk: String, kind: String, note: String? = nil,
                                  file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(mount(app, "package-row:\(gk)"), "\(gk) is not on the list", file: file, line: line)
+        XCTAssertTrue(mount(app, "package-row:\(gk)", .other), "\(gk) is not on the list", file: file, line: line)  // a container
         tap(app, "stamp-button:\(gk)", .button, file: file, line: line)  // Stamp, Kind and Save are Buttons (StampViews.swift)
+        // The editor is a container (StampViews.swift, stamp-editor). The gone-check after Save reuses this query, which finds it first.
+        let editor = el(app, "stamp-editor:\(gk)", .other)
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "Stamp did not open the editor on \(gk)", file: file, line: line)
         tap(app, "stamp-kind:\(gk)|\(kind)", .button, file: file, line: line)
         if let note {
             tap(app, "stamp-note:\(gk)", file: file, line: line)
             el(app, "stamp-note:\(gk)").typeText(note)
         }
         tap(app, "stamp-save:\(gk)", .button, file: file, line: line)
-        wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "Save did not close the editor on \(gk)", file: file, line: line)
+        wait("exists == false", for: editor, "Save did not close the editor on \(gk)", file: file, line: line)
     }
 
     /// Each element whose identifier starts with one of `prefixes`, by identifier, from one snapshot of the app's tree.

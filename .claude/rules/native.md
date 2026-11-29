@@ -20,7 +20,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `native-swift-rebuild` — MANIFEST is rebuilt as a native Swift client.
 - `native-build-lanes` — The native build runs in ordered lanes.
-- `native-parity-table` — Each feature has one scope in the native rebuild.
+- `native-parity-table` — Each feature has one scope in the native rebuild, and a table compares each web behaviour with its native state.
 - `rules-run-in-javascriptcore` — The Swift client runs the view rules in JavaScriptCore.
 - `shared-tokens-and-fixtures` — Both clients read one token file and one fixture set.
 - `native-key-via-url-scheme` — The native client takes its key through a custom URL scheme.
@@ -32,10 +32,20 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Find pill's frame skip is ruled, not yet built (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area.
+- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Find pill's frame skip is ruled, not yet built (page item 95, option b, 2026-11-21 19:54 CST). Any new skip inside an audit goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts
 
+- `native-opens-on-ledger` — The native app opens on Ledger, not Packages.
+- `native-row-tap-box-only` — Only the box checks in a native item row.
+- `native-card-no-collapse` — A native package card does not collapse.
+- `native-assign-undo-stale` — The native assign Undo acts on stale data.
+- `native-reset-ask-never-lapses` — An armed native Reset or Restore never lapses.
+- `native-composer-input-rules` — The native envelope composer differs on input.
+- `native-advisory-lines-short` — Native working screens show two sync advisory lines.
+- `native-motion-unbuilt` — Native check-in motion is not built.
+- `native-apply-no-holds` — A native sync reply holds for a press only.
+- `native-tally-resorts-on-return` — Native Tally re-sorts after a Packages bulk press or stamp.
 - `native-ui-tests-not-in-ci` — Native UI tests and builds are not in CI.
 - `native-sync-live-unrun` — The native sync POST, socket and photo paths are unrun against the Worker.
 - `native-sync-glue-unpinned` — No test drives the native sync glue in the app.
@@ -93,7 +103,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-post-bar-unmeasured-s-m` — The pinned Post bar of Card in Hand is read at L and AX5 (`duo-card-in-hand`), the slim head at AX3 and AX5; the bar at S, M and AX3 is unmeasured, and its offer word is ruled "held" (page item 97, option b, 2026-11-21 19:58 CST).
 - `hand-stale-checkin-error` — A good post leaves an old check-in error showing.
 - `stamped-toggle-clears-error` — The stamped toggle clears a failed check-in's error.
-- `checkin-error-bar-is-sans` — The native check-in error bar is set in sans on material.
+- `checkin-error-bar-is-sans` — The native Packages error bar is set in sans on material.
 - `hand-open-under-bar-at-l` — At AccessibilityL the Card in Hand control sits under the tab bar.
 - `hand-tap-label-unpinned` — No test pins the tapped name's sideways place.
 - `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured (a `DuoShellUITests` comment caps the bar at 76 pt); low priority, after restyle's step 8.
@@ -109,3 +119,4 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `duo-fold-and-keyboard` — Fold strip, keyboard frame and outer screen on the iPhone Duo simulator.
 - `native-card-load-time` — Native Packages load time on 600 packages.
+- `audit-contrast-sampling` — How the native accessibility audit judges contrast, and why it runs as two calls.
