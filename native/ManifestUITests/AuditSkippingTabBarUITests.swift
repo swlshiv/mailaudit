@@ -130,9 +130,10 @@ extension XCUIApplication {
         guard whole else {
             var swipes = 0
             while !(element.exists && element.isHittable) && swipes < 5 {
-                if findPillFrame != nil {
-                    // The pill floats over the list's bottom edge, and a swipe that starts on it moves nothing (owner ruling
-                    // 95 b). XCTest does not expose where a swipe starts, so a drawn pill takes a 200 pt drag from above it.
+                if findPillFrame != nil && keyboards.firstMatch.exists {
+                    // With the keys up the Find pill rises over the swipe's start, measured at y 537 of 874. With the keys down
+                    // it sits at y 735, below that start, and swipeUp moves the list. A swipe that starts on the pill moves
+                    // nothing (owner ruling 95 b), so a drawn pill with the keys up takes a 200 pt drag from above it.
                     let from = listBottom - 40
                     dragUp(from: from, to: from - 200)
                 } else {
