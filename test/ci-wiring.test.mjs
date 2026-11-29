@@ -1037,7 +1037,8 @@ function repoTestClasses() {
 // (audit-contrast-sampling). auditContrastFirst splits the types into calls, so it is the one
 // place that may call performAccessibilityAudit.
 const AUDIT_TOKEN = /\bperformAccessibilityAudit\b/g;
-const AUDIT_LOOP = /\bfor (\w+) in auditPasses\([\s\S]*?\bperformAccessibilityAudit\(for: \1\b/;
+// The helper's whole body, pinned: a looser match lets a filter or a condition drop the contrast call.
+const AUDIT_BODY = "for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }";
 const auditCallsIn = (code) => (code.match(AUDIT_TOKEN) ?? []).length;
 
 // The text between the braces of each func auditContrastFirst, in code that swiftCode has already read.
@@ -1073,8 +1074,8 @@ function auditCallChecks(files) {
     {
       id: "aud2",
       label: "aud2 one auditContrastFirst makes one audit call per entry of auditPasses",
-      ok: bodies.length === 1 && AUDIT_LOOP.test(bodies[0]),
-      detail: bodies.length === 1 ? "its body has no loop over auditPasses that makes the call" : `found ${bodies.length} func auditContrastFirst, want 1`,
+      ok: bodies.length === 1 && bodies[0].replace(/\s+/g, " ").trim() === AUDIT_BODY,
+      detail: bodies.length === 1 ? `its body is not "${AUDIT_BODY}"` : `found ${bodies.length} func auditContrastFirst, want 1`,
     },
   ];
 }
