@@ -1079,6 +1079,8 @@ function repoCiFiles() {
 const AUDIT_TOKEN = /\bperformAccessibilityAudit\b/g;
 // The helper's whole body, pinned: a looser match lets a filter or a condition drop the contrast call.
 const AUDIT_BODY = "for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }";
+// Its default is pinned too: a call that names no type must get them all.
+const AUDIT_DEFAULT = /\bfunc auditContrastFirst\(for types: \w+ = \.all,/;
 const auditCallsIn = (code) => (code.match(AUDIT_TOKEN) ?? []).length;
 
 // The text between the braces of each func auditContrastFirst, in code that swiftCode has already read.
@@ -1114,8 +1116,8 @@ function auditCallChecks(files) {
     {
       id: "aud2",
       label: "aud2 one auditContrastFirst makes one audit call per entry of auditPasses",
-      ok: bodies.length === 1 && bodies[0].replace(/\s+/g, " ").trim() === AUDIT_BODY,
-      detail: bodies.length === 1 ? `its body is not "${AUDIT_BODY}"` : `found ${bodies.length} func auditContrastFirst, want 1`,
+      ok: bodies.length === 1 && bodies[0].replace(/\s+/g, " ").trim() === AUDIT_BODY && read.some((f) => AUDIT_DEFAULT.test(f.code)),
+      detail: bodies.length === 1 ? `its body is not "${AUDIT_BODY}", or its default is not .all` : `found ${bodies.length} func auditContrastFirst, want 1`,
     },
   ];
 }
