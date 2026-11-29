@@ -2171,6 +2171,7 @@ const AUD_HELPER = [
   "}",
   "",
 ].join("\n");
+const auditBody = (body) => AUD_HELPER.replace("for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }", body);
 const AUD_ONE_CALL = AUD_HELPER.replace("for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }", "try performAccessibilityAudit(for: types, handler)");
 const AUD_BARE = "func t() throws { try app.performAccessibilityAudit() }\n";
 const AUD_CASES = [
@@ -2191,8 +2192,12 @@ const AUD_CASES = [
   ["a call named in a raw multi-line string is not a call", [`${AUD_HELPER}let j = #"""\nperformAccessibilityAudit()\n"""#\n`], []],
   ["a bare call after a raw string that holds one quote fails", [`${AUD_HELPER}let q = #"""#\n${AUD_BARE}`], ["aud1"]],
   ["a bare call after a hash opener in a string fails", [`${AUD_HELPER}let u = "#\\" x"; ${AUD_BARE}`], ["aud1"]],
-  ["a condition in the helper's loop passes", [AUD_HELPER.replace("{ try performAccessibilityAudit(for: pass, handler) }", "{\n      if pass != [] { log(pass) }\n      try performAccessibilityAudit(for: pass, handler)\n    }")], []],
-  ["a nested call in the helper's loop head passes", [AUD_HELPER.replace("auditPasses(types)", "auditPasses(types.union(more()))")], []],
+  ["a condition around the helper's call fails", [auditBody("for pass in auditPasses(types) { if pass != .contrast { try performAccessibilityAudit(for: pass, handler) } }")], ["aud2"]],
+  ["a filter on the helper's loop fails", [auditBody("for pass in auditPasses(types) where pass != .contrast { try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
+  ["a shortened pass list fails", [auditBody("for pass in auditPasses(types).prefix(1) { try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
+  ["a call in a second loop over the types fails", [auditBody("for pass in auditPasses(types) { log(pass) }\n    for pass in [types] { try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
+  ["a skipped pass fails", [auditBody("for pass in auditPasses(types) { if pass == .contrast { continue }\n      try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
+  ["the helper's loop over several lines passes", [auditBody("for pass in auditPasses(types) {\n      // one call per pass\n      try performAccessibilityAudit(for: pass, handler)\n    }")], []],
   ["no helper fails both", [AUD_BARE], ["aud1", "aud2"]],
   ["no source file fails both", [], ["aud1", "aud2"]],
 ];
