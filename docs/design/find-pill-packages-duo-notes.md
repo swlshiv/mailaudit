@@ -13,7 +13,6 @@ No departures. Every placement and size on the page reads from PR 238's code as 
   - The side inset is 16 pt, where the web uses 24 px.
   - The fill is opaque paper with no shadow, where the web uses 62% paper with a blur and a shadow. The reason is in the comment on `FindPill`: list text under a see-through pill fails the contrast audit.
   - It has the 44 pt clear slot (item 46 a). The web input has no clear button.
-  - The field holds two lines at rest (`lineLimit(2...3)`), so the placeholder sits on the first line, above the magnifier's centre.
 - `layout.py devices <repo root>` prints `unknown`, and every device size in `~/.claude/lint/layout.json` is null. The sizes used here come from:
   - Folded Duo, 466 x 678 pt: measured, `duo-fold-and-keyboard`.
   - Open Duo, 951 x 669 pt, with the fold strip at x 455.5 to 495.5: measured, `duo-fold-and-keyboard`.
@@ -31,6 +30,7 @@ No departures. Every placement and size on the page reads from PR 238's code as 
 
 ## Facts the code sets, for the builder
 
+- **The field.** `FindField` (`native/Manifest/FindPill.swift`) is a text view of the app's own: 44 pt tall or more, with its text in the middle. It wraps and grows up to three lines, and holds one at accessibility sizes. The web input is one line that scrolls sideways. The HTML page draws a 38 px field, which is not the code's.
 - **Open Duo list margin.** `FindPillMetrics.duoRoom` is 140 pt, so the last line ends at y 521. `DuoSystemBar` also sets a 76 pt margin on the same scroll view. It is unverified which one wins, or whether the two add. The mockup draws 140 alone. The margin also covers the left page, which has neither bar nor pill, so 148 pt of empty paper shows there at the list end.
 - **Folded keys up.** The pill sits 8 pt above the outer keyboard's frame, drawn with the taller measured height, 289 pt. The open keyboard draws 44 pt above its frame. If the outer one does the same, the pill sits under the keys. That strip is not measured.
 - **Half-open.** It takes the same side-by-side spread as open (`DuoSpread.layout`). Its window size is not measured, so it is drawn at the open size. The keyboard frame there is 801 pt wide (measured), which suggests the window differs.

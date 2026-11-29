@@ -100,12 +100,13 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `hand-tap-label-unpinned` — No test pins the tapped name's sideways place.
 - `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured (a `DuoShellUITests` comment caps the bar at 76 pt); low priority, after restyle's step 8.
 - `duo-hand-first-case-timeout` — A Duo UI wait times out in CI while its value is already right.
-- `duo-keys-minimize-pref` — A simulator keyboard preference fails the Duo keys-up tests.
+- `duo-keys-minimize-pref` — A simulator keyboard preference fails the keys-up tests.
 - `duo-checkin-error-under-bar` — A Packages check-in error can sit under the Duo bar.
 - `native-tally-ellipsis-unpinned` — Nothing pins the native Tally ellipsis.
 - `native-discard-panel-covers-head` — The native armed Discard panel covers the envelope header.
 - `native-axl-rows-break` — Three native rows break at accessibility text sizes.
 - `sim-test-diagnose-and-pin` — sim-test runs simctl diagnose and can pick the Duo.
+- `native-shots-at-test-width` — A screenshot can be taken at the tests' 375 pt width.
 
 ## Measurements
 

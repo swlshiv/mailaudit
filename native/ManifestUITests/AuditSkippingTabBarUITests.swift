@@ -97,6 +97,28 @@ extension XCUIApplication {
         return pill.exists && !pill.frame.isEmpty ? pill.frame : nil
     }
 
+    /// The bottom of the band a list scrolls in: the top of the Find pill when one is drawn, else the top of the bar
+    /// the list ends on. That bar is the system tab bar, or on the open Duo the custom bar (DuoMetrics.pill sits above it).
+    /// The flat Duo hides the system bar (DuoSystemBar), so tabBars has no match there. The list ends above the pill, so a
+    /// drag that starts on the pill moves nothing, and a row under the pill is not free to read (owner ruling 95 b).
+    var listBottom: CGFloat {
+        let bar = tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minY
+            : duoBar.exists ? duoBar.frame.minY
+            : windows.firstMatch.frame.maxY
+        return findPillFrame.map { min(bar, $0.minY) } ?? bar
+    }
+
+    /// One drag up a list, from `from` to `to` in screen points, at `x` (the window's middle by default). It holds before it
+    /// lifts, so it has no fling. It runs in the window's space: on the open Duo, app coordinates land on the outer display.
+    func dragUp(from: CGFloat, to: CGFloat, x: CGFloat? = nil) {
+        let w = windows.firstMatch
+        let dx = (x ?? w.frame.midX) - w.frame.minX
+        func at(_ y: CGFloat) -> XCUICoordinate {
+            w.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: dx, dy: y - w.frame.minY))
+        }
+        at(from).press(forDuration: 0.05, thenDragTo: at(to), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
     /// The one scroll helper of these tests. Plain: swipe up until the element exists and can be tapped, at most 5 swipes.
     /// A lazy list mounts a row only near the screen, so an element not there yet is swiped toward, a second at a time.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
@@ -108,7 +130,15 @@ extension XCUIApplication {
         guard whole else {
             var swipes = 0
             while !(element.exists && element.isHittable) && swipes < 5 {
-                swipeUp()
+                if findPillFrame != nil && keyboards.firstMatch.exists {
+                    // With the keys up the Find pill rises over the swipe's start, measured at y 537 of 874. With the keys down
+                    // it sits at y 735, below that start, and swipeUp moves the list. A swipe that starts on the pill moves
+                    // nothing (owner ruling 95 b), so a drawn pill with the keys up takes a 200 pt drag from above it.
+                    let from = listBottom - 40
+                    dragUp(from: from, to: from - 200)
+                } else {
+                    swipeUp()
+                }
                 swipes += 1
                 _ = element.waitForExistence(timeout: 1)
             }

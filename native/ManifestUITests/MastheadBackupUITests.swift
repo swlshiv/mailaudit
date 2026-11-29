@@ -458,12 +458,18 @@ final class MastheadBackupUITests: XCTestCase {
 
     /// Drags the list up by `dy` points (down when negative) with no fling, so the offset follows the finger and the pin
     /// point can be crossed by a known amount. It repeats the press-and-drag of XCUIApplication.reveal, which drags by an
-    /// element's gap and cannot drag a set distance. A drag down starts 40pt below the pinned head's foot, read from the
-    /// head: the head takes a touch that began on it, and the list would not move. So a drag down needs the head pinned.
+    /// element's gap and cannot drag a set distance. A drag up starts 40pt above listBottom, the Find pill's top while one is
+    /// drawn: a touch on the pill moves no list (owner ruling 95 b). A drag down starts 40pt below the pinned head's foot,
+    /// read from the head: the head takes a touch that began on it, and the list would not move. So a drag down needs the
+    /// head pinned.
     func drag(_ app: XCUIApplication, up dy: CGFloat) {
-        let bottom = app.tabBars.firstMatch.frame.minY
+        if dy > 0 {
+            let from = app.listBottom - 40
+            app.dragUp(from: from, to: from - dy)
+            return
+        }
         let x = app.windows.firstMatch.frame.midX
-        let from = dy > 0 ? bottom - 40 : find(app, "running-head").frame.maxY + 40
+        let from = find(app, "running-head").frame.maxY + 40
         let origin = app.coordinate(withNormalizedOffset: .zero)
         origin.withOffset(CGVector(dx: x, dy: from)).press(
             forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: from - dy)), withVelocity: .slow, thenHoldForDuration: 0.3)

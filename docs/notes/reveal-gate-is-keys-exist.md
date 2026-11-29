@@ -1,0 +1,1 @@
+- reveal-gate-is-keys-exist: `XCUIApplication.reveal` takes its drag when `keyboards.firstMatch.exists`, which is also true for a minimized keyboard below the window. Commit 103f4829 says "only when the keys are up". No run has shown an outcome this changes. Seen: 2026-11-29 x1 Decision: duo-ui-runs-on-pr-label.

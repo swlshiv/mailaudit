@@ -332,6 +332,77 @@ eq(parseItems([{ ...TCG, "Set Name": "Sold by Alpha Cards" }])?.[0]?.set, "", "V
 eq(parseItems([{ ...TCG, "Set Name": "SOLD BY beta" }])?.[0]?.set, "", "V1.10 the Sold by match ignores case");
 eq(parseItems([{ ...TCG, "Set Name": "Sold Out Edition" }])?.[0]?.set, "Sold Out Edition", "V1.11 a set name that only starts with sold is kept");
 
+/* ── V1.12 to V1.16, the decode. A double-escaped value decodes both levels, as the old chain did: &amp;lt; reads <.
+   The stored name, seller and set name of such a value must not change, so the new decode equals the old chain.
+   V1.13 holds that over every short string. Each value is its own eq, so a failure names one value. The
+   single-escaped values are green controls and must not change. */
+const DOUBLE_ESCAPED = [
+  ["&amp;lt;", "<"],
+  ["&amp;gt;", ">"],
+  ["&amp;quot;", '"'],
+  ["&amp;#39;", "'"],
+  ["&amp;#039;", "'"],
+  ["&amp;apos;", "'"],
+];
+const SINGLE_ESCAPED = [
+  ["&amp;", "&"],
+  ["&quot;", '"'],
+  ["&#39;", "'"],
+  ["&#039;", "'"],
+  ["&apos;", "'"],
+  ["&lt;", "<"],
+  ["&gt;", ">"],
+];
+const sellers = (rows) => (Array.isArray(rows) ? rows.map((r) => r.seller) : rows);
+DOUBLE_ESCAPED.forEach(([raw, out], k) => {
+  const [found] = parseItems([{ ...TCG, "Product Name": `Card ${raw} x`, Party: `Alpha ${raw} x`, "Set Name": `Set ${raw} x` }]);
+  eq(
+    [found?.name, found?.seller, found?.set],
+    [`Card ${out} x`, `Alpha ${out} x`, `Set ${out} x`],
+    `V1.12.${k + 1} a double-escaped ${raw} decodes both levels, to ${out}, in a name, a seller and a set name`
+  );
+});
+
+/* V1.13, the decode equals the old chain on every string of up to five tokens. Each string is a name, a seller and a
+   set name of one row, so the product decodes it through parseItems. A leading A keeps every name non-empty. Amp; is
+   mixed-case: the chain leaves &Amp; alone, so a case-insensitive product regex differs from it. */
+// Frozen copy of the old decoder, kept to prove the outputs match. It never sees user input.
+function oldDecodeEntities(s) {
+  return s
+    .split("&amp;").join("&")
+    .split("&quot;").join('"')
+    .split("&#39;").join("'")
+    .split("&#039;").join("'")
+    .split("&apos;").join("'")
+    .split("&lt;").join("<")
+    .split("&gt;").join(">");
+}
+const TOKENS = ["&", "amp;", "Amp;", "quot;", "#39;", "#039;", "apos;", "lt;", "gt;", "x", ";", "#"];
+const MAX_TOKENS = 5;
+const probes = ["A"];
+let frontier = ["A"];
+for (let depth = 0; depth < MAX_TOKENS; depth++) {
+  const next = [];
+  for (const s of frontier) for (const t of TOKENS) next.push(s + t);
+  for (const s of next) probes.push(s);
+  frontier = next;
+}
+const probeItems = parseItems(probes.map((v) => ({ ...TCG, "Product Name": v, Party: v, "Set Name": v })));
+ok(probeItems.length === probes.length, `V1.13 scope: ${probes.length} probe strings went in, ${probeItems.length} items came out`);
+const probeDiffs = [];
+probeItems.forEach((it, k) => {
+  const want = oldDecodeEntities(probes[k]);
+  for (const field of ["name", "seller", "set"]) {
+    if (it?.[field] !== want) probeDiffs.push(`${JSON.stringify(probes[k])} ${field}: old ${JSON.stringify(want)}, new ${JSON.stringify(it?.[field])}`);
+  }
+});
+ok(probeDiffs.length === 0, `V1.13 the decode equals the old chain on all ${probes.length} strings; ${probeDiffs.length} fields differ, e.g. ${probeDiffs.slice(0, 4).join("; ")}`);
+SINGLE_ESCAPED.forEach(([raw, out], k) => {
+  eq(names(parseItems([{ ...TCG, "Product Name": `Card ${raw} x` }])), [`Card ${out} x`], `V1.14.${k + 1} a single-escaped product name ${raw} decodes to ${out}`);
+  eq(sellers(parseItems([{ ...TCG, Party: `Alpha ${raw} x` }])), [`Alpha ${out} x`], `V1.15.${k + 1} a single-escaped seller ${raw} decodes to ${out}`);
+});
+eq(names(parseItems([{ ...TCG, "Product Name": "Card &amp;amp; x" }])), ["Card &amp; x"], "V1.16 an escaped ampersand, &amp;amp;, decodes to &amp;, since the &amp; step runs once");
+
 /* ── V2. lost-mail flags count from the order date (lost-mail-flags-use-order-date) ─ */
 /* source: test/app.test.mjs group 37 (37.11, 37.12) and the untracked-only rule */
 
