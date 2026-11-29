@@ -16,9 +16,13 @@ So the colours are not the likely cause.
 
 **Status:** open. The test stays red under this debt, by coordinator ruling (2026-11-09 12:01 CST). No owner grant is pending: item 84 closed as replaced by item 116, which the owner answered. Tracked at roadmap step `orphaned-composer-colours`, the roadmap item for this debt. Waiting-page item 116 a, "Build the margin as drawn" (2026-11-21 20:26 to 20:28 CST), is superseded only for its 56 pt size by ruling 123 a, "Accept 12 pt" (2026-11-22 12:27 CST). Its one-move exception stands, and PR 389 built the 12 pt margin (`no-layout-shift-under-pointer`). This debt stays until a green audit run retires it.
 
-**More failing runs.** `testAccessibilityAuditOrphanedComposerReady`, job pro-ui-a, both tries: run 46218612856 (head `7bdc0302`, 2026-11-28) flagged contrast on `orphaned-save` and also "Potentially inaccessible text" with no element; run 46227314997 (head `f8b98b8e`, 2026-11-28) flagged contrast on the "1 card" text and `orphaned-save` only.
+**Every flag it has raised on CI.** Job pro-ui-a:
 
-**Pull request skip list.** Owner, page item 134 d, 2026-11-28 23:48 CST, sets when a check may join it (decision `audit-skips-measured-flags`).
+- run 42653870499 (2026-11-09), both tries: contrast on "1 card" and `orphaned-save`.
+- run 46218612856 (head `7bdc0302`, 2026-11-28): the first try only "Potentially inaccessible text" with no element; the second try contrast on `orphaned-save` and that same text flag.
+- run 46227314997 (head `f8b98b8e`, 2026-11-28), both tries: contrast on "1 card" and `orphaned-save`.
+
+**Pull request skip list.** The pro-ui pull request run leaves out this one test, `OrphanedUITests.testAccessibilityAuditOrphanedComposerReady` (`UI_KNOWN_RED` in the Makefile, applied with `KNOWN_RED=1`). The milestone run and local runs still run it. Owner, page item 134 d, 2026-11-28 23:48 CST (decision `audit-skips-measured-flags`).
 
 **Assigned:** the mailaudit coordinator session.
 

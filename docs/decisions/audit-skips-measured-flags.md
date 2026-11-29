@@ -25,6 +25,8 @@ Four more skips. Each is named by the owner, except two readings of the Find pil
 
 Owner, page item 134 d, 2026-11-28 23:48 CST, in the item's words: "A check may join the pull-request skip list without asking you when every flagged color pair computes to 4.5 to 1 or more, a recorded gap lists the failing runs, and full and local runs keep running it." The list is `UI_KNOWN_RED` in the Makefile. It is not a skip inside an audit.
 
+`testAccessibilityAuditOrphanedComposerReady` is on the list through item 134 itself, which asked about that check (coordinator reading, 2026-11-28 23:54 CST). One of its runs also raised a flag that is not a color pair, which the item did not name (debt `orphaned-composer-contrast`). That reading covers no other check: the coordinator keeps a check with such a flag outside the rule.
+
 ## What the audits read
 
 This adds no skip. Coordinator picks of 2026-11-28, 17:35 and 18:34 CST. Each audit below reads a seed that puts its subject on screen.
