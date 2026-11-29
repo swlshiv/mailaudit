@@ -37,8 +37,11 @@ enum ScreenKit {
         return app
     }
 
-    @MainActor static func el(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    /// The first element `id` of `type`. An untyped query (.any) walks the whole tree on each evaluation, which took seconds per
+    /// check on the CI runner. Pass the type the SwiftUI view draws. A wrong type finds nothing, so a gone-check on it passes
+    /// forever: a typed gone-check must reuse a query that found the element earlier in the same test.
+    @MainActor static func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement {
+        app.descendants(matching: type).matching(identifier: id).firstMatch
     }
 
     @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5,
@@ -48,8 +51,9 @@ enum ScreenKit {
     }
 
     /// Waits for the element, scrolls it into reach when it is not hittable, taps it.
-    @MainActor static func tap(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
-        let e = el(app, id)
+    @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        let e = el(app, id, type)
         XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
         if !e.isHittable { app.reveal(e) }
         e.tap()
@@ -64,17 +68,19 @@ enum ScreenKit {
     }
 
     /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out until its label reads Undo.
-    @MainActor static func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:",
+    /// `type` is the check-in's element type: a check-in is a Button (ItemLine), so a caller passes .button.
+    @MainActor static func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:", type: XCUIElement.ElementType = .any,
                                    file: StaticString = #filePath, line: UInt = #line) {
-        tap(app, prefix + key, file: file, line: line)
-        wait("label BEGINSWITH 'Undo check in'", for: el(app, prefix + key), "the check-in of \(key) did not land", file: file, line: line)
+        tap(app, prefix + key, type, file: file, line: line)
+        wait("label BEGINSWITH 'Undo check in'", for: el(app, prefix + key, type), "the check-in of \(key) did not land", file: file, line: line)
     }
 
-    /// Opens the Tally row `name` by its toggle, waits for its copy `copy` to list, and brings the whole row on screen.
+    /// Opens the Tally row `name` by its toggle (a Button), waits for its copy `copy` to list, and brings the whole row on screen.
+    /// The row is a container (`.accessibilityElement(children: .contain)`, TallyView.swift), so it is typed .other.
     @MainActor static func openTallyRow(_ app: XCUIApplication, _ name: String, copy: String, file: StaticString = #filePath, line: UInt = #line) {
-        tap(app, "tally-toggle:\(name)", file: file, line: line)
+        tap(app, "tally-toggle:\(name)", .button, file: file, line: line)
         XCTAssertTrue(el(app, "tally-copy:\(copy)").waitForExistence(timeout: 5), "the \(name) row did not list its copies", file: file, line: line)
-        app.reveal(el(app, "tally-row:\(name)"), whole: true)
+        app.reveal(el(app, "tally-row:\(name)", .other), whole: true)
     }
 
     /// The frame lies wholly between the window's top and the tab bar's top, so the tab bar covers none of it and an audit
@@ -131,13 +137,13 @@ enum ScreenKit {
     @MainActor static func stamp(_ app: XCUIApplication, _ gk: String, kind: String, note: String? = nil,
                                  file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(mount(app, "package-row:\(gk)"), "\(gk) is not on the list", file: file, line: line)
-        tap(app, "stamp-button:\(gk)", file: file, line: line)
-        tap(app, "stamp-kind:\(gk)|\(kind)", file: file, line: line)
+        tap(app, "stamp-button:\(gk)", .button, file: file, line: line)  // Stamp, Kind and Save are Buttons (StampViews.swift)
+        tap(app, "stamp-kind:\(gk)|\(kind)", .button, file: file, line: line)
         if let note {
             tap(app, "stamp-note:\(gk)", file: file, line: line)
             el(app, "stamp-note:\(gk)").typeText(note)
         }
-        tap(app, "stamp-save:\(gk)", file: file, line: line)
+        tap(app, "stamp-save:\(gk)", .button, file: file, line: line)
         wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "Save did not close the editor on \(gk)", file: file, line: line)
     }
 

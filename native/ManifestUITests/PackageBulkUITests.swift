@@ -78,22 +78,27 @@ final class PackageBulkUITests: XCTestCase {
     // MARK: helpers (the launch, find, wait, tap and snapshot steps are ScreenKit's)
 
     func launch(width: Int = 375, seed: String? = nil) -> XCUIApplication { ScreenKit.launch(width: width, seed: seed) }
-    func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { ScreenKit.el(app, id) }
+    /// `type` is the element's type as the SwiftUI view draws it, named at each call. Left at .any only where the source does not
+    /// pin a type, or where the element is never found earlier in the test (see the call).
+    func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
     func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
         ScreenKit.wait(predicate, for: e, message, timeout: timeout, file: file, line: line)
     }
-    func tap(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) { ScreenKit.tap(app, id, file: file, line: line) }
+    func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
+             file: StaticString = #filePath, line: UInt = #line) { ScreenKit.tap(app, id, type, file: file, line: line) }
 
     func snap(_ app: XCUIApplication, tally: Bool = false) -> [String: ScreenKit.Seen] {
         ScreenKit.snapshot(app, prefixes: tally ? Self.tallyFramed : Self.framed)
     }
     func frames(_ s: [String: ScreenKit.Seen]) -> [String: CGRect] { s.mapValues(\.frame) }
 
-    /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out.
-    func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:") { ScreenKit.checkIn(app, key, prefix: prefix) }
+    /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out. A check-in is a Button (ItemLine).
+    func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:") {
+        ScreenKit.checkIn(app, key, prefix: prefix, type: .button)
+    }
 
     func isIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:") -> Bool {
-        el(app, prefix + key).label.hasPrefix("Undo check in")
+        el(app, prefix + key, .button).label.hasPrefix("Undo check in")
     }
 
     /// The frame is at least 44pt each way. The same floor as assertHitRegion, on a frame already read, because the armed
@@ -118,9 +123,13 @@ final class PackageBulkUITests: XCTestCase {
         if alone {
             let search = el(app, "tally-search")
             XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
+            // The row is a container (TallyView: children .contain), so it is typed .other. The Tally list is not lazy, so the
+            // row is on screen before the search: that control proves the type, and the gone-check reads the same query.
+            let lightning = el(app, "tally-row:Lightning Bolt", .other)
+            XCTAssertTrue(lightning.waitForExistence(timeout: 5), "control: the Lightning Bolt row is not on the Tally list before the search")
             search.tap()
             search.typeText("Brainstorm\n")  // the return key closes the keyboard, so the tab bar shows
-            wait("exists == false", for: el(app, "tally-row:Lightning Bolt"), "the search left the Lightning Bolt row on screen")
+            wait("exists == false", for: lightning, "the search left the Lightning Bolt row on screen")
         }
         ScreenKit.openTallyRow(app, "Brainstorm", copy: Self.brainA)
         return app
@@ -136,11 +145,13 @@ final class PackageBulkUITests: XCTestCase {
             let app = launch(width: width)
             let gk = Self.a1
             checkIn(app, Self.bolt)  // one copy in: Mark all and Clear both apply
-            let mark = el(app, "bulk-mark:\(gk)"), clear = el(app, "bulk-clear:\(gk)")
+            let mark = el(app, "bulk-mark:\(gk)", .button), clear = el(app, "bulk-clear:\(gk)", .button)
             assertHitRegion(mark, "Mark all at \(width)pt")
             assertHitRegion(clear, "Clear check-ins at \(width)pt")
 
-            let card = el(app, "package-row:\(gk)").frame.insetBy(dx: -1, dy: 0), row = el(app, "bulk-row:\(gk)").frame.insetBy(dx: -1, dy: -1)
+            let cardEl = el(app, "package-row:\(gk)", .other), rowEl = el(app, "bulk-row:\(gk)", .other)
+            XCTAssertTrue(cardEl.waitForExistence(timeout: 5) && rowEl.waitForExistence(timeout: 5), "the card or its bulk row is missing at \(width)pt")
+            let card = cardEl.frame.insetBy(dx: -1, dy: 0), row = rowEl.frame.insetBy(dx: -1, dy: -1)
             let parts = [("Mark all", mark), ("Clear", clear)]
             for (what, e) in parts {
                 XCTAssertTrue(e.frame.minX >= card.minX && e.frame.maxX <= card.maxX, "\(what) at \(width)pt is \(e.frame.minX) to \(e.frame.maxX), outside the card \(card.minX) to \(card.maxX)")
@@ -153,19 +164,20 @@ final class PackageBulkUITests: XCTestCase {
                 }
             }
 
-            tap(app, "bulk-clear:\(gk)")
-            XCTAssertTrue(el(app, "bulk-clear-confirm:\(gk)").waitForExistence(timeout: 5), "the first tap on Clear did not arm it at \(width)pt")
+            let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
+            tap(app, "bulk-clear:\(gk)", .button)
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it at \(width)pt")
             let armed = snap(app)
-            guard let confirm = armed["bulk-clear-confirm:\(gk)"], let cancel = armed["bulk-clear-cancel:\(gk)"] else {
+            guard let askConfirm = armed["bulk-clear-confirm:\(gk)"], let cancel = armed["bulk-clear-cancel:\(gk)"] else {
                 return XCTFail("the ask's two buttons are missing from the snapshot taken after the first tap at \(width)pt: the ask had gone")
             }
-            assertBox(confirm.frame, "the armed ask's second tap at \(width)pt")
+            assertBox(askConfirm.frame, "the armed ask's second tap at \(width)pt")
             assertBox(cancel.frame, "the armed ask's Cancel at \(width)pt")
-            el(app, "bulk-clear-cancel:\(gk)").tap()
-            wait("exists == false", for: el(app, "bulk-clear-confirm:\(gk)"), "Cancel did not disarm at \(width)pt")
+            el(app, "bulk-clear-cancel:\(gk)", .button).tap()
+            wait("exists == false", for: confirm, "Cancel did not disarm at \(width)pt")
 
-            tap(app, "bulk-mark:\(gk)")
-            assertHitRegion(el(app, "bulk-undo:\(gk)"), "Undo mark all at \(width)pt")
+            tap(app, "bulk-mark:\(gk)", .button)
+            assertHitRegion(el(app, "bulk-undo:\(gk)", .button), "Undo mark all at \(width)pt")
             app.terminate()
         }
     }
@@ -232,12 +244,14 @@ final class PackageBulkUITests: XCTestCase {
         let app = launch()
         let gk = Self.a1, anchor = "package-row:\(gk)"
         checkIn(app, Self.brain)  // 2 copies in: N is 2, the lines in are 1 and the card's total is 4
-        app.reveal(el(app, anchor), whole: true)
+        app.reveal(el(app, anchor, .other), whole: true)
+        let clear = el(app, "bulk-clear:\(gk)", .button)
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "control: Clear is not on the card with a copy in")  // found first, by this query
         let before = ScreenKit.relative(frames(snap(app)), to: anchor)
-        let confirm = el(app, "bulk-clear-confirm:\(gk)")
+        let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
 
         // The ask is live for 4 seconds from the tap, so the armed state is read once, in one snapshot.
-        tap(app, "bulk-clear:\(gk)")
+        tap(app, "bulk-clear:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
         let armed = snap(app)
         guard let ask = armed["bulk-clear-confirm:\(gk)"], let cancel = armed["bulk-clear-cancel:\(gk)"], let row = armed["bulk-row:\(gk)"],
@@ -254,26 +268,27 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(held.label.hasPrefix("Undo check in"), "the first tap on Clear cleared Brainstorm: \(held.label)")
         ScreenKit.assertStill(before, app, anchor: anchor, "Clear was armed", prefixes: Self.framed, taken: frames(armed))
 
-        el(app, "bulk-clear-cancel:\(gk)").tap()
+        el(app, "bulk-clear-cancel:\(gk)", .button).tap()
         wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
         XCTAssertTrue(isIn(app, Self.brain), "Cancel cleared Brainstorm")
         ScreenKit.assertStill(before, app, anchor: anchor, "the ask was cancelled", prefixes: Self.framed)
 
-        tap(app, "bulk-clear:\(gk)")
+        tap(app, "bulk-clear:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the second arm did not show the ask")
         wait("exists == false", for: confirm, "the ask did not lapse after 4 seconds", timeout: 7)
         XCTAssertTrue(isIn(app, Self.brain), "the lapse cleared Brainstorm")
-        XCTAssertTrue(el(app, "bulk-clear:\(gk)").exists, "Clear is gone after the ask lapsed")
+        XCTAssertTrue(clear.exists, "Clear is gone after the ask lapsed")
 
-        tap(app, "bulk-clear:\(gk)")
+        tap(app, "bulk-clear:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the third arm did not show the ask")
         confirm.tap()
 
-        wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)"), "the second tap did not clear Brainstorm")
+        wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)", .button), "the second tap did not clear Brainstorm")
         wait("value == '0/14'", for: el(app, "tally-cards"), "the masthead does not count the cleared cards out")
-        wait("exists == false", for: el(app, "bulk-clear:\(gk)"), "Clear stays with nothing left to clear")
+        wait("exists == false", for: clear, "Clear stays with nothing left to clear")
+        // Undo stays untyped: it is never found earlier in this test, so a typed absence check could pass on a wrong type.
         XCTAssertFalse(el(app, "bulk-undo:\(gk)").exists, "a Clear offers an Undo: the ask is its guard")
-        XCTAssertTrue(el(app, "bulk-mark:\(gk)").exists, "Mark all is not in its slot after the Clear")
+        XCTAssertTrue(el(app, "bulk-mark:\(gk)", .button).exists, "Mark all is not in its slot after the Clear")
         ScreenKit.assertStill(before, app, anchor: anchor, "Clear was confirmed", prefixes: Self.framed)
     }
 
@@ -360,9 +375,13 @@ final class PackageBulkUITests: XCTestCase {
     func testAStampSaveOrRemoveMovesNeitherTheSlotNorTheBulkRow() throws {
         let app = launch()
         let gk = Self.a1, anchor = "package-row:\(gk)"
-        let row = el(app, "bulk-row:\(gk)"), slot = el(app, "stamp-slot:\(gk)"), stamp = el(app, "stamp-button:\(gk)"), mark = el(app, "bulk-mark:\(gk)")
+        // Row and slot are containers (.other). Stamp and Mark all are Buttons. Each is found here first, so the gone-check
+        // on Stamp below reads the same query that found it.
+        let row = el(app, "bulk-row:\(gk)", .other), slot = el(app, "stamp-slot:\(gk)", .other)
+        let stamp = el(app, "stamp-button:\(gk)", .button), mark = el(app, "bulk-mark:\(gk)", .button)
         XCTAssertTrue(row.waitForExistence(timeout: 5) && slot.waitForExistence(timeout: 5), "the card has no bulk row or no Stamp slot")
-        app.reveal(el(app, anchor), whole: true)
+        XCTAssertTrue(stamp.waitForExistence(timeout: 5) && mark.waitForExistence(timeout: 5), "control: Stamp or Mark all is missing at rest")
+        app.reveal(el(app, anchor, .other), whole: true)
         let boxOf = { (f: CGRect) in f.insetBy(dx: -1, dy: -1) }
         XCTAssertTrue(boxOf(slot.frame).contains(stamp.frame), "Stamp is not in its slot: \(stamp.frame) against \(slot.frame)")
         XCTAssertTrue(boxOf(row.frame).contains(mark.frame), "Mark all is not in the bulk row: \(mark.frame) against \(row.frame)")
@@ -375,7 +394,7 @@ final class PackageBulkUITests: XCTestCase {
 
         // Save: the slot holds a band now, and nothing else has moved.
         ScreenKit.stamp(app, gk, kind: "claim")
-        let band = el(app, "stamp-band:\(gk)")
+        let band = el(app, "stamp-band:\(gk)", .button)
         XCTAssertTrue(band.waitForExistence(timeout: 5), "Save did not leave a band")
         XCTAssertFalse(stamp.exists, "a stamped card still offers the Stamp button")
         XCTAssertTrue(boxOf(slot.frame).contains(band.frame), "the band is not in the Stamp slot: \(band.frame) against \(slot.frame)")
@@ -383,16 +402,16 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(mark.exists, "Mark all left the bulk row after the stamp")
 
         // The open editor sits above the bulk row.
-        tap(app, "stamp-band:\(gk)")
-        let editor = el(app, "stamp-editor:\(gk)")
+        tap(app, "stamp-band:\(gk)", .button)
+        let editor = el(app, "stamp-editor:\(gk)", .other)
         XCTAssertTrue(editor.waitForExistence(timeout: 5), "the band did not open the editor")
         XCTAssertLessThanOrEqual(editor.frame.maxY, row.frame.minY + 0.5, "the editor does not sit above the bulk row: \(editor.frame) against \(row.frame)")
 
         // Remove: back to the Stamp button in the same slot, and nothing else has moved.
-        tap(app, "stamp-remove:\(gk)")
+        tap(app, "stamp-remove:\(gk)", .button)
         // The confirm tap is direct: the ask lapses 4 seconds after the Remove tap, and a wait before it would outlast that.
         // The tap fails if the ask is absent, so a Remove that did not arm still fails here.
-        el(app, "stamp-ask-confirm:\(gk)").tap()
+        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
         wait("exists == true", for: stamp, "no Stamp button after Remove")
         ScreenKit.assertStill(rest, app, anchor: anchor, "the stamp was removed", prefixes: Self.framed)
     }
@@ -507,7 +526,7 @@ final class PackageBulkUITests: XCTestCase {
     func testAccessibilityAuditTallyRowWithBothBulkControls() throws {
         let app = openBrainstorm(alone: true)
         checkIn(app, Self.brainA, prefix: "tally-checkin:")
-        XCTAssertTrue(el(app, "tally-bulk-clear:Brainstorm").waitForExistence(timeout: 5), "no Clear before the audit")
+        XCTAssertTrue(el(app, "tally-bulk-clear:Brainstorm", .button).waitForExistence(timeout: 5), "no Clear before the audit")
         let barTop = app.tabBars.firstMatch.frame.minY
         for (id, seen) in snap(app, tally: true) {
             XCTAssertLessThanOrEqual(seen.frame.maxY, barTop, "\(id) reaches under the tab bar, so the audit would read a cut row")
