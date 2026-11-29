@@ -21,6 +21,16 @@ Four more skips. Each is named by the owner, except two readings of the Find pil
 
 **Holds while:** the skips in `native/ManifestUITests` name only these elements. One is the contrast type on the four named elements, which `TokenContrast` unit tests pin at 4.5:1 or more. The fifth is the contrast type on the done row's detail line (`PackageCard.doneDetailIDPrefix`). The Find pill's frame adds a contrast-type skip, once built (owner, page item 95 b, 2026-11-21 19:54 CST). Its own children, `find-field` and `find-clear`, stay audited (coordinator pick). Another is contrast on disabled elements in `OrphanedUITests`. The tab bar, any element with any overlap with it, and any element wholly below the window are skipped (owner item 148, pick b, 2026-11-06). So are the keyboard prediction cells in the two composer audits. No skip names the Tally meta line; the truncated-meta audit raises no finding on it, while the shell and rows audits still flag it with the masthead (debt `tally-audit-contrast-flags`).
 
+## What the audits read
+
+This adds no skip. Coordinator picks of 2026-11-28, 17:35 and 18:34 CST. Each audit below reads a seed that puts its subject on screen.
+
+- The five Packages audits (stamped card, stamp editor, remove armed, both bulk controls, undo) seed `ledger-two-orders.json`. Each first asserts its subject lies wholly between the window top and the tab bar top.
+- The three Tally audits (masthead on Tally, shell Tally screen, Tally rows) seed the same file, and assert every row lies wholly on screen.
+- The all-received audit seeds `ledger-one-order.json`.
+
+Why: with the full seed, the pinned running head covers text. The contrast flags sit at y 92-113, and the head at y 62-108. Scrolling back to the top instead puts the audited card under the tab bar: the card top sits at y 788-815, and the bar top at y 791. The audit then reads nothing of its subject. A skip under the pinned head was refused.
+
 ## See also
 
 - `palette-tokens-contrast-floor` — the floor the token pairs clear.
