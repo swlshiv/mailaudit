@@ -52,12 +52,13 @@ final class TallyUITests: XCTestCase {
         return app
     }
 
-    func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    /// The one home for an element lookup is ScreenKit.el; `type` is the type the SwiftUI view draws.
+    func element(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement {
+        ScreenKit.el(app, id, type)
     }
 
-    func elements(_ app: XCUIApplication, prefix: String) -> [XCUIElement] {
-        app.descendants(matching: .any)
+    func elements(_ app: XCUIApplication, prefix: String, _ type: XCUIElement.ElementType = .any) -> [XCUIElement] {
+        app.descendants(matching: type)
             .matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).allElementsBoundByIndex
     }
 
@@ -108,14 +109,18 @@ final class TallyUITests: XCTestCase {
     func testAccessibilityAuditTallyScreenWithARowOpen() throws {
         let app = launch()
         openTally(app)
-        let search = element(app, "tally-search")
+        // A vertical-axis TextField is a text view (TallyView.swift:84-86; the same claim at OrphanedView.swift:210).
+        let search = element(app, "tally-search", .textView)
         XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
         search.tap()
         search.typeText("Lightning\n")  // the return key closes the keyboard, so the tab bar shows
+        // A row is a container (TallyView.swift:200-201), typed .other. The row list below reads the same type, and
+        // Lightning Bolt must come back in it, so a wrong type fails the test there as well.
+        let ponder = element(app, "tally-row:Ponder", .other)
         let ponderGone = NSPredicate(format: "exists == false")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ponderGone, object: element(app, "tally-row:Ponder"))], timeout: 5),
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ponderGone, object: ponder)], timeout: 5),
                        .completed, "the search left the Ponder row on screen")
-        XCTAssertEqual(elements(app, prefix: "tally-row:").map(\.identifier), ["tally-row:Lightning Bolt"],
+        XCTAssertEqual(elements(app, prefix: "tally-row:", .other).map(\.identifier), ["tally-row:Lightning Bolt"],
                        "the search should leave one product")
         open(app, "Lightning Bolt", firstCopy: "B1|0|pLightningBolt")
 

@@ -35,13 +35,14 @@ final class Step7DesignShotsUITests: XCTestCase {
     func packagesWithA1(_ width: Int?) -> XCUIApplication {
         let app = ScreenKit.launch(width: width)  // taps the Packages tab
         let card = "package-row:\(Self.gk)"
-        XCTAssertTrue(ScreenKit.mount(app, card), "\(card) is missing: the Packages tab is not up at \(Self.widthName(width))")
+        // package-row is a container (PackagesView.swift:81-82), so .other: an untyped query timed out on the runner here.
+        XCTAssertTrue(ScreenKit.mount(app, card, .other), "\(card) is missing: the Packages tab is not up at \(Self.widthName(width))")
         revealCard(app)
         return app
     }
 
     func revealCard(_ app: XCUIApplication) {
-        app.reveal(ScreenKit.el(app, "package-row:\(Self.gk)"), whole: true)
+        app.reveal(ScreenKit.el(app, "package-row:\(Self.gk)", .other), whole: true)
     }
 
     /// The Tally tab with the Brainstorm row open and its copies listed.
