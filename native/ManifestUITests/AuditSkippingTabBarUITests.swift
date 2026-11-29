@@ -69,9 +69,14 @@ func isKeyboardPredictionCell(detail: String) -> Bool {
     XCTAssertGreaterThanOrEqual(f.height, 44 - 0.001, "\(what) is \(f.height)pt high, under 44pt", file: file, line: line)
 }
 
-/// The calls one audit is made of, in order. Stub: one call, as before the split.
+/// The calls one audit is made of, in order. A call takes one screenshot when it starts, and contrast and element
+/// detection judge that picture at the frames the elements have later in the call. The text-size checks move the screen
+/// inside a call, so in one call with them the pixel checks read the wrong pixels and flag colours that pass (measured
+/// 2026-11-29: the same boxes read 0.00 to 2.44 on the old picture and 4.51 or more on a later one). So the pixel
+/// checks run first, in a call of their own, then every other type. No type is left out, and no call is empty.
 func auditPasses(_ types: XCUIAccessibilityAuditType) -> [XCUIAccessibilityAuditType] {
-    [types]
+    let pixels: XCUIAccessibilityAuditType = [.contrast, .elementDetection]
+    return [types.intersection(pixels), types.subtracting(pixels)].filter { !$0.isEmpty }
 }
 
 extension XCUIApplication {
@@ -133,6 +138,12 @@ extension XCUIApplication {
         XCTAssertTrue(inView(), "reveal: the element ends at \(element.frame), outside the free band \(top) to \(bottom)")
     }
 
+    /// The audit, one call per entry of auditPasses, each with the same handler.
+    func auditContrastFirst(for types: XCUIAccessibilityAuditType = .all,
+                            _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool) throws {
+        for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }
+    }
+
     /// The accessibility audit, minus every issue whose element touches the tab bar or lies below the window
     /// (isUnderTabBar). The issues it skips and the issues it fails come back as text. `bar` and `window` replace the
     /// tab bar's and the window's frames, for the narrowness test. With `record: false` no issue is recorded, so a test
@@ -148,7 +159,7 @@ extension XCUIApplication {
         let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: 5) ? override ?? tabBar.frame : nil, "the tab bar is missing")
         let window = windowOverride ?? windows.firstMatch.frame
         var skipped: [String] = [], failing: [String] = [], ruledText: [String] = []
-        try performAccessibilityAudit { issue in
+        try auditContrastFirst { issue in
             let frame = issue.element?.frame
             let text = "\(issue.compactDescription) | id=\(issue.element?.identifier ?? "nil") label=\(issue.element?.label ?? "nil") | frame=\(frame.map(String.init(describing:)) ?? "nil") | bar=\(bar) | window=\(window)"
             if isUnderTabBar(frame, bar: bar, window: window) {
