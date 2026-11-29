@@ -1,1 +1,0 @@
-- clear-search-red-only-on-duo: `FindPillUITests.testEmptyListClearSearchIsAboveTheKeyboard` passes on the pill that had no scroll for the empty list, so only the folded Duo case, `DuoFindPillUITests.testClosedDuoEmptyListClearSearchIsAboveTheKeyboard`, goes red when the keyboard covers that Clear search. Seen: 2026-11-29 x1 Decision: duo-ui-runs-on-pr-label.
