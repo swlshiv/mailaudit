@@ -191,31 +191,33 @@ final class PackageBulkUITests: XCTestCase {
         let app = launch()
         let gk = Self.a1
         checkIn(app, Self.bolt)
-        wait("value == '1/14'", for: el(app, "tally-cards"), "control: one card in at rest")
+        wait("value == '1/14'", for: el(app, "tally-cards", .other), "control: one card in at rest")
+        // bulk-undo stays untyped: no earlier query in this test finds it, so a typed absence check could pass on a wrong type.
         XCTAssertFalse(el(app, "bulk-undo:\(gk)").exists, "a card with no Mark all behind it offers an Undo")
 
-        tap(app, "bulk-mark:\(gk)")
+        tap(app, "bulk-mark:\(gk)", .button)
 
-        wait("label BEGINSWITH 'Undo check in'", for: el(app, "checkin:\(Self.brain)"), "Mark all did not check in Brainstorm")
+        wait("label BEGINSWITH 'Undo check in'", for: el(app, "checkin:\(Self.brain)", .button), "Mark all did not check in Brainstorm")
         XCTAssertTrue(isIn(app, Self.counter), "Mark all did not check in Counterspell")
         XCTAssertTrue(isIn(app, Self.bolt), "Mark all took back Lightning Bolt")
-        wait("value == '4/14'", for: el(app, "tally-cards"), "the masthead does not count the four cards in")
-        wait("value == 'Received'", for: el(app, "card-slot:\(gk)"), "the card's status slot does not read Received")
-        let undo = el(app, "bulk-undo:\(gk)")
+        wait("value == '4/14'", for: el(app, "tally-cards", .other), "the masthead does not count the four cards in")
+        wait("value == 'Received'", for: el(app, "card-slot:\(gk)", .other), "the card's status slot does not read Received")
+        let undo = el(app, "bulk-undo:\(gk)", .button)
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "Mark all offers no Undo")
         XCTAssertEqual(undo.label, "Undo mark all", "the Undo's label")
-        XCTAssertFalse(el(app, "bulk-mark:\(gk)").exists, "Mark all stays beside its own Undo")
+        XCTAssertFalse(el(app, "bulk-mark:\(gk)", .button).exists, "Mark all stays beside its own Undo")
+        // bulk-clear-confirm stays untyped: this test never finds it, so a typed absence check could pass on a wrong type.
         XCTAssertFalse(el(app, "bulk-clear-confirm:\(gk)").exists, "Mark all asked first: it takes one tap")
 
         undo.tap()
 
-        wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)"), "Undo did not take back Brainstorm")
+        wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)", .button), "Undo did not take back Brainstorm")
         XCTAssertFalse(isIn(app, Self.counter), "Undo did not take back Counterspell")
         XCTAssertTrue(isIn(app, Self.bolt), "Undo took back the check-in made before the press")
-        XCTAssertEqual(el(app, "checkin:\(Self.brain)").value as? String, "0 of 2", "Brainstorm after the undo")
-        wait("value == '1/14'", for: el(app, "tally-cards"), "the masthead does not go back to one card in")
-        wait("exists == false", for: el(app, "bulk-undo:\(gk)"), "the Undo stays after it was used")
-        XCTAssertTrue(el(app, "bulk-mark:\(gk)").waitForExistence(timeout: 5), "Mark all does not come back after the undo")
+        XCTAssertEqual(el(app, "checkin:\(Self.brain)", .button).value as? String, "0 of 2", "Brainstorm after the undo")
+        wait("value == '1/14'", for: el(app, "tally-cards", .other), "the masthead does not go back to one card in")
+        wait("exists == false", for: undo, "the Undo stays after it was used")
+        XCTAssertTrue(el(app, "bulk-mark:\(gk)", .button).waitForExistence(timeout: 5), "Mark all does not come back after the undo")
     }
 
     /// The Undo ends on the next write on this device. A hand check-in after the press is one: it ends the Undo, and Mark all
@@ -223,14 +225,15 @@ final class PackageBulkUITests: XCTestCase {
     func testAHandCheckInAfterMarkAllEndsTheUndo() throws {
         let app = launch()
         let gk = Self.a1
-        tap(app, "bulk-mark:\(gk)")
-        XCTAssertTrue(el(app, "bulk-undo:\(gk)").waitForExistence(timeout: 5), "control: Mark all offers its Undo")
+        tap(app, "bulk-mark:\(gk)", .button)
+        let undo = el(app, "bulk-undo:\(gk)", .button)
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "control: Mark all offers its Undo")
 
-        tap(app, "checkin:\(Self.bolt)")  // an un-check by hand
+        tap(app, "checkin:\(Self.bolt)", .button)  // an un-check by hand
 
-        wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "the hand check-in did not land")
-        wait("exists == false", for: el(app, "bulk-undo:\(gk)"), "the Undo stays after a hand check-in")
-        XCTAssertTrue(el(app, "bulk-mark:\(gk)").waitForExistence(timeout: 5), "Mark all is not back in its slot, with a line owed")
+        wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)", .button), "the hand check-in did not land")
+        wait("exists == false", for: undo, "the Undo stays after a hand check-in")
+        XCTAssertTrue(el(app, "bulk-mark:\(gk)", .button).waitForExistence(timeout: 5), "Mark all is not back in its slot, with a line owed")
         XCTAssertTrue(isIn(app, Self.counter) && isIn(app, Self.brain), "the hand check-in changed more than its own line")
     }
 
