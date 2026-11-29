@@ -365,6 +365,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `reset-leaves-sync-unpinned` | No test pins that an armed Reset leaves Sync open. | [`docs/debts/reset-leaves-sync-unpinned.md`](../docs/debts/reset-leaves-sync-unpinned.md) |
 | `reset-vs-worker-copy-unmeasured` | A Reset writes an empty ledger with no change times, on the web and on native. | [`docs/debts/reset-vs-worker-copy-unmeasured.md`](../docs/debts/reset-vs-worker-copy-unmeasured.md) |
 | `ruled-head-heights-unremeasured` | The figures under "Grid head figures" come from the round-1 builder, and the records writer did not re-measure them. | [`docs/debts/ruled-head-heights-unremeasured.md`](../docs/debts/ruled-head-heights-unremeasured.md) |
+| `run-facts-restated-unread` | On 2026-11-29 a lane sent facts for an owner question from its compaction summary, without reading the job logs again. | [`docs/debts/run-facts-restated-unread.md`](../docs/debts/run-facts-restated-unread.md) |
 | `screens-45px-width-flake` | On a pull request run of the `screens` job (CI run 40463555687), every touch target measured 45px wide at all 7 states at 375px, and "This device has no sync key" measured 45x36. | [`docs/debts/screens-45px-width-flake.md`](../docs/debts/screens-45px-width-flake.md) |
 | `screens-touch-context-flake` | The nightly run 41194669903 (2026-10-31, head `69f216f`) failed the `screens` job: 8 of 117 checks said "touch context does not match (pointer: coarse)". | [`docs/debts/screens-touch-context-flake.md`](../docs/debts/screens-touch-context-flake.md) |
 | `seed-in-public-history` | The seed is readable in `index.html` history from `10f9499` to the commit before `82e45d4`, and erasing it needs a history rewrite and the owner's word. | [`docs/debts/seed-in-public-history.md`](../docs/debts/seed-in-public-history.md) |
@@ -377,7 +378,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `swift-stack-spacing-unset` | Rule `ux-swift-same-intent` (claude-settings, Swift screens space like the web) asks two things. | [`docs/debts/swift-stack-spacing-unset.md`](../docs/debts/swift-stack-spacing-unset.md) |
 | `sync-latency-after-fix-unmeasured` | No run of the probe covers lane web/sync-latency. | [`docs/debts/sync-latency-after-fix-unmeasured.md`](../docs/debts/sync-latency-after-fix-unmeasured.md) |
 | `tabbar-hides-partial-controls` | The native accessibility audit skips every finding whose element shares any area with the iOS tab bar, or lies wholly below the window (`isUnderTabBar` in `native/ManifestUITests`). | [`docs/debts/tabbar-hides-partial-controls.md`](../docs/debts/tabbar-hides-partial-controls.md) |
-| `tally-audit-contrast-flags` | On the full seed, three Tally audits report "Contrast failed" on small text and "Potentially inaccessible text" with no element: `TallyUITests.testAccessibilityAuditTallyScreenWithRows`, `TallyUITests.testAccessibilityAuditTallyScreenWithARowOpen` and `PackagesShellUITests.testAccessibilityAuditTallyScreen`. | [`docs/debts/tally-audit-contrast-flags.md`](../docs/debts/tally-audit-contrast-flags.md) |
+| `tally-audit-contrast-flags` | Three Tally audits (masthead on Tally, shell Tally screen, Tally rows) reported "Contrast failed" on text whose token pairs clear 4.5:1. | [`docs/debts/tally-audit-contrast-flags.md`](../docs/debts/tally-audit-contrast-flags.md) |
 | `tally-card-moves-at-320px` | At 320px the Tally card moves 14px on check-ins 1 and 6. | [`docs/debts/tally-card-moves-at-320px.md`](../docs/debts/tally-card-moves-at-320px.md) |
 | `tcgplayer-link-opens-history-list` | The order id link opens `orderhistory?SearchString=<id>`, the URL the owner gave on 2026-10-21 (`tcgplayerOrderUrl` encodes the id). | [`docs/debts/tcgplayer-link-opens-history-list.md`](../docs/debts/tcgplayer-link-opens-history-list.md) |
 | `token-state-and-bundle-unpinned` | Nothing pins the React-state or bundle guarantees. | [`docs/debts/token-state-and-bundle-unpinned.md`](../docs/debts/token-state-and-bundle-unpinned.md) |
@@ -416,6 +417,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 
 | Slug | Gist | Link |
 |---|---|---|
+| `audit-contrast-sampling` | How the audit judges contrast | [`measurements/audit-contrast-sampling.md`](../measurements/audit-contrast-sampling.md) |
 | `card-reserved-geometry` | Card reserved geometry heights | [`measurements/card-reserved-geometry.md`](../measurements/card-reserved-geometry.md) |
 | `cloud-csv-import` | One CSV import from a cloud session | [`measurements/cloud-csv-import.md`](../measurements/cloud-csv-import.md) |
 | `duo-fold-and-keyboard` | Fold strip, keyboard frame and outer screen on the iPhone Duo simulator | [`measurements/duo-fold-and-keyboard.md`](../measurements/duo-fold-and-keyboard.md) |
