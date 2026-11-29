@@ -137,15 +137,18 @@ enum ScreenKit {
     /// The first stamp: Stamp, a kind, an optional note, Save. It ends with the editor gone.
     @MainActor static func stamp(_ app: XCUIApplication, _ gk: String, kind: String, note: String? = nil,
                                  file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(mount(app, "package-row:\(gk)"), "\(gk) is not on the list", file: file, line: line)
+        XCTAssertTrue(mount(app, "package-row:\(gk)", .other), "\(gk) is not on the list", file: file, line: line)  // a container
         tap(app, "stamp-button:\(gk)", .button, file: file, line: line)  // Stamp, Kind and Save are Buttons (StampViews.swift)
+        // The editor is a container (StampViews.swift, stamp-editor). The gone-check after Save reuses this query, which finds it first.
+        let editor = el(app, "stamp-editor:\(gk)", .other)
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "Stamp did not open the editor on \(gk)", file: file, line: line)
         tap(app, "stamp-kind:\(gk)|\(kind)", .button, file: file, line: line)
         if let note {
             tap(app, "stamp-note:\(gk)", file: file, line: line)
             el(app, "stamp-note:\(gk)").typeText(note)
         }
         tap(app, "stamp-save:\(gk)", .button, file: file, line: line)
-        wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "Save did not close the editor on \(gk)", file: file, line: line)
+        wait("exists == false", for: editor, "Save did not close the editor on \(gk)", file: file, line: line)
     }
 
     /// Each element whose identifier starts with one of `prefixes`, by identifier, from one snapshot of the app's tree.
