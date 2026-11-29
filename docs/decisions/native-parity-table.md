@@ -203,8 +203,8 @@ No native screen reaches any photo feature.
 | CSV import and upload zone | Yes. | None. New orders arrive by sync. | Purpose | `csv-import-stays-web` |
 | Backup export | A file download. | The share sheet, same file. | Same | `native-backup-ui-unpinned`, `native-backup-web-restore-unrun` |
 | Restore from a file | Yes. | None. | Purpose | `native-parity-table` |
-| Reset ask | Names the card count. Lapses after 4 s. | Names the count. Never lapses. | Gap | `native-reset-ask-never-lapses` |
-| Restore a saved version | Two taps, 4 s lapse. | Two taps. Never lapses. | Gap | `native-reset-ask-never-lapses` |
+| Reset ask | Names the card count. Lapses after 4 s. | Same. | Same | `armed-reset-takes-the-row` |
+| Restore a saved version | Two taps, 4 s lapse. | Same. | Same | `armed-reset-takes-the-row` |
 | A sync reply while an ask is armed | Held. | Applies, so the shown count can go stale. | Gap | `native-apply-no-holds` |
 | Reset with no saved version | Runs, with a banner. | Refuses. | Purpose | `milestones-taken-before-risk` |
 | Kinds of saved version | Check-ins and milestones. | Milestones only. | Gap | `native-build-lanes` |

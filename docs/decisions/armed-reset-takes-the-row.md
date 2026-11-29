@@ -8,6 +8,8 @@ The count and the first focus on Cancel are an orchestrator default of 2026-10-1
 
 **Holds while:** `src/app.jsx` shows "Tap again to clear N cards" on the armed Reset. N is the ledger cards plus the live envelope cards. The shared `arm` helper clears the arm after 4000 ms. The armed box holds Reset, then Cancel, side by side. The count is not cut off. The width and a mis-tap beside the armed box are unmeasured. Debt: `armed-reset-mistap-unmeasured`. The arm no longer hides the Data group.
 
+Native: the armed Reset and the armed Restore lapse after 4000 ms, and a lapse only disarms. `VersionsAskLapseTests` pins this.
+
 Kind: build
 
 Plan: docs/decisions/armed-reset-takes-the-row.md#web-plan (web)
