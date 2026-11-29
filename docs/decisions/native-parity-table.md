@@ -59,7 +59,7 @@ Classes:
 - **Open.** Native differs, and the question to the owner is open.
 - **Gap.** Native differs, and no ruling or record allows it. A bare builder or orchestrator default counts as a gap.
 - **Missing.** Native has no counterpart.
-- **In flight.** Another lane builds it. PR 421 holds the Packages search. A second lane holds "keep the keyboard open after a check-in" and "hide received vs everything".
+- **In flight.** Another lane builds it. PR 421 holds the Packages search. A second lane holds "keep the keyboard open after a check-in". It also holds the Showing slice of PR 238: one Showing state for Packages and Tally with its control on the Ledger tab, a start on unreceived, the reset after 60 s away and the just-checked rows.
 
 "On 238" means draft PR 238 (restyle step 8, branch `step8-build`) holds a version that is not on main. The branch is behind main, and its merge readiness is unread.
 
@@ -121,8 +121,8 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
 | Keyboard after a check-in | Unmeasured. | Unmeasured. | In flight | — |
-| Hide received | Packages and Tally. Starts on unreceived. | Tally only. Starts off. On 238. | In flight | `ruled-head-showing-unreceived`, `native-filters-tally-only` |
-| Showing resets after 60 s away | Yes, with the just-checked rows. | No. On 238. The lane brief is not confirmed to cover it. | In flight | `native-filters-tally-only` |
+| Hide received | Packages and Tally share one state. Starts on unreceived. | Tally only. Starts off. On 238. | In flight | `ruled-head-showing-unreceived`, `native-filters-tally-only` |
+| Showing resets after 60 s away | Yes, with the just-checked rows. | No. On 238. | In flight | `native-filters-tally-only` |
 | Just-checked rows stay | Until the query, filter or view changes. | Tally only. On 238 for Packages. | In flight | `native-filters-tally-only` |
 | Orders from (date filter) | Seven ranges, months and exact dates. | None. On 238. | Missing | `native-filters-tally-only` |
 | Package sort | Five keys, saved, swaps with the view. | Fixed on newest. On 238. | Missing | `native-filters-tally-only` |
@@ -199,7 +199,7 @@ No native screen reaches any photo feature.
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Groups, History and Sync close each other | Yes. | Yes. | Same | `ledger-tab-holds-options` |
-| View group (Showing, Sorted by, Orders from) | On the Ledger tab. | Not built. | Missing | `native-ledger-tab-unbuilt` |
+| View group (Showing, Sorted by, Orders from) | On the Ledger tab. | Not built. Showing is in flight. | Missing | `native-ledger-tab-unbuilt` |
 | CSV import and upload zone | Yes. | None. New orders arrive by sync. | Purpose | `csv-import-stays-web` |
 | Backup export | A file download. | The share sheet, same file. | Same | `native-backup-ui-unpinned`, `native-backup-web-restore-unrun` |
 | Restore from a file | Yes. | None. | Purpose | `native-parity-table` |
