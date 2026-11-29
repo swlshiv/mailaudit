@@ -99,7 +99,7 @@ final class OrphanedClock: @unchecked Sendable {
     init(_ t: Double) { self.t = t }
 }
 
-/// A ledger folder in the temp directory, with its own clock. The folder is removed
+/// A ledger folder in this run's folder, with its own clock. The folder is removed
 /// (and made writable first) when the test ends.
 final class OrphanedSandbox: @unchecked Sendable {
     static let t0: Double = 1_786_543_380_000
@@ -118,8 +118,8 @@ final class OrphanedSandbox: @unchecked Sendable {
     var fileURL: URL { dir.appending(path: "ledger.json") }
 
     init() throws {
-        dir = FileManager.default.temporaryDirectory.appending(path: "n7-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        // Inside this run's folder (test-temp-standard), so the run's sweep and teardown reach it.
+        dir = try PhotoTestKit.tempDir("n7")
     }
 
     /// The `items` of the shared fixture, as raw JSON objects.
@@ -194,12 +194,13 @@ final class OrphanedSandbox: @unchecked Sendable {
     }
 
     /// The store and the model over this folder, loaded. `bundle` is the rules.js the engine runs.
-    /// A test that reads the engine itself passes `engine`, and `bundle` is then not used.
+    /// A test that reads the engine itself passes `engine`, and `bundle` is then not used. `versions`
+    /// attaches a version folder to the store, for a test that restores or resets through it.
     @MainActor
     func open(
-        bundle: URL = RulesGoldenTests.bundleURL, engine: RulesEngine? = nil
+        bundle: URL = RulesGoldenTests.bundleURL, engine: RulesEngine? = nil, versions: VersionStore? = nil
     ) async throws -> (model: OrphanedModel, store: LedgerStore) {
-        let store = LedgerStore(fileURL: fileURL, now: { [clock] in clock.t })
+        let store = LedgerStore(fileURL: fileURL, now: { [clock] in clock.t }, versions: versions)
         try store.load()
         let model = OrphanedModel(engine: try engine ?? RulesEngine(bundleURL: bundle), store: store)
         try await model.load()
