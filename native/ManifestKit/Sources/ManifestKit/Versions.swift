@@ -116,6 +116,7 @@ extension LedgerStore {
         loaded = true
         generation += 1
         do { try save() } catch { (doc, generation, loaded) = (oldDoc, oldGen, oldLoaded); throw error }
+        replacements += 1
         onLocalSave?()
     }
 
@@ -136,6 +137,7 @@ extension LedgerStore {
         let (held, lines, checked) = try heldBytes()
         try v.put(held, label: "before restore", kind: "milestone", lines: lines, checked: checked)
         try adoptRaw(kept) { try self.restamped($0, cur: cur, core: core) }
+        replacements += 1
         onLocalSave?()
     }
 

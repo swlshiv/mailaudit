@@ -10,6 +10,9 @@ public final class LedgerStore {
     var doc: [String: Any] = [:]
     var loaded = false
     public internal(set) var generation = 0
+    /// How many times reset() or restore() replaced the ledger. A load, an adopted reply or an edit does not move it, so
+    /// an Undo held from before one of the two reads that it is stale.
+    public internal(set) var replacements = 0
     /// How many Posts on Card in Hand saved. A model with a failed-write line reads it to learn that a write has landed
     /// since: a load, a sync or a reply does not move it.
     public internal(set) var postsSaved = 0

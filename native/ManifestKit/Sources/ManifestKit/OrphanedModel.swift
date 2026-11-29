@@ -25,8 +25,9 @@ public final class OrphanedModel {
     /// The store generation the rankings were read at. A write since makes them stale.
     @ObservationIgnored private var rankedAt = -1
     /// What the last assign needs to undo itself: the whole record before it, its plan (deltas, not a snapshot), and the
-    /// check-in times around it, so the Undo gives each card its own back.
-    @ObservationIgnored private var undoRecord: (envelope: [String: Any], plan: [PlanStep], checkedIn: CheckedInHeld)?
+    /// check-in times around it, so the Undo gives each card its own back. `stamp` is the updatedAt the assign left on
+    /// the envelope, and `replacements` the store's count then.
+    @ObservationIgnored private var undoRecord: (envelope: [String: Any], plan: [PlanStep], checkedIn: CheckedInHeld, stamp: Double?, replacements: Int)?
     @ObservationIgnored private var norms: [String: String] = [:]
     @ObservationIgnored private var sequence = 0
 
@@ -74,10 +75,22 @@ public final class OrphanedModel {
 
     private func liveRecords() -> [[String: Any]] { store.envelopeRecords().filter(Self.isLive) }
 
+    /// The updatedAt the store holds for this envelope, a tombstone's included.
+    private func updatedAt(of id: Any?) -> Double? {
+        let rec = store.envelopeRecords().first { ($0["id"] as? String) == (id as? String) }
+        return (rec?["updatedAt"] as? NSNumber)?.doubleValue
+    }
+
+    /// A Reset or a restore replaced the ledger, so the held Undo is about a ledger that is gone.
+    private func dropReplacedUndo() {
+        if let u = undoRecord, u.replacements != store.replacements { dismissUndo() }
+    }
+
     /// Reads the store and ranks every envelope again. Candidates are derived, never stored. The
     /// packages are the ledger without canceled orders, and the date filter does not apply
     /// (candidates-skip-date-filter).
     public func load() async throws {
+        dropReplacedUndo()
         let gen = store.generation
         let got = store.received()
         let live = try await LiveItems.of(store.items(), stamps: store.stamps(), engine: engine)
@@ -274,7 +287,9 @@ public final class OrphanedModel {
                 store.replaceEnvelope(shrunk)
             }
         }
-        undoRecord = (rec, c.plan, CheckedInHeld(before: checkedBefore, stamped: store.checkedInAt()))
+        undoRecord = (
+            rec, c.plan, CheckedInHeld(before: checkedBefore, stamped: store.checkedInAt()),
+            updatedAt(of: id), store.replacements)
         undo = UndoNotice(
             matchedQty: c.matchedQty, leftoverQty: left.reduce(0) { $0 + (($1["qty"] as? NSNumber)?.intValue ?? 0) },
             index: index, pkgLabel: c.pkg.seller)
@@ -282,9 +297,11 @@ public final class OrphanedModel {
     }
 
     /// Takes back the last assign: subtracts what it added, so a hand edit since survives, and puts the
-    /// envelope back with a fresh updatedAt. Does nothing when there is nothing to undo.
+    /// envelope back with a fresh updatedAt. Does nothing when there is nothing to undo, or after a Reset or a restore.
+    /// An envelope changed since the assign refuses: nothing is written and the notice stays.
     public func undoAssign() async throws {
-        guard let u = undoRecord else { return }
+        dropReplacedUndo()
+        guard let u = undoRecord, updatedAt(of: u.envelope["id"]) == u.stamp else { return }
         try write {
             for s in u.plan {
                 // count 0 drops the key and stamps the time, so the un-check beats an older check-in.
