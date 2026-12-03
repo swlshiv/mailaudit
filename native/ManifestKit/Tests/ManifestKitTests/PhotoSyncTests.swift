@@ -52,7 +52,8 @@ struct PhotoFakeNetworkDown: Error {}
 /// The Worker, as the sync sees it. An actor, because the test target compiles in Swift 6 mode.
 actor PhotoFakeTransport: PhotoTransport {
     enum ListMode { case names, unknown, down, hang }
-    enum PutMode { case ok, tooLarge, fail, hang }
+    /// `.hold` waits in the PhotoCallHold given to setHold, so a test keeps a push out while it makes other calls.
+    enum PutMode { case ok, tooLarge, fail, hang, hold }
 
     private(set) var held: [String: Data]
     private var listMode: ListMode
@@ -61,6 +62,7 @@ actor PhotoFakeTransport: PhotoTransport {
     private var getFailNames: Set<String>
     private let onPutStart: (@Sendable (String) -> Void)?
     private let onListStart: (@Sendable () -> Void)?
+    private var hold: PhotoCallHold?
 
     private(set) var listCalls = 0
     private(set) var putStarted: [String] = []
@@ -87,6 +89,7 @@ actor PhotoFakeTransport: PhotoTransport {
 
     func setPut(_ name: String, _ mode: PutMode) { putModes[name] = mode }
     func setDefaultPut(_ mode: PutMode) { defaultPut = mode }
+    func setHold(_ hold: PhotoCallHold) { self.hold = hold }
 
     func list() async throws -> [String]? {
         listCalls += 1
@@ -116,6 +119,9 @@ actor PhotoFakeTransport: PhotoTransport {
                 putCancelled.append(name)
                 throw error
             }
+            held[name] = data
+        case .hold:
+            await hold?.enter()
             held[name] = data
         }
     }
@@ -460,7 +466,11 @@ final class PhotoSyncTests: XCTestCase {
     //     public private(set) var message: String?       // the line the run shows, or nil
     //     public func apply(push r: PhotoSyncReport)     // lost from r, message = PhotoNotice.pushLine(r)
     //     public func apply(pull r: PhotoSyncReport)     // message = PhotoNotice.pullLine(r); lost untouched
+    //     public private(set) var pushing: Bool         // true from the start of run(push:ledger:) until its loop ends
     //     public func run(push sync: PhotoSync, ledger: LedgerStore) async
+    //         // while pushing: returns at once and marks one more pass. The running call then runs exactly one more
+    //         // push survey over the ledger's then-current photoIDs, however many calls were refused.
+    //         // apply(push:) runs after each pass, so the last pass's report is the one shown.
     // }
 
     /// A ledger with one live envelope that names `photos`. run(push:ledger:) reads the referenced ids from it.
@@ -566,5 +576,114 @@ final class PhotoSyncTests: XCTestCase {
 
         XCTAssertEqual(run.lost, ["pho-a-1"], "a pull names no photo as lost, so the push's set stands")
         XCTAssertEqual(run.message, "2 more will arrive on the next sync.", "the pull shows its own line")
+    }
+
+    // MARK: PhotoRun, a push asked for while one is out
+
+    /// A push asked for while one is out is not dropped. The running call makes one more pass over the ledger as it is
+    /// then, so a photo saved mid-push is sent without waiting for the next sync.
+    func testAPhotoAddedMidPushIsSentByTheRunningCallsSecondPass() async throws {
+        let rig = try await makeRig(local: ["pho-a-1", "pho-b-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1"])
+        let nameA = try await fname(rig, "pho-a-1")
+        let nameB = try await fname(rig, "pho-b-1")
+        let hold = PhotoCallHold()
+        await rig.fake.setHold(hold)
+        await rig.fake.setPut(nameA, .hold)
+        let run = PhotoRun()
+
+        let first = Task { await run.run(push: rig.sync, ledger: ledger) }
+        await hold.awaitEntry()
+        await run.run(push: rig.sync, ledger: ledger)
+        try ledger.commitPhoto("pho-b-1", toEnvelope: "env-1")
+        hold.release()
+        await first.value
+
+        let lists = await rig.fake.listCalls
+        XCTAssertEqual(lists, 2, "one running pass and one queued pass make exactly two Worker lists")
+        let started = await rig.fake.putStarted
+        XCTAssertEqual(started, [nameA, nameB], "the queued pass sends the photo added to the ledger mid-push")
+        let worker = await rig.fake.held
+        XCTAssertEqual(worker[nameB], data("pho-b-1"), "the bytes that reached the Worker are pho-b-1's")
+    }
+
+    /// Refused calls do not each queue a pass: however many arrive, the running call makes one extra pass.
+    /// A refused call applies no report, since apply(push:) runs only after a pass.
+    func testManyRefusedCallsGiveOneExtraPass() async throws {
+        let rig = try await makeRig(local: ["pho-a-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1"])
+        let nameA = try await fname(rig, "pho-a-1")
+        let hold = PhotoCallHold()
+        await rig.fake.setHold(hold)
+        await rig.fake.setPut(nameA, .hold)
+        let run = PhotoRun()
+
+        let first = Task { await run.run(push: rig.sync, ledger: ledger) }
+        await hold.awaitEntry()
+        for _ in 0..<3 { await run.run(push: rig.sync, ledger: ledger) }
+        XCTAssertNil(run.message, "a refused call applies no report while the running pass is still held")
+        hold.release()
+        await first.value
+
+        let lists = await rig.fake.listCalls
+        XCTAssertEqual(lists, 2, "three refused calls still yield exactly one extra pass")
+        let started = await rig.fake.putStarted
+        XCTAssertEqual(started, [nameA], "the extra pass has nothing new to send")
+    }
+
+    /// A lone call makes one pass, and pushing is false once it returns.
+    func testALoneCallMakesOnePassAndLeavesPushingFalse() async throws {
+        let rig = try await makeRig(local: ["pho-a-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1"])
+        let run = PhotoRun()
+
+        await run.run(push: rig.sync, ledger: ledger)
+
+        let lists = await rig.fake.listCalls
+        XCTAssertEqual(lists, 1, "a lone call makes one pass, so one Worker list")
+        XCTAssertFalse(run.pushing, "pushing is false once the call's loop ends")
+    }
+
+    /// pushing is true while a run is held in a put, and false again once the loop ends.
+    func testPushingIsTrueWhileTheRunIsHeldInAPut() async throws {
+        let rig = try await makeRig(local: ["pho-a-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1"])
+        let nameA = try await fname(rig, "pho-a-1")
+        let hold = PhotoCallHold()
+        await rig.fake.setHold(hold)
+        await rig.fake.setPut(nameA, .hold)
+        let run = PhotoRun()
+
+        let first = Task { await run.run(push: rig.sync, ledger: ledger) }
+        await hold.awaitEntry()
+        XCTAssertTrue(rig.sync.running, "anchor: the push is out, held in its put")
+        XCTAssertTrue(run.pushing, "pushing is true while the run is held in a put")
+        hold.release()
+        await first.value
+
+        XCTAssertFalse(run.pushing, "pushing is false once the loop ends")
+    }
+
+    /// apply(push:) runs after each pass, and the last pass's report is the one the run shows. Pass one names
+    /// pho-gone-1 lost. Pass two finds it held on this device, so the last report names nothing lost.
+    func testTheLastPassReportIsTheOneApplied() async throws {
+        let rig = try await makeRig(local: ["pho-a-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1", "pho-gone-1"])
+        let nameA = try await fname(rig, "pho-a-1")
+        let hold = PhotoCallHold()
+        await rig.fake.setHold(hold)
+        await rig.fake.setPut(nameA, .hold)
+        let run = PhotoRun()
+
+        let first = Task { await run.run(push: rig.sync, ledger: ledger) }
+        await hold.awaitEntry()
+        await run.run(push: rig.sync, ledger: ledger)
+        try await rig.store.put(id: "pho-gone-1", blob: PhotoBlob(data: data("pho-gone-1"), mime: "image/jpeg"))
+        hold.release()
+        await first.value
+
+        let lists = await rig.fake.listCalls
+        XCTAssertEqual(lists, 2, "anchor: the queued pass ran")
+        XCTAssertEqual(run.lost, [], "the last pass found pho-gone-1 held here, so the last report names nothing lost")
     }
 }
