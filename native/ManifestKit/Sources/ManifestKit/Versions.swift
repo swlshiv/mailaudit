@@ -267,7 +267,7 @@ public final class VersionsModel {
         disarm()
         ask = next
         lapse = Task { [weak self, sleep = self.sleep] in
-            await sleep(Self.lapseMs)
+            _ = sleep  // DIAGNOSTIC 4: the task never calls the timer
             // A cancelled timer's sleep still returns here, and must not clear a newer ask.
             if !Task.isCancelled { self?.ask = nil }
         }
