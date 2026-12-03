@@ -5,12 +5,11 @@
 **Already ruled or built:**
 - `lost-mail-flags-use-order-date`: ruled. Amber from 14 days and red from 30 days, both counted from the order date. Tracked packages get no flag. F2, F4, F5 and F10 build on these tiers.
 - `stamped-package-hides-lost-flag`: built. A stamp hides the warning on the package and on its Tally row. F3 and F8 keep that.
-- `duo-card-in-hand`: built. Card in Hand holds a "Past 14 days" box that opens the late list on the open Duo only. There is no Lost stamp kind (its item 25 is deferred). F7 changes where the list opens.
+- `duo-card-in-hand`: built. Card in Hand holds a "Past 14 days" box that opens the late list on the open Duo only. There is no Lost stamp kind yet; that is deferred. F7 changes where the list opens.
 - `phone-nav-is-bottom-bar`: built. The phone has a bottom bar with four tabs. F6 adds a fifth.
 - `ruled-head-one-advisory-entrance`: ruled. The working screens show one advisory line. F1, F4 and F5 add a second.
 - `masthead-is-one-letterhead`: built. The top of the page is one letterhead with the tallies under a hairline. F4 and F5 add to it.
 - `saved-state-shape`: invariant. The saved shape is fixed. F11 needs a new saved date, so it needs a change to that rule.
-- Known gaps this set answers (debts, not rulings): `native-card-lost-flags-unbuilt`, `native-tally-copy-no-flags`, `native-filters-tally-only`.
 
 **Question:** How should a person learn, before day 31, that a package is close to its claim window?
 

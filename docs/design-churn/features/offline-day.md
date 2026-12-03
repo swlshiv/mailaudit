@@ -1,6 +1,6 @@
 # offline-day: How should the app show marks made with no signal, and what should it say about the other phone?
 
-**Set:** offline-day | **Change size:** very large | **Where:** native
+**Set:** offline-day | **Change size:** very large | **Where:** both
 **Mockups:** docs/design-churn/mockups/offline-day-blind-1.html, docs/design-churn/mockups/offline-day-blind-1-notes.md, docs/design-churn/mockups/offline-day-blind-2.html, docs/design-churn/mockups/offline-day-blind-2-notes.md
 **Already ruled or built:**
 - `merge-later-change-wins`: built, accepted risk. In a two-device merge the later change wins and no line is dropped. F5 departs from it.
@@ -12,7 +12,7 @@
 **Question:** How should the app show marks made with no signal, and what should it say about the other phone?
 
 ## Features
-Each feature is one yes/no for the owner. F1 to F3 are alternative home designs; pick one.
+Each feature is one yes/no for the owner.
 - **F1 List home with tabs and a status line** (tag: offline): If yes, the home is a list of expected mail with a mark button on each row, a status line under the title that says what is true now, and tabs for the list and for the changes (Mail and Sync, or Expected, Arrived and Changes). Cost or catch: the history of what happened sits behind a tab, so "did my offline marks land?" takes a second look on the folded Duo. Seen in: docs/design-churn/mockups/offline-day-blind-1.html (concept Pocket list), docs/design-churn/mockups/offline-day-blind-2.html (concept Stamped list). Alternative to F2 and F3.
 - **F2 Receipt tape** (tag: offline): If yes, the screen is one surface with no tabs: a tape of every act, newest last, a dashed tear line between what was sent and what is kept on this phone only, and a "Still expected" tray below it. Cost or catch: it is a new shape that some people will not read as a log, and only part of the tray shows on the folded Duo. Seen in: docs/design-churn/mockups/offline-day-blind-1.html (concept Receipt tape). Alternative to F1 and F3. Goes with F10.
 - **F3 Two copies side by side** (tag: offline): If yes, every row shows two cells: this phone's copy, and the shared copy as it was when this phone last saw it, with that time at the head, and a difference bar filters to the rows that differ. Cost or catch: twice the marks to read, and the layout is new to people. Seen in: docs/design-churn/mockups/offline-day-blind-2.html (concept Two copies). Alternative to F1 and F2. Goes with F10.
