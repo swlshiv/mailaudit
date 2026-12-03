@@ -469,7 +469,7 @@ final class PhotoSyncTests: XCTestCase {
     //     public private(set) var pushing: Bool         // true from the start of run(push:ledger:) until its loop ends
     //     public func run(push sync: PhotoSync, ledger: LedgerStore) async
     //         // while pushing: returns at once and marks one more pass. The running call then runs exactly one more
-    //         // push survey over the ledger's then-current photoIDs, however many calls were refused.
+    //         // push survey over the ledger's then-current photoIDs, however many calls were refused, unless the pass was stopped.
     //         // apply(push:) runs after each pass, so the last pass's report is the one shown.
     // }
 
