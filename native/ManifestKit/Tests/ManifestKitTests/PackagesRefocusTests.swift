@@ -81,6 +81,25 @@ final class PackagesRefocusTests: XCTestCase {
         XCTAssertEqual(model.refocusRequest, afterAdd, "a Mark all that adds nothing does not move the request")
     }
 
+    // MARK: the Find pill holds no keys
+
+    /// A check-in under a query does not move the request while the Find pill holds no keys: the person put them away
+    /// with Return. The flag is never set here, so this case runs on its default, false.
+    func testACheckInWithNoFindKeysHeldDoesNotMoveTheRefocusRequest() async throws {
+        let (model, _, _) = try await makeModel()
+        let before = model.refocusRequest
+        try await model.toggle(key: ShowingFixtures.alpha)
+        XCTAssertEqual(model.refocusRequest, before, "a check-in with the Find pill holding no keys does not move the request")
+    }
+
+    /// A Mark all that adds copies does not move the request while the Find pill holds no keys.
+    func testMarkAllWithNoFindKeysHeldDoesNotMoveTheRefocusRequest() async throws {
+        let (model, _, _) = try await makeModel()
+        let before = model.refocusRequest
+        try await model.bulk(gk: ShowingFixtures.p1, on: true)
+        XCTAssertEqual(model.refocusRequest, before, "a Mark all that adds copies with the Find pill holding no keys does not move the request")
+    }
+
     // MARK: the presses that do not move it
 
     /// Un-checking a line does not move the request, though checking it in did.
