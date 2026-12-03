@@ -1,0 +1,1 @@
+- check-docs-case-40-9-flake: Case 40.9 (a half-built envelope holds off a merge) failed once in a run that overlapped `npm test` on the same Mac, while the whole app suite passed on the same code. The cause is unmeasured. Seen: 2026-11-28.

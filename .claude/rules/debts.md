@@ -26,7 +26,7 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `token-state-and-bundle-unpinned` — Nothing pins the token's React-state or bundle guarantees.
 - `ruled-head-heights-unremeasured` — The ruled head heights have not been re-measured.
 - `photo-put-unrun-on-github` — The GitHub photo PUT and pull have never run.
-- `tally-audit-contrast-flags` — The Tally audit flags contrast and inaccessible text that the token pairs clear.
+- `tally-audit-contrast-flags` — Closed: the Tally audits judged contrast on an old screenshot; `auditPasses` fixes it.
 - `web-armed-restore-moves` — The web armed Restore moves under the pointer.
 - `reset-vs-worker-copy-unmeasured` — A Reset's effect on the Worker's copy is unmeasured.
 - `notes` — One-line findings not likely in normal work.
@@ -65,4 +65,4 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `claim-17a-ci-red-unexplained` — Claim 17a failed twice on CI, and why only those runs is unknown.
 - `suite-flakes-under-load` — A suite case fails under load and passes on a re-run.
 - `suite-size-placeholder-ungraded` — A measurement record can keep an unfilled placeholder and pass `check:docs`.
-- `pro-ui-standing-red` — The pro-ui shards fail on every run, and the cause is unmeasured.
+- `run-facts-restated-unread` — A session can restate CI run results it has not read.

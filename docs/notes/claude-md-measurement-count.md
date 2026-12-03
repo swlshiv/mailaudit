@@ -1,0 +1,1 @@
+- claude-md-measurement-count: `CLAUDE.md` says `measurements/` holds 12 records; with `audit-contrast-sampling` it holds 13. This lane left `CLAUDE.md` alone, because the ask to change it came from another session; the owner's word changes it. Seen: 2026-11-29.

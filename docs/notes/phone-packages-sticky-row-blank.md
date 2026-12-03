@@ -1,0 +1,1 @@
+- phone-packages-sticky-row-blank: The sticky row on phone Packages has a blank left cell beside "0 stamped ○". The ○ has no label. Seen: 2026-11-28.

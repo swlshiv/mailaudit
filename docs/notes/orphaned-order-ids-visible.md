@@ -1,0 +1,1 @@
+- orphaned-order-ids-visible: The Orphaned screen shows order ids. A blind design reviewer flagged it against the house checklist. Seen: 2026-11-28.

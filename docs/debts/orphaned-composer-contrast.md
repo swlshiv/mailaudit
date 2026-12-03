@@ -10,11 +10,22 @@
 
 So the colours are not the likely cause.
 
-**The cause is unmeasured.** The likely cause is how the audit samples rendered pixels. That is the same class as debt `tally-audit-contrast-flags` (the Tally audits' contrast flags, which also clear by the tokens). The container shadow measured on Tally does not apply here. Orphaned puts its shadow on the fill, not the container (designer's notes).
+**Cause.** The keyboard covers Save, Cancel and "1 card", and the audit judges a covered box on whatever covers it (`audit-contrast-sampling`). A screenshot of a failing local try shows the three under the suggestion bar (iPhone 18 Pro simulator, 2026-11-29 12:25 CST). Save spans y 545 to 589. The flagged suggestion cells span y 546 to 590, and a sibling test in CI run 46242977295 read the keyboard element from y 590. `keepSaveClear` in `native/Manifest/OrphanedView.swift` is meant to hold the Save row 12 pt above the keys. Why it misses is unmeasured.
 
 **Route.** A named skip needs an owner grant (decision `audit-skips-measured-flags`). The coordinator sent the question to the owner as waiting-page item 84, which cites that decision. Item 84 closed at 20:18 CST on 2026-11-21, replaced by item 116: a margin above the keyboard, or a named skip on the Save frame. The designer's mockup and its size and frame picks are parked on branch `lane/orphaned-composer-contrast` at `99e1b30`. None of those picks is built, and no Mac runs are spent on them. The "1 card" count has no id, so a skip for it needs one first (designer's notes).
 
 **Status:** open. Lane `orphaned-save-fix` builds the fix, stacked on PR 422 (the contrast-measurement PR), started Dec 2 2026 18:10 CST. Owner ruling 138 a (owner 13:22 CST Nov 29 2026) keeps `testAccessibilityAuditOrphanedComposerReady` skipped until a fix keeps Save clear of the keyboard; the fix PR drops the skip. No owner grant is pending: item 84 closed as replaced by item 116, which the owner answered. Tracked at roadmap step `orphaned-composer-colours`, the roadmap item for this debt. Waiting-page item 116 a, "Build the margin as drawn" (2026-11-21 20:26 to 20:28 CST), is superseded only for its 56 pt size by ruling 123 a, "Accept 12 pt" (2026-11-22 12:27 CST). Its one-move exception stands, and PR 389 built the 12 pt margin (`no-layout-shift-under-pointer`). This debt stays until a green audit run retires it.
+
+**Every flag it has raised on CI.** Job pro-ui-a:
+
+- run 42653870499 (2026-11-09), both tries: contrast on "1 card" and `orphaned-save`.
+- run 46218612856 (head `7bdc0302`, 2026-11-28): the first try only "Potentially inaccessible text" with no element; the second try contrast on `orphaned-save` and that same text flag.
+- run 46227314997 (head `f8b98b8e`, 2026-11-28), both tries: contrast on "1 card" and `orphaned-save`.
+- run 46242977295 (head `26390562`, 2026-11-29, with the pixel checks in a call of their own and no test skipped), both tries: contrast on "1 card" and `orphaned-save`. So the fix of debt `tally-audit-contrast-flags` does not clear this one.
+
+Local, 2026-11-29, three tries on the iPhone 18 Pro simulator: one passed. One flagged contrast on "1 card" and `orphaned-save`, and "Element has no description" on the three suggestion cells. One flagged only those three cells.
+
+**Pull request skip list.** The pro-ui pull request run leaves out this one test, `OrphanedUITests.testAccessibilityAuditOrphanedComposerReady` (`UI_KNOWN_RED` in the Makefile, applied with `KNOWN_RED=1`). The milestone run and local runs still run it. Owner, page item 134 d, 2026-11-28 23:48 CST. The coordinator reads that item as covering this test (2026-11-28 23:54 CST, decision `audit-skips-measured-flags`). The coordinator keeps it listed as a real defect (2026-11-29 12:05 CST).
 
 **Assigned:** the mailaudit coordinator session.
 

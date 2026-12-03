@@ -1,0 +1,1 @@
+- ci-wiring-method-only-testing: The wiring check counts a method-level `-only-testing` as its whole class, and reads no quoted `-skip-testing` form, so either could narrow a UI run unseen. The same `-only-testing` pattern is on main at `037cd591`. Read from the patterns, not run. Seen: 2026-11-29.

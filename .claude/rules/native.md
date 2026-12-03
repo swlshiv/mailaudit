@@ -32,7 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Find pill's frame skip is ruled, not yet built (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area.
+- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Find pill's frame skip is ruled, not yet built (page item 95, option b, 2026-11-21 19:54 CST). Any new skip inside an audit goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts
 
@@ -119,3 +119,4 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `duo-fold-and-keyboard` — Fold strip, keyboard frame and outer screen on the iPhone Duo simulator.
 - `native-card-load-time` — Native Packages load time on 600 packages.
+- `audit-contrast-sampling` — How the native accessibility audit judges contrast, and why it runs as two calls.

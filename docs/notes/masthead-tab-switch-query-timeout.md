@@ -1,0 +1,1 @@
+- masthead-tab-switch-query-timeout: `MastheadBackupUITests.testNoMastheadFrameMovesOnATabSwitchAt375` failed its first try in duo-ui run 46218612856, job pro-ui-a, with "Timed out while evaluating UI query" after 219.8 s, and passed on the retry in 80.4 s. The cause is unmeasured. Seen: 2026-11-28.
