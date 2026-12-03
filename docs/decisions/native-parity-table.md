@@ -21,11 +21,11 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
-- Envelopes: record, edit, discard (a tombstone), assign, undo, and candidates with ties, with refunded packages out of every candidate. `OrphanedModel` (lane N7) builds all of these, except the photos. Debt: `native-envelope-has-no-photos`.
+- Envelopes: record, edit, discard (a tombstone), assign, undo, and candidates with ties, with refunded packages out of every candidate. `OrphanedModel` (lane N7) builds all of these. The photos are in the Photos section below.
 - Stamps: the tombstone, a refund that leaves every count, and the stamped filter.
 - Worker sync: POST, GET, the WebSocket, the press gate, resume, and the 401 and 413 advisory lines. `SyncClient` (lane N4a) covers POST and GET. Lane N4b built the WebSocket, the press gate, resume and the POST timer after a local save. It wired the client into the app and drew the 401 and 413 lines (orchestrator assignment 2026-10-21, process-only). Debts: `native-sync-live-unrun` and `native-sync-glue-unpinned`.
 - Backup export, the masthead and ruled head, the palette, Cochin and monospace type, and motion with reduced motion. Lane N8 built the Backup export, and the masthead with its tallies, save slot and reduced motion. It built nothing else in this line. Lane N18 put the masthead on every tab. The Backup file holds no photos. Debts: `native-compose-is-one-fade` and `native-backup-has-no-photos`.
-- Envelope photo capture, the 2000px downscale at JPEG 0.8, the 56pt tiles and the modal viewer. Photo sync for both clients runs through the Worker photo route, see `sync-revamp-cloudflare`. Native has the photo kit and its views (lane N10), and the HTTP photo transport (lane N4b). Nothing calls them yet, see `native-photo-screens-unwired`.
+- Envelope photo capture, the 2000px downscale at JPEG 0.8, the 56pt tiles and the modal viewer. Photo sync for both clients runs through the Worker photo route, see `sync-revamp-cloudflare`. Native has the photo kit and its views (lane N10), and the HTTP photo transport (lane N4b). The Orphaned screen and the Ledger Sync panel call them.
 - Milestones of local versions. Native saves them, prunes them by the same rule as the web app, lists them, and restores one. The owner ruled on 2026-10-11: "yeah list and restore". Lane N9 built it, see N9 notes in `native-build-lanes`.
 
 ## Rows with one scope
@@ -44,7 +44,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 | Keychain key, class AfterFirstUnlockThisDeviceOnly | native-only | The rebuild ruling asks for it. |
 | URL-scheme key intake | native-only | It delivers the key with no typing. |
 | Ledger file in Application Support | native-only | The WebKit storage eviction rule does not apply to it. |
-| scenePhase resume and the camera usage string | native-only | They are platform plumbing. The usage string is not in Info.plist yet, see `native-photo-screens-unwired`. |
+| scenePhase resume and the camera usage string | native-only | They are platform plumbing. The usage string is in Info.plist. |
 | Photo blobs as files in the `photos` folder | native-only | The web app keeps them in IndexedDB. Native keeps one file per blob beside the ledger, see `native-files-are-frozen`. |
 | Duo two-page view: Card in Hand, the tab bar and the fold layout | native-only | The two pages read the Duo fold through a native API. See `duo-card-in-hand`. |
 
@@ -180,17 +180,17 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 
 ### Photos
 
-No native screen reaches any photo feature.
+The Orphaned screen and the Ledger Sync panel reach the photo features. A row marked Missing or Gap is still open.
 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
-| Take or pick a label photo | Camera or library. | No control, and no camera usage string. | Missing | `native-envelope-has-no-photos`, `native-photo-screens-unwired` |
-| Photos on an unsaved draft, remove a photo | Yes. | A photo needs a saved envelope. No remove. | Missing | `native-envelope-has-no-photos` |
-| Downscale to 2000px | Yes. | Built, unreachable. | Missing | `native-photo-screens-unwired` |
-| Tiles and viewer | 56px tiles, modal viewer. | Views exist with no caller. | Missing | `native-photo-screens-unwired`, `native-photo-viewer-unpinned` |
-| Lost-photo tile | After 7 days. | None. | Missing | `native-photo-screens-unwired` |
-| Upload and download | After each sync, with retry. | Code with no caller. | Missing | `native-merge-skips-photo-fetch`, `failed-photo-download-no-retry` |
-| Progress, messages, advisory | Shown. | None. | Missing | `native-photo-screens-unwired` |
+| Take or pick a label photo | Camera or library. | Camera by tap, library by hold, in the composer. | Same | — |
+| Photos on an unsaved draft, remove a photo | Yes. | A draft strip with Remove, saved with the envelope. | Same | — |
+| Downscale to 2000px | Yes. | Yes, 2000px at JPEG 0.8. | Same | — |
+| Tiles and viewer | 56px tiles, modal viewer. | 56pt tiles on an envelope card and a draft, and a modal viewer over the whole window. | Same | `native-photo-viewer-unpinned`, `native-photo-strip-unpinned` |
+| Lost-photo tile | After 7 days. | After 7 days, on the envelope card. | Same | `lost-photo-clock-is-envelope-age`, `lost-tile-waits-for-first-post` |
+| Upload and download | After each sync, with retry. | A push after each applied reply, and a pull before each apply. A failed download is not retried. | Gap | `failed-photo-download-no-retry`, `native-merge-skips-photo-fetch` |
+| Progress, messages, advisory | Shown. | The Stop bar (Sending or Fetching, with a count) and the photo message show in the Ledger Sync panel. No unreadable-photos line on a working screen. | Gap | `native-advisory-lines-short` |
 | Sweep, and Reset removes photo files | Yes. | No sweep. Reset keeps the files. | Missing | `native-photo-sweep-unbuilt` |
 | Stored-photo line, Backup with photos | Yes. | None. | Missing | `native-backup-has-no-photos` |
 
