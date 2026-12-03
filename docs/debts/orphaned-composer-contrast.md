@@ -20,6 +20,8 @@ So the colours are not the likely cause.
 
 **Fix.** While the keys are up the composer pads its bottom by the keys' height, so the page can scroll. The Save row carries the 12 pt margin as its own bottom padding. The move is `scrollTo` on the Save row, no longer a relative scroll from a stale offset. Test `testSaveStaysClearOfTheKeyboard` fails on the old code (Save not hittable at y 545 to 589, keys from 590) and passes on this. `testAccessibilityAuditOrphanedComposerReady` passes and is off the skip list `UI_KNOWN_RED`.
 
+**Accepted cost (coordinator, 2026-12-02 20:44 CST).** The Save row's 12 pt bottom padding applies with the keys down too, so 12 pt of space sits under Save then (design review of PR 431, light only; dark is not shipped, `native/project.yml` sets Light). Padding only while the keys are up moves Save when the keys hide, against invariant `no-layout-shift-under-pointer`, and failed 4 tests in one local run. Whether the page jumps or leaves a band when the keys hide, and the Duo cells, are unmeasured; a keys-down test is queued.
+
 **Unrelated, found on the way.** `testDraggingTheListHidesTheComposerKeysAndKeepsTheDraft` and `testComposerDraftSurvivesAViewChange` fail locally on the old code too (iPhone 18 Pro simulator, 2026-12-02): the list drag leaves the keys up. They are not on `UI_KNOWN_RED`, and pro-ui-a passed on PR 422's head in runs 46299423973 and 46299461941, so the cause is likely this Mac's simulator and is unproven. Whether a list drag should hide the keys is waiting-page item 86.
 
 **Every flag it has raised on CI.** Job pro-ui-a:
