@@ -1,0 +1,1 @@
+- running-head-floor-below-11pt: The phone running head lets its text shrink to 10pt, and the iOS standard's minimum text size is 11pt. Coordinator pick, 2026-11-28 23:55 CST: raise the floor to 11pt in a follow-up pull request after swlshiv/mailaudit#422 merges. Seen: 2026-11-28.

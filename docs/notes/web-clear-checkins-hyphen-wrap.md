@@ -1,0 +1,1 @@
+- web-clear-checkins-hyphen-wrap: At 375px on the web packages screen, "Clear check-ins" breaks at the hyphen as "Clear check-/ins". The seller code sits alone on a line. Seen: 2026-11-28.

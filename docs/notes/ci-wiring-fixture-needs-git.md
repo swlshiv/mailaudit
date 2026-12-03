@@ -1,0 +1,1 @@
+- ci-wiring-fixture-needs-git: Fixture 23 of `test/ci-wiring.test.mjs` fails in a copy of the tree with no `.git`, such as a `red-run` copy, so a red run there counts one failure that is not the change under test. Seen: 2026-11-28.

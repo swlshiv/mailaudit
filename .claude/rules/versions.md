@@ -16,14 +16,14 @@ A milestone is taken before the risky step, never after. Read these before chang
 - `older-versions-come-off-branch` — Older versions come from the branch.
 - `unwritable-store-says-so` — A broken version store must say so.
 - `recovery-control-not-state-gated` — A recovery control cannot need the state it recovers.
-- `retention-tiers-are-unioned` — Any one of four tiers keeps a version.
+- `retention-tiers-are-unioned` — Any one tier keeps a version.
 - `hourly-tier-closes-the-gap` — The hourly tier keeps one version per hour for a day.
 - `anchors-are-derived-not-stored` — Hour and day anchors are computed at prune time.
 - `anchor-is-the-earliest-record` — An anchor is the earliest version of its bucket.
 - `history-restores-a-saved-version` — History lists saved versions and restores one.
 - `backup-files-restore-two-ways` — Backup files restore with or without photos.
 - `every-restore-passes-applybackup` — Every restore passes through applyBackup.
-- `recent-checks-can-be-undone` — Recent actions undone by tap; built on the web, not in the native client (debt `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` — Recent actions undone by tap; built on the web (debt `recent-log-unbuilt`).
 
 ## Measurements
 

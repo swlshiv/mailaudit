@@ -13,7 +13,7 @@ paths:
 - `photo-errors-never-hit-pushstate` — A photo error never reaches pushState.
 - `photo-ids-restore-keep-if-known` — A restore keeps only the photo ids this device holds.
 - `photo-ids-unreadable-local` — An unreadable local photo store keeps ids.
-- `photo-thumbnails-and-viewer` — Thumbnails are 56px squares, and the viewer is a modal dialog.
+- `photo-thumbnails-and-viewer` — Thumbnails are squares, and the viewer is a modal dialog.
 - `photo-sweep-two-guards` — The photo sweep has two guards.
 - `pull-warns-on-what-it-drops` — A lost photo warns after 7 days, never on the pull.
 - `label-photos-downscale-to-2000px` — Label photos downscale to 2000px.
