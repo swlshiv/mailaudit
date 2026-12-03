@@ -45,4 +45,28 @@ extension XCUIApplication {
         let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
+
+    /// Drags up the list, from 45 % to 20 % of the window's height. With the keys down it scrolls only a page that has room to
+    /// scroll, so a frame that moves after it is room the page should not have.
+    @MainActor func dragUpTheList() {
+        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+}
+
+extension XCUIElement {
+    /// The element's frame once it has held for 3 reads, 0.2 s apart, or after 8 s at most. A read never lands in a
+    /// scroll or the keys' slide, and the cap keeps a page that never settles from hanging the run.
+    @MainActor func settledFrame() -> CGRect {
+        var last = frame, held = 0
+        for _ in 0..<40 {
+            Thread.sleep(forTimeInterval: 0.2)
+            let now = frame
+            held = now == last ? held + 1 : 0
+            if held >= 3 { break }
+            last = now
+        }
+        return last
+    }
 }

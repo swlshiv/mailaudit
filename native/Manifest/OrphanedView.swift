@@ -186,18 +186,20 @@ private struct ComposerView: View {
     @State private var found: [Suggestion] = []
     private enum Field { case name, note }
     @FocusState private var focused: Field?
-    @Environment(\.scrollBy) private var scrollBy
     @Environment(\.scrollTo) private var scrollTo
     @Environment(\.duoSpread) private var spread
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var gauge = KeyGauge()
+    /// Room under the composer while the keys are up, so the page can scroll Save above them. Save is the page's last row, so
+    /// without this the scroll stops at the page's end and Save stays under the keys' prediction strip (debt `orphaned-composer-contrast`).
+    @State private var keysRoom: CGFloat = 0
 
     /// The Save row's bottom stays this far above the keys' reported top. A choice (the mockup `orphaned-composer-contrast`), not a
     /// measurement. On the iPhone 18 Pro the reported top is the prediction strip's top, so this is 12 pt clear of the strip. The
     /// 44 pt strip that `duo-fold-and-keyboard` records above the open Duo's reported frame is not added to the margin. The Duo's
     /// reported frame against this is unmeasured (`duo-keyboard-gap-unmeasured`).
     private static let keyMargin: CGFloat = 12
-    /// A shortfall under this starts no scroll, so a sub-point miss of `keyMargin` does not move the page. A bandaid: 2 pt is a
+    /// A shortfall under this starts no scroll, so a sub-point miss of the row's bottom margin does not move the page. A bandaid: 2 pt is a
     /// chosen threshold, not a measured one.
     private static let deadband: CGFloat = 2
     private static let saveRow = "orphaned-composer-save-row"
@@ -307,11 +309,13 @@ private struct ComposerView: View {
                 .buttonStyle(.plain).disabled(!ready).accessibilityIdentifier("orphaned-save")
             }
             .padding(.top, 4)
+            .padding(.bottom, Self.keyMargin)
             .id(Self.saveRow)
             .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { gauge.rowBottom = $0 }
         }
         .padding(12)
         .modifier(CardChrome(border: .composerBorder))
+        .padding(.bottom, keysRoom)
         // The masthead puts the composer low on the page, so the keyboard would cover the lower fields and Save. A scroll
         // view does not follow focus, so the composer keeps Save clear itself: on a focus change, when the keys change frame or
         // finish opening, and when its own height changes (an entry added or removed, the suggestions opening or closing, a field
@@ -322,6 +326,7 @@ private struct ComposerView: View {
         .onChange(of: focused) { _, f in if f != nil { bringSaveUp() } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             gauge.keysTop = Self.keysTop(note)
+            keysRoom = onSpread ? 0 : Self.keysHeight(note)
             if !onSpread { keepSaveClear() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
@@ -335,16 +340,23 @@ private struct ComposerView: View {
         if onSpread { scrollTo(Self.saveRow) } else { keepSaveClear() }
     }
 
-    /// Scrolls up by the distance the Save row lies inside `keyMargin` of the keys' reported top, and does nothing when it is clear,
+    /// Scrolls the Save row (which carries `keyMargin` as its bottom padding) to the bottom of the space above the keys when its bottom lies below the keys' reported top, and does nothing when it is clear,
     /// so the composer moves only when it must (no-layout-shift-under-pointer, the owner's exception for this move). It waits one turn,
     /// so the row's new place has been read when it measures.
     private func keepSaveClear() {
         Task { @MainActor in
             await Task.yield()
             guard focused != nil, let keys = gauge.keysTop, let row = gauge.rowBottom else { return }
-            let over = row - (keys - Self.keyMargin)
-            if over > Self.deadband { scrollBy(over) }
+            let over = row - keys  // the row's own bottom padding is the margin
+            if over > Self.deadband { scrollTo(Self.saveRow) }
         }
+    }
+
+    /// How far the keys rise from the window's bottom edge, 0 when they are down.
+    private static func keysHeight(_ note: Notification) -> CGFloat {
+        guard let top = keysTop(note), let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .flatMap(\.windows).first(where: \.isKeyWindow) else { return 0 }
+        return max(0, window.bounds.maxY - top)
     }
 
     /// The keys' reported top in window points, nil when they are down. The frame arrives in screen points.
