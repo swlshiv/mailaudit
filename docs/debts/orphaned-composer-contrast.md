@@ -14,7 +14,13 @@ So the colours are not the likely cause.
 
 **Route.** A named skip needs an owner grant (decision `audit-skips-measured-flags`). The coordinator sent the question to the owner as waiting-page item 84, which cites that decision. Item 84 closed at 20:18 CST on 2026-11-21, replaced by item 116: a margin above the keyboard, or a named skip on the Save frame. The designer's mockup and its size and frame picks are parked on branch `lane/orphaned-composer-contrast` at `99e1b30`. None of those picks is built, and no Mac runs are spent on them. The "1 card" count has no id, so a skip for it needs one first (designer's notes).
 
-**Status:** open. The test stays red under this debt, by coordinator ruling (2026-11-09 12:01 CST). No owner grant is pending: item 84 closed as replaced by item 116, which the owner answered. Tracked at roadmap step `orphaned-composer-colours`, the roadmap item for this debt. Waiting-page item 116 a, "Build the margin as drawn" (2026-11-21 20:26 to 20:28 CST), is superseded only for its 56 pt size by ruling 123 a, "Accept 12 pt" (2026-11-22 12:27 CST). Its one-move exception stands, and PR 389 built the 12 pt margin (`no-layout-shift-under-pointer`). This debt stays until a green audit run retires it.
+**Status:** fixed on branch `claude/orphaned-save-fix`, closes when its pull request merges and a green audit run follows. Ruling 138 a (owner, 13:22 CST 2026-11-29) kept the audit skipped until a fix keeps Save clear of the keyboard; this fix drops the skip.
+
+**Cause (measured 2026-12-02, iPhone 18 Pro simulator).** The keys' reported top is the prediction strip's top, y 546, while the keyboard element reads from y 590. Save sat at y 545 to 589, under the strip and not hittable. The gauge asked for a scroll of 90, 90, 61 and 27 pt, and the page moved only 63 pt in all: Save is the page's last row, so the scroll stopped at the page's end. The colours were never the cause.
+
+**Fix.** While the keys are up the composer pads its bottom by the keys' height, so the page can scroll. The Save row carries the 12 pt margin as its own bottom padding. The move is `scrollTo` on the Save row, no longer a relative scroll from a stale offset. Test `testSaveStaysClearOfTheKeyboard` fails on the old code (Save not hittable at y 545 to 589, keys from 590) and passes on this. `testAccessibilityAuditOrphanedComposerReady` passes and is off the skip list `UI_KNOWN_RED`.
+
+**Unrelated, found on the way.** `testDraggingTheListHidesTheComposerKeysAndKeepsTheDraft` and `testComposerDraftSurvivesAViewChange` fail on the old code too (iPhone 18 Pro, 2026-12-02): the list drag leaves the keys up. Not caused by this fix.
 
 **Every flag it has raised on CI.** Job pro-ui-a:
 
@@ -29,6 +35,6 @@ Local, 2026-11-29, three tries on the iPhone 18 Pro simulator: one passed. One f
 
 **Assigned:** the mailaudit coordinator session.
 
-**Fix by:** 2026-12-01.
+**Fix by:** 2026-12-01 (missed; fix in review).
 
 **Decision:** `orphaned-colours-by-meaning` (Orphaned uses the app's colour meanings).
