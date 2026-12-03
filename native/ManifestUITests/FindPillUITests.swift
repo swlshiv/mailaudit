@@ -121,7 +121,7 @@ final class FindPillUITests: XCTestCase {
         _ = ScreenKit.requireKeysUp(app)
     }
 
-    /// Mounts A1, types "Lightning", then puts the keys away with Return. The keys-away cases start here, so the check-in alone
+    /// Mounts A1, types "Lightning", then puts the keys away with Return. The keys-away case starts here, so the check-in alone
     /// decides whether the keys come back.
     func typeLightningThenPutKeysAway(_ app: XCUIApplication) {
         typeLightning(app)
@@ -132,8 +132,8 @@ final class FindPillUITests: XCTestCase {
     }
 
     /// Keep typing is on: a seeded launch clears the saved value, so it starts on. The keys are up at the check-in, so the Find
-    /// pill holds them at the press. After it the keys are up with the whole query selected, so one letter typed next replaces it.
-    func testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected() throws {
+    /// pill holds them at the press. After it the query is selected, so one letter typed next replaces it.
+    func testKeepTypingOnSelectsTheQueryAfterACheckIn() throws {
         let app = ScreenKit.launch(width: 375)
         typeLightning(app)
         _ = ScreenKit.requireKeysUp(app)  // scope: the keys are up when the check-in is pressed
@@ -142,27 +142,30 @@ final class FindPillUITests: XCTestCase {
 
         XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
                       "scope: A1 left the list on the check-in of one line; its other two are unreceived")
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
-                      "Keep typing is on, but no keyboard came back on the find field after the check-in")
-        _ = ScreenKit.requireKeysUp(app)
+        _ = ScreenKit.requireKeysUp(app)  // scope: the keys are still up before the letter is typed
         app.typeText("B")
         XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "B",
                        "the query was not selected: one letter typed after the check-in did not replace it")
     }
 
-    /// Keep typing is off (turned off on Ledger): a check-in under a query leaves the keyboard down. Nothing refocuses the field.
-    func testKeepTypingOffLeavesTheKeyboardDownAfterACheckIn() throws {
+    /// Keep typing is off (turned off on Ledger). The keys are up at the check-in, so the Find pill holds them at the press, and
+    /// the setting alone must stop the refocus. A refocus would select the query, so one letter typed next would replace it.
+    /// The query stays unselected, so the letter is added to it.
+    func testKeepTypingOffLeavesTheQueryUnselectedAfterACheckIn() throws {
         let app = ScreenKit.launch(width: 375)
         app.tabBars.buttons["Ledger"].tap()
         ScreenKit.tap(app, "ledger-keep-typing")
         app.tabBars.buttons["Packages"].tap()
-        typeLightningThenPutKeysAway(app)
+        typeLightning(app)
 
         ScreenKit.checkIn(app, PackageBulkUITests.bolt)
 
         XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
                       "scope: A1 left the list on the check-in of one line; its other two are unreceived")
-        XCTAssertFalse(app.keyboards.firstMatch.exists, "Keep typing is off, but the check-in brought the keyboard back")
+        _ = ScreenKit.requireKeysUp(app)  // scope: the keys are still up before the letter is typed
+        app.typeText("B")
+        XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "LightningB",
+                       "the query was selected after a check-in with Keep typing off: the letter replaced it")
     }
 
     /// Keep typing is on, and Return put the keys away before the check-in. The Find pill held no keys at the press, so the
@@ -175,7 +178,8 @@ final class FindPillUITests: XCTestCase {
 
         XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
                       "scope: A1 left the list on the check-in of one line; its other two are unreceived")
-        XCTAssertFalse(app.keyboards.firstMatch.exists, "the keys came back after a check-in made with them put away by Return")
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2),
+                       "the keys came back after a check-in made with them put away by Return")
     }
 
     // MARK: centring: the typed text against the icons (owner report, 2026-11-28 23:48 CST)
