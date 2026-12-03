@@ -40,6 +40,7 @@ targets:
         CFBundleDisplayName: CH Post
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: CH Post uses the camera to photograph the mailing label of an envelope.
         CFBundleURLTypes:
           - CFBundleURLName: dev.shivinate.manifest.key
             CFBundleURLSchemes: [manifestledger]

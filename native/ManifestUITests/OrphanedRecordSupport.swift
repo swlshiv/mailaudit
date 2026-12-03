@@ -45,4 +45,44 @@ extension XCUIApplication {
         let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
+
+    /// Drags up the list, from 45 % to 20 % of the window's height. With the keys down it scrolls only a page that has room to
+    /// scroll, so a frame that moves after it is room the page should not have.
+    @MainActor func dragUpTheList() {
+        let from = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    /// The composer's keys are up and whole inside the window, settled. Returns the keys' frame, or zero when no keyboard
+    /// exists (the assertion has failed then). The keys draw a prediction strip 44 pt above their frame
+    /// (DuoHandUITests.keyboardDrawnAbove, duo-fold-and-keyboard), so a Save row is read against that drawn top. A keyboard
+    /// that is missing or off the window proves nothing about the space above it, so each of those fails.
+    @MainActor func requireComposerKeysUp(file: StaticString = #filePath, line: UInt = #line) -> CGRect {
+        let keys = keyboards.firstMatch
+        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the keys are not up, so the test proves nothing", file: file, line: line)
+        guard keys.exists else { return .zero }
+        let k = keys.settledFrame()
+        let win = window.frame
+        XCTAssertGreaterThan(k.height, 200, "the keyboard frame \(k) is too short to be the keys", file: file, line: line)
+        XCTAssertLessThanOrEqual(k.maxY, win.maxY + DuoMetrics.tolerance,
+                                 "the keyboard frame \(k) ends below the window \(win): the keys are not on screen", file: file, line: line)
+        return k
+    }
+}
+
+extension XCUIElement {
+    /// The element's frame once it has held for 3 reads, 0.2 s apart, or after 8 s at most. A read never lands in a
+    /// scroll or the keys' slide, and the cap keeps a page that never settles from hanging the run.
+    @MainActor func settledFrame() -> CGRect {
+        var last = frame, held = 0
+        for _ in 0..<40 {
+            Thread.sleep(forTimeInterval: 0.2)
+            let now = frame
+            held = now == last ? held + 1 : 0
+            if held >= 3 { break }
+            last = now
+        }
+        return last
+    }
 }

@@ -60,7 +60,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-filters-tally-only` — The native client has no date filter or package sort.
 - `find-pill-hides-row-contrast` — The Find pill's contrast skip never checks row text under the pill.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
-- `native-envelope-has-no-photos` — Native envelopes have no photos.
 - `native-orphaned-colours-unbuilt` — The native Orphaned composer audits flag text with no element.
 - `orphaned-composer-contrast` — The ready Orphaned composer fails contrast on its card count and its Save.
 - `tabbar-hides-partial-controls` — The tab-bar skip never checks a control partly under the bar.
@@ -77,6 +76,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-masthead-axl-clips` — The native masthead wraps and clips at accessibility text sizes.
 - `native-stamp-load-unmeasured` — The native Packages load with stamps is unmeasured.
 - `native-armed-audit-misses-ask` — The native armed stamp audit cannot see the ask.
+- `bulk-undo-survives-hand-check-in` — The Mark all Undo sometimes outlives a hand check-in.
 - `cancel-disarm-waits-pass-on-lapse` — Four "Cancel disarms" waits also pass when the ask lapses on its own.
 - `app-build-waits-xcode-27` — No `app-build` job exists; the milestone build has no green run.
 - `native-card-gestures-unpinned` — No UI test pins the native card header gestures.
@@ -92,10 +92,9 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified.
 - `native-runner-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
 - `native-job-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
-- `native-photo-screens-unwired` — No native screen shows a photo, and nothing takes one.
-- `native-merge-skips-photo-fetch` — Nothing fetches native photos before an apply.
 - `native-photo-sweep-unbuilt` — The native client has no photo sweep.
 - `native-photo-viewer-unpinned` — No test pins the photo viewer's traits or the Stop control.
+- `native-photo-strip-unpinned` — No UI test shows an envelope card's photo strip or the Stop bar.
 - `n11-device-check-not-run` — The owner's native device check has run in part.
 - `duo-keyboard-gap-unmeasured` — The Duo keyboard gap above the keys is unmeasured.
 - `duo-fold-change-unpinned` — No test folds the Duo while the app runs.

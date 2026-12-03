@@ -103,6 +103,9 @@ public final class PackagesModel {
     /// that adds a copy, a Clear or endBulkUndo() ends it (undo-removes-only-its-delta). A Worker apply does not.
     public private(set) var bulkUndoGk: String?
     private var bulkUndoTakes: [BulkTake] = []
+    /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
+    /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
+    @ObservationIgnored private var undoEpoch = 0
     /// The check-in times the held Mark all found and left, so its Undo gives each line its own back.
     private var bulkUndoChecked = CheckedInHeld.none
     /// BulkRules.takenBack for the held takes against `received`, set wherever `received` changes while an Undo is held.
@@ -148,8 +151,10 @@ public final class PackagesModel {
         dropHeld()  // the takes and the held count go too, so a later Mark all never counts a lapsed Undo's stale takes
     }
 
-    /// Drops the held Undo: its card, its takes, its check-in times and its held count.
+    /// Drops the held Undo: its card, its takes, its check-in times and its held count. Every ending of the held Undo comes
+    /// through here, so each one moves undoEpoch.
     private func dropHeld() {
+        undoEpoch += 1
         bulkUndoGk = nil
         bulkUndoTakes = []
         bulkUndoChecked = .none
@@ -562,6 +567,7 @@ public final class PackagesModel {
             lapseBulkUndo()
             if on { lapsed.removeAll { $0.gk == gk } }  // the card is held again, so one notice per card
         }
+        let epoch = undoEpoch
         let counted = takes.isEmpty ? bulkUndoTakes : takes
         if on && !counted.isEmpty {
             let n: Int
@@ -569,7 +575,7 @@ public final class PackagesModel {
                 fail("Saved, but the Undo count could not refresh. \(error.localizedDescription)")
                 throw error
             }
-            if !takes.isEmpty || bulkUndoGk != nil {
+            if undoEpoch == epoch && (!takes.isEmpty || bulkUndoGk != nil) {
                 bulkUndoTakes = counted
                 bulkUndoHeld = n
                 if !takes.isEmpty {

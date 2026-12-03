@@ -24,6 +24,8 @@ public struct PhotoSyncReport: Equatable, Sendable {
     public var lost: [String] = [], tooBig: [String] = []
     /// Wanted transfers not made: failed, stopped, over the batch, not tried.
     public var left = 0
+    /// The size of the run's batch: min(wanted, PhotoSync.batchSize). Zero when the run had no plan.
+    public var batch = 0
 }
 
 /// Pushes and pulls photo blobs against a PhotoTransport. The plan is photoPlan in the rules bundle
@@ -118,6 +120,7 @@ public final class PhotoSync {
         guard let plan = await survey(referenced, &r) else { return r }
         r.lost = plan.lost
         let batch = Array(plan.toPush.prefix(Self.batchSize))
+        r.batch = batch.count
         progress = Progress(done: 0, total: batch.count)
         for id in batch {
             if stopRequested { r.stopped = true; break }
@@ -144,6 +147,7 @@ public final class PhotoSync {
         guard let plan = await survey(referenced, &r) else { return r }
         r.lost = plan.lost
         let batch = Array(plan.toPull.prefix(Self.batchSize))
+        r.batch = batch.count
         progress = Progress(done: 0, total: batch.count)
         for id in batch {
             if stopRequested { r.stopped = true; break }
