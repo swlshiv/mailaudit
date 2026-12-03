@@ -14,10 +14,10 @@ Departs from: web — refocus selects the query
 
 ## What the native client does
 
-The next envelope's card is then one word typed, with no tap on the pill and no clear, when the keys were up as the press began.
+The next envelope's card is then one word typed, with no tap on the pill and no clear, when the keys were up when the press saved.
 
 - A press that adds copies moves it: a line's check box, the stepper's plus, or Mark all received. The press must save.
-- Find must hold a query that is not blank, Keep typing must be on, and the Find pill must hold the keys as the press begins. A person who put them away with Return keeps them away.
+- Find must hold a query that is not blank, Keep typing must be on, and the Find pill must hold the keys when the press saves. A person who put them away with Return keeps them away.
 - An un-check, the stepper's minus, Clear check-ins, Undo, a stamp, a failed save and a load from sync move nothing.
 - The Find pill takes focus (it held the keys already, so it keeps them), the keys stay up, and the whole query is selected, so typing replaces it. A pill that has focus keeps it. The pill on one page and the pill on the open Duo do the same.
 - Only Packages refocuses. Tally has no pill.
@@ -31,7 +31,7 @@ Keep typing is the second row of the Ledger tab's View group, under Showing, wit
 
 The same work built Showing on native. The native Tally's own "Hide received" toggle became the shared Showing: one choice on the Ledger tab drives Packages and Tally, as the web's does (`ruled-head-showing-unreceived`).
 
-**Pinned by:** `PackagesRefocusTests` pins the setting, its default, which presses move the request, and that a press with the Find pill's keys put away moves none. In `FindPillUITests`, `testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected` covers the keys and the selection, and `testKeepTypingOffLeavesTheKeyboardDownAfterACheckIn` covers the setting off. The per-pull-request CI job runs neither (`native-ui-tests-not-in-ci`). Both check in one line of a card that has other unreceived lines, so the card stays listed under Unreceived. No test pins the edit menu or the switch's haptic.
+**Pinned by:** `PackagesRefocusTests` pins the setting, its default, which presses move the request, and that a press with the Find pill's keys put away moves none. `native/ManifestUITests/FindPillUITests.swift` pins three UI cases. Each checks in one line of a card that has other unreceived lines, so the card stays listed under Unreceived. With Keep typing on and the keys up at the check-in, the keyboard comes back with the whole query selected. With Keep typing off, the keyboard stays down after a check-in made with the keys put away by Return. With Keep typing on and the keys put away by Return before the check-in, the keyboard stays away. The per-pull-request CI job runs none of the three (`native-ui-tests-not-in-ci`). No test pins the edit menu or the switch's haptic.
 
 ## See also
 
