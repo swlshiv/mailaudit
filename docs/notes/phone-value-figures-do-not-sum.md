@@ -1,0 +1,1 @@
+- phone-value-figures-do-not-sum: The phone masthead shows VALUE $68 beside "$62.50 still missing", while the running head shows $67.50, so the figures do not visibly sum. Seen: 2026-11-28.

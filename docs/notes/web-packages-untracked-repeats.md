@@ -1,0 +1,1 @@
+- web-packages-untracked-repeats: The label checker `label_once.py` reports that "untracked" shows 3 times on the web packages screens (done, done open, tracked, focus ring) at 375px and 1280px. Seen: 2026-11-28.

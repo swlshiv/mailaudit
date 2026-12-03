@@ -1,0 +1,1 @@
+- ci-wiring-known-red-in-script: A script or workflow environment that sets `KNOWN_RED=1`, such as `scripts/ci-sim.sh`, would skip the five listed audits on a full run, and no wiring case reads for it there. Read from the check, not run. Seen: 2026-11-29.

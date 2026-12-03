@@ -1,0 +1,1 @@
+- phone-stamp-editor-left-edges: On the phone running head, "Mark all received" and "Save" do not line up on the left edge with "Stamp" and "Cancel". At accessibility sizes, the stamp editor's Cancel, Save and Mark all received start at three left edges, and its placeholder cuts at "w…". Seen: 2026-11-28.

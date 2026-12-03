@@ -23,6 +23,7 @@
 //       public let createdAt, updatedAt: Double
 //       public let note: String
 //       public let entries: [EnvelopeEntry]
+//       public let photos: [String]                        // the photo ids its record names; none when the field is absent
 //   }
 //   public struct PlanStep: Equatable, Sendable { public let itemKey: String; public let take: Int }
 //   public struct Candidate: Equatable, Sendable {         // one row of rankCandidates().list
@@ -40,8 +41,8 @@
 //   public struct Suggestion: Equatable, Sendable { public let name: String; public let qty, sellerCount: Int }
 //   public enum ComposerTarget: Hashable, Sendable { case new; case edit(String) }
 //   public struct EnvelopeDraft: Equatable, Sendable {
-//       public var input: String; public var entries: [EnvelopeEntry]; public var note: String
-//       public init(input: String, entries: [EnvelopeEntry], note: String)
+//       public var input: String; public var entries: [EnvelopeEntry]; public var note: String; public var photos: [String]
+//       public init(input: String, entries: [EnvelopeEntry], note: String, photos: [String] = [])
 //   }
 //   public struct UndoNotice: Equatable, Sendable {
 //       public let matchedQty, leftoverQty, index: Int     // index: the pile slot the envelope left
@@ -66,6 +67,8 @@
 //       public func draft(for target: ComposerTarget) -> EnvelopeDraft
 //       public func setInput(_ text: String, for target: ComposerTarget)
 //       public func setNote(_ text: String, for target: ComposerTarget)
+//       public func addPhoto(_ id: String, for target: ComposerTarget)     // appends to the draft; nothing is written
+//       public func removePhoto(_ id: String, for target: ComposerTarget)  // removes from the draft
 //       public func addName(_ name: String, for target: ComposerTarget) async throws
 //       public func save(_ target: ComposerTarget) async throws       // records or edits; ends the draft
 //       public func assign(envelope id: String, to gk: String) async throws

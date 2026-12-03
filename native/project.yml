@@ -23,6 +23,10 @@ targets:
         buildPhase: resources
       - path: ../shared/fixtures/ledger-long-seller.json
         buildPhase: resources
+      - path: ../shared/fixtures/ledger-two-orders.json
+        buildPhase: resources
+      - path: ../shared/fixtures/ledger-one-order.json
+        buildPhase: resources
       # tokens.json is the shared palette, decoded at launch (shared-tokens-and-fixtures).
       - path: ../shared/tokens.json
         buildPhase: resources
@@ -36,6 +40,7 @@ targets:
         CFBundleDisplayName: CH Post
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: CH Post uses the camera to photograph the mailing label of an envelope.
         CFBundleURLTypes:
           - CFBundleURLName: dev.shivinate.manifest.key
             CFBundleURLSchemes: [manifestledger]

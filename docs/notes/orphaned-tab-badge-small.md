@@ -1,0 +1,1 @@
+- orphaned-tab-badge-small: The Orphaned tab badge, which shows "1", is about 9px tall. Seen: 2026-11-28.

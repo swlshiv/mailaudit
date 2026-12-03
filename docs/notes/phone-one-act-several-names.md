@@ -1,0 +1,1 @@
+- phone-one-act-several-names: The phone Packages and Tally views name one act several ways: "Stamp", "RECEIVED" stamp and "0 stamped"; "left" and "still missing"; "Undo mark all" and "Clear check-ins". Seen: 2026-11-28.

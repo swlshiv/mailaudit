@@ -70,7 +70,7 @@ public final class OrphanedModel {
         return Envelope(
             id: id, createdAt: (rec["createdAt"] as? NSNumber)?.doubleValue ?? 0,
             updatedAt: (rec["updatedAt"] as? NSNumber)?.doubleValue ?? 0,
-            note: rec["note"] as? String ?? "", entries: entries(of: rec))
+            note: rec["note"] as? String ?? "", entries: entries(of: rec), photos: rec["photos"] as? [String] ?? [])
     }
 
     private func liveRecords() -> [[String: Any]] { store.envelopeRecords().filter(Self.isLive) }
@@ -167,7 +167,8 @@ public final class OrphanedModel {
         guard case .edit(let id) = target, let rec = liveRecords().first(where: { ($0["id"] as? String) == id }) else {
             return EnvelopeDraft(input: "", entries: [], note: "")
         }
-        return EnvelopeDraft(input: "", entries: Self.entries(of: rec), note: rec["note"] as? String ?? "")
+        return EnvelopeDraft(input: "", entries: Self.entries(of: rec), note: rec["note"] as? String ?? "",
+                             photos: rec["photos"] as? [String] ?? [])
     }
 
     public func setInput(_ text: String, for target: ComposerTarget) {
@@ -176,6 +177,15 @@ public final class OrphanedModel {
 
     public func setNote(_ text: String, for target: ComposerTarget) {
         var d = draft(for: target); d.note = text; drafts[target] = d
+    }
+
+    /// Only the draft changes; the record gets the ids at Save.
+    public func addPhoto(_ id: String, for target: ComposerTarget) {
+        var d = draft(for: target); d.photos.append(id); drafts[target] = d
+    }
+
+    public func removePhoto(_ id: String, for target: ComposerTarget) {
+        var d = draft(for: target); d.photos.removeAll { $0 == id }; drafts[target] = d
     }
 
     /// Sets the count of the entry at `index`; zero or less removes it.
@@ -226,15 +236,16 @@ public final class OrphanedModel {
         try write {
             let t = store.clock()
             if var rec = edited {
-                // An edit changes only what it names, so photos and unknown fields stay.
+                // An edit changes only what it names, so unknown fields stay.
                 rec["entries"] = Self.raw(d.entries)
                 rec["note"] = d.note
+                rec["photos"] = d.photos
                 rec["updatedAt"] = t
                 store.replaceEnvelope(rec)
             } else {
                 store.addEnvelope([
                     "id": newId(t), "createdAt": t, "updatedAt": t, "note": d.note,
-                    "entries": Self.raw(d.entries), "photos": [Any](),
+                    "entries": Self.raw(d.entries), "photos": d.photos,
                 ])
             }
         }

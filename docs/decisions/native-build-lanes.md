@@ -120,7 +120,7 @@ Proof: the N4b classes run under ST, and `SyncAdvisoryUITests` is the UI test, i
 
 ## N7 notes
 
-- Owner ruling, 2026-10-21 22:02 CDT ("Fix test and button"): the composer contrast audit was a bad test. The full audit failed the disabled Save at 9.37:1 and never audited the ready Save, which was black on blue at 2.99:1. The ready Save is now white on `Color.action` (7.03:1). The empty Save keeps the system disabled look and reports Disabled to VoiceOver. `OrphanedUITests` skips contrast issues on disabled elements only, as WCAG 1.4.3 exempts inactive components, and audits the ready state. The evidence is the 2026-10-21 contrast judge run.
+- Owner ruling, 2026-10-21 22:02 CDT ("Fix test and button"): the composer contrast audit was a bad test. The full audit failed the disabled Save at 9.37:1 and never audited the ready Save, which was black on blue at 2.99:1. The ready Save is now white on `Color.action` (7.03:1). The empty Save keeps the system disabled look and reports Disabled to VoiceOver. `OrphanedUITests` skips contrast issues on disabled elements only, as WCAG 1.4.3 exempts inactive components. Owner ruling 138 a (13:22 CST Nov 29 2026) keeps the ready audit skipped until the Save fix lands. The evidence is the 2026-10-21 contrast judge run.
 
 ## N9 notes
 
@@ -190,13 +190,11 @@ Other risks live in the record for their lane:
 - No test restores a native backup file on the web. Debt: `native-backup-web-restore-unrun`.
 - The native sync glue in the app has no test. Debt: `native-sync-glue-unpinned`.
 - No native screen shows the merge notice. Debt: `native-merge-notice-unbuilt`.
-- Native photos and their HTTP transport are built and tested, and nothing calls them. Debts:
-  - `native-photo-screens-unwired`;
-  - `native-merge-skips-photo-fetch`;
+- Native photos are wired to the Orphaned composer, the envelope cards and the Ledger Sync panel, over the HTTP photo transport. Debts:
   - `native-photo-sweep-unbuilt`;
-  - `native-photo-viewer-unpinned`.
+  - `native-photo-viewer-unpinned`;
+  - `native-photo-strip-unpinned`.
 - Lane N11, the owner's device check, has run in part. Debt: `n11-device-check-not-run`.
-- Native envelopes have no photos. Debt: `native-envelope-has-no-photos`.
 - The native Orphaned audits are red. Debt: `native-orphaned-colours-unbuilt`.
 - No test pins the native Discard arm. Debt: `native-discard-arm-unpinned`.
 - No test pins that a later Worker reply leaves a native restore in place. Debt: `native-restore-later-reply-unpinned`.
