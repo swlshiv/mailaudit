@@ -4,7 +4,7 @@
 **Mockups:** docs/design-churn/ideas-r2/mockups/trip-mode.html
 **Already ruled or built:**
 - `lost-mail-flags-use-order-date`: lost-mail flags count from the order date, at 14 and 30 days. The CSV has no expected-delivery column. The mockup's "expected-by date" (F4) has no source today, and F2 changes the red warning while away.
-- `recent-checks-can-be-undone` (built on web): recent actions can be undone by tap. The catch-up's check-ins land in that log, so each one undoes there (F7).
+- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. The catch-up's check-ins land in that log, so each one undoes there (F7).
 - `merge-later-change-wins` (decision): in a two-device merge the later change wins. The mockup's disagreeing trip dates follow it.
 - `orphaned-mail-never-decides` (invariant): an orphaned envelope never decides anything, so the pile's unmatched envelopes go to Orphaned one tap at a time (F8).
 - `csv-import-stays-web` (decision): CSV import stays on the web app. The mockup's offline import on the phone (F12) needs a ruling first.

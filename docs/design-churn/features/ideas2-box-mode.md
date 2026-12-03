@@ -5,7 +5,7 @@
 **Already ruled or built:**
 - `native-bulk-check-in`: the native Mark all received and Clear check-ins work on one card and on its Tally row. A box spans sellers, so F2 goes beyond them.
 - `check-in-time-field` (built): each rising count sets the line's check-in time, so every box tick sets it.
-- `recent-checks-can-be-undone` (built on web): recent actions can be undone by tap. F7 is a whole-box undo on top of it.
+- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. F7 is a whole-box undo on top of it.
 - `saved-state-shape` (invariant): the saved state keeps a fixed shape, so F7 and F8 need a ruling for `boxId` and `boxes[]`.
 
 **Question:** Should the owner be able to open one box of cards from many sellers and check its cards off in one session?
