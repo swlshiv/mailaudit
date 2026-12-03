@@ -10,7 +10,7 @@
 
 So the colours are not the likely cause.
 
-**Cause.** The keyboard covers Save, Cancel and "1 card", and the audit judges a covered box on whatever covers it (`audit-contrast-sampling`). A screenshot of a failing local try shows the three under the suggestion bar (iPhone 18 Pro simulator, 2026-11-29 12:25 CST). Save spans y 545 to 589. The flagged suggestion cells span y 546 to 590, and a sibling test in CI run 46242977295 read the keyboard element from y 590. `keepSaveClear` in `native/Manifest/OrphanedView.swift` is meant to hold the Save row 12 pt above the keys. Why it misses is unmeasured.
+**Cause.** The keyboard covers Save, Cancel and "1 card", and the audit judges a covered box on whatever covers it (`audit-contrast-sampling`). A screenshot of a failing local try shows the three under the suggestion bar (iPhone 18 Pro simulator, 2026-11-29 12:25 CST). Save spans y 545 to 589. The flagged suggestion cells span y 546 to 590, and a sibling test in CI run 46242977295 read the keyboard element from y 590. `keepSaveClear` in `native/Manifest/OrphanedView.swift` is meant to hold the Save row 12 pt above the keys. It missed because the page could not scroll far enough; see Cause (measured) below.
 
 **Route.** A named skip needs an owner grant (decision `audit-skips-measured-flags`). The coordinator sent the question to the owner as waiting-page item 84, which cites that decision. Item 84 closed at 20:18 CST on 2026-11-21, replaced by item 116: a margin above the keyboard, or a named skip on the Save frame. The designer's mockup and its size and frame picks are parked on branch `lane/orphaned-composer-contrast` at `99e1b30`. None of those picks is built, and no Mac runs are spent on them. The "1 card" count has no id, so a skip for it needs one first (designer's notes).
 
@@ -20,7 +20,7 @@ So the colours are not the likely cause.
 
 **Fix.** While the keys are up the composer pads its bottom by the keys' height, so the page can scroll. The Save row carries the 12 pt margin as its own bottom padding. The move is `scrollTo` on the Save row, no longer a relative scroll from a stale offset. Test `testSaveStaysClearOfTheKeyboard` fails on the old code (Save not hittable at y 545 to 589, keys from 590) and passes on this. `testAccessibilityAuditOrphanedComposerReady` passes and is off the skip list `UI_KNOWN_RED`.
 
-**Unrelated, found on the way.** `testDraggingTheListHidesTheComposerKeysAndKeepsTheDraft` and `testComposerDraftSurvivesAViewChange` fail on the old code too (iPhone 18 Pro, 2026-12-02): the list drag leaves the keys up. Not caused by this fix.
+**Unrelated, found on the way.** `testDraggingTheListHidesTheComposerKeysAndKeepsTheDraft` and `testComposerDraftSurvivesAViewChange` fail locally on the old code too (iPhone 18 Pro simulator, 2026-12-02): the list drag leaves the keys up. They are not on `UI_KNOWN_RED`, and pro-ui-a passed on PR 422's head in runs 46299423973 and 46299461941, so the cause is likely this Mac's simulator and is unproven. Whether a list drag should hide the keys is waiting-page item 86.
 
 **Every flag it has raised on CI.** Job pro-ui-a:
 
@@ -31,7 +31,7 @@ So the colours are not the likely cause.
 
 Local, 2026-11-29, three tries on the iPhone 18 Pro simulator: one passed. One flagged contrast on "1 card" and `orphaned-save`, and "Element has no description" on the three suggestion cells. One flagged only those three cells.
 
-**Pull request skip list.** The pro-ui pull request run leaves out this one test, `OrphanedUITests.testAccessibilityAuditOrphanedComposerReady` (`UI_KNOWN_RED` in the Makefile, applied with `KNOWN_RED=1`). The milestone run and local runs still run it. Owner, page item 134 d, 2026-11-28 23:48 CST. The coordinator reads that item as covering this test (2026-11-28 23:54 CST, decision `audit-skips-measured-flags`). The coordinator keeps it listed as a real defect (2026-11-29 12:05 CST).
+**Pull request skip list (removed by this fix).** The pro-ui pull request run left out this one test, `OrphanedUITests.testAccessibilityAuditOrphanedComposerReady` (`UI_KNOWN_RED` in the Makefile, applied with `KNOWN_RED=1`). The milestone run and local runs always ran it. Owner, page item 134 d, 2026-11-28 23:48 CST. The coordinator reads that item as covering this test (2026-11-28 23:54 CST, decision `audit-skips-measured-flags`). The coordinator keeps it listed as a real defect (2026-11-29 12:05 CST).
 
 **Assigned:** the mailaudit coordinator session.
 
