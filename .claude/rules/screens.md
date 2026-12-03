@@ -54,18 +54,18 @@ One stamp per package, set by hand. A refund takes the package out of every coun
 - `stamped-package-hides-lost-flag` — A stamp hides the lost-mail warning.
 - `stamp-band-opens-the-editor` — The stamp band is the control.
 - `stamped-filter-on-the-pipeline` — The stamped filter sits on the normal pipeline.
-- `native-bulk-check-in` — Native Mark all received and Clear check-ins sit in their own row under the stamp slot.
+- `native-bulk-check-in` — Native Mark all received and Clear check-ins sit in their own row.
 
 ## House UX
 
 House UX rules that govern the screens. Read these before changing a screen.
 
 - `ux-house-rules-govern` — MANIFEST screens follow the house UX rules.
-- `ux-control-earns-place` — A control earns its place; the End of mail day view opens from the empty query.
+- `ux-control-earns-place` — A control earns its place.
 - `spacing-on-4px-grid` — Spacing moves to a 4px grid with an 8px card radius.
-- `phone-nav-is-bottom-bar` — Phone navigation is a bottom glass bar, built in L11a.
-- `phone-forms-and-mockup-size` — The app is designed for three phone forms. New mockups are folded-Duo only; mockups made before this ruling are history (coordinator's reading of owner page item 109, 2026-11-21 19:57 CST, open to the owner).
-- `ledger-tab-holds-options` — The Ledger tab holds the options, built in L11b.
+- `phone-nav-is-bottom-bar` — Phone navigation is a bottom glass bar (built).
+- `phone-forms-and-mockup-size` — Three phone forms; new mockups are folded-Duo only (the new-only reading is open to the owner).
+- `ledger-tab-holds-options` — The Ledger tab holds the options (built).
 
 ## The ruled head
 
@@ -74,9 +74,9 @@ The control region is the masthead's own vocabulary continued. Read these before
 - `ruled-head-resume-is-reopening` — A resume counts as reopening.
 - `ruled-head-masthead-vocabulary` — The ruled head continues the masthead.
 - `ruled-head-one-advisory-entrance` — One advisory line leads to the Sync group.
-- `head-panels-carry-paper-fill` — Owner confirmed the paper fill for Sorted by and History (page item 63 a, 2026-11-18 21:56 CST). Other overlay panels carry it as the default, not owner-confirmed. Built: `panelWrap` sets `background: C.paper`.
+- `head-panels-carry-paper-fill` — Overlay panels take the paper fill (built); owner confirmed it for Sorted by and History only.
 - `ruled-head-showing-unreceived` — Showing starts on unreceived every load.
-- `ruled-head-hand-elapsed-forward` — Retired 2026-10-14: the peek check it fed left the app. The lesson stands.
+- `ruled-head-hand-elapsed-forward` — Retired: the lesson stands.
 - `ruled-head-range-picked` — The custom date range is picked, not typed.
 - `ruled-head-stale-clock-agreement` — The staleness clock measures agreement, not writes.
 - `date-filter-spans-ledger-views` — The date filter applies to both ledger views.
@@ -86,9 +86,9 @@ The control region is the masthead's own vocabulary continued. Read these before
 - `history-sync-close-each-other` — History and Sync close each other.
 - `upload-zone-opens-when-empty` — The upload zone opens only on an empty ledger.
 - `sync-line-toggles-its-panel` — The sync line is also the panel's way out.
-- `merge-is-the-primary-sync-action` — Retired 2026-10-12: Merge left the UI.
+- `merge-is-the-primary-sync-action` — Retired: Merge left the UI.
 - `sync-panel-is-two-column-grid` — The sync panel is server status, last sync and a key box.
-- `sync-particulars-ruled-values` — Sync particulars are ruled label and value pairs; the `LEDGER`, `PHOTOS` and `KEY` labels are queued.
+- `sync-particulars-ruled-values` — Sync particulars are ruled label and value pairs; code queued.
 - `token-field-is-sixteen-pixels` — The key field is 16px to stop iOS zoom.
 
 ## Motion
@@ -98,7 +98,7 @@ The register is stationery, not software. One rule governs all of it: nothing ma
 - `motion-a-card-opens-in-order` — A card lays its rows down in order.
 - `motion-completed-package-gilded` — A completed package is gilded, not badged.
 - `motion-collapse-not-animated` — Collapsing a card runs with no animation.
-- `motion-disclosure-panels-arrive` — Ruled, not built: disclosure panels overlay the list (debt `panels-overlay-unbuilt`).
+- `motion-disclosure-panels-arrive` — Ruled, not built: disclosure panels overlay the list.
 - `motion-stationery-not-software` — Motion reads as stationery, not software.
 - `motion-method-side-by-side-proof` — Each motion was chosen by looking, not by reading.
 - `motion-nothing-may-reflow` — No animation can cause a reflow.
@@ -116,11 +116,11 @@ The register is stationery, not software. One rule governs all of it: nothing ma
 Where the page holds its shape, and where every colour comes from.
 
 - `card-tally-row-counts-first` — The Tally row degrades sets first, never counts.
-- `card-the-action-row-is-reserved` — The card action row reserves its tallest height. The phone forms are set in `phone-forms-and-mockup-size` (owner, page item 109, 2026-11-21 19:57 CST).
+- `card-the-action-row-is-reserved` — The card action row reserves its tallest height.
 - `card-the-bar-is-out-of-flow` — The package progress bar sits out of flow.
 - `design-form-controls-no-inherit` — Form controls need their own font rule.
 - `design-parchment-ledger` — The palette is parchment ledger.
-- `design-view-switch-equal-thirds` — The view switch is retired. Its chrome rules still hold. The phone forms are set in `phone-forms-and-mockup-size` (owner, page item 109, 2026-11-21 19:57 CST).
+- `design-view-switch-equal-thirds` — The view switch is retired. Its chrome rules still hold.
 - `masthead-is-one-letterhead` — The masthead is one letterhead, not stacked boxes.
 - `masthead-sizing-by-clamp` — Masthead sizing uses clamp, never breakpoints.
 - `masthead-tallies-unequal-thirds` — The tally cells are not sized equally.
