@@ -563,7 +563,7 @@ final class MastheadBackupUITests: XCTestCase {
         }
         let box = running.frame.insetBy(dx: -0.5, dy: -0.5)
         var clipped: [String] = []
-        try app.performAccessibilityAudit(for: [.textClipped, .dynamicType]) { issue in
+        try app.auditContrastFirst(for: [.textClipped, .dynamicType]) { issue in
             guard let f = issue.element?.frame, box.contains(f) else { return true }
             clipped.append("\(issue.compactDescription) on \(issue.element?.identifier ?? "nil") at \(f)")
             return true
@@ -652,7 +652,7 @@ final class MastheadBackupUITests: XCTestCase {
         let app = launch(width: nil)
         openTab(app, "Ledger")
         _ = try need(app, "backup")
-        try app.performAccessibilityAudit()
+        try app.auditContrastFirst { _ in false }  // no issue is ignored
     }
 }
 
