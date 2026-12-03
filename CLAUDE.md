@@ -11,18 +11,17 @@ seller, and it is the working view for when the mail comes. **Tally** pools one 
 across every seller, which answers "did all four arrive" and carries the cost
 basis. **Orphaned** holds a package that arrives with no way to tell who sent it.
 
-The in-app masthead is MANIFEST. Home-screen labels read CH Post on iOS and web, and the
-extension reads CH Post (owner 2026-11-22, 118 b, extension name follows CH Post). Project, repo, storage namespace follow neither. See `masthead-is-not-project-name`.
+The in-app masthead is MANIFEST. Home-screen labels read CH Post on iOS and web, and the extension reads CH Post. Project, repo and storage namespace follow neither. See `masthead-is-not-project-name`.
 
 ## How to read this file
 
 This file is an index, and it holds no argument of its own. Rulings sit in records. Read only the records a task needs.
 
-- `invariants/` holds a rule that must not break. 8 records.
+- `invariants/` holds a rule that must not break.
 - `docs/decisions/` holds a ruling and the reason it still holds.
-- `measurements/` holds a measured figure and how to re-measure it. 12 records.
+- `measurements/` holds a measured figure and how to re-measure it.
 - `docs/debts/` holds one known gap per file, each pointing at its decision.
-- `docs/plans/` holds work not yet shipped. `docs/specs/` holds how a shipped feature works now. `docs/todo.md` holds tasks a session caught and did not do. `.claude/rules/` holds rules for one folder.
+- `docs/plans/` holds unshipped work. `docs/specs/` holds how a shipped feature works now. `docs/todo.md` holds caught tasks not yet done. `.claude/rules/` holds rules for one folder.
 
 Cite by slug. `npm run check:records` proves the corpus; its claims head `check-records.mjs`.
 
@@ -58,7 +57,7 @@ Nothing in the component touches a storage API. Three adapters do, and each fail
 - `records-name-what-dates-them` — Each decision names the fact that would date it.
 - `orchestrator-may-merge` — The batch runner batches and merges green, reviewed PRs, and merges each lane's own PR on its own green run.
 - `session-tiers-adopted` — This repo runs the session tiers, with the record branch `roadmap`.
-- `usage-pause-at-93` — Lapsed at the reset, 2026-11-14 13:00 CST: sessions paused at 93% of the weekly usage.
+- `usage-pause-at-93` — Lapsed: sessions paused at 93% of the weekly usage.
 - `invariants-cited-by-slug` — Invariants are cited by slug, never by number.
 
 ## Reference
@@ -67,7 +66,7 @@ A fact an agent needs, that argues nothing. Read the CSV record before touching 
 
 - `assets-and-icons` — Icon files and how to export them.
 - `build-and-deploy` — Build, test and deploy commands, and `ios-ship testflight`.
-- `cloud-session-reach` — What a cloud session can reach: the Worker, GitHub and the Mac, with a probe for each. Its CSV route adds new lines and refreshes no tracking.
+- `cloud-session-reach` — What a cloud session can reach: the Worker, GitHub and the Mac.
 - `live-verification` — What has run against real GitHub, a real device or a Worker probe.
 - `orderwand-csv` — The OrderWand CSV schema and quirks.
 
@@ -92,4 +91,4 @@ Each figure was measured in a real viewport or on a real device. A test cannot h
 
 ## Build and deploy
 
-Commands, checks and traps: `build-and-deploy`. iOS installs first, TestFlight as fallback: `native-ships-via-testflight`. `npm run deploy` opens a pull request rather than pushing: `git-main-only-by-pr` (main moves by pull request) and `main-moves-only-by-pr` (the required check).
+Commands, checks and traps: `build-and-deploy`. iOS installs first, TestFlight as fallback: `native-ships-via-testflight`. `npm run deploy` opens a pull request rather than pushing to main: `git-main-only-by-pr` and `main-moves-only-by-pr`.
