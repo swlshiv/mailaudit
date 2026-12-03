@@ -94,9 +94,11 @@ final class TallyUITests: XCTestCase {
 
     // The audit, app.auditSkippingTabBar(ruled:), lives in AuditSkippingTabBarUITests.swift.
 
+    /// Seeded from the two-order fixture, so the four rows fit above the tab bar; each row is checked clear of it before the audit.
     func testAccessibilityAuditTallyScreenWithRows() throws {
-        let app = launch()
+        let app = launch(seed: ScreenKit.twoOrdersSeed)
         openTally(app)
+        ScreenKit.assertRowsClearOfTheTabBar(app, prefix: "tally-row:", atLeast: 4)
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 

@@ -77,7 +77,7 @@ final class PackageBulkUITests: XCTestCase {
 
     // MARK: helpers (the launch, find, wait, tap and snapshot steps are ScreenKit's)
 
-    func launch(width: Int = 375) -> XCUIApplication { ScreenKit.launch(width: width) }
+    func launch(width: Int = 375, seed: String? = nil) -> XCUIApplication { ScreenKit.launch(width: width, seed: seed) }
     func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { ScreenKit.el(app, id) }
     func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
         ScreenKit.wait(predicate, for: e, message, timeout: timeout, file: file, line: line)
@@ -388,8 +388,9 @@ final class PackageBulkUITests: XCTestCase {
 
         // Remove: back to the Stamp button in the same slot, and nothing else has moved.
         tap(app, "stamp-remove:\(gk)")
-        XCTAssertTrue(el(app, "stamp-ask-confirm:\(gk)").waitForExistence(timeout: 5), "the first tap on Remove stamp did not arm it")
-        tap(app, "stamp-ask-confirm:\(gk)")
+        // The confirm tap is direct: the ask lapses 4 seconds after the Remove tap, and a wait before it would outlast that.
+        // The tap fails if the ask is absent, so a Remove that did not arm still fails here.
+        el(app, "stamp-ask-confirm:\(gk)").tap()
         wait("exists == true", for: stamp, "no Stamp button after Remove")
         ScreenKit.assertStill(rest, app, anchor: anchor, "the stamp was removed", prefixes: Self.framed)
     }
@@ -470,18 +471,32 @@ final class PackageBulkUITests: XCTestCase {
     // MARK: accessibility audits, one screen per method, at rest. None is taken with the ask armed: see the header.
 
     /// The Packages screen with Mark all and Clear both on the card. Skips what the tab bar covers and the ruled contrast flags.
+    /// Seeded from the two-order fixture; the card's bulk row is checked to sit clear of the tab bar before the audit reads it.
     func testAccessibilityAuditPackagesWithBothBulkControls() throws {
-        let app = launch()
+        let app = launch(seed: ScreenKit.twoOrdersSeed)
         checkIn(app, Self.bolt)
         XCTAssertTrue(el(app, "bulk-clear:\(Self.a1)").waitForExistence(timeout: 5), "no Clear before the audit")
+        ScreenKit.assertClearOfTheTabBar(app, "bulk-row:\(Self.a1)")
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
-    /// The Packages screen with Undo mark all in Mark all's slot.
+    /// The Packages screen with Undo mark all in Mark all's slot. Seeded and checked as above.
     func testAccessibilityAuditPackagesWithTheUndo() throws {
-        let app = launch()
+        let app = launch(seed: ScreenKit.twoOrdersSeed)
         tap(app, "bulk-mark:\(Self.a1)")
         XCTAssertTrue(el(app, "bulk-undo:\(Self.a1)").waitForExistence(timeout: 5), "no Undo before the audit")
+        ScreenKit.assertClearOfTheTabBar(app, "bulk-row:\(Self.a1)")
+        try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
+    }
+
+    /// The Packages screen once the one order is all received: Mark all has checked the whole card, and the masthead reads
+    /// "ALL ACCOUNTED FOR". That line is green text, which the audit measures for contrast: the green on paper is the finding.
+    /// Seeded from the one-order fixture, and the bulk row is checked clear of the tab bar before the audit.
+    func testAccessibilityAuditPackagesAllReceived() throws {
+        let app = launch(seed: ScreenKit.oneOrderSeed)
+        tap(app, "bulk-mark:\(Self.a1)")
+        wait("label BEGINSWITH 'ALL ACCOUNTED FOR'", for: el(app, "masthead-missing"), "the masthead does not read ALL ACCOUNTED FOR after Mark all")
+        ScreenKit.assertClearOfTheTabBar(app, "bulk-row:\(Self.a1)")
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 

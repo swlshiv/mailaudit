@@ -57,9 +57,10 @@ final class MastheadBackupUITests: XCTestCase {
 
     // MARK: helpers
 
-    func launch(width: Int? = 375, saveState: String? = nil, syncStatus: Int? = nil) -> XCUIApplication {
+    func launch(width: Int? = 375, saveState: String? = nil, syncStatus: Int? = nil, seed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed"]
+        if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         if let saveState { args += ["-ManifestUITestSaveState", saveState] }
         if let syncStatus { args += ["-ManifestUITestSyncStatus", String(syncStatus)] }
@@ -540,6 +541,31 @@ final class MastheadBackupUITests: XCTestCase {
         try app.auditSkippingTabBar()
     }
 
+    /// The running head's own text is not clipped at 375pt. The audit's text-clipped and dynamic-type checks must find nothing on
+    /// an element whose frame lies inside the head's. Issues elsewhere on the pinned screen are not this test's subject: they
+    /// are left to the screen-wide audit, testAccessibilityAuditWithTheRunningHeadPinned. The head must pin, or the test fails,
+    /// because a missing head has no text to read.
+    func testRunningHeadTextIsNotClippedAt375() throws {
+        let app = launch(width: 375)
+        show(app, "Packages")
+        let head = try live(app, "masthead", tab: "Packages")
+        let running = find(app, "running-head")
+        for _ in 0..<3 where !running.exists {
+            drag(app, up: head.frame.height + 40)
+        }
+        guard running.waitForExistence(timeout: 5) else {
+            return XCTFail("the running head did not pin at 375pt, so its text was not read")
+        }
+        let box = running.frame.insetBy(dx: -0.5, dy: -0.5)
+        var clipped: [String] = []
+        try app.performAccessibilityAudit(for: [.textClipped, .dynamicType]) { issue in
+            guard let f = issue.element?.frame, box.contains(f) else { return true }
+            clipped.append("\(issue.compactDescription) on \(issue.element?.identifier ?? "nil") at \(f)")
+            return true
+        }
+        XCTAssertEqual(clipped, [], "the running head's text is clipped at 375pt, in the head's frame \(running.frame)")
+    }
+
     // MARK: step 5, the masthead follows a write that is not a check-in
 
     /// A Reset empties the ledger, so the figures and the foot (count line, outstanding line, slot) leave every tab's
@@ -598,11 +624,13 @@ final class MastheadBackupUITests: XCTestCase {
     /// first, so a tab that passes the audit without one is red. Each masthead pushes its tab's content down,
     /// so the last rows sit under the glass bar, and auditSkippingTabBar skips only what the bar covers. The
     /// owner ruling of 2026-10-21 names the Packages tab; these three extend it, which needs the owner's word.
-    func assertAuditMastheadSkippingTabBar(on tab: String) throws {
-        let app = launch(width: nil)
+    /// `seed` names the fixture. `rowsClear` also checks, before the audit, that at least four Tally rows lie clear of the tab bar.
+    func assertAuditMastheadSkippingTabBar(on tab: String, seed: String? = nil, rowsClear: Bool = false) throws {
+        let app = launch(width: nil, seed: seed)
         show(app, tab)
         _ = try live(app, "masthead", tab: tab)
         _ = try live(app, "save-slot", tab: tab)
+        if rowsClear { ScreenKit.assertRowsClearOfTheTabBar(app, prefix: "tally-row:", atLeast: 4) }
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
@@ -610,7 +638,9 @@ final class MastheadBackupUITests: XCTestCase {
 
     func testAccessibilityAuditMastheadOnOrphaned() throws { try assertAuditMastheadSkippingTabBar(on: "Orphaned") }
 
-    func testAccessibilityAuditMastheadOnTally() throws { try assertAuditMastheadSkippingTabBar(on: "Tally") }
+    func testAccessibilityAuditMastheadOnTally() throws {
+        try assertAuditMastheadSkippingTabBar(on: "Tally", seed: ScreenKit.twoOrdersSeed, rowsClear: true)
+    }
 
     /// The Ledger screen with Backup on it. Backup must exist first, for the same reason.
     func testAccessibilityAuditBackupOnLedger() throws {
