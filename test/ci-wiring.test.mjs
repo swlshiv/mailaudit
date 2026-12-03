@@ -1395,7 +1395,6 @@ const KNOWN_RED_OFF = ["ui-test", "ui-b"];
 // The debt names each id as Class.method (dotted), the form kr4 matches; the Makefile keeps Class/method.
 const KNOWN_RED_GRANTS = {
   "PackageStampUITests/testAccessibilityAuditStampRemoveArmed": "native-armed-audit-misses-ask",
-  "OrphanedUITests/testAccessibilityAuditOrphanedComposerReady": "orphaned-composer-contrast",
 };
 const KNOWN_RED_DEBT_SLUGS = [...new Set(Object.values(KNOWN_RED_GRANTS))];
 const readKnownRedDebts = () =>
@@ -2262,7 +2261,7 @@ const MS_GREEN = [
   ],
   // kr8 and kr9 controls. A granted id skips only with KNOWN_RED=1 on a pro shard, and a Duo closed id on ui-duo-flat. A method
   // skip in a YAML comment or a shell comment is text, not a skip, so it passes.
-  ["the granted ids skip only with KNOWN_RED=1 on the pro shards", MS_GOOD, shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed OrphanedUITests/testAccessibilityAuditOrphanedComposerReady" })],
+  ["the granted ids skip only with KNOWN_RED=1 on the pro shards", MS_GOOD, shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed" })],
   ["ui-duo-flat skips its DUO_CLOSED_TESTS id", MS_GOOD, { makefile: fixtureMakefile({ duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/DuoShellUITests/testClosedKeepsSystemBar" }) }],
   ["a method skip in a YAML comment is text", mutate(MS_GOOD, "jobs:\n", "# -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\njobs:\n")],
   ["a method skip in a shell comment in a run block is text", msWithStep("      - name: notes\n        run: |\n          # xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n          echo ok\n")],
