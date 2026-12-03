@@ -189,7 +189,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Downscale to 2000px | Yes. | Yes, 2000px at JPEG 0.8. | Same | — |
 | Tiles and viewer | 56px tiles, modal viewer. | 56pt tiles on an envelope card and a draft, and a modal viewer over the whole window. | Same | `native-photo-viewer-unpinned`, `native-photo-strip-unpinned` |
 | Lost-photo tile | After 7 days. | After 7 days, on the envelope card. | Same | `lost-photo-clock-is-envelope-age`, `lost-tile-waits-for-first-post` |
-| Upload and download | After each sync, with retry. | A push after each applied reply, and a pull before each apply. A failed download is not retried. | Gap | `failed-photo-download-no-retry`, `native-merge-skips-photo-fetch` |
+| Upload and download | After each sync, with retry. | A push after each applied reply, and a pull before each apply. A failed download is not retried. | Gap | `failed-photo-download-no-retry` |
 | Progress, messages, advisory | Shown. | The Stop bar (Sending or Fetching, with a count) and the photo message show in the Ledger Sync panel. No unreadable-photos line on a working screen. | Gap | `native-advisory-lines-short` |
 | Sweep, and Reset removes photo files | Yes. | No sweep. Reset keeps the files. | Missing | `native-photo-sweep-unbuilt` |
 | Stored-photo line, Backup with photos | Yes. | None. | Missing | `native-backup-has-no-photos` |

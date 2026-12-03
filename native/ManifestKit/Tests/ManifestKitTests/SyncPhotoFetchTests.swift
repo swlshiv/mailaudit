@@ -1,4 +1,4 @@
-// Photo fetch order on the sync client (native-merge-skips-photo-fetch, lane photo-fetch-order).
+// Photo fetch order on the sync client (lane photo-fetch-order).
 //
 // Both flows call photoSync.pull(referenced:) after the photo-id keep and before the press gate and the
 // apply. The referenced ids are those of the reply's live envelopes. The tests pin:

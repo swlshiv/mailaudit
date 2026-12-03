@@ -1,4 +1,4 @@
-// Photo notice tests (native-photo-screens-unwired, pull-warns-on-what-it-drops).
+// Photo notice tests (pull-warns-on-what-it-drops).
 //
 // The words the photo screens show, and when a lost photo is flagged. Each line is the web's text
 // (src/app.jsx: PHOTO_SAYS, NO_PHOTO_BACKUP, LOST_PHOTO_SAYS, LOST_GRACE_MS, pushPhotos, pullPhotos).

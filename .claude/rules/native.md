@@ -88,7 +88,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified; the `xcode-27` image has Xcode 27.1.
 - `native-runner-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
 - `native-job-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
-- `native-merge-skips-photo-fetch` — Nothing fetches native photos before an apply.
 - `native-photo-sweep-unbuilt` — The native client has no photo sweep.
 - `native-photo-viewer-unpinned` — No test pins the photo viewer's traits or the Stop control.
 - `native-photo-strip-unpinned` — No UI test shows an envelope card's photo strip or the Stop bar.
