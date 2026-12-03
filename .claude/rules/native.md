@@ -32,7 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `find-refocus-after-check-in` — On native, a check-in under a search gives the Find pill focus again, with the query selected. The Keep typing setting turns it off.
+- `find-refocus-after-check-in` — On native, a check-in under a search, while the Find pill holds the keys, selects the query again. Keys put away stay away. The Keep typing setting turns it off.
 - `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts

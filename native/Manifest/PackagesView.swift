@@ -88,7 +88,11 @@ struct PackagesView: View {
         .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, text: $typed, holdsKeys: $finding)
         .environment(\.findRefocus, model.refocusRequest)  // outside both pill modifiers, so either pill reads it
         // A view made again over a model that holds a query shows it in the field.
-        .onAppear { if typed.isEmpty { typed = model.query } }
+        .onAppear {
+            if typed.isEmpty { typed = model.query }
+            model.findHoldsKeys = finding
+        }
+        .onChange(of: finding) { _, now in model.findHoldsKeys = now }  // read by PackagesModel.requestRefocus
         .onChange(of: typed) { _, new in find(new) }
         .task { await run { try await model.viewOpened() } }  // a view change ends the sticky lines, as on the web
     }
