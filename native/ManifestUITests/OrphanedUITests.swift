@@ -338,6 +338,29 @@ final class OrphanedUITests: XCTestCase {
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
+    /// With the keys up and a card added, Save lies wholly above the keyboard and a tap can reach it (debt
+    /// `orphaned-composer-contrast`: the keyboard covered Save). Measured in the window's points, no audit involved.
+    func testSaveStaysClearOfTheKeyboard() throws {
+        let app = launch()
+        openOrphaned(app)
+        el(app, "orphaned-record").tap()
+        addCard(app, typed: "urza", name: "Urza's Saga")
+        let settled = settleKeyboard(app)
+        let keys = app.keyboards.firstMatch
+        XCTAssertTrue(keys.exists, "the keys are not up, so the test proves nothing (\(settled))")
+        let save = el(app, "orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        let window = app.windows.firstMatch.frame
+        let f = save.frame
+        // The keyboard element's frame can start below the suggestion bar the keys carry (CI read y 590 where the bar
+        // spans 546 to 590), so the top that counts is the highest thing the keyboard draws.
+        let cells = keys.descendants(matching: .any).allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.minY > window.height / 2 }
+        let top = min(keys.frame.minY, cells.map(\.minY).min() ?? keys.frame.minY)
+        XCTAssertGreaterThanOrEqual(f.minY, window.minY, "Save starts above the window: \(f)")
+        XCTAssertLessThanOrEqual(f.maxY, top, "Save \(f) reaches into the keyboard, which draws from \(top) (\(settled))")
+        XCTAssertTrue(save.isHittable, "Save is not hittable with the keys up: \(f), keys \(keys.frame)")
+    }
+
     /// Save reports its real state to VoiceOver: disabled while the composer holds no card, enabled once it does.
     func testSaveReportsDisabledUntilACardIsAdded() throws {
         let app = launch()
