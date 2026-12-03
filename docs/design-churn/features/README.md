@@ -85,6 +85,7 @@ Each has a ruling and the ruled thing is built or deleted.
 
 ## Notes
 
+- Each file may end with an "Also drawn" list (282 lines in all). These are features a set draws that its F-list left out for the 12-feature cap. Each can still get a yes or a no.
 - Duplicate files (`-dup-` in the name) in `docs/design-churn/mockups/` are ignored.
 - Round-2 plans with no mockup are not listed: bad-day, circle, glance, good-buyer, household, many-marketplaces, not-as-ordered, paper, portability, quiet-auto, release-calendar, second-life, self-control, smart-home, tax-year, young-collector (all under `docs/design-churn/ideas-r2/plans/`).
 - Features that share a `tag:` across sets are the same idea drawn twice; answer one, and the rest follow.
