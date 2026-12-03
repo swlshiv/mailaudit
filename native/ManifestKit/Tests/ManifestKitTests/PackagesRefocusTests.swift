@@ -1,7 +1,8 @@
 // Refocus cases. Refocus is a request counter on PackagesModel (refocusRequest): it moves by one after a
-// saved press that raises a count, while the device setting is on and Find holds a non-blank query. It
-// never moves on un-check, a stepper minus, Clear, Undo, a failed save, an empty or blank query, the setting
-// off, or a load from sync. The setting is device-local and lives in UserDefaults, never in ledger.json.
+// saved press that raises a count, while the device setting is on, Find holds a non-blank query, and the
+// Find pill held the keys when the press began (findHoldsKeys). It never moves on un-check, a stepper minus,
+// Clear, Undo, a failed save, an empty or blank query, the setting off, a press made with the keys put away,
+// or a load from sync. The setting is device-local and lives in UserDefaults, never in ledger.json.
 //
 // Every case reads and writes its setting in a throwaway UserDefaults suite, never in the standard
 // defaults, so no case leaves a value on the Mac.
@@ -11,13 +12,16 @@ import XCTest
 
 @MainActor
 final class PackagesRefocusTests: XCTestCase {
-    /// The model over a fresh ledger with the setting as given and Find set to `query` (empty for none).
-    private func makeModel(query: String = "alpha", refocus: Bool = true, received: [String: Int] = [:],
+    /// The model over a fresh ledger with the setting as given, Find set to `query` (empty for none), and the Find pill's keys
+    /// held as given. Held by default, so each case that is not about the keys isolates its own cause. A nil `holdsKeys`
+    /// leaves the flag at its default, false.
+    private func makeModel(query: String = "alpha", refocus: Bool = true, holdsKeys: Bool? = true, received: [String: Int] = [:],
                        label: String = "refocus") async throws -> (PackagesModel, LedgerStore, ViewOptions) {
         let store = try ShowingFixtures.store(in: self, label: label, received: received)
         let options = ViewOptions(defaults: try throwawayDefaults())
         options.refocusAfterCheckIn = refocus
         let model = PackagesModel(engine: try ShowingFixtures.engine(), store: store, options: options)
+        if let holdsKeys { model.findHoldsKeys = holdsKeys }
         try await model.load()
         try await model.setQuery(query)
         return (model, store, options)
@@ -86,7 +90,7 @@ final class PackagesRefocusTests: XCTestCase {
     /// A check-in under a query does not move the request while the Find pill holds no keys: the person put them away
     /// with Return. The flag is never set here, so this case runs on its default, false.
     func testACheckInWithNoFindKeysHeldDoesNotMoveTheRefocusRequest() async throws {
-        let (model, _, _) = try await makeModel()
+        let (model, _, _) = try await makeModel(holdsKeys: nil)
         let before = model.refocusRequest
         try await model.toggle(key: ShowingFixtures.alpha)
         XCTAssertEqual(model.refocusRequest, before, "a check-in with the Find pill holding no keys does not move the request")
@@ -94,7 +98,7 @@ final class PackagesRefocusTests: XCTestCase {
 
     /// A Mark all that adds copies does not move the request while the Find pill holds no keys.
     func testMarkAllWithNoFindKeysHeldDoesNotMoveTheRefocusRequest() async throws {
-        let (model, _, _) = try await makeModel()
+        let (model, _, _) = try await makeModel(holdsKeys: nil)
         let before = model.refocusRequest
         try await model.bulk(gk: ShowingFixtures.p1, on: true)
         XCTAssertEqual(model.refocusRequest, before, "a Mark all that adds copies with the Find pill holding no keys does not move the request")
@@ -161,6 +165,7 @@ final class PackagesRefocusTests: XCTestCase {
         let options = ViewOptions(defaults: try throwawayDefaults())
         options.refocusAfterCheckIn = true
         let model = PackagesModel(engine: try ShowingFixtures.engine(), store: store, options: options)
+        model.findHoldsKeys = true
         try await model.load()
         try await model.setQuery("alpha")
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: dir.path)
