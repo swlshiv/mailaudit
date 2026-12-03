@@ -30,6 +30,7 @@
 //       known, unreadable, stopped, failed: Bool
 //       pushed, pulled, lost, tooBig: [String]
 //       left: Int            // wanted pushes not made: failed, stopped, over the batch, not tried
+//       batch: Int           // the size of this run's batch: min(wanted, 25); set by push and by pull
 //   }
 //   @MainActor @Observable public final class PhotoSync {
 //       public struct Progress: Equatable, Sendable { public init(done: Int, total: Int) }
@@ -299,6 +300,31 @@ final class PhotoSyncTests: XCTestCase {
         XCTAssertEqual(second.left, 0)
     }
 
+    /// The report names the batch its run took, so a screen can say how many a run sent (PHOTO_BATCH).
+    /// A run with nothing left to send names an empty batch.
+    func testTheReportNamesItsRunsBatch() async throws {
+        let ids = (1...27).map { "pho-n-\($0)" }
+        let rig = try await makeRig(local: ids)
+
+        let first = await rig.sync.push(referenced: ids)
+        XCTAssertEqual(first.batch, 25, "a run over the cap names the batch it took")
+        let second = await rig.sync.push(referenced: ids)
+        XCTAssertEqual(second.batch, 2, "the last two make the next batch")
+        let third = await rig.sync.push(referenced: ids)
+        XCTAssertEqual(third.batch, 0, "a run with nothing left to send names an empty batch")
+    }
+
+    /// A pull's report names its batch too.
+    func testAPullNamesItsBatch() async throws {
+        let rig = try await makeRig(
+            worker: ["pho-b-1.jpg": data("pho-b-1"), "pho-c-1.jpg": data("pho-c-1")])
+
+        let report = await rig.sync.pull(referenced: ["pho-b-1", "pho-c-1"])
+
+        XCTAssertEqual(report.batch, 2, "two photos were wanted, so the batch holds two")
+        XCTAssertEqual(report.pulled, ["pho-b-1", "pho-c-1"])
+    }
+
     // MARK: Stop
 
     /// The photo upload has Stop. It cancels the call in flight, starts no more, and says it stopped.
@@ -424,5 +450,107 @@ final class PhotoSyncTests: XCTestCase {
         let held = await rig.store.heldIds()
         XCTAssertEqual(held, ["pho-b-1", "pho-d-1"], "only the two photos that downloaded are stored")
         XCTAssertEqual(report.left, 1, "the skipped photo is still wanted")
+    }
+
+    // MARK: PhotoRun, the state the run screen reads
+    //
+    // Contract: @MainActor @Observable public final class PhotoRun {
+    //     public init()
+    //     public private(set) var lost: Set<String>      // a known, readable push's lost ids; a pull never sets it
+    //     public private(set) var message: String?       // the line the run shows, or nil
+    //     public func apply(push r: PhotoSyncReport)     // lost from r, message = PhotoNotice.pushLine(r)
+    //     public func apply(pull r: PhotoSyncReport)     // message = PhotoNotice.pullLine(r); lost untouched
+    //     public func run(push sync: PhotoSync, ledger: LedgerStore) async
+    // }
+
+    /// A ledger with one live envelope that names `photos`. run(push:ledger:) reads the referenced ids from it.
+    func makeLedger(photos: [String]) throws -> LedgerStore {
+        let url = dir.appending(path: "ledger.json")
+        try Kit.writeLedger(to: url, envelopes: [Kit.liveEnvelope("env-1", photos: photos)])
+        let ledger = LedgerStore(fileURL: url, now: { Kit.t0 })
+        try ledger.load()
+        return ledger
+    }
+
+    /// A report with the fields these tests name. Every other field keeps its default.
+    func runReport(known: Bool = true, unreadable: Bool = false, pulled: [String] = [], lost: [String] = [],
+                   left: Int = 0) -> PhotoSyncReport {
+        var r = PhotoSyncReport()
+        r.known = known
+        r.unreadable = unreadable
+        r.pulled = pulled
+        r.lost = lost
+        r.left = left
+        return r
+    }
+
+    /// run(push:ledger:) sends the photos the ledger names. A clean run shows no line.
+    func testRunPushSendsTheLedgersPhotos() async throws {
+        let rig = try await makeRig(local: ["pho-a-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1"])
+        let run = PhotoRun()
+
+        await run.run(push: rig.sync, ledger: ledger)
+
+        let name = try await fname(rig, "pho-a-1")
+        let worker = await rig.fake.held
+        XCTAssertEqual(worker[name], data("pho-a-1"), "the photo the ledger names reached the Worker")
+        XCTAssertNil(run.message, "a clean run shows no line")
+        XCTAssertEqual(run.lost, [], "nothing is lost")
+    }
+
+    /// A photo neither side holds is named lost, and a lost photo gets its tile flag, not a line.
+    func testRunPushNamesALostPhoto() async throws {
+        let rig = try await makeRig()
+        let ledger = try makeLedger(photos: ["pho-gone-1"])
+        let run = PhotoRun()
+
+        await run.run(push: rig.sync, ledger: ledger)
+
+        XCTAssertEqual(run.lost, ["pho-gone-1"], "neither side holds pho-gone-1")
+        XCTAssertNil(run.message, "a lost photo gets its tile flag, not a line")
+    }
+
+    /// An unknown Worker list gives the backup line, and names nothing lost.
+    func testRunPushOnAnUnknownListGivesTheBackupLine() async throws {
+        let rig = try await makeRig(local: ["pho-a-1"], list: .unknown)
+        let ledger = try makeLedger(photos: ["pho-a-1"])
+        let run = PhotoRun()
+
+        await run.run(push: rig.sync, ledger: ledger)
+
+        XCTAssertEqual(run.message,
+                       "Some photos are not backed up yet. They stay on this device and sync again on their own.",
+                       "an unknown list gets the backup line")
+        XCTAssertEqual(run.lost, [], "an unknown list names nothing lost")
+    }
+
+    /// apply(push:) takes the lost set from a known, readable run only. An unknown list or an unreadable store
+    /// names nothing lost, so the set from an earlier run goes.
+    func testApplyPushTakesTheLostSetOnlyFromAKnownReadableRun() {
+        let run = PhotoRun()
+        run.apply(push: runReport(lost: ["pho-x-1"]))
+        XCTAssertEqual(run.lost, ["pho-x-1"], "a known, readable run names its lost photos")
+
+        run.apply(push: runReport(known: false, lost: ["pho-x-1"]))
+        XCTAssertEqual(run.lost, [], "an unknown list names nothing lost, so the earlier set goes")
+        XCTAssertEqual(run.message,
+                       "Some photos are not backed up yet. They stay on this device and sync again on their own.",
+                       "an unknown list gets the backup line")
+
+        run.apply(push: runReport(unreadable: true, lost: ["pho-x-1"]))
+        XCTAssertEqual(run.lost, [], "an unreadable store names nothing lost")
+    }
+
+    /// apply(pull:) shows the pull's own line and never touches the lost set: a pull names no photo as lost.
+    func testApplyPullLeavesTheLostSetAlone() {
+        let run = PhotoRun()
+        run.apply(push: runReport(lost: ["pho-a-1"]))
+        XCTAssertEqual(run.lost, ["pho-a-1"], "setup: the push named pho-a-1 lost")
+
+        run.apply(pull: runReport(pulled: ["pho-b-1"], lost: ["pho-c-1"], left: 2))
+
+        XCTAssertEqual(run.lost, ["pho-a-1"], "a pull names no photo as lost, so the push's set stands")
+        XCTAssertEqual(run.message, "2 more will arrive on the next sync.", "the pull shows its own line")
     }
 }
