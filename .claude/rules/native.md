@@ -100,7 +100,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-bar-dynamic-type-clips` — The Duo tab bar labels clip at every accessibility text size.
 - `duo-stacked-poses-unbuilt` — The Duo has no stacked poses.
 - `duo-hand-mockup-gaps` — Parts of the Card in Hand mockup are not built.
-- `duo-post-bar-unmeasured-s-m` — The pinned Post bar is unmeasured at S, M and AX3; its offer word is ruled "held" (`duo-card-in-hand`).
+- `duo-post-bar-unmeasured-s-m` — The pinned Post bar is unmeasured at S, M and AX3, and its refused receipt is unforced; its offer word is ruled "held" (`duo-card-in-hand`).
 - `hand-stale-checkin-error` — A good post leaves an old check-in error showing.
 - `stamped-toggle-clears-error` — The stamped toggle clears a failed check-in's error.
 - `checkin-error-bar-is-sans` — The native Packages error bar is set in sans on material.

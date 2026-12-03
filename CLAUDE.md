@@ -11,7 +11,7 @@ seller, and it is the working view for when the mail comes. **Tally** pools one 
 across every seller, which answers "did all four arrive" and carries the cost
 basis. **Orphaned** holds a package that arrives with no way to tell who sent it.
 
-The in-app masthead is MANIFEST. Home-screen labels and the extension read CH Post. Project, repo and storage namespace follow neither. See `masthead-is-not-project-name`.
+The in-app masthead is MANIFEST. Home-screen labels read CH Post on iOS and web, and the extension reads CH Post. Project, repo and storage namespace follow neither. See `masthead-is-not-project-name`.
 
 ## How to read this file
 
@@ -91,4 +91,4 @@ Each figure was measured in a real viewport or on a real device. A test cannot h
 
 ## Build and deploy
 
-Commands, checks and traps: `build-and-deploy`. iOS installs first, TestFlight as fallback: `native-ships-via-testflight`. `npm run deploy` opens a pull request rather than pushing: `git-main-only-by-pr` and `main-moves-only-by-pr`.
+Commands, checks and traps: `build-and-deploy`. iOS installs first, TestFlight as fallback: `native-ships-via-testflight`. `npm run deploy` opens a pull request rather than pushing to main: `git-main-only-by-pr` and `main-moves-only-by-pr`.
