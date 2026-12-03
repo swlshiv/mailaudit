@@ -458,6 +458,27 @@ final class DuoSpreadUITests: XCTestCase {
         expectSpansFold(app.firstElement(prefix: "package-row:"), in: app, "Packages page")
     }
 
+    /// Pose: flat (open Duo, window 951 x 669 pt). The Orphaned composer on the left page with the keys up: the spread path, which
+    /// scrolls Save to the keys' edge and keeps no keysRoom. Save is hittable, lies above the keys' drawn top, and does not reach
+    /// under the fold strip (DuoMetrics.foldMargin each side of the middle). The keys' strip sits DuoHandUITests.keyboardDrawnAbove
+    /// above their frame (duo-fold-and-keyboard).
+    func testFlatOrphanedComposerSaveClearsTheKeys() {
+        guard let app = openFlat("Orphaned", anchor: "orphaned-record") else { return }
+        app.byID("orphaned-record").tap()
+        app.addEnvelopeCard(typed: "urza", name: "Urza's Saga")
+        let keys = app.requireComposerKeysUp()
+        let save = app.byID("orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        let f = save.settledFrame()
+        let win = app.window.frame
+        XCTAssertLessThanOrEqual(f.maxX, win.midX - DuoMetrics.foldMargin + DuoMetrics.tolerance,
+                                 "Save \(f) reaches under the fold strip, which starts at x \(win.midX - DuoMetrics.foldMargin)")
+        let drawnTop = keys.minY - DuoHandUITests.keyboardDrawnAbove
+        XCTAssertLessThanOrEqual(f.maxY, drawnTop,
+                                 "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard frame from y \(keys.minY))")
+        XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard frame \(keys))")
+    }
+
     // MARK: closed Duo, pose closed
 
     /// Pose: closed (outer screen, window 466 x 678 pt). Tally is one page: its rows run across the window, a tap opens the
@@ -481,5 +502,28 @@ final class DuoSpreadUITests: XCTestCase {
         XCTAssertTrue(row.frame.insetBy(dx: -tol, dy: -tol).contains(copy.frame),
                       "the copy \(copy.frame) lies outside its row \(row.frame): closed, the copies open in place")
         XCTAssertFalse(app.byID("tally-detail-title").exists, "a closed Duo shows a right page (tally-detail-title)")
+    }
+
+    /// Pose: closed (outer screen, window 466 x 678 pt). The Orphaned composer on the one-page closed Duo with the keys up: the
+    /// non-spread path, which keeps room under the composer for the keys (keysRoom). Save is hittable and lies above the keys'
+    /// drawn top. The closed keys' strip is unmeasured, so the open Duo's 44 pt (DuoHandUITests.keyboardDrawnAbove) is used here.
+    func testClosedOrphanedComposerSaveClearsTheKeys() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.closed) else { return }
+        let tab = app.tabBars.buttons["Orphaned"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 5), "the system tab bar has no Orphaned tab on the closed Duo")
+        tab.tap()
+        XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "a tap on the Orphaned tab did not open Orphaned (orphaned-record is missing)")
+        app.byID("orphaned-record").tap()
+        app.addEnvelopeCard(typed: "urza", name: "Urza's Saga")
+        let keys = app.requireComposerKeysUp()
+        let save = app.byID("orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        let f = save.settledFrame()
+        let drawnTop = keys.minY - DuoHandUITests.keyboardDrawnAbove
+        keepShot(app, "closed-orphaned-keys")
+        XCTAssertLessThanOrEqual(f.maxY, drawnTop,
+                                 "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard frame from y \(keys.minY))")
+        XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard frame \(keys))")
     }
 }
