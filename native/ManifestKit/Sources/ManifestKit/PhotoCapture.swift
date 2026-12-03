@@ -23,10 +23,17 @@ public final class PhotoCapture {
     /// whose id cannot be saved stays for the orphan sweep (orphan-sweep-drops-unused-photos).
     public func add(_ data: Data, toEnvelope envelopeID: String) async throws -> String {
         guard ledger.hasLiveEnvelope(envelopeID) else { throw LedgerEditError.noLiveEnvelope(envelopeID) }
+        let id = try await stage(data)
+        try ledger.commitPhoto(id, toEnvelope: envelopeID)
+        return id
+    }
+
+    /// Shrinks and stores the blob and leaves the ledger alone: a composer draft holds the id until Save,
+    /// and a draft with no envelope yet has none to name.
+    public func stage(_ data: Data) async throws -> String {
         let blob = await Task.detached { PhotoDownscale.shrink(data) }.value
         let id = Self.newID()
         try await store.put(id: id, blob: blob)
-        try ledger.commitPhoto(id, toEnvelope: envelopeID)
         return id
     }
 }
