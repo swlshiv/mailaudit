@@ -96,7 +96,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Tap an item row | The whole row checks in. | Only the box checks in. Tally rows share this. | Gap | `native-row-tap-box-only` |
 | Check, un-check, partial | One rule picks the count. | Same rule. The done state is worked out in Swift. | Same | `native-card-state-in-swift` |
 | Stepper | One copy more or fewer. | Same. | Same | `native-sync-tally-rules-in-swift` |
-| Read a Tally check-in | One shared state. | Packages is stale until a reload. A stepper tap then overwrites the Tally count. | Gap | `native-masthead-stale-after-tabs` |
+| Read a Tally check-in | One shared state. | Packages counts from the store, and reads the ledger again when its tab comes back. A Tally check-in shows there. | Same | `three-views-share-one-switch` |
 | Item name | Two lines at most. | No line limit. | Gap | — |
 | Lost-mail flag | "may be lost" from 14 days, then "refund window closing". | Date only. | Missing | `native-card-lost-flags-unbuilt` |
 | Tracked or untracked mark | On the date line. | None. | Missing | `native-card-lost-flags-unbuilt` |

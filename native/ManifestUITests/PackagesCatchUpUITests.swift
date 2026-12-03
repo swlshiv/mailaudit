@@ -1,4 +1,4 @@
-// Packages catches up when its tab comes back (debt native-masthead-stale-after-tabs, decision three-views-share-one-switch).
+// Packages catches up when its tab comes back (decision three-views-share-one-switch).
 //
 // One smoke case: a Lightning Bolt copy checked in on Tally reads checked in on Packages once the tab comes back.
 // The tab change calls catchUp (RootView.swift, the builder's change). Until then Packages keeps the counts it loaded.

@@ -81,7 +81,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-backup-ui-unpinned` — No UI test taps Backup.
 - `native-backup-web-restore-unrun` — No test restores a native backup file on the web.
 - `native-count-line-clips` — The native count line clips with no ellipsis at 4-digit counts.
-- `native-masthead-stale-after-tabs` — The native masthead and Packages go stale after another tab writes.
 - `native-ledger-pins-missing` — No test pins that the app passes its own rules.js to the ledger store.
 - `mac-target-unbuilt` — The Mac has no native app.
 - `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified; the `xcode-27` image has Xcode 27.1.

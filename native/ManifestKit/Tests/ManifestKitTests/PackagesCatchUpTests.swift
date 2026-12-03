@@ -1,4 +1,4 @@
-// Packages counts from the store, and catchUp (debt native-masthead-stale-after-tabs, decision three-views-share-one-switch).
+// Packages counts from the store, and catchUp (decision three-views-share-one-switch).
 //
 // Tally and Packages read one check-in state. PackagesModel keeps its own copy of `received`, and a Tally check-in
 // does not reload it. Until a reload, step and toggle count from the stale copy and write over the Tally check-in.
