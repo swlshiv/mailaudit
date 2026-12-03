@@ -63,7 +63,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `orphaned-composer-contrast` — The ready Orphaned composer fails contrast on its card count and its Save.
 - `tabbar-hides-partial-controls` — The tab-bar skip never checks a control partly under the bar.
 - `native-undo-notice-padding` — The native Undo notice pads 4pt, not 8pt.
-- `composer-fields-two-lines` — The composer's two-line fields are right on the phone.
+- `composer-fields-two-lines` — The envelope composer's two-line fields are right on the phone.
 - `native-discard-arm-unpinned` — No test pins the native Discard arm.
 - `native-key-scan-skips-views` — The native key scan skips SwiftUI view state.
 - `native-compose-is-one-fade` — The native letterhead composes in one fade.
@@ -100,13 +100,13 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-bar-dynamic-type-clips` — The Duo tab bar labels clip at every accessibility text size.
 - `duo-stacked-poses-unbuilt` — The Duo has no stacked poses.
 - `duo-hand-mockup-gaps` — Parts of the Card in Hand mockup are not built.
-- `duo-post-bar-unmeasured-s-m` — The pinned Post bar is unmeasured at S, M and AX3.
+- `duo-post-bar-unmeasured-s-m` — The pinned Post bar is unmeasured at S, M and AX3; its offer word is ruled "held" (`duo-card-in-hand`).
 - `hand-stale-checkin-error` — A good post leaves an old check-in error showing.
 - `stamped-toggle-clears-error` — The stamped toggle clears a failed check-in's error.
 - `checkin-error-bar-is-sans` — The native Packages error bar is set in sans on material.
 - `hand-open-under-bar-at-l` — At AccessibilityL the Card in Hand control sits under the tab bar.
 - `hand-tap-label-unpinned` — No test pins the tapped name's sideways place.
-- `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height. Low priority.
+- `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured; low priority, after restyle's step 8.
 - `duo-hand-first-case-timeout` — A Duo UI wait times out in CI while its value is already right.
 - `duo-keys-minimize-pref` — A simulator keyboard preference fails the Duo keys-up tests.
 - `duo-checkin-error-under-bar` — A Packages check-in error can sit under the Duo bar.

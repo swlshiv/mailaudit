@@ -11,5 +11,5 @@ paths:
 - `fine-grained-token-single-repo` — Retired: no device holds a GitHub token.
 - `pull-needs-a-key-too` — Retired: Sync no longer pulls from GitHub.
 - `token-expires-without-warning` — No device holds a GitHub token, so no token lapses.
-- `native-composer-fields-two-lines` — Closed by owner ruling: the two-line fields are right on the phone.
+- `native-composer-fields-two-lines` — Closed by owner ruling: the envelope composer's two-line fields are right on the phone.
 - `native-candidate-lines-wrap` — Closed by owner ruling: the candidate meta line's wrap is right.
