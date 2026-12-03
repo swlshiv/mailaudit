@@ -1,0 +1,1 @@
+- tabbar-frame-helper-untested: `assertFrameClearOfTheTabBar` in ScreenKit.swift has no case on its allowed branch or on its empty-frame branches.

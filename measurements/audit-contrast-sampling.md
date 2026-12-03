@@ -4,6 +4,8 @@
 
 Apple's `performAccessibilityAudit` judges contrast from pixels, not from colours in the code. This record holds the rule, read from `AccessibilityAudit.framework` in the iOS 27.2 simulator runtime (build 24B8117), and the figures measured against it on 2026-11-29. A new iOS runtime dates it.
 
+Measured for the owner's ask `fb-2348-2`, written on waiting item 134 (2026-11-28 23:48 CST), word for word: "WE've been having contrast fail/flags on this repo for tons of the prs in the past month -- something thorough needs revisiting and corrected bc these one off exceptoins are tiresome"
+
 ## The rule
 
 1. A call takes one screenshot when it starts.

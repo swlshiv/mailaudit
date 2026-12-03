@@ -41,7 +41,7 @@ Sync runs itself. These records say what it refuses to do, and why each refusal 
 - `envelope-deletion-unrepresented` — A discarded envelope leaves a tombstone that a stale copy cannot revive.
 - `two-device-merge-proven-first` — Retired: its two-device steps drove the GitHub mirror.
 - `merge-readopts-sync-generation` — A merge re-adopts the sync generation.
-- `push-flash-waits-for-photos` — Retired 2026-10-12: the Pushed flash has no control.
+- `push-flash-waits-for-photos` — Retired: the Pushed flash has no control.
 - `remote-sync-is-off-the-save-path` — Remote sync never touches the save indicator.
 - `token-lives-outside-namespace`
 - `one-repo-for-both-halves` — The source repo is public and holds no data.

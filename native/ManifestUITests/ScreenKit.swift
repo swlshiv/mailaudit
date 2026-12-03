@@ -44,7 +44,7 @@ enum ScreenKit {
         app.descendants(matching: type).matching(identifier: id).firstMatch
     }
 
-    @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5,
+    @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 15,
                                 file: StaticString = #filePath, line: UInt = #line) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: e)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)

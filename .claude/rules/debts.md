@@ -15,10 +15,10 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `claim-11-fixed-edge-taps` — Claim 11 skips taps at a fixed control's edge.
 - `chip-gap-tolerance-at-12px` — The chip-gap tolerance needs a 12px re-measure.
 - `claim-9-fractional-box-edges` — Claim 9 can pass a box just under 44px.
-- `tally-card-moves-at-320px` — Closed by the owner (item 62): no fix at 320px; decision `card-the-action-row-is-reserved`.
+- `tally-card-moves-at-320px` — Closed by the owner: no fix at 320px.
 - `key-re-accepts-token-shape` — The key check accepts a GitHub token's shape.
 - `received-at-size-unmeasured` — The size of receivedAt is unmeasured.
-- `suite-hang-cause-unmeasured` — The 13-minute hang after the suite summary is unexplained.
+- `suite-hang-cause-unmeasured` — The hang after the suite summary is unexplained.
 - `card-action-row-unmeasured` — The action row at its tallest state is unmeasured.
 - `card-eleven-px-step-unmeasured` — The 11px row step at 320px is unmeasured.
 - `reset-leaves-sync-unpinned` — No test pins that an armed Reset leaves Sync open.
@@ -38,7 +38,7 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `orphaned-reach-unpinned` — Re-import, Backup and Reset on Orphaned have no test.
 - `panels-overlay-unbuilt` — Disclosure panels still push the list.
 - `order-id-visible-unbuilt` — The Tally order id has no narrow-width rule.
-- `tcgplayer-link-opens-history-list` — Closed by the owner (item 61): the link opens the exact order; decision `order-id-button-stops-propagate`.
+- `tcgplayer-link-opens-history-list` — Closed by the owner: the link opens the exact order.
 - `header-gestures-unmeasured` — Header gestures are unmeasured.
 - `ios-touch-adjust-unmeasured` — iOS touch adjustment near the order id link is unmeasured.
 - `discard-keeps-draft` — Discard does not end a composer draft.
@@ -49,7 +49,7 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `cloudflare-access-login-untested` — A Cloudflare Access login in an iOS home-screen app is untested.
 - `backup-unwatched` — No alarm watches the backup after the watchdog is off.
 - `worker-two-device-proof-unrun` — The two-device merge is not proven against the Worker.
-- `sweep-settle-masks-30-13-stall` — The SWEEP_WAIT settle after 19.6 hides a stall at 30.13.
+- `sweep-settle-masks-30-13-stall` — The SWEEP_WAIT settle hides an unexplained stall.
 - `swift-stack-spacing-unset` — Swift stacks space by the platform default, not by shared values.
 - `photoget-throw-counts-as-kill` — A throw counts as a kill in the photoGet test.
 - `lost-photo-clock-is-envelope-age` — The lost-photo clock runs from envelope age.

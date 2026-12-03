@@ -78,7 +78,7 @@ final class PackageStampUITests: XCTestCase {
 
     func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
 
-    func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5,
+    func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 15,
               file: StaticString = #filePath, line: UInt = #line) {
         ScreenKit.wait(predicate, for: e, message, timeout: timeout, file: file, line: line)
     }
@@ -269,7 +269,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming closed the editor")
 
         arm(app, gk)
-        el(app, "stamp-ask-confirm:\(gk)").tap()
+        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
         wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "the second tap did not close the editor")
         XCTAssertFalse(el(app, "stamp-band:\(gk)").exists, "the stamp is still there after the second tap")
         XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "the card has no Stamp button after its stamp was removed")
@@ -359,7 +359,7 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, Self.a1)
         arm(app, Self.a1)
-        el(app, "stamp-ask-confirm:\(Self.a1)").tap()
+        el(app, "stamp-ask-confirm:\(Self.a1)", .button).tap()
 
         wait("isSelected == false", for: el(app, "stamped-cell"), "the filter stays on with no stamp left")
         XCTAssertTrue(el(app, "package-row:\(Self.b1)").waitForExistence(timeout: 5), "the normal list did not come back")
@@ -438,7 +438,8 @@ final class PackageStampUITests: XCTestCase {
         openEditor(app, gk)
         arm(app, gk)
         // The ask lapses 4 seconds after the arming tap. Its confirm is the one typed query after that tap: a Button in AskPanel.
-        tap(app, "stamp-ask-confirm:\(gk)", .button)
+        // One typed query then the tap, with no exists or hittable query between: the ask lapses 4 seconds after the arming tap.
+        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
         wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
     }

@@ -1,0 +1,1 @@
+- bare-audit-calls-four-sites: On claude/pro-ui-red-fix-2502e9, four call sites still call `performAccessibilityAudit` directly, not through `auditContrastFirst`: MastheadBackupUITests.swift lines 649 and 560, and TallyUITests.swift lines 258 and 275. Line 649 is a bare full audit with the stale-picture contrast risk. PR 422's diff does not change these calls. Unmeasured.
