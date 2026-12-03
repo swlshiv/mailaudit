@@ -1,0 +1,1 @@
+- aud2-pins-helper-body: Check aud2 in `test/ci-wiring.test.mjs` compares the body of `auditContrastFirst` with one pinned line, so a harmless edit of that body turns it red. The pin replaced a looser match that let a filter or a condition drop the contrast call. Seen: 2026-11-29.
