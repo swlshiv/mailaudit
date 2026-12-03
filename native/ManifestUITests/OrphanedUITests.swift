@@ -351,10 +351,14 @@ final class OrphanedUITests: XCTestCase {
         let settled = settleKeyboard(app)
         let keys = app.keyboards.firstMatch
         XCTAssertTrue(keys.exists, "the keys are not up, so the test proves nothing (\(settled))")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(keys.frame.maxY, screen.maxY,
+                                 "the keys are not on screen (keyboard frame \(keys.frame) in a window \(screen)), so the test proves nothing (\(settled))")
         let save = el(app, "orphaned-save")
         XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
         let drawnTop = keys.frame.minY - DuoHandUITests.keyboardDrawnAbove
         let f = save.frame
+        print("KEYS-UP save \(f) drawnTop \(drawnTop) keyboard \(keys.frame)")
         XCTAssertLessThanOrEqual(f.maxY, drawnTop, "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard element from y \(keys.frame.minY), \(settled))")
         XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard element \(keys.frame))")
     }
@@ -371,14 +375,21 @@ final class OrphanedUITests: XCTestCase {
         let settled = settleKeyboard(app)
         let keys = app.keyboards.firstMatch
         XCTAssertTrue(keys.exists, "the keys are not up before the drop, so the drop proves nothing (\(settled))")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(keys.frame.maxY, screen.maxY,
+                                 "the keys are not on screen before the drop (keyboard frame \(keys.frame) in a window \(screen)), so the drop proves nothing (\(settled))")
         let save = el(app, "orphaned-save")
         XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
         app.dragToHideKeys()
-        XCTAssertTrue(keys.waitForNonExistence(timeout: 5), "the list drag did not hide the keys")
+        guard keys.waitForNonExistence(timeout: 5) else {
+            XCTFail("the list drag did not hide the keys (keyboard frame \(keys.frame)), so the drop proves nothing")
+            return
+        }
         let down = save.settledFrame()
         XCTAssertTrue(save.isHittable, "Save \(down) is not hittable with the keys down")
         app.dragUpTheList()
         let dragged = save.settledFrame()
+        print("KEYS-DOWN save down \(down) after drag up \(dragged) delta \(dragged.minY - down.minY)")
         XCTAssertLessThanOrEqual(abs(dragged.minY - down.minY), 1,
                                  "Save moved from y \(down.minY) to y \(dragged.minY) on a drag up with the keys down: the page kept room the keys held")
     }
