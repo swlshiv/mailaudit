@@ -23,3 +23,9 @@ Each feature is one yes/no for the owner.
 - **F10 Plain sentence behind each alert, with editable words** (tag: alerts): If yes, each alert opens to the one sentence that caused it, and the tinted words in that sentence can be changed. Cost or catch: template wording to keep up and translate. Seen in: docs/design-churn/mockups/quiet-alerts-blind-2.html.
 - **F11 "Not sure" when sync has gone quiet** (tag: sync-status): If yes, when the last sync report is old, the alert reads "Not sure" with a Check now button, not "All is well". Cost or catch: needs a last-heard time for the sync. Seen in: docs/design-churn/mockups/quiet-alerts-blind-1.html, docs/design-churn/mockups/quiet-alerts-blind-2.html. Overlaps: orders-job#F9.
 - **F12 Badge on the Alerts tab for lost mail only** (tag: lost-mail-flag): If yes, the Alerts tab shows a badge only for likely lost mail heard right away. Cost or catch: the badge keeps its meaning only if no other kind uses it. Seen in: docs/design-churn/mockups/quiet-alerts-blind-1.html. Overlaps: F1.
+
+## Also drawn
+- **Bell on each row** (tag: alerts): If yes, a bell on each alert changes that alert's fate; a note takes the row's place with Undo or OK, and the row moves only on OK. Seen in: docs/design-churn/mockups/quiet-alerts-blind-2.html.
+- **Alerts screen with no tab bar** (tag: alerts): If yes, the alerts screen has no tab bar, so the alerts and their settings share one screen. Seen in: docs/design-churn/mockups/quiet-alerts-blind-2.html.
+- **Timing sheet** (tag: alerts): If yes, a Timing sheet holds the quiet hours and the morning-note time, and opens from a moon button. Seen in: docs/design-churn/mockups/quiet-alerts-blind-1.html.
+- **Two pages on the open Duo** (tag: alerts): If yes, on the open Duo the alert list sits on the left page and the detail on the right, and the Rules page puts the kinds on the left and timing on the right. Seen in: docs/design-churn/mockups/quiet-alerts-blind-1.html.
