@@ -304,19 +304,29 @@ private struct LedgerRow: View {
     var isOn: Binding<Bool>?
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// At an accessibility size the value stacks under the title, as the History rows do, so it gets the whole row width
+    /// and wraps only at a space. Beside the title it was left a few letters and broke inside a word ("Unreceiv" / "ed").
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+
+    private func valueText(_ value: String) -> some View {
+        Text(value).font(.mono(14, relativeTo: .callout)).multilineTextAlignment(stacked ? .leading : .trailing)
+            .fixedSize(horizontal: false, vertical: stacked)
+            .foregroundStyle(paint(valueNeedsFix ? .rowValueAdvisory : .rowValue))
+            .accessibilityIdentifier(valueID ?? "\(id)-value")
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.cochin(20, relativeTo: .title3)).lineSpacing(3).foregroundStyle(paint(.rowTitle))
                     .accessibilityHidden(true)
                 if let sub { Text(sub).font(.cochin(13.5, relativeTo: .footnote)).foregroundStyle(paint(.rowSub)) }
+                if stacked, let value { valueText(value) }
             }
             Spacer(minLength: 0)
-            if let value {
-                Text(value).font(.mono(14, relativeTo: .callout)).multilineTextAlignment(.trailing)
-                    .foregroundStyle(paint(valueNeedsFix ? .rowValueAdvisory : .rowValue))
-                    .accessibilityIdentifier(valueID ?? "\(id)-value")
-            }
+            if !stacked, let value { valueText(value) }
             if let open {
                 Text("\u{203A}").font(.cochin(22, relativeTo: .title3)).foregroundStyle(paint(.disclosure))
                     .rotationEffect(.degrees(open ? 90 : 0)).accessibilityHidden(true)
