@@ -17,6 +17,8 @@ struct LedgerTab: View {
     let versions: VersionsModel?
     /// nil when the app runs without a sync client: the Sync row is then not drawn.
     let sync: SyncClient?
+    /// The photo run's line and its Stop bar sit at the top of the Sync panel, as the web puts photoSync and photoMsg.
+    let photos: PhotoKit?
     /// Whether the Sync panel is open. The advisory line on a working screen opens it from outside.
     @Binding var syncOpen: Bool
     /// Called after a reset or restore changed the ledger, so every tab reads it again.
@@ -76,9 +78,13 @@ struct LedgerTab: View {
 
     /// Two ruled rows, Server and Last sync. The key arrives by URL scheme, so there is no key row (native-key-via-url-scheme).
     private func syncPanel(_ sync: SyncClient, state: SyncServerState) -> some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 4) {
-            partRow("Server", state.text, id: "sync-server")
-            partRow("Last sync", SyncPanel.lastSyncText(sync.lastSyncAt, locale: .current, timeZone: .current), id: "sync-last")
+        VStack(alignment: .leading, spacing: 8) {
+            if let photoSync = sync.photoSync { PhotoSyncBar(sync: photoSync, sending: photos?.pushing ?? true) }
+            if let line = photos?.run.message { PhotoMessage(text: line) }
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 4) {
+                partRow("Server", state.text, id: "sync-server")
+                partRow("Last sync", SyncPanel.lastSyncText(sync.lastSyncAt, locale: .current, timeZone: .current), id: "sync-last")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 4).padding(.horizontal, 8).padding(.bottom, 12)

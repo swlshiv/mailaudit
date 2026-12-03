@@ -14,6 +14,11 @@ struct OrphanedView: View {
     let model: OrphanedModel
     let masthead: MastheadModel
     let sync: SyncClient?
+    /// nil only until boot has built the photo store.
+    let photos: PhotoKit?
+    /// One viewer for the screen: a tile on a card, on the Duo's detail page or in a draft opens the same one.
+    /// RootView owns it and draws it over the whole window, tab bar included, as the web's fixed inset-0 viewer is.
+    let viewer: PhotoViewerModel
     let openSync: () -> Void
     let onChange: () async -> Void
     @Environment(\.duoSpread) private var spread
@@ -34,14 +39,13 @@ struct OrphanedView: View {
             }
         }
         .task { try? await model.load() }
-        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }
-    }
+        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }    }
 
     private var detail: some View {
         ScrollView {
             // While the composer is open on the left for this envelope, a card here would show a second, stale copy.
             if let env = current, model.composing != .edit(env.id) {
-                EnvelopeCard(model: model, env: env, onChange: onChange, page: .detail).padding(16)
+                EnvelopeCard(model: model, env: env, photos: photos, viewer: viewer, onChange: onChange, page: .detail).padding(16)
             }
         }
         .id(current?.id)  // a new pick starts a fresh page: an armed Discard, show-all and scroll do not carry over
@@ -69,7 +73,7 @@ struct OrphanedView: View {
         MastheadScreen(masthead: masthead, tab: .orphaned, sync: sync, openSync: openSync, dismissesKeyboard: true) {
             VStack(alignment: .leading, spacing: 12) {
                 if model.composing == .new {
-                    ComposerView(model: model, target: .new, onChange: onChange)
+                    ComposerView(model: model, target: .new, photos: photos, viewer: viewer, onChange: onChange)
                 } else {
                     Button { model.open(.new) } label: {
                         Text("+ Record an envelope").font(.cochin(15, relativeTo: .body).weight(.bold))
@@ -83,9 +87,9 @@ struct OrphanedView: View {
                 ForEach(Array(model.envelopes.enumerated()), id: \.element.id) { i, env in
                     if let u = model.undo, u.index == i { UndoNoticeView(model: model, notice: u, onChange: onChange) }
                     if model.composing == .edit(env.id) {
-                        ComposerView(model: model, target: .edit(env.id), onChange: onChange)
+                        ComposerView(model: model, target: .edit(env.id), photos: photos, viewer: viewer, onChange: onChange)
                     } else {
-                        EnvelopeCard(model: model, env: env, onChange: onChange,
+                        EnvelopeCard(model: model, env: env, photos: photos, viewer: viewer, onChange: onChange,
                                      page: pages == nil ? .full : .cell(selected: env.id == current?.id) { picked = env.id })
                     }
                 }
@@ -176,6 +180,8 @@ private final class KeyGauge {
 private struct ComposerView: View {
     let model: OrphanedModel
     let target: ComposerTarget
+    let photos: PhotoKit?
+    let viewer: PhotoViewerModel
     let onChange: () async -> Void
     @State private var found: [Suggestion] = []
     private enum Field { case name, note }
@@ -272,6 +278,20 @@ private struct ComposerView: View {
             TextField("Note", text: Binding(get: { model.draft(for: target).note }, set: { model.setNote($0, for: target) }),
                       prompt: Text("Note (optional) \u{2014} tracking #, sender, mailer\u{2026}").foregroundStyle(paint(.note)), axis: .vertical)
                 .lineLimit(2...3).inputBox().focused($focused, equals: .note).accessibilityIdentifier("orphaned-note")
+            if let photos {
+                // The button row and its strip sit in a zero-gap stack: the strip's own 20pt top room (the Remove marks' reach)
+                // is the whole 20pt from the button row to the tile tops, as the mockup draws it.
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        PhotoAddButton(kit: photos) { model.addPhoto($0, for: target) }
+                        Spacer(minLength: 0)
+                    }
+                    if !d.photos.isEmpty {
+                        PhotoStrip(ids: d.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
+                                   onRemove: { model.removePhoto($0, for: target) })
+                    }
+                }
+            }
             // At an accessibility size the footer stacks, so no label breaks mid-word.
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
@@ -369,6 +389,8 @@ private struct EnvelopeCard: View {
 
     let model: OrphanedModel
     let env: Envelope
+    let photos: PhotoKit?
+    let viewer: PhotoViewerModel
     let onChange: () async -> Void
     var page = Page.full
     @State private var showAll = false
@@ -439,19 +461,26 @@ private struct EnvelopeCard: View {
                 }
             }
             .zIndex(1)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(env.entries.enumerated()), id: \.offset) { _, e in
-                    HStack {
-                        Text(e.qty > 1 ? "\u{00D7}\(e.qty) \(e.name)" : e.name).font(.cochin(13.5, relativeTo: .body))
-                            .foregroundStyle(paint(.entry)).frame(maxWidth: .infinity, alignment: .leading)
-                        if model.hasNoOutstandingCopy(e, in: env.id) {
-                            Text("no outstanding copy").font(.mono(10, relativeTo: .caption)).foregroundStyle(paint(.advisoryText))
-                                .padding(.horizontal, 8).background(paint(.advisoryFill), in: Capsule())
+            // The web's 8 above the strip is the outer stack's gap; the entries and note keep their own 4.
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(env.entries.enumerated()), id: \.offset) { _, e in
+                        HStack {
+                            Text(e.qty > 1 ? "\u{00D7}\(e.qty) \(e.name)" : e.name).font(.cochin(13.5, relativeTo: .body))
+                                .foregroundStyle(paint(.entry)).frame(maxWidth: .infinity, alignment: .leading)
+                            if model.hasNoOutstandingCopy(e, in: env.id) {
+                                Text("no outstanding copy").font(.mono(10, relativeTo: .caption)).foregroundStyle(paint(.advisoryText))
+                                    .padding(.horizontal, 8).background(paint(.advisoryFill), in: Capsule())
+                            }
                         }
                     }
+                    if !env.note.isEmpty {
+                        Text(env.note).font(.mono(11, relativeTo: .caption)).foregroundStyle(paint(.note)).padding(.top, 4)
+                    }
                 }
-                if !env.note.isEmpty {
-                    Text(env.note).font(.mono(11, relativeTo: .caption)).foregroundStyle(paint(.note)).padding(.top, 4)
+                if !isCell, let photos, !env.photos.isEmpty {
+                    PhotoStrip(ids: env.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
+                               createdAt: env.createdAt, lost: photos.run.lost)
                 }
             }
             .padding(.horizontal, 12).padding(.bottom, isCell ? 12 : 8)

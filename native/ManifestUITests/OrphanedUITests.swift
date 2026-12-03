@@ -457,6 +457,22 @@ final class OrphanedUITests: XCTestCase {
         assertHitRegion(app.buttons["Cancel"].firstMatch, "the discard ask's Cancel")
     }
 
+    // MARK: photos
+
+    /// The composer offers "Photo of the label", and a seed with no photos draws no tile or Remove mark in it. The control
+    /// is read first, so a missing control fails on its own line and not on the empty counts.
+    func testComposerOffersThePhotoControlAndShowsNoTileWithoutPhotos() throws {
+        let app = launch()
+        openOrphaned(app)
+        el(app, "orphaned-record").tap()
+        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: 5), "anchor: the composer did not open")
+        let add = el(app, "orphaned-photo-add")
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "the composer has no Photo of the label control")
+        XCTAssertEqual(add.label, "Photo of the label", "the photo control reads a different label")
+        XCTAssertEqual(count(app, prefix: "photo-tile:"), 0, "the composer with no photos shows a photo tile")
+        XCTAssertEqual(count(app, prefix: "orphaned-photo-remove:"), 0, "the composer with no photos shows a Remove mark")
+    }
+
     // MARK: tab badge
 
     /// The Orphaned tab carries the count of live envelopes as a system badge, and none at zero

@@ -13,6 +13,8 @@ public struct Envelope: Equatable, Sendable {
     public let createdAt, updatedAt: Double
     public let note: String
     public let entries: [EnvelopeEntry]
+    /// The photo ids its record names. The blobs live in the photo store (photos-stay-out-of-the-ledger).
+    public let photos: [String]
 }
 
 /// One check-in a candidate would apply: `take` copies on the line `itemKey`.
@@ -54,8 +56,9 @@ public struct EnvelopeDraft: Equatable, Sendable {
     public var input: String
     public var entries: [EnvelopeEntry]
     public var note: String
-    public init(input: String, entries: [EnvelopeEntry], note: String) {
-        self.input = input; self.entries = entries; self.note = note
+    public var photos: [String]
+    public init(input: String, entries: [EnvelopeEntry], note: String, photos: [String] = []) {
+        self.input = input; self.entries = entries; self.note = note; self.photos = photos
     }
 }
 

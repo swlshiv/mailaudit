@@ -58,7 +58,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ask-has-no-cancel-focus` — The native ask does not move first focus to Cancel.
 - `native-filters-tally-only` — The native client has no date filter, package sort or Packages search.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
-- `native-envelope-has-no-photos` — Native envelopes have no photos.
 - `native-orphaned-colours-unbuilt` — The native Orphaned composer audits flag text with no element.
 - `orphaned-composer-contrast` — The ready Orphaned composer fails contrast on its card count and its Save.
 - `tabbar-hides-partial-controls` — The tab-bar skip never checks a control partly under the bar.
@@ -91,10 +90,9 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified.
 - `native-runner-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
 - `native-job-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
-- `native-photo-screens-unwired` — No native screen shows a photo, and nothing takes one.
-- `native-merge-skips-photo-fetch` — Nothing fetches native photos before an apply.
 - `native-photo-sweep-unbuilt` — The native client has no photo sweep.
 - `native-photo-viewer-unpinned` — No test pins the photo viewer's traits or the Stop control.
+- `native-photo-strip-unpinned` — No UI test shows an envelope card's photo strip or the Stop bar.
 - `n11-device-check-not-run` — The owner's native device check has run in part.
 - `duo-keyboard-gap-unmeasured` — The Duo keyboard gap above the keys is unmeasured.
 - `duo-fold-change-unpinned` — No test folds the Duo while the app runs.

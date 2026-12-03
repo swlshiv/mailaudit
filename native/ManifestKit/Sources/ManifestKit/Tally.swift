@@ -65,6 +65,9 @@ public final class TallyModel {
     /// The product the held Mark all Undo is for, as PackagesModel.bulkUndoGk is for a package. nil when there is none.
     public private(set) var bulkUndoName: String?
     private var bulkUndoTakes: [BulkTake] = []
+    /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
+    /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
+    @ObservationIgnored private var undoEpoch = 0
     /// The check-in times the held Mark all found, as PackagesModel.bulkUndoChecked.
     private var bulkUndoChecked = CheckedInHeld.none
     /// BulkRules.takenBack for the held takes against `received`, as PackagesModel.bulkUndoHeld.
@@ -161,6 +164,7 @@ public final class TallyModel {
         // As on PackagesModel.bulk: a Mark all that adds nothing keeps the held Undo, a Clear or a Mark all that adds ends it,
         // and a new Undo sets its name only after its count is known.
         if !on || !takes.isEmpty { endBulkUndo() }
+        let epoch = undoEpoch
         let counted = takes.isEmpty ? bulkUndoTakes : takes
         if on && !counted.isEmpty {
             let n: Int
@@ -168,7 +172,7 @@ public final class TallyModel {
                 checkInError = "Saved, but the Undo count could not refresh. \(error.localizedDescription)"
                 throw error
             }
-            if !takes.isEmpty || bulkUndoName != nil {
+            if undoEpoch == epoch && (!takes.isEmpty || bulkUndoName != nil) {
                 bulkUndoTakes = counted
                 bulkUndoHeld = n
                 if !takes.isEmpty {
@@ -200,6 +204,7 @@ public final class TallyModel {
 
     /// A tab change, a restore or a Reset: the held Undo is gone.
     public func endBulkUndo() {
+        undoEpoch += 1
         bulkUndoName = nil
         bulkUndoTakes = []
         bulkUndoChecked = .none

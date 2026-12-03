@@ -61,6 +61,9 @@ public final class PackagesModel {
     /// that adds a copy, a Clear or endBulkUndo() ends it (undo-removes-only-its-delta). A Worker apply does not.
     public private(set) var bulkUndoGk: String?
     private var bulkUndoTakes: [BulkTake] = []
+    /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
+    /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
+    @ObservationIgnored private var undoEpoch = 0
     /// The check-in times the held Mark all found and left, so its Undo gives each line its own back.
     private var bulkUndoChecked = CheckedInHeld.none
     /// BulkRules.takenBack for the held takes against `received`, set wherever `received` changes while an Undo is held.
@@ -343,6 +346,7 @@ public final class PackagesModel {
         // A Mark all that adds nothing has nothing to undo, so the held Undo stays. A Clear, or a Mark all that adds, ends it.
         // A new Undo sets its gk only after its count is known, so the hint never shows a count from before the press.
         if !on || !takes.isEmpty { endBulkUndo() }
+        let epoch = undoEpoch
         let counted = takes.isEmpty ? bulkUndoTakes : takes
         if on && !counted.isEmpty {
             let n: Int
@@ -350,7 +354,7 @@ public final class PackagesModel {
                 fail("Saved, but the Undo count could not refresh. \(error.localizedDescription)")
                 throw error
             }
-            if !takes.isEmpty || bulkUndoGk != nil {
+            if undoEpoch == epoch && (!takes.isEmpty || bulkUndoGk != nil) {
                 bulkUndoTakes = counted
                 bulkUndoHeld = n
                 if !takes.isEmpty {
@@ -382,6 +386,7 @@ public final class PackagesModel {
 
     /// A tab change, a restore or a Reset: the held Undo is gone.
     public func endBulkUndo() {
+        undoEpoch += 1
         bulkUndoGk = nil
         bulkUndoTakes = []
         bulkUndoChecked = .none
