@@ -4,6 +4,6 @@
 
 **Close.** Reproduce locally (`-test-iterations 10` of that one test on the iPhone 18 Pro, on main), find the race, then write a failing test first and fix the model. Not hidden by a longer wait. The coordinator ordered the repro loop (2026-12-03 12:11 CST).
 
-**Status:** open. Seen on hosted runs only; not yet reproduced locally.
+**Status:** open. Seen on hosted runs only. Not reproduced locally: 10 of 10 passed on the iPhone 18 Pro, 2026-12-03 (load average 15 to 23).
 
 **Decision:** `undo-removes-only-its-delta` (it covers the delta, not the end-on-write rule; that rule lives in the comment on `PackagesModel.bulkUndoGk`, `Packages.swift`).
