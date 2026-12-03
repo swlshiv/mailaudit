@@ -545,6 +545,7 @@ final class PackageBulkUITests: XCTestCase {
     /// Seeded from the one-order fixture, and the bulk row is checked clear of the tab bar before the audit.
     func testAccessibilityAuditPackagesAllReceived() throws {
         let app = launch(seed: ScreenKit.oneOrderSeed)
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
         tap(app, "bulk-mark:\(Self.a1)")
         wait("label BEGINSWITH 'ALL ACCOUNTED FOR'", for: el(app, "masthead-missing"), "the masthead does not read ALL ACCOUNTED FOR after Mark all")
         ScreenKit.assertClearOfTheTabBar(app, "bulk-row:\(Self.a1)")
