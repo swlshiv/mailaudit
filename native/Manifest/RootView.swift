@@ -34,6 +34,7 @@ struct RootView: View {
     }
     /// The Ledger tab's Sync panel. The advisory line on a working screen opens it (ruled-head-one-advisory-entrance).
     @State private var syncOpen = false
+    @State private var viewer = PhotoViewerModel()
 
     private func showSync() {
         syncOpen = true
@@ -46,7 +47,7 @@ struct RootView: View {
                 .tabItem { Label("Ledger", systemImage: "gearshape") }.tag(Tab.ledger)
             Group {
                 if let orphaned, let masthead {
-                    OrphanedView(model: orphaned, masthead: masthead, sync: sync, photos: photos, openSync: showSync, onChange: {
+                    OrphanedView(model: orphaned, masthead: masthead, sync: sync, photos: photos, viewer: viewer, openSync: showSync, onChange: {
                         // The write has landed: Packages reads the new check-ins, and the figures, the Orphaned line and the slot follow.
                         masthead.saving()
                         try? await model?.load()
@@ -90,6 +91,7 @@ struct RootView: View {
             .init(id: .ledger, title: "Ledger", symbol: "gearshape"), .init(id: .orphaned, title: "Orphaned", symbol: "envelope", badge: orphaned?.badgeCount ?? 0),
             .init(id: .tally, title: "Tally", symbol: "number"), .init(id: .packages, title: "Packages", symbol: "shippingbox"),
         ])
+        .overlay { if let photos { PhotoViewer(viewer: viewer, store: photos.store) } }
     }
 }
 

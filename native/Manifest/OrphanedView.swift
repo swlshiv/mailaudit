@@ -16,13 +16,14 @@ struct OrphanedView: View {
     let sync: SyncClient?
     /// nil only until boot has built the photo store.
     let photos: PhotoKit?
+    /// One viewer for the screen: a tile on a card, on the Duo's detail page or in a draft opens the same one.
+    /// RootView owns it and draws it over the whole window, tab bar included, as the web's fixed inset-0 viewer is.
+    let viewer: PhotoViewerModel
     let openSync: () -> Void
     let onChange: () async -> Void
     @Environment(\.duoSpread) private var spread
     /// The envelope the open Duo's right page shows. nil until a cell is tapped, which shows the first (the mockup selects one at open).
     @State private var picked: String?
-    /// One viewer for the screen: a tile on a card, on the Duo's detail page or in a draft opens the same one.
-    @State private var viewer = PhotoViewerModel()
 
     private var pages: (left: CGRect, right: CGRect)? { spread.pages(for: .orphaned) }
     private var current: Envelope? { pickedOrFirst(model.envelopes, picked: picked, id: \.id) }
@@ -38,9 +39,7 @@ struct OrphanedView: View {
             }
         }
         .task { try? await model.load() }
-        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }
-        .overlay { if let photos { PhotoViewer(viewer: viewer, store: photos.store) } }
-    }
+        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }    }
 
     private var detail: some View {
         ScrollView {
