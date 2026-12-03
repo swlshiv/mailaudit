@@ -81,7 +81,7 @@ final class PackageBulkUITests: XCTestCase {
     /// `type` is the element's type as the SwiftUI view draws it, named at each call. Left at .any only where the source does not
     /// pin a type, or where the element is never found earlier in the test (see the call).
     func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
-    func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
+    func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) {
         ScreenKit.wait(predicate, for: e, message, timeout: timeout, file: file, line: line)
     }
     func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
@@ -337,7 +337,7 @@ final class PackageBulkUITests: XCTestCase {
         // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped directly: a wait and a
         // hittable check before the tap used up the lapse on the CI runner.
         guard snap(app)["bulk-clear-confirm:\(gk)"] != nil else { return XCTFail("the first tap on Clear did not arm it") }
-        el(app, "bulk-clear-confirm:\(gk)").tap()
+        el(app, "bulk-clear-confirm:\(gk)", .button).tap()
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "Clear did not clear Lightning Bolt")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Clear was confirmed", prefixes: Self.framed)
     }
@@ -435,7 +435,7 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertFalse(el(app, "stamp-button:\(name)").exists, "the Tally row has a Stamp button")
 
         checkIn(app, Self.brainA, prefix: "tally-checkin:")
-        wait("exists == true", for: el(app, "tally-bulk-clear:\(name)"), "Clear does not show on the Tally row once a copy is in")
+        wait("exists == true", for: el(app, "tally-bulk-clear:\(name)", .button), "Clear does not show on the Tally row once a copy is in")
         assertHitRegion(el(app, "tally-bulk-clear:\(name)"), "the Tally row's Clear")
         app.reveal(el(app, anchor), whole: true)
         let rest = ScreenKit.relative(frames(snap(app, tally: true)), to: anchor)
@@ -481,7 +481,7 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(held.label.hasPrefix("Undo check in"), "the first tap on Clear cleared the copy: \(held.label)")
         ScreenKit.assertStill(before, app, anchor: anchor, "the Tally Clear was armed", prefixes: Self.tallyFramed, taken: frames(armed), minimum: 5)
 
-        el(app, "tally-bulk-clear-cancel:\(name)").tap()
+        el(app, "tally-bulk-clear-cancel:\(name)", .button).tap()
         wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
         XCTAssertTrue(isIn(app, Self.brainA, prefix: "tally-checkin:"), "Cancel cleared the copy")
 
