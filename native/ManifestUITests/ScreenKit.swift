@@ -185,4 +185,65 @@ enum ScreenKit {
             }
         }
     }
+
+    /// An armed ask lapses this many seconds after its arming tap: the 4 s timer in BulkViews.swift, StampViews.swift and
+    /// OrphanedView.swift.
+    static let askLapseSeconds: TimeInterval = 4
+
+    /// What one Cancel attempt shows. `proved`: the ask went inside the window, so Cancel took it. `failed`: it was still up
+    /// after the Cancel tap, so Cancel did nothing or the lapse ran late. `inconclusive`: the read came at the lapse or after it, so it proves nothing.
+    enum CancelVerdict: Equatable { case proved, failed, inconclusive }
+
+    /// The verdict of one Cancel attempt. `elapsed` runs from a time stamp taken before the arming tap to the end of the one
+    /// absence read. The lapse timer starts after that tap, so a read under 4 s came before the lapse could fire.
+    static func decide(elapsed: TimeInterval, absent: Bool) -> CancelVerdict {
+        // Present after the Cancel tap is a failure at any time: Cancel or the lapse would have taken the ask by 4 s, so a
+        // read that still sees it is a Cancel that did nothing or a lapse that ran late, and neither is hidden by a retry.
+        guard absent else { return .failed }
+        return elapsed < askLapseSeconds ? .proved : .inconclusive
+    }
+
+    /// Proves that Cancel disarms an armed ask, not the lapse that disarms it too (debt cancel-disarm-waits-pass-on-lapse).
+    /// Up to three attempts, each starting disarmed: an arming tap on a live ask toggles it off, so `absent` is polled until it
+    /// reads gone, for up to 7 s. Then a time stamp, the arming tap (`arm`), the Cancel tap (`cancel`) and one absence read.
+    /// `absent` returns nil when the arming control is not on screen, which fails. Returns true only on `proved`. `failed`
+    /// fails with "Cancel did not disarm". When no attempt is conclusive it fails with "could not time Cancel inside the 4 s
+    /// window". The callers guard on the result.
+    @MainActor static func proveCancelDisarms(arm: () -> Void, cancel: () -> Void, absent: () -> Bool?,
+                                              file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        let attempts = 3
+        let settleCap: TimeInterval = 7
+        for _ in 1...attempts {
+            let settleStart = ProcessInfo.processInfo.systemUptime
+            var gone = absent()
+            while gone == false && ProcessInfo.processInfo.systemUptime - settleStart < settleCap { gone = absent() }
+            guard gone == true else {
+                XCTFail(gone == nil ? "the arming control is not on screen, so Cancel cannot be checked"
+                                    : "the ask is still up \(Int(settleCap)) s after the check began, so Cancel cannot be checked",
+                        file: file, line: line)
+                return false
+            }
+            let start = ProcessInfo.processInfo.systemUptime
+            arm()
+            cancel()
+            let read = absent()
+            let elapsed = ProcessInfo.processInfo.systemUptime - start
+            guard let isGone = read else {
+                XCTFail("the arming control is not on screen after Cancel, so the ask's absence proves nothing", file: file, line: line)
+                return false
+            }
+            switch decide(elapsed: elapsed, absent: isGone) {
+            case .proved:
+                return true
+            case .failed:
+                XCTFail("Cancel did not disarm: the ask was still up \(String(format: "%.2f", elapsed)) s after its arming tap",
+                        file: file, line: line)
+                return false
+            case .inconclusive:
+                continue
+            }
+        }
+        XCTFail("could not time Cancel inside the \(Int(askLapseSeconds)) s window in \(attempts) attempts", file: file, line: line)
+        return false
+    }
 }

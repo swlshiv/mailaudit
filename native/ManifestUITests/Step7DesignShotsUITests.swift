@@ -78,15 +78,13 @@ final class Step7DesignShotsUITests: XCTestCase {
         }
     }
 
-    /// An armed two-tap ask, read as one state. The confirm is waited for first, typed as a Button (AskPanel, StampViews.swift);
-    /// then one snapshot reads it and its Cancel together. The ask lapses 4 seconds after its tap, so nothing else is queried
+    /// An armed two-tap ask, read as one state. The confirm and the Cancel are each one typed Button find (AskPanel,
+    /// StampViews.swift), made right after the arming tap. The ask lapses 4 seconds after its tap, so nothing else is queried
     /// before the shot that follows.
     func assertArmedAsk(_ app: XCUIApplication, confirm: String, cancel: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(ScreenKit.el(app, confirm, .button).waitForExistence(timeout: 5),
-                      "\(confirm) is missing from the state this shot shows", file: file, line: line)
-        let read = ScreenKit.snapshot(app, prefixes: [confirm, cancel], file: file, line: line)
-        for id in [confirm, cancel] where read[id] == nil {
-            XCTFail("\(id) is missing from the state this shot shows", file: file, line: line)
+        for id in [confirm, cancel] {
+            XCTAssertTrue(ScreenKit.el(app, id, .button).waitForExistence(timeout: 5),
+                          "\(id) is missing from the state this shot shows", file: file, line: line)
         }
     }
 
@@ -167,8 +165,8 @@ final class Step7DesignShotsUITests: XCTestCase {
     /// The same row, Clear tapped once: the ask is up. The shot follows the tap, inside the ask's 4 seconds.
     func tallyClearArmed(_ width: Int?) {
         let app = tallyWithCopyIn(width)
-        ScreenKit.tap(app, "tally-bulk-clear:\(Self.row)")
-        assertShown(app, ["tally-bulk-clear-confirm:\(Self.row)", "tally-bulk-clear-cancel:\(Self.row)"])
+        ScreenKit.tap(app, "tally-bulk-clear:\(Self.row)", .button)
+        assertArmedAsk(app, confirm: "tally-bulk-clear-confirm:\(Self.row)", cancel: "tally-bulk-clear-cancel:\(Self.row)")
         ScreenKit.attach(app, Self.shotName(width, "tally-clear-armed"), to: self)
         app.terminate()
     }
