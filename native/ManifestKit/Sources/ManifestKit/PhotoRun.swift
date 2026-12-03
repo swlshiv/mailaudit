@@ -32,14 +32,16 @@ public final class PhotoRun {
 
     /// Pushes the photos the ledger's live envelopes name. A call made while a push is out returns at once and marks
     /// one more pass, which the running call makes over the ledger as it is then, so a photo saved mid-push is not left
-    /// for the next sync. The last pass's report is the one shown.
+    /// for the next sync. The last pass's report is the one shown. A stopped pass ends the call and drops the queued one.
     public func run(push sync: PhotoSync, ledger: LedgerStore) async {
         guard !pushing else { again = true; return }
         pushing = true
-        defer { pushing = false }
+        defer { pushing = false; again = false }
+        var report: PhotoSyncReport
         repeat {
             again = false
-            apply(push: await sync.push(referenced: ledger.photoIDs()))
-        } while again
+            report = await sync.push(referenced: ledger.photoIDs())
+            apply(push: report)
+        } while again && !report.stopped  // a Stop starts no more, so it drops the queued pass
     }
 }

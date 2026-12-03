@@ -137,6 +137,7 @@ public final class PhotoSync {
                 break
             }
         }
+        if stopRequested { r.stopped = true }  // a Stop landing during the last transfer still ends the call as stopped
         r.left = plan.toPush.count - r.pushed.count - r.tooBig.count
         return r
     }
@@ -164,6 +165,7 @@ public final class PhotoSync {
                 r.failed = true
             }
         }
+        if stopRequested { r.stopped = true }  // a Stop landing during the last transfer still ends the call as stopped
         r.left = plan.toPull.count - r.pulled.count
         return r
     }

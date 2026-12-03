@@ -25,9 +25,9 @@ final class PhotoKit {
         epoch += 1
     }
 
-    /// pushPhotos in src/app.jsx: no referenced photo means no survey, so a device with none says nothing. A run already
-    /// on is skipped: PhotoSync answers it with an empty report, which would read as an unknown list. Our own push
-    /// still goes to PhotoRun, which queues one more pass; a pull-owned run is skipped.
+    /// pushPhotos in src/app.jsx: no referenced photo means no survey, so a device with none says nothing. A push of
+    /// our own already out takes this call as one more queued pass (PhotoRun makes it). A pull-owned run is skipped:
+    /// PhotoSync answers a call made while it runs with an empty report, which would read as an unknown list.
     func push(_ sync: PhotoSync, ledger: LedgerStore) async {
         guard run.pushing || !sync.running, !ledger.photoIDs().isEmpty else { return }
         let queued = run.pushing
