@@ -12,4 +12,4 @@ paths:
 - `pull-needs-a-key-too` — Retired: Sync no longer pulls from GitHub.
 - `token-expires-without-warning` — No device holds a GitHub token, so no token lapses.
 - `native-composer-fields-two-lines` — Closed by owner ruling: the two-line fields are right on the phone.
-- `native-candidate-lines-wrap` — Closed by owner ruling: the candidate meta line wraps at large text, and the wrap is right.
+- `native-candidate-lines-wrap` — Closed by owner ruling: the candidate meta line's wrap is right.

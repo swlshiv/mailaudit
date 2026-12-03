@@ -20,7 +20,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `native-swift-rebuild` — MANIFEST is rebuilt as a native Swift client.
 - `native-build-lanes` — The native build runs in ordered lanes.
-- `native-parity-table` — Each feature has one scope in the native rebuild, and a table compares each web behaviour with its native state.
+- `native-parity-table` — Each feature has one scope in the native rebuild, and a table compares web with native.
 - `rules-run-in-javascriptcore` — The Swift client runs the view rules in JavaScriptCore.
 - `shared-tokens-and-fixtures` — Both clients read one token file and one fixture set.
 - `native-key-via-url-scheme` — The native client takes its key through a custom URL scheme.
