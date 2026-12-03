@@ -19,3 +19,7 @@ Each feature is one yes/no for the owner.
 - **F9 Big number shows what is left** (tag: envelope-count): If yes, the large figure is the count still to find, such as "5 to find", with "7 of 12 found" beneath it. Cost or catch: the found count is smaller and needs a second look. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
 - **F10 Next envelope names its target** (tag: envelope-count): If yes, when an envelope is complete, a "Next envelope" control names the next sender to find. Cost or catch: it needs the order of envelopes to be known. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
 - **F11 Found rows hold their place** (tag: envelope-count): If yes, a found card stays in its place in the list, muted with a check, until the owner takes it back. Cost or catch: a long list stays long until the envelope is done. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html, docs/design-churn/mockups/envelope-progress-blind-2.html.
+
+## Also drawn
+- **Envelope list with a ring on each** (tag: envelope-count): If yes, the launch screen lists every envelope, each with a ring and its state in words. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **No tab bar on the envelope screens** (tag: envelope-count): If yes, the envelope screens drop the bottom tab bar, because each concept has one task. Departs from phone-nav-is-bottom-bar. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
