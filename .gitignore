@@ -6,3 +6,4 @@ dist-bundle.js
 native/ManifestKit/.build/
 native/*.xcodeproj
 native/build/
+DerivedData/
