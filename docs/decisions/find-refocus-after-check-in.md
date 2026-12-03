@@ -31,7 +31,7 @@ Keep typing is the second row of the Ledger tab's View group, under Showing, wit
 
 The same work built Showing on native. The native Tally's own "Hide received" toggle became the shared Showing: one choice on the Ledger tab drives Packages and Tally, as the web's does (`ruled-head-showing-unreceived`).
 
-**Pinned by:** `PackagesRefocusTests` pins the setting, its default and which presses move the request. In `FindPillUITests`, `testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected` covers the keys and the selection, and `testKeepTypingOffLeavesTheKeyboardDownAfterACheckIn` covers the setting off. The per-pull-request CI job runs neither (`native-ui-tests-not-in-ci`). Both are red on their route: each checks in a card's only line, and that card drops under Unreceived. No test pins the edit menu or the switch's haptic.
+**Pinned by:** `PackagesRefocusTests` pins the setting, its default and which presses move the request. In `FindPillUITests`, `testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected` covers the keys and the selection, and `testKeepTypingOffLeavesTheKeyboardDownAfterACheckIn` covers the setting off. The per-pull-request CI job runs neither (`native-ui-tests-not-in-ci`). Both check in one line of a card that has other unreceived lines, so the card stays listed under Unreceived. No test pins the edit menu or the switch's haptic.
 
 ## See also
 

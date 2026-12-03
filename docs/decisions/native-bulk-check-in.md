@@ -6,7 +6,7 @@ The iOS Packages card and the open Tally row carry Mark all received and Clear c
 
 Departs from: `TallyModel.bulk(name:on:)` (`native/ManifestKit/Sources/ManifestKit/Tally.swift`) marks the product's copies sticky on a Mark all, and the web's `bulkSet` (`src/app.jsx`) leaves `sticky` alone. Under Unreceived the web drops the row, and its Undo with it, from under the pointer. The native Tally row and its Undo stay in place, which `no-layout-shift-under-pointer` requires. A native Packages card that a Mark all completes drops under Unreceived, as the web card does.
 
-Departs from: the web's Undo goes with the dropped card (`src/app.jsx` `PackageCard`). Native puts a notice with Undo and a dismiss in the card's place (`PackagesModel.vacatedUndo`, `native/Manifest/UndoNoticeBar.swift`), as `undo-removes-only-its-delta` asks of an Undo notice. Another write on this device ends that Undo. The notice then keeps its place with no controls, so the cards below do not move. A tab change, a restore or a Reset drops every notice. Notices that share a place keep the cards' order, so a new one never pushes in above an older one.
+Departs from: the web's Undo goes with the dropped card (`src/app.jsx` `PackageCard`). Native puts a notice with Undo and a dismiss in the card's place (`PackagesModel.vacatedUndo`, `native/Manifest/UndoNoticeBar.swift`), as `undo-removes-only-its-delta` asks of an Undo notice. Another write on this device ends that Undo. The notice then keeps its place with no controls, so the cards below do not move. A tab change, a restore or a Reset drops every notice. Notices that share a place keep the cards' order.
 
 The Clear ask names one card in the singular ("Tap again to clear 1 check-in"), as the stamp ask does.
 

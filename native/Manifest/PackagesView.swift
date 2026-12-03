@@ -56,7 +56,7 @@ struct PackagesView: View {
                 LazyVStack(spacing: 8) {
                     // A Mark all that completes its package drops the card under Unreceived, and its Undo with it: the shared notice
                     // takes the card's place. One whose Undo another write ended stays, inert, so the cards below do not move.
-                    // Notices that share an index keep the cards' own order, so a new one never pushes in above an older one.
+                    // Notices that share an index keep the cards' own order.
                     let notices = ((model.vacatedUndo.map { [(notice: $0, inert: false)] } ?? []) + model.lapsedUndos.map { (notice: $0, inert: true) })
                         .sorted { model.place(of: $0.notice.gk) < model.place(of: $1.notice.gk) }
                     ForEach(Array(model.rows.enumerated()), id: \.element.gk) { i, pkg in
