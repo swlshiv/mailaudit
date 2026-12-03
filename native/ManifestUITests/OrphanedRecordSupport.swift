@@ -53,6 +53,22 @@ extension XCUIApplication {
         let to = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
+
+    /// The composer's keys are up and whole inside the window, settled. Returns the keys' frame, or zero when no keyboard
+    /// exists (the assertion has failed then). The keys draw a prediction strip 44 pt above their frame
+    /// (DuoHandUITests.keyboardDrawnAbove, duo-fold-and-keyboard), so a Save row is read against that drawn top. A keyboard
+    /// that is missing or off the window proves nothing about the space above it, so each of those fails.
+    @MainActor func requireComposerKeysUp(file: StaticString = #filePath, line: UInt = #line) -> CGRect {
+        let keys = keyboards.firstMatch
+        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the keys are not up, so the test proves nothing", file: file, line: line)
+        guard keys.exists else { return .zero }
+        let k = keys.settledFrame()
+        let win = window.frame
+        XCTAssertGreaterThan(k.height, 200, "the keyboard frame \(k) is too short to be the keys", file: file, line: line)
+        XCTAssertLessThanOrEqual(k.maxY, win.maxY + DuoMetrics.tolerance,
+                                 "the keyboard frame \(k) ends below the window \(win): the keys are not on screen", file: file, line: line)
+        return k
+    }
 }
 
 extension XCUIElement {
