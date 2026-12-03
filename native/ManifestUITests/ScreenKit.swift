@@ -50,12 +50,22 @@ enum ScreenKit {
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)
     }
 
-    /// Waits for the element, scrolls it into reach when it is not hittable, taps it.
+    /// Waits for the element, scrolls it into reach when no tap would reach it (isReachable: not hittable, or under the Find
+    /// pill), taps it.
     @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
                                file: StaticString = #filePath, line: UInt = #line) {
         let e = el(app, id, type)
         XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
-        if !e.isHittable { app.reveal(e) }
+        if !app.isReachable(e) { app.reveal(e) }
+        e.tap()
+    }
+
+    /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. The caller passes the Find pill's
+    /// frame, read before the arming tap: the window is 4 s, and one query takes 1 to 3 s on CI runners, so the window
+    /// holds only the button's own frame read. A button the pill covers is revealed first, then tapped.
+    @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String, pill: CGRect?) {
+        let e = el(app, id, .button)
+        if let pill, !pill.intersection(e.frame).isEmpty { app.reveal(e) }
         e.tap()
     }
 

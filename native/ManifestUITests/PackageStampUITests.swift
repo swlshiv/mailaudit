@@ -243,8 +243,9 @@ final class PackageStampUITests: XCTestCase {
 
         // The ask is live for 4 seconds from the tap, and arm() uses about 1.5 of them. So the armed state is read once,
         // in one snapshot, before the Cancel tap. The label waits for the next arm.
+        var pill = app.findPillFrame  // read before each arm: tapAsk's window is 4 s
         arm(app, gk)
-        let ask = el(app, "stamp-ask-confirm:\(gk)"), askCancel = el(app, "stamp-ask-cancel:\(gk)")
+        let ask = el(app, "stamp-ask-confirm:\(gk)")
         let armed = snapshot(app)
         guard let askBox = armed["stamp-ask-confirm:\(gk)"], let cancelBox = armed["stamp-ask-cancel:\(gk)"],
               let saveBox = armed["stamp-save:\(gk)"], let cardBox = armed[anchor] else {
@@ -258,7 +259,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertGreaterThan(askBox.minY, saveBox.midY, "the ask does not hang below the row")
         XCTAssertGreaterThan(cancelBox.minY, saveBox.midY, "the ask's Cancel does not hang below the row")
 
-        askCancel.tap()
+        ScreenKit.tapAsk(app, "stamp-ask-cancel:\(gk)", pill: pill)
         wait("exists == false", for: ask, "the ask's Cancel did not disarm")
         XCTAssertTrue(remove.exists && el(app, "stamp-editor:\(gk)").exists, "the ask's Cancel closed the editor or lost Remove")
         assertStill(before, app, anchor: anchor, "the ask was cancelled")
@@ -268,8 +269,9 @@ final class PackageStampUITests: XCTestCase {
         wait("exists == false", for: ask, "the ask did not disarm after 4 seconds", timeout: 7)
         XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming closed the editor")
 
+        pill = app.findPillFrame
         arm(app, gk)
-        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)", pill: pill)
         wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "the second tap did not close the editor")
         XCTAssertFalse(el(app, "stamp-band:\(gk)").exists, "the stamp is still there after the second tap")
         XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "the card has no Stamp button after its stamp was removed")
@@ -358,8 +360,9 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(el(app, "package-row:\(Self.a1)").waitForExistence(timeout: 5), "the filter does not list the refunded package")
 
         openEditor(app, Self.a1)
+        let pill = app.findPillFrame  // read before the arm: tapAsk's window is 4 s
         arm(app, Self.a1)
-        el(app, "stamp-ask-confirm:\(Self.a1)", .button).tap()
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(Self.a1)", pill: pill)
 
         wait("isSelected == false", for: el(app, "stamped-cell"), "the filter stays on with no stamp left")
         XCTAssertTrue(el(app, "package-row:\(Self.b1)").waitForExistence(timeout: 5), "the normal list did not come back")
@@ -436,10 +439,11 @@ final class PackageStampUITests: XCTestCase {
         assertStill(rest, app, anchor: anchor, "the stamp was saved")
 
         openEditor(app, gk)
+        // The ask lapses 4 seconds after the arming tap. The pill's frame is read before the arm; tapAsk reads only the confirm's
+        // frame (a Button in AskPanel), then taps: no wait or hittable query runs between the arm and the tap.
+        let pill = app.findPillFrame
         arm(app, gk)
-        // The ask lapses 4 seconds after the arming tap. Its confirm is the one typed query after that tap: a Button in AskPanel.
-        // One typed query then the tap, with no exists or hittable query between: the ask lapses 4 seconds after the arming tap.
-        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)", pill: pill)
         wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
     }
@@ -502,7 +506,7 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, Self.a1, kind: "claim")
         openEditor(app, Self.a1)
         ScreenKit.assertClearOfTheTabBar(app, "stamp-editor:\(Self.a1)")
-        el(app, "stamp-remove:\(Self.a1)").tap()
+        ScreenKit.tap(app, "stamp-remove:\(Self.a1)")
         XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)").waitForExistence(timeout: 5),
                       "Remove stamp did not arm: its ask never came up")
         try app.auditSkippingTabBar()
