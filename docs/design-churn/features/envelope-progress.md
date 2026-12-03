@@ -1,0 +1,25 @@
+# envelope-progress: How should the owner count off each card in an envelope?
+
+**Set:** envelope-progress | **Change size:** medium | **Where:** native
+**Mockups:** docs/design-churn/mockups/envelope-progress-blind-1.html, docs/design-churn/mockups/envelope-progress-blind-1-notes.md, docs/design-churn/mockups/envelope-progress-blind-2.html, docs/design-churn/mockups/envelope-progress-blind-2-notes.md
+**Already ruled or built:** none
+
+**Question:** Should the envelope count screen track each card as a checklist, and which of the two layouts should it use?
+
+## Features
+Each feature is one yes/no for the owner.
+- **F1 Ledger checklist** (tag: envelope-count): If yes, an envelope opens as a list of card names, each with its count and a tick, and one bar and one number sit above the list. Cost or catch: a found row stays in the list and turns muted, so the list only grows. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html (Ledger list), docs/design-churn/mockups/envelope-progress-blind-2.html (Ledger). Alternative to F2 and F3.
+- **F2 Slot tray** (tag: envelope-count): If yes, the envelope is drawn as slots that fill in place, and typing a name shows its best match in one card. Cost or catch: a slot tray is a new layout with no list to scan. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html (Slot tray). Alternative to F1 and F3.
+- **F3 Letter board** (tag: envelope-count): If yes, the screen shows one envelope in hand at a time, each card as a slot, and the envelope turns complete on its own when the last card is found. Cost or catch: one envelope at a time, so the owner cannot scan several. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html (Letter board). Alternative to F1 and F2.
+- **F4 Count every copy, not every name** (tag: envelope-count): If yes, the count is per physical card, so 18 cards count as 18 even when they share 12 names. Cost or catch: a name with two copies needs two counts. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html, docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **F5 Type a name to find its card** (tag: envelope-count): If yes, typing a name shows its best match as the owner types, and Return takes the match when exactly one card fits. Cost or catch: a near-match can be taken by mistake. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html, docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **F6 Mark an envelope short** (tag: envelope-count): If yes, the owner can say an envelope is short, which marks it done without every card found. Cost or catch: "short" is the owner's word, and the app does not check it. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html ("Envelope is empty"), docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **F7 Add a card that is not on the list** (tag: envelope-count): If yes, a typed name with no match can be added as an extra card. Cost or catch: an extra card is not on the seller's list, so it has no source to check. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html ("Count as" a card), docs/design-churn/mockups/envelope-progress-blind-2.html ("Add as an extra card").
+- **F8 Take back one count** (tag: undo-log): If yes, each found card can be taken back with a minus control or an Undo control in the top bar. Cost or catch: an undo control must sit on every changed row or in the bar. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html (Undo), docs/design-churn/mockups/envelope-progress-blind-2.html (minus control, Undo).
+- **F9 Big number shows what is left** (tag: envelope-count): If yes, the large figure is the count still to find, such as "5 to find", with "7 of 12 found" beneath it. Cost or catch: the found count is smaller and needs a second look. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **F10 Next envelope names its target** (tag: envelope-count): If yes, when an envelope is complete, a "Next envelope" control names the next sender to find. Cost or catch: it needs the order of envelopes to be known. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **F11 Found rows hold their place** (tag: envelope-count): If yes, a found card stays in its place in the list, muted with a check, until the owner takes it back. Cost or catch: a long list stays long until the envelope is done. Seen in: docs/design-churn/mockups/envelope-progress-blind-1.html, docs/design-churn/mockups/envelope-progress-blind-2.html.
+
+## Also drawn
+- **Envelope list with a ring on each** (tag: envelope-count): If yes, the launch screen lists every envelope, each with a ring and its state in words. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
+- **No tab bar on the envelope screens** (tag: envelope-count): If yes, the envelope screens drop the bottom tab bar, because each concept has one task. Departs from phone-nav-is-bottom-bar. Seen in: docs/design-churn/mockups/envelope-progress-blind-2.html.
