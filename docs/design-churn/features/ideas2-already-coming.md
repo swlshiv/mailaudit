@@ -22,3 +22,7 @@ Each feature is one yes/no for the owner.
 - **F10 Paste box at the bottom of the phone** (tag: paste-placement): If yes, the paste box sits at the bottom of the phone, within thumb reach. Cost or catch: the phone only; the desktop keeps the box at the top. Alternative to F11. Seen in: docs/design-churn/ideas-r2/mockups/already-coming.html (paste box at bottom).
 - **F11 Paste box at the top** (tag: paste-placement): If yes, the paste box stays at the top of the phone drawer, as the plan has it. Cost or catch: on the phone the box is out of thumb reach. Alternative to F10. Seen in: docs/design-churn/ideas-r2/mockups/already-coming.html (paste box on top).
 - **F12 Import button in the empty drawer** (tag: import-flow): If yes, the drawer's empty state has an import button, so the owner need not leave the drawer to import orders. Cost or catch: on the phone this brings CSV import to the native app, which `csv-import-stays-web` keeps on the web. Seen in: docs/design-churn/ideas-r2/mockups/already-coming.html (no orders yet, import from drawer).
+
+## Also drawn
+- **Over-long cart refused** (tag: cart-check): If yes, a cart paste over 500 lines is refused with a message beside Check, and nothing is checked or cut quietly. Seen in: docs/design-churn/ideas-r2/mockups/already-coming.html.
+- **Message for a pasted page header** (tag: cart-check): If yes, a paste with no card lines gets a message that names the fix, paste the item list, with one sample line. Seen in: docs/design-churn/ideas-r2/mockups/already-coming.html.

@@ -25,3 +25,8 @@ Each feature is one yes/no for the owner.
 - **F9 Arrived after the claim: cancel note** (tag: claim-helper): If yes, when cards arrive after a claim was filed, the row says so and offers a second draft that asks the seller to cancel the claim. Cost or catch: a second draft to keep correct. Seen in: docs/design-churn/ideas-r2/mockups/claim-clock.html (arrived after claim, cancel note ready).
 - **F10 Draft lists only the missing cards** (tag: claim-helper): If yes, when some cards arrived, the draft lists only the missing cards and totals only them, with no shipping. Cost or catch: the draft text varies by what arrived. Seen in: docs/design-churn/ideas-r2/mockups/claim-clock.html (some cards arrived, has not arrived).
 - **F11 File by hand when the order date is missing** (tag: claim-helper): If yes, an order with no readable date says so, and still offers the draft and the stamp for filing by hand. Cost or catch: no deadline can be counted for that order. Seen in: docs/design-churn/ideas-r2/mockups/claim-clock.html (no order date, file by hand).
+
+## Also drawn
+- **Claims from the Packages menu on any day** (tag: claim-helper): If yes, the claim sheet opens from a Claims entry in the Packages menu on any day, not only on claim day. Seen in: docs/design-churn/ideas-r2/mockups/claim-clock.html.
+- **Plain line when nothing is late** (tag: claim-helper): If yes, with no late orders the claim sheet reads one plain line, with no celebration and no nudge. Seen in: docs/design-churn/ideas-r2/mockups/claim-clock.html.
+- **Closed rows offer only Let go** (tag: claim-helper): If yes, a row past its last claim day greys out, reads "Closed" with the days, and offers only Let go. Seen in: docs/design-churn/ideas-r2/mockups/claim-clock.html.

@@ -26,3 +26,8 @@ Each feature is one yes/no for the owner.
 - **F10 Hold expected orders through a grace period** (tag: trip-mode): If yes, after the catch-up closes, expected orders still missing stay held for a grace period, and then the red lost-mail warning comes back. Cost or catch: the grace period length is not set in the mockup beyond its end date. Seen in: docs/design-churn/ideas-r2/mockups/trip-mode.html (catch-up closed Nov 17; grace period ended Nov 24).
 - **F11 Trip stays as one line in history** (tag: recap): If yes, a finished trip stays in the menu's history as one line. Cost or catch: one more history entry for each trip. Seen in: docs/design-churn/ideas-r2/mockups/trip-mode.html (nov 24, trip stays as one line in the menu's history).
 - **F12 Trips work offline and sync later** (tag: offline): If yes, a trip saves on the phone with no network, a note says it has not synced yet, and nothing blocks. Cost or catch: an offline CSV import on the phone would reopen `csv-import-stays-web`, so only the trip is covered here. Seen in: docs/design-churn/ideas-r2/mockups/trip-mode.html (not synced yet, offline import, devices disagree).
+
+## Also drawn
+- **Resume a paused catch-up** (tag: trip-mode): If yes, pressing Later mid-flow keeps the place, and the strip offers to resume. Seen in: docs/design-churn/ideas-r2/mockups/trip-mode.html.
+- **Nothing to catch up ends at once** (tag: trip-mode): If yes, a trip with no orders due during it ends the catch-up at once. Seen in: docs/design-churn/ideas-r2/mockups/trip-mode.html.
+- **Find field in the catch-up** (tag: search): If yes, a find field in the catch-up narrows the due orders by card name. Seen in: docs/design-churn/ideas-r2/mockups/trip-mode.html.
