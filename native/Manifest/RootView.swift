@@ -15,6 +15,7 @@ struct RootView: View {
     let failure: String?
     let notice: String?
     let handKit: HandKit?
+    let photos: PhotoKit?
     let width: CGFloat?
 
     private enum Tab { case ledger, orphaned, tally, packages }
@@ -41,11 +42,11 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            LedgerTab(masthead: masthead, store: store, versions: versions, sync: sync, syncOpen: $syncOpen, onLedgerChange: onLedgerChange).parchmentPaper()
+            LedgerTab(masthead: masthead, store: store, versions: versions, sync: sync, photos: photos, syncOpen: $syncOpen, onLedgerChange: onLedgerChange).parchmentPaper()
                 .tabItem { Label("Ledger", systemImage: "gearshape") }.tag(Tab.ledger)
             Group {
                 if let orphaned, let masthead {
-                    OrphanedView(model: orphaned, masthead: masthead, sync: sync, openSync: showSync, onChange: {
+                    OrphanedView(model: orphaned, masthead: masthead, sync: sync, photos: photos, openSync: showSync, onChange: {
                         // The write has landed: Packages reads the new check-ins, and the figures, the Orphaned line and the slot follow.
                         masthead.saving()
                         try? await model?.load()

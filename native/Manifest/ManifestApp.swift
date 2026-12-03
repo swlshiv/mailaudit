@@ -13,6 +13,7 @@ struct ManifestApp: App {
     @State private var failure: String?
     @State private var notice: String?
     @State private var handKit: HandKit?
+    @State private var photos: PhotoKit?
     private let keys = KeyStore(service: "dev.shivinate.manifest", account: "device-key")
     @State private var engine: RulesEngine?
     @State private var sync: SyncClient?
@@ -25,7 +26,7 @@ struct ManifestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, width: Self.forcedWidth)
+            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
                 .background { PressWatcher(gate: gate) }
                 .task { await boot() }
                 .onChange(of: scenePhase) { _, phase in
@@ -106,7 +107,13 @@ struct ManifestApp: App {
             try await mast.refresh()
             masthead = mast
             engine = e
-            startSync(engine: e, store: store, ledgerURL: ledgerURL, reload: {
+            // Built in seeded UI runs too, so the controls exist; only the real client moves photos to the Worker.
+            let photoFolder = PhotoStore.folder(besideLedger: ledgerURL)
+            // As with the versions folder, a seeded run starts with no photos, so it never meets an earlier run's.
+            if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { try? FileManager.default.removeItem(at: photoFolder) }
+            let photoStore = PhotoStore(folder: photoFolder, engine: e)
+            let kit = PhotoKit(store: photoStore, capture: PhotoCapture(store: photoStore, ledger: store))
+            startSync(engine: e, store: store, photos: kit, reload: {
                 try? await m.load()
                 try? await t.load()
                 try? await o.load()
@@ -116,6 +123,7 @@ struct ManifestApp: App {
             model = m
             tally = t
             orphaned = o
+            photos = kit
             await applyLinks()
         } catch {
             failure = "The ledger could not be opened. \(error)"
@@ -123,9 +131,11 @@ struct ManifestApp: App {
     }
 
     /// A UI test run without -ManifestUITestSyncStatus has no sync client, so it stays off the network.
-    private func startSync(engine: RulesEngine, store: LedgerStore, ledgerURL: URL, reload: @escaping @MainActor () async -> Void) {
+    private func startSync(engine: RulesEngine, store: LedgerStore, photos: PhotoKit, reload: @escaping @MainActor () async -> Void) {
         let sleep: @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }
         let client: SyncClient
+        // The web pushes photos after each sync (pushPhotos in src/app.jsx). Nothing to push in a stubbed or seeded run.
+        var pushPhotos: @MainActor () async -> Void = {}
         if let status = Self.syncStatus {
             client = SyncClient(
                 baseURL: URL(string: "https://sync.test.invalid")!, session: StatusURLProtocol.session(status: status),
@@ -136,18 +146,31 @@ struct ManifestApp: App {
             // Ephemeral: the Worker sends no Cache-Control, so a shared session would cache ledger replies on disk.
             client = SyncClient(baseURL: Self.workerURL, session: URLSession(configuration: .ephemeral), keys: keys, store: store, engine: engine, sleep: sleep)
             client.socket = URLSessionSyncSocket(baseURL: Self.workerURL)
-            client.photoStore = PhotoStore(folder: PhotoStore.folder(besideLedger: ledgerURL), engine: engine)
+            client.photoStore = photos.store
+            // Ephemeral for the same reason as the ledger session: photo replies must not be cached on disk.
+            let transport = HTTPPhotoTransport(baseURL: Self.workerURL, session: URLSession(configuration: .ephemeral), keys: keys, engine: engine)
+            let photoSync = PhotoSync(store: photos.store, transport: transport, engine: engine)
+            client.photoSync = photoSync
+            client.onPhotoPull = { photos.pulled($0) }
+            pushPhotos = { await photos.push(photoSync, ledger: store) }
         }
         // A seeded UI run starts without a saved time, as it starts with no saved versions, so a run never reads an earlier one's.
         if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { UserDefaults.standard.removeObject(forKey: SyncClient.lastSyncKey) }
         client.persistLastSync(in: .standard)
         let pressGate = PressGate(engine: engine, now: { Date().timeIntervalSince1970 * 1000 }, sleep: sleep)
         client.pressGate = pressGate
-        client.onApplied = reload
+        let push = pushPhotos
+        client.onApplied = {
+            await reload()
+            await push()
+        }
         gate = pressGate
         sync = client
         client.connect()
-        Task { _ = await client.pull() }
+        Task {
+            _ = await client.pull()
+            await push()
+        }
     }
 
     /// A reset or restore changed the ledger: every view reads it again.
