@@ -13,6 +13,8 @@
 //       public static func newID() -> String        // pho-<time>-<seq><random>, the shape photoIdFromName reads
 //       /// shrink, store the blob, then commit the id. Returns the new id.
 //       public func add(_ data: Data, toEnvelope envelopeID: String) async throws -> String
+//       /// shrink and store the blob; the ledger is not touched. The draft holds the id until Save.
+//       public func stage(_ data: Data) async throws -> String
 //   }
 //   public extension LedgerStore {                  // two small additions to LedgerStore.swift
 //       func photoIDs() -> [String]                 // ids of live envelopes, each once, in envelope order
@@ -209,5 +211,67 @@ final class PhotoCaptureTests: XCTestCase {
         ])
 
         XCTAssertEqual(ledger.photoIDs(), ["pho-b-1", "pho-a-1", "pho-c-1"])
+    }
+
+    // MARK: stage: the draft holds the id, the ledger does not
+
+    /// stage shrinks the picture and stores the blob under the id it returns. The id is a Worker name.
+    func testStageStoresTheShrunkBlobUnderTheReturnedId() async throws {
+        let (ledger, _) = try makeLedger([Kit.liveEnvelope("env-1")])
+        let store = try makeStore()
+        let capture = PhotoCapture(store: store, ledger: ledger)
+
+        let id = try await capture.stage(Kit.png(width: 3024, height: 4032))
+
+        XCTAssertTrue(id.hasPrefix("pho-"), "the staged id is a Worker name: pho-<time>-<seq>")
+        let held = await store.heldIds()
+        XCTAssertEqual(held, [id], "the blob is stored under the returned id")
+        let stored = try await store.get(id: id)
+        let blob = try XCTUnwrap(stored, "the staged blob should be in the photos folder")
+        XCTAssertEqual(Kit.info(blob.data)?.upright, Kit.Size(w: 1500, h: 2000), "the stored blob is the shrunk one")
+        XCTAssertEqual(blob.mime, "image/jpeg")
+    }
+
+    /// A stage is no ledger edit: the bytes, the generation and the photo ids all stay as they were.
+    func testStageLeavesTheLedgerAlone() async throws {
+        let (ledger, before) = try makeLedger([Kit.liveEnvelope("env-1", photos: ["pho-old-1"])])
+        let store = try makeStore()
+        let capture = PhotoCapture(store: store, ledger: ledger)
+
+        let id = try await capture.stage(Kit.png(width: 800, height: 600))
+
+        let held = await store.heldIds()
+        XCTAssertEqual(held, [id], "the blob is stored under the returned id")
+        XCTAssertEqual(try Data(contentsOf: ledgerURL), before, "a stage changes no byte of ledger.json")
+        XCTAssertEqual(ledger.generation, 0, "a stage is no edit")
+        XCTAssertEqual(ledger.photoIDs(), ["pho-old-1"], "the staged id is on no envelope until Save")
+    }
+
+    /// A new composer has no envelope yet, so a stage must work on an empty ledger (the empty state).
+    func testStageNeedsNoEnvelope() async throws {
+        let (ledger, before) = try makeLedger([])
+        let store = try makeStore()
+        let capture = PhotoCapture(store: store, ledger: ledger)
+
+        let id = try await capture.stage(Kit.png(width: 800, height: 600))
+
+        let held = await store.heldIds()
+        XCTAssertEqual(held, [id], "the blob is stored with no envelope in the ledger")
+        XCTAssertEqual(try Data(contentsOf: ledgerURL), before, "the ledger stays as it was")
+    }
+
+    /// A blob that cannot be written makes stage throw, and the ledger keeps its bytes.
+    func testStageThrowsWhenTheBlobCannotBeWritten() async throws {
+        let (ledger, before) = try makeLedger([Kit.liveEnvelope("env-1")])
+        let blocked = photoDir.appending(path: "photos")
+        try Data("a file where the folder should be".utf8).write(to: blocked)
+        let capture = PhotoCapture(store: PhotoStore(folder: blocked, engine: try Kit.engine()), ledger: ledger)
+
+        do {
+            _ = try await capture.stage(Kit.png(width: 800, height: 600))
+            XCTFail("a blob that cannot be written should make stage throw")
+        } catch {}
+
+        XCTAssertEqual(try Data(contentsOf: ledgerURL), before, "a failed stage changes no byte of ledger.json")
     }
 }

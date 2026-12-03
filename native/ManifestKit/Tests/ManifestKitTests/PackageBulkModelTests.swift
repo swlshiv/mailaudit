@@ -138,6 +138,48 @@ final class PackageBulkModelTests: XCTestCase {
         try await assertUndoGone(after: { model, _ in try await model.checkIn(key: Self.a1, count: 0) }, "a check-in")
     }
 
+    /// A hand check-in that lands while Mark all awaits the count of its Undo must end the Undo too. bulk sets bulkUndoGk only
+    /// after takenBack returns, so the check-in's endBulkUndo runs before that and the Undo is offered over the later write.
+    /// Red on main.
+    ///
+    /// No stub: the count is a call into the concrete RulesEngine actor. The test yields until `received` shows the press's
+    /// counts, which the press writes just before it suspends on that call, then runs the check-in in the same main-actor turn,
+    /// so the press cannot resume in between. That the press's resume queues behind this test's yield relies on the main
+    /// executor running jobs in order. The language does not promise that. A gate on the engine call would remove the reliance.
+    func testAHandCheckInWhileMarkAllAwaitsItsUndoCountEndsTheUndo() async throws {
+        let (model, _) = try await rig(received: [Self.f1: 1])
+        let press = Task { try await bulking(model).bulk(gk: Self.gk, on: true) }
+        var looks = 0
+        while model.received[Self.a2] != 2 {
+            looks += 1
+            guard looks < 1_000_000 else {
+                XCTFail("the press never wrote its counts, so the check-in had no window")
+                return
+            }
+            await Task.yield()
+        }
+        XCTAssertNil(model.bulkUndoGk, "scope: the press finished before the check-in ran, so the check-in missed its window")
+
+        try await model.checkIn(key: Self.a2, count: 1)
+        try await press.value
+
+        XCTAssertNil(model.bulkUndoGk, "the hand check-in ended nothing: Mark all set the Undo after it, so the Undo is offered again")
+        XCTAssertEqual(model.bulkUndoCount, 0, "the Undo count is the re-offered Undo's copies, so it is not 0")
+    }
+
+    /// The control for the case above: a hand check-in after Mark all has finished ends the held Undo at once. Same press,
+    /// check-in and asserts, with the check-in after the press instead of during its Undo count. Green on main.
+    func testAHandCheckInAfterMarkAllEndsTheUndo() async throws {
+        let (model, _) = try await rig(received: [Self.f1: 1])
+        try await bulking(model).bulk(gk: Self.gk, on: true)
+        XCTAssertEqual(model.bulkUndoGk, Self.gk, "anchor: Mark all holds its Undo before the check-in")
+
+        try await model.checkIn(key: Self.a2, count: 1)
+
+        XCTAssertNil(model.bulkUndoGk, "a hand check-in after Mark all ends the held Undo")
+        XCTAssertEqual(model.bulkUndoCount, 0, "no Undo is held, so the count is 0")
+    }
+
     /// A stamp is a write on this device too.
     func testAStampEndsTheUndo() async throws {
         try await assertUndoGone(after: { model, _ in try await model.stamp(Self.gk, kind: "claim", note: "") }, "a stamp")

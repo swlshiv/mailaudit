@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orphaned Label Photos</title>
+<style>
+/* Tokens: shared/tokens.json (design-parchment-ledger). The native app is held to light
+   (native/project.yml, UIUserInterfaceStyle: Light), so this page has one theme. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2E7A5E; --greenSoft:#E6E7D7; --red:#A8443C; --redSoft:#F4E4D9; --manila:#EADBBA; --manilaInk:#695832;
+  --shadow:rgba(28,43,36,0.06); --scrim:rgba(28,43,36,0.92);
+  --cochin: Cochin, "Liberation Serif", Georgia, serif;
+  --mono: Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+  --new:#2E7A5E; --today:#A8443C; --audit:#6F5CA6;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.4; }
+main { margin:0 auto; padding:16px; padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right));
+  padding-bottom:max(32px, env(safe-area-inset-bottom)); max-width:1560px; }
+.banner { background:var(--manila); color:var(--manilaInk); border-radius:8px; padding:8px 12px; font-weight:600; max-width:100ch; }
+h1 { font-family:var(--cochin); font-size:26px; margin:16px 0 4px; }
+h2 { font-family:var(--cochin); font-size:20px; margin:32px 0 6px; }
+.sub { color:var(--inkSoft); margin:0 0 12px; max-width:100ch; }
+.kind { font-size:13px; color:var(--inkSoft); margin:4px 0 0; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+nav a, nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"], nav button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+nav .lab { font-size:13px; color:var(--inkSoft); min-width:7em; }
+nav .sep { flex-basis:100%; height:0; }
+[hidden] { display:none !important; }
+code { font-family:var(--mono); font-size:0.88em; overflow-wrap:anywhere; }
+
+/* ---- Frames: the folded Duo outer screen at 1 CSS px = 1 pt ---- */
+.frames { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+.frames figure { margin:0; width:466px; max-width:100%; }
+.frames figcaption { font-size:13px; margin-top:8px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+.frames figcaption b { font-family:var(--cochin); font-size:16px; display:block; margin-bottom:2px; }
+.drawing { margin:0 0 12px; font-size:14px; min-height:1.4em; }
+.drawing a { color:var(--accent); }
+.fitbox { width:100%; overflow-x:auto; }
+.phone { position:relative; width:466px; height:678px; background:var(--paper); border:1px solid var(--ink); border-radius:20px; overflow:hidden;
+  padding-top:env(safe-area-inset-top); }
+.zone { position:absolute; left:0; right:0; border:1px dashed var(--inkSoft); color:var(--inkSoft); font:12px/1.35 -apple-system, system-ui, sans-serif;
+  display:flex; align-items:center; justify-content:center; text-align:center; padding:4px 12px; z-index:2; }
+.zone.head { top:0; height:60px; border-top:0; border-left:0; border-right:0; background:var(--paper); }
+.zone.tabbar { top:595px; height:83px; background:var(--card); border-left:0; border-right:0; border-bottom:0; }
+.col { position:absolute; left:16px; right:16px; top:72px; display:flex; flex-direction:column; gap:12px; }
+
+/* ---- Parts, as OrphanedView.swift draws them ---- */
+.micro { font:11px/13px var(--mono); text-transform:uppercase; letter-spacing:0.14em; color:var(--inkSoft); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 2px var(--shadow); }
+.composer { border-color:var(--ink); padding:12px; display:flex; flex-direction:column; gap:8px; }
+.field { height:48px; font:16px var(--cochin); color:var(--inkSoft); padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--card);
+  display:flex; align-items:center; white-space:nowrap; overflow:hidden; }
+.entries { padding-top:8px; }
+.rule { height:1px; background:var(--line); }
+.entry { height:44px; display:flex; align-items:center; padding-left:12px; }
+.entry .name { flex:1; font:14px var(--cochin); color:var(--ink); }
+.entry .step { width:44px; height:44px; display:flex; align-items:center; justify-content:center; font:15px var(--mono); }
+.entry .qty { min-width:20px; text-align:center; font:13px var(--mono); }
+.foot { height:48px; padding-top:4px; display:flex; align-items:center; gap:8px; }
+.count { font:11px/13px var(--mono); color:var(--inkSoft); flex:1; }
+/* MiniLabel (ControlViews.swift): Menlo 11.5, padding 8 x 12, radius 5, 1 pt border, centred in a 44 pt hit frame. */
+.hit { min-width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; position:relative; flex:none; }
+.pill { font:11.5px/13.4px var(--mono); padding:7px 11px; border-radius:5px; border:1px solid var(--line); background:var(--card); color:var(--ink); white-space:nowrap; text-align:center; }
+.pill.save { font-weight:700; background:var(--ink); border-color:var(--ink); color:var(--card); }
+.pill.sm { font-size:11px; padding:3px 7px; }
+.pill.discard { color:var(--red); border-color:var(--redSoft); }
+.pill.busy { opacity:0.6; }
+.record { height:52px; border-radius:8px; background:var(--ink); color:var(--card); font:700 15px var(--cochin); display:flex; align-items:center; justify-content:center; }
+
+/* NEW: the photo row. The button row, then the strip on its own row: 20 pt above the tiles holds the Remove reach. */
+.photorow { display:flex; align-items:center; }
+.strip { position:relative; display:flex; gap:var(--tile-gap, 8px); }
+.strip.draft { padding-top:12px; }      /* 8 stack spacing + 12 = 20 pt from the button row to the tile tops */
+.strip.below { gap:8px; }
+.tile { position:relative; width:56px; height:56px; border-radius:8px; border:1px solid var(--line); background:var(--manila) center/cover no-repeat; flex:none; }
+.tile.lost { display:flex; align-items:center; justify-content:center; font:11px var(--mono); color:var(--manilaInk); }
+.rm { position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--red);
+  display:flex; align-items:center; justify-content:center; }
+.rmhit { position:absolute; width:44px; height:44px; top:-17px; right:-17px; }
+.tilecol { display:flex; flex-direction:column; align-items:center; gap:4px; }
+
+.env-head { display:flex; align-items:center; gap:8px; padding:12px 12px 8px; }
+.env-head .micro { flex:1; letter-spacing:0.12em; }
+.env-body { padding:0 12px 8px; display:flex; flex-direction:column; gap:4px; }
+.env-body .e { font:13.5px var(--cochin); display:flex; gap:8px; }
+.env-body .note { font:11px var(--mono); color:var(--inkSoft); padding-top:4px; }
+.env-body .strip { margin-top:4px; }  /* 4 stack spacing + 4 = the web's 8 above the strip (EnvelopeCard marginTop 8) */
+.cands { padding:8px 12px 12px; display:flex; flex-direction:column; gap:8px; }
+.cands .micro { font-size:10.5px; letter-spacing:0.12em; }
+.cand { border:1px solid var(--line); border-radius:8px; padding:8px; display:flex; align-items:center; gap:8px; }
+.cand .who { flex:1; display:flex; flex-direction:column; gap:2px; }
+.cand .s { font:700 14px var(--cochin); }
+.cand .m { font:10.5px var(--mono); color:var(--inkSoft); }
+.cand .f { font:11px var(--mono); color:var(--inkSoft); }
+.cand .f.exact { color:var(--green); font-weight:700; }
+
+/* The advisory line (SyncAdvisoryLine) and the photo line: manila, manilaInk, Cochin 13.5. */
+.advisory { background:var(--manila); color:var(--manilaInk); font:13.5px/1.35 var(--cochin); padding:8px; min-height:44px; display:flex; align-items:center;
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.photomsg { background:var(--manila); color:var(--manilaInk); font:13.5px/1.35 var(--cochin); padding:8px; border-radius:8px; }
+/* PhotoSyncBar: one 44 pt row whether a run is on or not. */
+.syncbar { height:44px; display:flex; align-items:center; gap:8px; }
+.syncbar .t { flex:1; font:10.5px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--inkSoft); font-variant-numeric:tabular-nums; }
+.syncbar.idle { outline:1px dashed var(--inkSoft); outline-offset:-1px; justify-content:center; color:var(--inkSoft); font:12px -apple-system, system-ui, sans-serif; }
+.overlay-bar { position:absolute; left:0; right:0; bottom:83px; z-index:3; background:var(--card); border-top:1px solid var(--line); padding:4px 16px 8px; display:flex; flex-direction:column; gap:4px; }
+
+/* Ledger tab, for the Sync panel frame. */
+.lcard { background:var(--card); border:1px solid var(--line); border-radius:8px; }
+.lrow { min-height:56px; display:flex; align-items:center; gap:8px; padding:8px 16px; border-top:1px solid var(--line); }
+.lrow:first-child { border-top:0; }
+.lrow .tt { flex:1; display:flex; flex-direction:column; }
+.lrow .tt span:first-child { font:16px var(--cochin); }
+.lrow .tt span + span { font:13.5px var(--cochin); color:var(--inkSoft); }
+.lrow .v { font:14px var(--mono); color:var(--accent); }
+.panel { border-top:1px solid var(--line); padding:8px 16px 12px; display:flex; flex-direction:column; gap:8px; }
+.parts { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font:13.5px var(--cochin); }
+.parts .k { font:10.5px var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--inkSoft); align-self:center; }
+
+/* The system pull-down menu: drawn approximately, in the system font at the body size. */
+.menu { position:absolute; z-index:4; width:250px; border-radius:12px; background:var(--card); box-shadow:0 8px 32px rgba(28,43,36,0.24); overflow:hidden;
+  font:17px -apple-system, system-ui, sans-serif; color:var(--ink); }
+.menu .mi { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; }
+.menu .mi + .mi { border-top:1px solid var(--line); }
+.menu svg { width:20px; height:20px; }
+.dim { position:absolute; inset:0; z-index:3; background:rgba(28,43,36,0.12); }
+
+/* The viewer: full-screen scrim, the picture fitted with 16 pt round it, radius 8. */
+.viewer { position:absolute; inset:0; z-index:6; background:var(--scrim); display:flex; align-items:center; justify-content:center; padding:16px; }
+.viewer img { max-width:100%; max-height:100%; border-radius:8px; display:block; }
+
+/* Audit frames: the 44 pt hit box of a control, dashed over the part. */
+.aud { outline:1px dashed var(--audit); outline-offset:-1px; }
+.noaudit .aud { outline:0; }
+.tag-today { box-shadow:0 0 0 3px var(--paper), 0 0 0 5px var(--today); }
+.tag-new { box-shadow:0 0 0 3px var(--card), 0 0 0 5px var(--new); }
+.notags .tag-today, .notags .tag-new { box-shadow:none; }
+.notags .tile.tag-new { box-shadow:none; }
+.tagname { display:inline-block; font-size:12px; font-weight:600; padding:1px 6px; border:2px dashed currentColor; border-radius:4px; margin:0 4px 4px 0; }
+.tagname.today { color:var(--today); } .tagname.new { color:var(--new); }
+.notags .tagname { display:none; }
+.focus { outline:3px solid var(--accent) !important; outline-offset:3px; }
+.read { font:12px/1.5 var(--mono); color:var(--inkSoft); margin-top:6px; }
+.read .ok { color:var(--green); font-weight:700; } .read .bad { color:var(--red); font-weight:700; }
+
+/* ---- Options ---- */
+.opts { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:12px; }
+.opt { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+.opt h3 { margin:0; font-family:var(--cochin); font-size:17px; }
+.opt .grp { font-size:12px; color:var(--inkSoft); }
+.opt p { margin:0; font-size:13.5px; }
+.opt .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:6px; }
+.opt .row a, .opt .row button { font:inherit; font-size:13.5px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--paper); color:var(--ink); text-decoration:none; cursor:pointer; }
+.pick { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:6px; border:1px solid var(--green); color:var(--green); margin-left:6px; vertical-align:2px; }
+.grant { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:6px; border:1px solid var(--manilaInk); color:var(--manilaInk); margin-left:6px; vertical-align:2px; }
+.sources li { margin:4px 0; max-width:110ch; }
+@media (max-width:520px) { h1 { font-size:22px; } .frames figure { width:100%; } .phone { zoom:0.72; } }
+@media (prefers-reduced-motion:no-preference) { .viewer { animation:fade 160ms ease-out; } @keyframes fade { from { opacity:0; } } }
+</style>
+</head>
+<body>
+<main>
+<div class="banner">Sample. No card name, seller, date, count or photo on this page is real. The photos are drawn shapes. Positions come from the code's sizes and the measured Duo figures, not from a simulator.</div>
+<h1>Orphaned: label photos on the native tab</h1>
+<p class="kind">Designer kind: informed. iPhone Duo folded, 466 x 678 pt, the only form for a new mockup (phone-forms-and-mockup-size). Light only. Ports the web's photo parts (src/app.jsx <code>PhotoStrip</code>, <code>EnvelopeComposer</code>, <code>EnvelopeCard</code>, <code>photoMsg</code>) onto <code>OrphanedView.swift</code>, using the unwired views in <code>PhotoViews.swift</code>.</p>
+<p class="sub">Four parts are new: the "Photo of the label" control in the composer, with its draft strip; the strip on the envelope card, with the Lost tile; the photo line and the "Sending photos" bar; and the viewer. Everything else is drawn as the Swift draws it today.</p>
+
+<nav aria-label="State">
+  <span class="lab">State</span>
+  <a href="#s=all" data-s="all">All</a>
+  <a href="#s=none" data-s="none">No photos</a>
+  <a href="#s=three" data-s="three">3 photos</a>
+  <a href="#s=lost" data-s="lost">Lost tile</a>
+  <a href="#s=busy" data-s="busy">Busy</a>
+  <a href="#s=menu" data-s="menu">Menu open</a>
+  <a href="#s=viewer" data-s="viewer">Viewer</a>
+  <span class="sep"></span>
+  <span class="lab">View</span>
+  <button type="button" id="auditBtn" aria-pressed="true">Hit boxes</button>
+  <button type="button" id="tagBtn" aria-pressed="true">Today / New tags</button>
+</nav>
+
+<!-- Folded only: owner page item 109, decision phone-forms-and-mockup-size. No unfolded frame is drawn. -->
+<p class="drawing" id="drawing" aria-live="polite"></p>
+<div class="frames" id="frames" data-device="iphone-duo-folded"></div>
+
+<h2>Options</h2>
+<p class="sub">The frames above draw the picks. Each option's "Draw it" link redraws them in that option's state and rings the element it changes. Hide removes an option from this list.</p>
+<nav aria-label="Hidden options"><button type="button" id="showAll">Show all options</button></nav>
+<div class="opts" id="opts"></div>
+
+<h2>Sources</h2>
+<ul class="sources">
+  <li><code>src/app.jsx</code> <code>PhotoStrip</code> (56 px tiles, gap 4, wrap; Remove mark 22 px at top -6 right -6, red; Lost tile manila, "Lost" 11 px, not a button, named by <code>LOST_PHOTO_SAYS</code>), <code>PhotoViewer</code> (scrim, padding 16, radius 8, a tap closes), <code>EnvelopeComposer</code> photo row (top 12, button then strip in one wrapping row, "Adding…" at 0.6), <code>EnvelopeCard</code> (strip 8 below the note), the Sync panel's <code>photoSync</code> counter and <code>photoMsg</code> line.</li>
+  <li><code>native/Manifest/OrphanedView.swift</code> <code>ComposerView</code> and <code>EnvelopeCard</code>: padding 12, spacing 8, fields 48, footer 48, card header 12/8, entries Cochin 13.5. <code>PhotoViews.swift</code>: <code>PhotoStrip</code> (horizontal scroll, spacing 8, height 56), <code>PhotoViewer</code>, <code>PhotoSyncBar</code> (44 pt row, Stop in a 44 pt frame). <code>SyncViews.swift</code> <code>SyncAdvisoryLine</code>. <code>LedgerTab.swift</code> <code>syncPanel</code>.</li>
+  <li>Records: <code>photo-thumbnails-and-viewer</code>, <code>orphaned-colours-by-meaning</code>, <code>pull-warns-on-what-it-drops</code>, <code>ruled-head-one-advisory-entrance</code>, <code>no-layout-shift-under-pointer</code>, <code>no-native-dialogs</code>, measurement <code>duo-fold-and-keyboard</code> (window 466 x 678, tab bar from y 595).</li>
+  <li>Apple HIG, read 2026-12-02 as JSON, each 200: Buttons (hit region at least 44x44 pt), Accessibility (iOS default control 44x44 pt; about 12 pt of padding round a bezelled element), Menus (a pull-down button reveals a menu; title-style capitalization for items).</li>
+</ul>
+</main>
+
+<script>
+const TAB_TOP = 595;
+/* The Remove mark: a drawn cross, standing in for the SF Symbol xmark the Swift uses. */
+const XMARK = `<svg viewBox="0 0 10 10" width="8" height="8" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+/* A drawn label photo: token colours, plain bars, no text. */
+function photo(n) {
+  const rot = [-4, 3, -1][n % 3], dx = [0, 6, -4][n % 3];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#EADBBA"/>
+    <g transform="translate(${150 + dx} 200) rotate(${rot})"><rect x="-110" y="-140" width="220" height="280" rx="6" fill="#FCF6EA" stroke="#DCCDB6" stroke-width="3"/>
+    <rect x="-90" y="-118" width="110" height="12" fill="#6E6379"/><rect x="-90" y="-98" width="150" height="10" fill="#DCCDB6"/><rect x="-90" y="-82" width="120" height="10" fill="#DCCDB6"/>
+    <rect x="-90" y="-40" width="180" height="2" fill="#DCCDB6"/>
+    <rect x="-90" y="-24" width="90" height="12" fill="#332E3F"/><rect x="-90" y="-6" width="140" height="10" fill="#6E6379"/><rect x="-90" y="10" width="110" height="10" fill="#6E6379"/>
+    ${Array.from({ length: 26 }, (_, i) => `<rect x="${-90 + i * 7}" y="52" width="${[2, 4, 3, 5][(i + n) % 4]}" height="58" fill="#332E3F"/>`).join("")}</g></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+const OPTS = [
+  { id:"place-sync-panel", grp:"place", title:"Photo line and bar in the Sync panel", pick:true, show:"busy",
+    how:"The bar and the photo line sit at the top of the Ledger tab's Sync panel, over Server and Last sync, as the web puts its counter and photoMsg. Orphaned shows only the one advisory line, and only for the photos-unreadable case.",
+    gain:"Keeps the web's behaviour and the ruling that the working screens carry no sync wording on the happy path. The panel's reserved 44 pt row costs nothing on Orphaned.",
+    loss:"Stop is a tab away from the composer while photos send. The send is short (a batch of 25), so a wait is the usual cost." },
+  { id:"place-orphaned-row", grp:"place", title:"Bar and line on Orphaned, in a reserved row", grant:true, show:"busy",
+    how:"A 44 pt row under the running head, above Record, holds the bar; the photo line sits under it while it has text. The row is reserved when idle, so a run starting moves nothing.",
+    gain:"Stop sits on the tab where the photo was taken.",
+    loss:"44 pt of blank row on Orphaned at all times. The photo line still pushes the list when it appears. Departs from: ruled-head-one-advisory-entrance, and src/app.jsx photoSync/photoMsg in the Sync panel." },
+  { id:"place-orphaned-overlay", grp:"place", title:"Bar and line on Orphaned, over the list bottom", grant:true, show:"busy",
+    how:"The bar and line float over the bottom of the list, above the tab bar, in the slot errorBar uses. Nothing in the list moves.",
+    gain:"No blank row and no shift; Stop is on the tab.",
+    loss:"Covers the last 44 to 100 pt of the list while a run is on, and must stack with errorBar, which already uses .overlay(alignment: .bottom). Departs from: ruled-head-one-advisory-entrance, and src/app.jsx photoSync/photoMsg in the Sync panel." },
+  { id:"menu-primary", grp:"menu", title:"Tap opens the camera, hold opens the menu", pick:true, show:"menu",
+    how:"A Menu with a primary action: a tap goes straight to the camera, a press and hold shows Take Photo and Choose from Library.",
+    gain:"Keeps the web's one tap from envelope in hand to label captured (src/app.jsx, capture=\"environment\").",
+    loss:"The library choice hides behind a press and hold, which an owner may not find." },
+  { id:"menu-plain", grp:"menu", title:"Tap opens the menu", show:"menu",
+    how:"A plain Menu: a tap shows Take Photo and Choose from Library; a second tap picks.",
+    gain:"Both sources are in plain sight.",
+    loss:"Two taps to the camera, where the web takes one." },
+  { id:"remove-corner", grp:"remove", title:"Remove mark on the tile corner, tiles 20 pt apart", pick:true, show:"three",
+    how:"The web's 22 pt red mark at the top right corner, with a 44 pt hit box centred on it. Draft tiles sit 20 pt apart, on their own row, 20 pt under the button row.",
+    gain:"Looks like the web's strip. Each 44 pt box stays 3 pt clear of the next tile and of the button row.",
+    loss:"Draft tiles sit wider apart than the card's (8 pt), and the strip needs 20 pt more height than the web's row." },
+  { id:"remove-below", grp:"remove", title:"A Remove button under each draft tile", show:"three",
+    how:"Tiles 8 pt apart, as on the card; under each, a Remove mini button of its own 44 pt row.",
+    gain:"No overhang, so nothing clips in the scroll, and the word says what it does.",
+    loss:"48 pt taller than the corner mark, and a heavier strip than the web's." },
+  { id:"busy-hold", grp:"busy", title:"“Adding…” keeps the button's width", pick:true, show:"busy",
+    how:"While a photo is added, the button reads “Adding…” at 0.6 and keeps the width of “Photo of the label”.",
+    gain:"The control under the thumb keeps its box (ux-press-moves-nothing).",
+    loss:"Departs from: src/app.jsx EnvelopeComposer, where the button shrinks to its busy label. Nothing sits to its right, so nothing else moves either way." },
+  { id:"busy-shrink", grp:"busy", title:"“Adding…” takes its own width", show:"busy",
+    how:"As the web: the button sizes to its busy label.",
+    gain:"Exact web parity.",
+    loss:"The button's right edge jumps 76 pt left under the thumb, then back." },
+];
+const PICK = { place:"place-sync-panel", menu:"menu-primary", remove:"remove-corner", busy:"busy-hold" };
+const FOCUS = { place:"sync-bar", menu:"photo-btn", remove:"remove-1", busy:"photo-btn" };
+
+let S = { show:"all", o:null };
+const hidden = new Set();
+function opt() { return S.o && OPTS.find(x => x.id === S.o); }
+function state(grp) { const f = opt(); return f && f.grp === grp ? f.id : PICK[grp]; }
+
+/* ---------- parts ---------- */
+function photoButton({ busy, ids }) {
+  const hold = state("busy") === "busy-hold";
+  const label = busy ? "Adding…" : "Photo of the label";
+  const w = hold ? "min-width:149px;" : "";   // the pill width of "Photo of the label": 18 Menlo glyphs at 11.5 pt plus 24 pt padding
+  return `<div class="photorow"><span class="hit aud tag-new" ${ids ? 'id="photo-btn"' : ""} role="button" aria-label="Photo of the label">
+    <span class="pill ${busy ? "busy" : ""}" style="${w}">${label}</span></span></div>`;
+}
+function draftStrip(n, ids) {
+  if (!n) return "";
+  if (state("remove") === "remove-below") {
+    return `<div class="strip tag-new" style="--tile-gap:8px">${Array.from({ length: n }, (_, i) => `<div class="tilecol">
+      <div class="tile" style="background-image:url('${photo(i)}')" role="button" aria-label="View photo"></div>
+      <span class="hit aud" ${ids && i === 0 ? 'id="remove-1"' : ""} style="width:56px;height:44px"><span class="pill sm discard">Remove</span></span></div>`).join("")}</div>`;
+  }
+  return `<div class="strip draft tag-new" style="--tile-gap:20px">${Array.from({ length: n }, (_, i) => `<div class="tile" style="background-image:url('${photo(i)}')" role="button" aria-label="View photo">
+      <span class="rm" aria-hidden="true">${XMARK}</span><span class="rmhit aud" ${ids && i === 0 ? 'id="remove-1"' : ""} role="button" aria-label="Remove photo"></span></div>`).join("")}</div>`;
+}
+function composer({ photos = 0, busy = false, ids = false } = {}) {
+  return `<div class="card composer tag-today">
+    <div class="micro">New envelope</div>
+    <div class="field">Type a card name…</div>
+    <div class="entries"><div class="rule"></div><div class="entry"><span class="name">Sample Card One</span>
+      <span class="step" aria-hidden="true">–</span><span class="qty">1</span><span class="step" aria-hidden="true">+</span></div><div class="rule"></div></div>
+    <div class="field">Note (optional) — tracking #, sender, mailer…</div>
+    ${photoButton({ busy, ids })}
+    ${draftStrip(photos, ids)}
+    <div class="foot"><span class="count">1 card</span>
+      <span class="hit"><span class="pill">Cancel</span></span>
+      <span class="hit"><span class="pill save">Save envelope</span></span></div>
+  </div>`;
+}
+function envelope({ photos = 0, lost = false, ids = false } = {}) {
+  let strip = "";
+  if (photos) {
+    const tiles = Array.from({ length: photos }, (_, i) => lost && i === photos - 1
+      ? `<div class="tile lost" role="img" aria-label="Photo lost: neither this device nor the backup has it." ${ids ? 'id="lost-tile"' : ""}>Lost</div>`
+      : `<div class="tile aud" style="background-image:url('${photo(i)}')" role="button" aria-label="View photo" ${ids && i === 0 ? 'id="tile-1"' : ""}></div>`).join("");
+    strip = `<div class="strip below tag-new">${tiles}</div>`;
+  }
+  const date = lost ? "2026-11-20" : "2026-12-01";
+  return `<div class="card tag-today">
+    <div class="env-head"><span class="micro">Envelope · ${date} · 3 cards</span>
+      <span class="pill sm">Edit</span><span class="pill sm discard">Discard</span></div>
+    <div class="env-body"><div class="e">Sample Card One</div><div class="e">×2 Sample Card Two</div>
+      <div class="note">sample note · plain white mailer</div>${strip}</div>
+    <div class="rule"></div>
+    <div class="cands"><div class="micro">Could have come from</div>
+      <div class="cand"><div class="who"><span class="s">Sample Seller North</span><span class="m">2026-11-02 · sample order 1</span>
+        <span class="f exact">explains all 3 · nothing left over</span></div><span class="hit"><span class="pill">This one</span></span></div>
+      <div class="cand"><div class="who"><span class="s">Sample Seller South</span><span class="m">2026-11-04 · sample order 2</span>
+        <span class="f">2 of 3 cards · 1 more still owed</span></div><span class="hit"><span class="pill">This one</span></span></div>
+    </div></div>`;
+}
+function syncBar(ids, run = true) {
+  if (!run) return `<div class="syncbar idle">Reserved 44 pt row: blank while no photo sends</div>`;
+  return `<div class="syncbar tag-new" ${ids ? 'id="sync-bar"' : ""}><span class="t">Sending photos 2 of 3</span>
+    <span class="hit aud"><span class="pill">Stop</span></span></div>`;
+}
+/* NO_PHOTO_BACKUP in src/app.jsx: a line from an earlier run that can stand beside a new run's counter. */
+const MSG = "Some photos are not backed up yet. They stay on this device and sync again on their own.";
+function photoMsg() { return `<div class="photomsg tag-new">${MSG}</div>`; }
+
+function phone(inner, extra = "") {
+  return `<div class="fitbox"><div class="phone" data-device="iphone-duo-folded">
+    <div class="zone head">Running head pinned, masthead scrolled up. Folded top inset not measured.</div>
+    ${inner}${extra}
+    <div class="zone tabbar">System tab bar, from y ${TAB_TOP}, 83 pt with the bottom inset</div></div></div>`;
+}
+function fig(title, tags, body, read = "") {
+  return `<figure><div>${body}</div><figcaption><b>${title}</b>${tags}${read ? `<div class="read">${read}</div>` : ""}</figcaption></figure>`;
+}
+const T = s => `<span class="tagname today">Today: ${s}</span>`;
+const N = s => `<span class="tagname new">New: ${s}</span>`;
+
+/* ---------- frames, one per state ---------- */
+function framesFor(kind) {
+  const out = [];
+  if (kind === "none") {
+    out.push(fig("No photos: composer", T("composer") + N("Photo of the label"),
+      phone(`<div class="col">${composer({ ids:true })}</div>`),
+      "The button sits on its own row under the note, left edge on the fields'. With no photo, no strip row is drawn."));
+    out.push(fig("No photos: envelope card", T("envelope card"),
+      phone(`<div class="col">${envelope()}</div>`), "An envelope with no photo draws no strip, as the web's PhotoStrip returns nothing."));
+  }
+  if (kind === "three") {
+    const corner = state("remove") === "remove-corner";
+    out.push(fig("3 photos: composer drafts", T("composer") + N("draft strip with Remove"),
+      phone(`<div class="col" style="top:64px">${composer({ photos:3, ids:true })}</div>`),
+      corner ? `Each Remove box: 44 x 44 pt, from 29 to 73 pt across its tile and 17 pt above it. <span class="ok">Next tile at 76 pt: 3 pt clear. Button row ends 20 pt above the tiles: 3 pt clear.</span> The strip's frame must hold the 20 pt above the tiles; today's PhotoStrip frame is 56 pt tall and would clip the marks.`
+             : `Each Remove button: 56 x 44 pt under its tile. <span class="ok">Tiles 8 pt apart, so the boxes do not touch.</span> 48 pt taller than the corner mark.`));
+    out.push(fig("3 photos: envelope card", T("envelope card") + N("strip, a tap opens the viewer"),
+      phone(`<div class="col">${envelope({ photos:3, ids:true })}</div>`),
+      "Tiles 56 pt, 8 pt apart (PhotoStrip spacing). Each tile is its own 56 pt hit box; no Remove on the card, as the web passes onRemove only from the composer."));
+  }
+  if (kind === "lost") {
+    out.push(fig("Lost tile: envelope older than 7 days", T("envelope card") + N("Lost tile"),
+      phone(`<div class="col">${envelope({ photos:3, lost:true, ids:true })}</div>`),
+      "The third photo is on neither this device nor the backup. Its tile keeps the 56 pt slot, reads Lost, is not a button, and VoiceOver reads “Photo lost: neither this device nor the backup has it.” It shows only on an envelope over 7 days old (pull-warns-on-what-it-drops)."));
+  }
+  if (kind === "busy") {
+    const hold = state("busy") === "busy-hold";
+    out.push(fig("Busy: a photo being added", T("composer") + N("“Adding…”, disabled"),
+      phone(`<div class="col" style="top:64px">${composer({ photos:2, busy:true, ids:true })}</div>`),
+      hold ? `<span class="ok">The button keeps its 149 pt pill.</span> Disabled while busy, so a second tap adds nothing.`
+           : `<span class="bad">The pill shrinks from 149 to 73 pt under the thumb.</span>`));
+    const place = state("place");
+    if (place === "place-sync-panel") {
+      out.push(fig("Busy: Ledger tab, Sync panel open", T("Sync row, Server, Last sync") + N("bar and photo line"),
+        phone(`<div class="col"><div class="lcard tag-today">
+          <div class="lrow"><span class="tt"><span>Sync</span><span>Backed up 2026-12-01 — tap to close</span></span><span class="v">On</span></div>
+          <div class="panel">${syncBar(true)}${photoMsg()}
+            <div class="parts"><span class="k">Server</span><span>Reached</span><span class="k">Last sync</span><span>2026-12-01, sample time</span></div></div>
+          <div class="lrow"><span class="tt"><span>Recent</span></span><span class="v">Undo a tap</span></div></div></div>`),
+        "Order as the web's panel: the counter, the photo line, then the parts. On Orphaned nothing is added; the photos-unreadable case shows in the one advisory line (drawn below)."));
+      out.push(fig("Orphaned with photos unreadable", T("the one advisory line") + N("its photos-unreadable copy"),
+        phone(`<div class="col" style="gap:0"><div class="advisory tag-new" ${""}>This device’s photos could not be read, so no new photos were backed up — tap to fix</div>
+          <div style="height:12px"></div><div class="record">+ Record an envelope</div></div>`),
+        "SyncAdvisoryLine's slot, above the tab's content. A tap opens the Ledger tab with the Sync panel. Native SyncLine has no photos-unreadable case yet."));
+    } else if (place === "place-orphaned-row") {
+      out.push(fig("Busy: Orphaned, reserved row", N("bar row and photo line"),
+        phone(`<div class="col">${syncBar(true)}${photoMsg()}<div class="record">+ Record an envelope</div>${envelope({ photos:2 })}</div>`),
+        "The bar row is 44 pt at all times. The photo line is not reserved: when it appears, the list under it moves down."));
+      out.push(fig("Idle: Orphaned, reserved row", N("blank reserved row"),
+        phone(`<div class="col">${syncBar(false, false)}<div class="record">+ Record an envelope</div>${envelope({ photos:2 })}</div>`),
+        "What the reserved row costs when nothing sends."));
+    } else {
+      out.push(fig("Busy: Orphaned, over the list bottom", N("bar and photo line, overlaid"),
+        phone(`<div class="col"><div class="record">+ Record an envelope</div>${envelope({ photos:2 })}</div>`,
+          `<div class="overlay-bar">${syncBar(true)}${photoMsg()}</div>`),
+        "Floats above the tab bar; the list does not move. errorBar uses the same bottom slot, so the two must stack."));
+    }
+  }
+  if (kind === "menu") {
+    const prim = state("menu") === "menu-primary";
+    const cam = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="7" y="3" width="6" height="2" fill="currentColor"/></svg>`;
+    const lib = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+    out.push(fig(prim ? "Menu: after a press and hold" : "Menu: after a tap", T("composer") + N("pull-down menu"),
+      phone(`<div class="col" style="top:64px">${composer({ ids:true })}</div>`,
+        `<div class="dim"></div><div class="menu" style="left:28px;top:${64 + 12 + 13 + 8 + 48 + 8 + 54 + 8 + 48 + 8 + 44 + 4}px">
+          <div class="mi">Take Photo ${cam}</div><div class="mi">Choose from Library ${lib}</div></div>`),
+      prim ? "A plain tap skips this menu and opens the camera, as the web's capture input does. System menu, drawn approximately; title-case items per the HIG Menus page."
+           : "Every tap shows this menu first. System menu, drawn approximately."));
+  }
+  if (kind === "viewer") {
+    out.push(fig("Viewer: a tile tapped on the card", N("modal viewer over the scrim"),
+      phone(`<div class="col">${envelope({ photos:3 })}</div>`,
+        `<div class="viewer" role="dialog" aria-modal="true" aria-label="Label photo"><img src="${photo(0)}" alt="Label photo"></div>`),
+      "No close button: a tap anywhere closes it. Scrim token over the whole window, tab bar included. The picture fits with 16 pt round it and radius 8, as the web's PhotoViewer. On close, VoiceOver focus returns to the tile."));
+  }
+  return out.join("");
+}
+
+function render() {
+  const order = ["none", "three", "lost", "busy", "menu", "viewer"];
+  const kinds = S.show === "all" ? order : [S.show];
+  document.getElementById("frames").innerHTML = kinds.map(framesFor).join("");
+  const cur = opt();
+  document.getElementById("drawing").innerHTML = cur
+    ? `Drawing the option <b>${cur.title}</b>, ringed in violet. <a href="#s=${S.show}">Back to the picks</a>`
+    : "Drawing the picks: photo line and bar in the Sync panel; a tap opens the camera; Remove on the tile corner; “Adding…” keeps the width.";
+  if (cur) { const el = document.getElementById(FOCUS[cur.grp]); if (el) el.classList.add("focus"); }
+  document.getElementById("opts").innerHTML = OPTS.filter(o => !hidden.has(o.id)).map(o => `
+    <section class="opt" data-opt="${o.id}">
+      <span class="grp">${({ place:"Where the photo line and bar sit", menu:"Photo of the label: tap", remove:"Remove on a draft photo", busy:"The busy label" })[o.grp]}</span>
+      <h3>${o.title}${o.pick ? '<span class="pick">Pick</span>' : ""}${o.grant ? '<span class="grant">Owner grant</span>' : ""}</h3>
+      <p>${o.how}</p><p><b>Gain:</b> ${o.gain}</p><p><b>Loss:</b> ${o.loss}</p>
+      <div class="row"><a href="#s=${o.show}&o=${o.id}">Draw it</a><button type="button" data-hide="${o.id}">Hide</button></div>
+    </section>`).join("");
+  document.querySelectorAll("[data-hide]").forEach(b => b.addEventListener("click", () => { hidden.add(b.dataset.hide); render(); }));
+  document.querySelectorAll("[data-s]").forEach(a => a.setAttribute("aria-current", String(a.dataset.s === S.show)));
+}
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const s = h.get("s");
+  S.show = ["none", "three", "lost", "busy", "menu", "viewer"].includes(s) ? s : "all";
+  S.o = OPTS.some(o => o.id === h.get("o")) ? h.get("o") : null;
+  render();
+  if (S.o) { const el = document.querySelector(".focus"); if (el) el.closest("figure").scrollIntoView({ block:"start" }); }
+}
+function toggle(id, cls) {
+  const b = document.getElementById(id);
+  b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); document.body.classList.toggle(cls, !on); });
+}
+toggle("auditBtn", "noaudit");
+toggle("tagBtn", "notags");
+document.getElementById("showAll").addEventListener("click", () => { hidden.clear(); render(); });
+window.addEventListener("hashchange", readHash);
+readHash();
+</script>
+</body>
+</html>

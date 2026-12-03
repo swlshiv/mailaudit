@@ -66,6 +66,8 @@ public final class SyncClient {
     public var photoStore: PhotoStore?
     /// nil: no photo fetch.
     public var photoSync: PhotoSync?
+    /// Called with the report of each photo pull, before the reply is applied. A reply that names no photo makes no pull and no call.
+    public var onPhotoPull: (@MainActor (PhotoSyncReport) -> Void)?
     /// True while any call is out: a run() in flight, or the retry's POST. Derived from what is out, never a flag
     /// set and cleared per call, because run() lets calls overlap and the retry's POST runs outside run(). The
     /// photo sweep reads it.
@@ -266,8 +268,8 @@ public final class SyncClient {
     }
 
     /// Fetches the blobs the reply's live envelopes name, before the reply reaches the ledger
-    /// (pull-fetches-photos-before-apply). The report is dropped: a photo failure changes neither the outcome
-    /// nor the advisory (photo-errors-never-hit-pushstate). Duplicates LedgerStore.photoIDs() over the raw reply
+    /// (pull-fetches-photos-before-apply). The report goes to onPhotoPull only: a photo failure changes neither
+    /// the outcome nor the advisory (photo-errors-never-hit-pushstate). Duplicates LedgerStore.photoIDs() over the raw reply
     /// (live is deletedAt == nil, each id once, in envelope order), because the reply is not in the store yet.
     private func fetchPhotos(of ledger: [String: Any]) async {
         var seen = Set<String>()
@@ -276,7 +278,9 @@ public final class SyncClient {
             .flatMap { $0["photos"] as? [String] ?? [] }
             .filter { seen.insert($0).inserted }
         guard !ids.isEmpty, let photoSync else { return }
-        _ = await photoSync.pull(referenced: ids)
+        // Bound first: optional chaining would skip the pull when no hook is set.
+        let report = await photoSync.pull(referenced: ids)
+        onPhotoPull?(report)
     }
 
     // MARK: flows

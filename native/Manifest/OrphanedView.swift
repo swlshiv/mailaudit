@@ -14,6 +14,11 @@ struct OrphanedView: View {
     let model: OrphanedModel
     let masthead: MastheadModel
     let sync: SyncClient?
+    /// nil only until boot has built the photo store.
+    let photos: PhotoKit?
+    /// One viewer for the screen: a tile on a card, on the Duo's detail page or in a draft opens the same one.
+    /// RootView owns it and draws it over the whole window, tab bar included, as the web's fixed inset-0 viewer is.
+    let viewer: PhotoViewerModel
     let openSync: () -> Void
     let onChange: () async -> Void
     @Environment(\.duoSpread) private var spread
@@ -34,14 +39,13 @@ struct OrphanedView: View {
             }
         }
         .task { try? await model.load() }
-        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }
-    }
+        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }    }
 
     private var detail: some View {
         ScrollView {
             // While the composer is open on the left for this envelope, a card here would show a second, stale copy.
             if let env = current, model.composing != .edit(env.id) {
-                EnvelopeCard(model: model, env: env, onChange: onChange, page: .detail).padding(16)
+                EnvelopeCard(model: model, env: env, photos: photos, viewer: viewer, onChange: onChange, page: .detail).padding(16)
             }
         }
         .id(current?.id)  // a new pick starts a fresh page: an armed Discard, show-all and scroll do not carry over
@@ -69,7 +73,7 @@ struct OrphanedView: View {
         MastheadScreen(masthead: masthead, tab: .orphaned, sync: sync, openSync: openSync, dismissesKeyboard: true) {
             VStack(alignment: .leading, spacing: 12) {
                 if model.composing == .new {
-                    ComposerView(model: model, target: .new, onChange: onChange)
+                    ComposerView(model: model, target: .new, photos: photos, viewer: viewer, onChange: onChange)
                 } else {
                     Button { model.open(.new) } label: {
                         Text("+ Record an envelope").font(.cochin(15, relativeTo: .body).weight(.bold))
@@ -83,9 +87,9 @@ struct OrphanedView: View {
                 ForEach(Array(model.envelopes.enumerated()), id: \.element.id) { i, env in
                     if let u = model.undo, u.index == i { UndoNoticeView(model: model, notice: u, onChange: onChange) }
                     if model.composing == .edit(env.id) {
-                        ComposerView(model: model, target: .edit(env.id), onChange: onChange)
+                        ComposerView(model: model, target: .edit(env.id), photos: photos, viewer: viewer, onChange: onChange)
                     } else {
-                        EnvelopeCard(model: model, env: env, onChange: onChange,
+                        EnvelopeCard(model: model, env: env, photos: photos, viewer: viewer, onChange: onChange,
                                      page: pages == nil ? .full : .cell(selected: env.id == current?.id) { picked = env.id })
                     }
                 }
@@ -176,22 +180,26 @@ private final class KeyGauge {
 private struct ComposerView: View {
     let model: OrphanedModel
     let target: ComposerTarget
+    let photos: PhotoKit?
+    let viewer: PhotoViewerModel
     let onChange: () async -> Void
     @State private var found: [Suggestion] = []
     private enum Field { case name, note }
     @FocusState private var focused: Field?
-    @Environment(\.scrollBy) private var scrollBy
     @Environment(\.scrollTo) private var scrollTo
     @Environment(\.duoSpread) private var spread
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var gauge = KeyGauge()
+    /// Room under the composer while the keys are up, so the page can scroll Save above them. Save is the page's last row, so
+    /// without this the scroll stops at the page's end and Save stays under the keys' prediction strip (debt `orphaned-composer-contrast`).
+    @State private var keysRoom: CGFloat = 0
 
     /// The Save row's bottom stays this far above the keys' reported top. A choice (the mockup `orphaned-composer-contrast`), not a
     /// measurement. On the iPhone 18 Pro the reported top is the prediction strip's top, so this is 12 pt clear of the strip. The
     /// 44 pt strip that `duo-fold-and-keyboard` records above the open Duo's reported frame is not added to the margin. The Duo's
     /// reported frame against this is unmeasured (`duo-keyboard-gap-unmeasured`).
     private static let keyMargin: CGFloat = 12
-    /// A shortfall under this starts no scroll, so a sub-point miss of `keyMargin` does not move the page. A bandaid: 2 pt is a
+    /// A shortfall under this starts no scroll, so a sub-point miss of the row's bottom margin does not move the page. A bandaid: 2 pt is a
     /// chosen threshold, not a measured one.
     private static let deadband: CGFloat = 2
     private static let saveRow = "orphaned-composer-save-row"
@@ -270,6 +278,20 @@ private struct ComposerView: View {
             TextField("Note", text: Binding(get: { model.draft(for: target).note }, set: { model.setNote($0, for: target) }),
                       prompt: Text("Note (optional) \u{2014} tracking #, sender, mailer\u{2026}").foregroundStyle(paint(.note)), axis: .vertical)
                 .lineLimit(2...3).inputBox().focused($focused, equals: .note).accessibilityIdentifier("orphaned-note")
+            if let photos {
+                // The button row and its strip sit in a zero-gap stack: the strip's own 20pt top room (the Remove marks' reach)
+                // is the whole 20pt from the button row to the tile tops, as the mockup draws it.
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        PhotoAddButton(kit: photos) { model.addPhoto($0, for: target) }
+                        Spacer(minLength: 0)
+                    }
+                    if !d.photos.isEmpty {
+                        PhotoStrip(ids: d.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
+                                   onRemove: { model.removePhoto($0, for: target) })
+                    }
+                }
+            }
             // At an accessibility size the footer stacks, so no label breaks mid-word.
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
@@ -287,11 +309,13 @@ private struct ComposerView: View {
                 .buttonStyle(.plain).disabled(!ready).accessibilityIdentifier("orphaned-save")
             }
             .padding(.top, 4)
+            .padding(.bottom, Self.keyMargin)
             .id(Self.saveRow)
             .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { gauge.rowBottom = $0 }
         }
         .padding(12)
         .modifier(CardChrome(border: .composerBorder))
+        .padding(.bottom, keysRoom)
         // The masthead puts the composer low on the page, so the keyboard would cover the lower fields and Save. A scroll
         // view does not follow focus, so the composer keeps Save clear itself: on a focus change, when the keys change frame or
         // finish opening, and when its own height changes (an entry added or removed, the suggestions opening or closing, a field
@@ -302,6 +326,7 @@ private struct ComposerView: View {
         .onChange(of: focused) { _, f in if f != nil { bringSaveUp() } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             gauge.keysTop = Self.keysTop(note)
+            keysRoom = onSpread ? 0 : Self.keysHeight(note)
             if !onSpread { keepSaveClear() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
@@ -315,16 +340,23 @@ private struct ComposerView: View {
         if onSpread { scrollTo(Self.saveRow) } else { keepSaveClear() }
     }
 
-    /// Scrolls up by the distance the Save row lies inside `keyMargin` of the keys' reported top, and does nothing when it is clear,
+    /// Scrolls the Save row (which carries `keyMargin` as its bottom padding) to the bottom of the space above the keys when its bottom lies below the keys' reported top, and does nothing when it is clear,
     /// so the composer moves only when it must (no-layout-shift-under-pointer, the owner's exception for this move). It waits one turn,
     /// so the row's new place has been read when it measures.
     private func keepSaveClear() {
         Task { @MainActor in
             await Task.yield()
             guard focused != nil, let keys = gauge.keysTop, let row = gauge.rowBottom else { return }
-            let over = row - (keys - Self.keyMargin)
-            if over > Self.deadband { scrollBy(over) }
+            let over = row - keys  // the row's own bottom padding is the margin
+            if over > Self.deadband { scrollTo(Self.saveRow) }
         }
+    }
+
+    /// How far the keys rise from the window's bottom edge, 0 when they are down.
+    private static func keysHeight(_ note: Notification) -> CGFloat {
+        guard let top = keysTop(note), let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .flatMap(\.windows).first(where: \.isKeyWindow) else { return 0 }
+        return max(0, window.bounds.maxY - top)
     }
 
     /// The keys' reported top in window points, nil when they are down. The frame arrives in screen points.
@@ -357,6 +389,8 @@ private struct EnvelopeCard: View {
 
     let model: OrphanedModel
     let env: Envelope
+    let photos: PhotoKit?
+    let viewer: PhotoViewerModel
     let onChange: () async -> Void
     var page = Page.full
     @State private var showAll = false
@@ -427,19 +461,26 @@ private struct EnvelopeCard: View {
                 }
             }
             .zIndex(1)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(env.entries.enumerated()), id: \.offset) { _, e in
-                    HStack {
-                        Text(e.qty > 1 ? "\u{00D7}\(e.qty) \(e.name)" : e.name).font(.cochin(13.5, relativeTo: .body))
-                            .foregroundStyle(paint(.entry)).frame(maxWidth: .infinity, alignment: .leading)
-                        if model.hasNoOutstandingCopy(e, in: env.id) {
-                            Text("no outstanding copy").font(.mono(10, relativeTo: .caption)).foregroundStyle(paint(.advisoryText))
-                                .padding(.horizontal, 8).background(paint(.advisoryFill), in: Capsule())
+            // The web's 8 above the strip is the outer stack's gap; the entries and note keep their own 4.
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(env.entries.enumerated()), id: \.offset) { _, e in
+                        HStack {
+                            Text(e.qty > 1 ? "\u{00D7}\(e.qty) \(e.name)" : e.name).font(.cochin(13.5, relativeTo: .body))
+                                .foregroundStyle(paint(.entry)).frame(maxWidth: .infinity, alignment: .leading)
+                            if model.hasNoOutstandingCopy(e, in: env.id) {
+                                Text("no outstanding copy").font(.mono(10, relativeTo: .caption)).foregroundStyle(paint(.advisoryText))
+                                    .padding(.horizontal, 8).background(paint(.advisoryFill), in: Capsule())
+                            }
                         }
                     }
+                    if !env.note.isEmpty {
+                        Text(env.note).font(.mono(11, relativeTo: .caption)).foregroundStyle(paint(.note)).padding(.top, 4)
+                    }
                 }
-                if !env.note.isEmpty {
-                    Text(env.note).font(.mono(11, relativeTo: .caption)).foregroundStyle(paint(.note)).padding(.top, 4)
+                if !isCell, let photos, !env.photos.isEmpty {
+                    PhotoStrip(ids: env.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
+                               createdAt: env.createdAt, lost: photos.run.lost)
                 }
             }
             .padding(.horizontal, 12).padding(.bottom, isCell ? 12 : 8)

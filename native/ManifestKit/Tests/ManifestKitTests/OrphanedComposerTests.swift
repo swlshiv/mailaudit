@@ -235,8 +235,9 @@ final class OrphanedComposerTests: XCTestCase {
 
         model.open(.edit("e1"))
         XCTAssertEqual(
-            model.draft(for: .edit("e1")), EnvelopeDraft(input: "", entries: orphanedCards(("Lightning Bolt", 1)), note: "old"),
-            "an edit composer starts on the saved envelope")
+            model.draft(for: .edit("e1")),
+            EnvelopeDraft(input: "", entries: orphanedCards(("Lightning Bolt", 1)), note: "old", photos: ["pho-1"]),
+            "an edit composer starts on the saved envelope, photos included")
         try await model.addName("Counterspell", for: .edit("e1"))
         model.setNote("new", for: .edit("e1"))
         box.clock.t = OrphanedSandbox.t0 + 5_000
@@ -305,5 +306,123 @@ final class OrphanedComposerTests: XCTestCase {
 
         try await model.save(.new)
         XCTAssertEqual(model.draft(for: .new), EnvelopeDraft(input: "", entries: [], note: ""), "Save ends the draft")
+    }
+
+    // MARK: photos
+
+    /// An envelope reads the photo ids its record names. A record with no photo field reads as none.
+    func testAnEnvelopeReadsItsPhotosFromTheRecord() async throws {
+        let box = try makeOrphanedSandbox()
+        var bare = OrphanedSandbox.env("e2", [("Counterspell", 1)])
+        bare.removeValue(forKey: "photos")
+        try box.write(extra: ["envelopes": [
+            OrphanedSandbox.env("e1", [("Lightning Bolt", 1)], photos: ["pho-1", "pho-2"]),
+            bare,
+        ]])
+        let (model, _) = try await box.open()
+
+        XCTAssertEqual(model.envelopes.map(\.id), ["e1", "e2"], "both envelopes are listed")
+        XCTAssertEqual(model.envelopes.first(where: { $0.id == "e1" })?.photos, ["pho-1", "pho-2"],
+                       "an envelope reads the photo ids in its record")
+        XCTAssertEqual(model.envelopes.first(where: { $0.id == "e2" })?.photos, [],
+                       "an envelope with no photo field reads as none")
+    }
+
+    /// addPhoto and removePhoto change the draft only. Typing a photo writes nothing until Save.
+    func testAddAndRemovePhotoEditTheDraftOnly() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, _) = try await box.open()
+        model.open(.new)
+        XCTAssertEqual(model.composing, .new, "the new-envelope composer is open")
+        let bytes = try box.bytes()
+
+        model.addPhoto("pho-a-1", for: .new)
+        model.addPhoto("pho-b-1", for: .new)
+        XCTAssertEqual(model.draft(for: .new).photos, ["pho-a-1", "pho-b-1"], "addPhoto appends to the draft")
+        model.removePhoto("pho-a-1", for: .new)
+        XCTAssertEqual(model.draft(for: .new).photos, ["pho-b-1"], "removePhoto takes that photo out of the draft")
+        XCTAssertEqual(try box.bytes(), bytes, "a photo on a draft is written by Save, not by adding it")
+    }
+
+    /// Save writes the draft's photos to a new envelope, so the envelope is not saved with an empty list.
+    func testSaveRecordsTheDraftsPhotosOnANewEnvelope() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, _) = try await box.open()
+        model.open(.new)
+        try await model.addName("Lightning Bolt", for: .new)
+        model.addPhoto("pho-a-1", for: .new)
+        model.addPhoto("pho-b-1", for: .new)
+
+        try await model.save(.new)
+
+        XCTAssertEqual(model.envelopes.first?.photos, ["pho-a-1", "pho-b-1"], "the model lists the photos it saved")
+        let saved = try box.savedEnvelopes()
+        let e = try XCTUnwrap(saved.first)
+        XCTAssertEqual(e["photos"] as? [String], ["pho-a-1", "pho-b-1"], "the new envelope keeps the photos its draft holds")
+    }
+
+    /// An edit composer starts with the photos its live record names.
+    func testTheEditDraftStartsWithTheRecordsPhotos() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write(extra: ["envelopes": [OrphanedSandbox.env("e1", [("Lightning Bolt", 1)], photos: ["pho-1", "pho-2"])]])
+        let (model, _) = try await box.open()
+        XCTAssertEqual(model.envelopes.map(\.id), ["e1"], "the envelope is live, so the composer can edit it")
+
+        XCTAssertEqual(model.draft(for: .edit("e1")).photos, ["pho-1", "pho-2"], "the edit draft seeds from the record")
+    }
+
+    /// An edit saves the draft's photos: a removed photo leaves the record, an added one joins it, and updatedAt moves.
+    func testEditSavesTheDraftsPhotosAndBumpsUpdatedAt() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write(extra: ["envelopes": [
+            OrphanedSandbox.env("e1", [("Lightning Bolt", 1)], updated: OrphanedSandbox.t0 - 1_000,
+                                photos: ["pho-1", "pho-2"]),
+        ]])
+        let (model, _) = try await box.open()
+        XCTAssertEqual(model.envelopes.map(\.id), ["e1"], "the envelope is live, so the composer can edit it")
+        model.open(.edit("e1"))
+        model.removePhoto("pho-1", for: .edit("e1"))
+        model.addPhoto("pho-3", for: .edit("e1"))
+        box.clock.t = OrphanedSandbox.t0 + 5_000
+
+        try await model.save(.edit("e1"))
+
+        let e = try box.savedEnvelope("e1")
+        XCTAssertEqual(e["photos"] as? [String], ["pho-2", "pho-3"],
+                       "the save writes the draft's photos, so the removed one leaves the record")
+        XCTAssertEqual(e["updatedAt"] as? Double, OrphanedSandbox.t0 + 5_000, "an edit stamps a fresh updatedAt")
+        XCTAssertEqual(try box.savedEnvelopes().count, 1, "an edit does not add an envelope")
+    }
+
+    /// Cancel closes the composer and keeps the draft's photos, as it keeps the draft's text.
+    func testCancelKeepsThePhotosInTheDraft() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, _) = try await box.open()
+        model.open(.new)
+        model.addPhoto("pho-a-1", for: .new)
+
+        model.cancel()
+
+        XCTAssertNil(model.composing, "Cancel closes the composer")
+        XCTAssertEqual(model.draft(for: .new).photos, ["pho-a-1"], "Cancel keeps the draft's photos")
+        model.open(.new)
+        XCTAssertEqual(model.draft(for: .new).photos, ["pho-a-1"], "reopening finds the same photo")
+    }
+
+    /// Discard leaves a tombstone with its photos emptied (LedgerStore.discardEnvelope). An existing behaviour, pinned as a control.
+    func testDiscardStillEmptiesThePhotosOfTheTombstone() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write(extra: ["envelopes": [OrphanedSandbox.env("e1", [("Lightning Bolt", 1)], photos: ["pho-1"])]])
+        let (model, _) = try await box.open()
+        XCTAssertEqual(model.envelopes.map(\.id), ["e1"], "the envelope is live before the discard")
+
+        try await model.discard(envelope: "e1")
+
+        let e = try box.savedEnvelope("e1")
+        XCTAssertNotNil(e["deletedAt"], "the discard leaves a tombstone")
+        XCTAssertEqual((e["photos"] as? [Any])?.count, 0, "the tombstone holds no photos")
     }
 }
