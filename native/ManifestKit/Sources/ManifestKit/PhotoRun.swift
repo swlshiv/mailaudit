@@ -10,6 +10,10 @@ public final class PhotoRun {
     /// True when the last run could not read this device's photos. A pull sets it too, with no line of its own.
     public private(set) var unreadable = false
     public private(set) var message: String?
+    /// True while a push call is out. PhotoSync names no direction, so a pull never sets it.
+    public private(set) var pushing = false
+    /// A push asked for while one is out: the running call makes one more pass (the web's photosAgain).
+    private var again = false
 
     public init() {}
 
@@ -26,8 +30,16 @@ public final class PhotoRun {
         message = PhotoNotice.pullLine(r)
     }
 
-    /// Pushes the photos the ledger's live envelopes name.
+    /// Pushes the photos the ledger's live envelopes name. A call made while a push is out returns at once and marks
+    /// one more pass, which the running call makes over the ledger as it is then, so a photo saved mid-push is not left
+    /// for the next sync. The last pass's report is the one shown.
     public func run(push sync: PhotoSync, ledger: LedgerStore) async {
-        apply(push: await sync.push(referenced: ledger.photoIDs()))
+        guard !pushing else { again = true; return }
+        pushing = true
+        defer { pushing = false }
+        repeat {
+            again = false
+            apply(push: await sync.push(referenced: ledger.photoIDs()))
+        } while again
     }
 }

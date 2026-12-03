@@ -13,7 +13,7 @@ final class PhotoKit {
     let run = PhotoRun()
     private(set) var epoch = 0
     /// True while this app's own push is on. PhotoSync names no direction, and a pull runs only inside a sync reply.
-    private(set) var pushing = false
+    var pushing: Bool { run.pushing }
 
     init(store: PhotoStore, capture: PhotoCapture) {
         self.store = store
@@ -26,13 +26,13 @@ final class PhotoKit {
     }
 
     /// pushPhotos in src/app.jsx: no referenced photo means no survey, so a device with none says nothing. A run already
-    /// on is skipped: PhotoSync answers it with an empty report, which would read as an unknown list.
+    /// on is skipped: PhotoSync answers it with an empty report, which would read as an unknown list. Our own push
+    /// still goes to PhotoRun, which queues one more pass; a pull-owned run is skipped.
     func push(_ sync: PhotoSync, ledger: LedgerStore) async {
-        guard !pushing, !sync.running, !ledger.photoIDs().isEmpty else { return }
-        pushing = true
+        guard run.pushing || !sync.running, !ledger.photoIDs().isEmpty else { return }
+        let queued = run.pushing
         await run.run(push: sync, ledger: ledger)
-        pushing = false
-        epoch += 1
+        if !queued { epoch += 1 }
     }
 }
 
