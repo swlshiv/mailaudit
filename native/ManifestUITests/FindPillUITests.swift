@@ -107,29 +107,36 @@ final class FindPillUITests: XCTestCase {
 
     // MARK: Keep typing (the Ledger setting, saved on this device)
     //
-    // Both cases check in one line of A1 (three lines) under the query "Lightning". A1 stays listed: its other two lines are
+    // The cases check in one line of A1 (three lines) under the query "Lightning". A1 stays listed: its other two lines are
     // unreceived. A one-line card would drop off the list on its own check-in under Unreceived, and these cases measure the
     // keyboard, not the list.
 
-    /// Mounts A1, types "Lightning" with the keys up, then puts the keys away with Return. Both keep-typing cases start here, so
-    /// the check-in alone decides whether the keys come back.
-    func typeLightningThenPutKeysAway(_ app: XCUIApplication) {
+    /// Mounts A1 and types "Lightning" with the keys up. The Find pill holds the keys from here until they are put away.
+    func typeLightning(_ app: XCUIApplication) {
         XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
         let field = ScreenKit.el(app, FindPillID.field)
         XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("Lightning")
         _ = ScreenKit.requireKeysUp(app)
+    }
+
+    /// Mounts A1, types "Lightning", then puts the keys away with Return. The keys-away cases start here, so the check-in alone
+    /// decides whether the keys come back.
+    func typeLightningThenPutKeysAway(_ app: XCUIApplication) {
+        typeLightning(app)
+        let field = ScreenKit.el(app, FindPillID.field)
         field.typeText(XCUIKeyboardKey.return.rawValue)
         ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away before the check-in")
         XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "Lightning", "anchor: Return left the query in the field")
     }
 
-    /// Keep typing is on: a seeded launch clears the saved value, so it starts on. After a check-in under a query the keyboard
-    /// comes back up on the Find field, and the whole query is selected, so one letter typed next replaces it.
+    /// Keep typing is on: a seeded launch clears the saved value, so it starts on. The keys are up at the check-in, so the Find
+    /// pill holds them at the press. After it the keys are up with the whole query selected, so one letter typed next replaces it.
     func testKeepTypingOnBringsTheKeyboardBackWithTheQuerySelected() throws {
         let app = ScreenKit.launch(width: 375)
-        typeLightningThenPutKeysAway(app)
+        typeLightning(app)
+        _ = ScreenKit.requireKeysUp(app)  // scope: the keys are up when the check-in is pressed
 
         ScreenKit.checkIn(app, PackageBulkUITests.bolt)
 
@@ -156,6 +163,19 @@ final class FindPillUITests: XCTestCase {
         XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
                       "scope: A1 left the list on the check-in of one line; its other two are unreceived")
         XCTAssertFalse(app.keyboards.firstMatch.exists, "Keep typing is off, but the check-in brought the keyboard back")
+    }
+
+    /// Keep typing is on, and Return put the keys away before the check-in. The Find pill held no keys at the press, so the
+    /// check-in must leave the keyboard away.
+    func testKeepTypingOnLeavesTheKeyboardAwayAfterReturnAndACheckIn() throws {
+        let app = ScreenKit.launch(width: 375)
+        typeLightningThenPutKeysAway(app)
+
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
+
+        XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
+                      "scope: A1 left the list on the check-in of one line; its other two are unreceived")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "the keys came back after a check-in made with them put away by Return")
     }
 
     // MARK: centring: the typed text against the icons (owner report, 2026-11-28 23:48 CST)
