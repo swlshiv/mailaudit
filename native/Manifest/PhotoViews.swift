@@ -65,10 +65,12 @@ struct PhotoStrip: View {
     private var removable: Bool { onRemove != nil }
     /// Mark centre sits 5pt in from the tile's top right corner; its 44pt box reaches 17pt past the tile on both edges.
     private static let reach: CGFloat = 17
+    /// The room kept on the top and trailing edges for that reach, rounded up to the 4pt grid.
+    private static let room: CGFloat = 20
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: removable ? 20 : 8) {
+            HStack(spacing: removable ? Self.room : 8) {
                 ForEach(ids, id: \.self) { id in
                     ZStack(alignment: .topTrailing) {
                         PhotoTile(id: id, store: store, viewer: viewer, epoch: epoch, createdAt: createdAt, lost: lost)
@@ -89,8 +91,8 @@ struct PhotoStrip: View {
                     }
                 }
             }
-            .padding(.top, removable ? 20 : 0)
-            .padding(.trailing, removable ? Self.reach : 0)
+            .padding(.top, removable ? Self.room : 0)
+            .padding(.trailing, removable ? Self.room : 0)
         }
         .frame(height: removable ? 76 : 56)
         .onChange(of: viewer.focus) { _, focus in
@@ -177,8 +179,14 @@ struct PhotoViewer: View {
             .accessibilityAction(.escape) { viewer.handle(.escape) }
             .accessibilityFocused($onViewer)
             .focusable()
-            .task(id: id) { image = await decodePhoto(store, id, maxPixel: PhotoDownscale.maxEdge) }
+            .task(id: id) {
+                // The state outlives the overlay: clear it so a second open never shows the previous label while it decodes.
+                image = nil
+                let found = await decodePhoto(store, id, maxPixel: PhotoDownscale.maxEdge)
+                if !Task.isCancelled { image = found }
+            }
             .onAppear { onViewer = true }
+            .onDisappear { image = nil }
             .accessibilityIdentifier("photo-viewer")
         }
     }

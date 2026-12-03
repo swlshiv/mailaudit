@@ -277,15 +277,17 @@ private struct ComposerView: View {
                       prompt: Text("Note (optional) \u{2014} tracking #, sender, mailer\u{2026}").foregroundStyle(paint(.note)), axis: .vertical)
                 .lineLimit(2...3).inputBox().focused($focused, equals: .note).accessibilityIdentifier("orphaned-note")
             if let photos {
-                HStack(spacing: 0) {
-                    PhotoAddButton(kit: photos) { model.addPhoto($0, for: target) }
-                    Spacer(minLength: 0)
-                }
-                if !d.photos.isEmpty {
-                    // The strip holds the 20pt its Remove marks reach above the tiles; the 8pt stack gap is that room's top 8.
-                    PhotoStrip(ids: d.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
-                               onRemove: { model.removePhoto($0, for: target) })
-                        .padding(.top, -8)
+                // The button row and its strip sit in a zero-gap stack: the strip's own 20pt top room (the Remove marks' reach)
+                // is the whole 20pt from the button row to the tile tops, as the mockup draws it.
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        PhotoAddButton(kit: photos) { model.addPhoto($0, for: target) }
+                        Spacer(minLength: 0)
+                    }
+                    if !d.photos.isEmpty {
+                        PhotoStrip(ids: d.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
+                                   onRemove: { model.removePhoto($0, for: target) })
+                    }
                 }
             }
             // At an accessibility size the footer stacks, so no label breaks mid-word.
@@ -447,25 +449,26 @@ private struct EnvelopeCard: View {
                 }
             }
             .zIndex(1)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(env.entries.enumerated()), id: \.offset) { _, e in
-                    HStack {
-                        Text(e.qty > 1 ? "\u{00D7}\(e.qty) \(e.name)" : e.name).font(.cochin(13.5, relativeTo: .body))
-                            .foregroundStyle(paint(.entry)).frame(maxWidth: .infinity, alignment: .leading)
-                        if model.hasNoOutstandingCopy(e, in: env.id) {
-                            Text("no outstanding copy").font(.mono(10, relativeTo: .caption)).foregroundStyle(paint(.advisoryText))
-                                .padding(.horizontal, 8).background(paint(.advisoryFill), in: Capsule())
+            // The web's 8 above the strip is the outer stack's gap; the entries and note keep their own 4.
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(env.entries.enumerated()), id: \.offset) { _, e in
+                        HStack {
+                            Text(e.qty > 1 ? "\u{00D7}\(e.qty) \(e.name)" : e.name).font(.cochin(13.5, relativeTo: .body))
+                                .foregroundStyle(paint(.entry)).frame(maxWidth: .infinity, alignment: .leading)
+                            if model.hasNoOutstandingCopy(e, in: env.id) {
+                                Text("no outstanding copy").font(.mono(10, relativeTo: .caption)).foregroundStyle(paint(.advisoryText))
+                                    .padding(.horizontal, 8).background(paint(.advisoryFill), in: Capsule())
+                            }
                         }
                     }
-                }
-                if !env.note.isEmpty {
-                    Text(env.note).font(.mono(11, relativeTo: .caption)).foregroundStyle(paint(.note)).padding(.top, 4)
+                    if !env.note.isEmpty {
+                        Text(env.note).font(.mono(11, relativeTo: .caption)).foregroundStyle(paint(.note)).padding(.top, 4)
+                    }
                 }
                 if !isCell, let photos, !env.photos.isEmpty {
-                    // The web's 8 above the strip: the 4 stack gap and 4 more.
                     PhotoStrip(ids: env.photos, store: photos.store, viewer: viewer, epoch: photos.epoch,
                                createdAt: env.createdAt, lost: photos.run.lost)
-                        .padding(.top, 4)
                 }
             }
             .padding(.horizontal, 12).padding(.bottom, isCell ? 12 : 8)
