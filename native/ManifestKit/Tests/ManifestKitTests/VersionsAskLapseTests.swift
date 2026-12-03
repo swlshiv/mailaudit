@@ -1,4 +1,4 @@
-// Armed-ask lapse for the native Reset and Restore (debt native-reset-ask-never-lapses; ruling
+// Armed-ask lapse for the native Reset and Restore (ruling
 // armed-reset-takes-the-row). The web's shared `arm` helper in src/app.jsx disarms an armed ask after
 // 4000 ms. Arming anything disarms the rest, there is one timer, and a lapse only disarms: it touches
 // no ledger, no milestone and no error. VersionsModel takes its sleep the way SyncClient and PressGate

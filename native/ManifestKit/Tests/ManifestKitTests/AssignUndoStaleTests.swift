@@ -1,4 +1,4 @@
-// Assign undo against stale data (debt native-assign-undo-stale; ruling undo-removes-only-its-delta).
+// Assign undo against stale data (ruling undo-removes-only-its-delta).
 //
 // Undo runs only while the envelope's record still holds the updatedAt that the assign wrote. A newer
 // copy from a server reply, a composer save or a discard after the assign moves it. Then undoAssign
