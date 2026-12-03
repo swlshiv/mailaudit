@@ -26,6 +26,6 @@ Each feature is one yes/no for the owner.
 - **F12 Keep contradicting sellers listed** (tag: clue-tap): If yes, a seller whose past history contradicts a clue stays in the list, and the mismatch shows in the evidence, such as "0 of 8". Cost or catch: a seller the owner knows is wrong still takes space in the list. Seen in: docs/design-churn/ideas-r2/mockups/orphan-clues.html (contradicts history edge).
 
 ## Also drawn
-- **Can't read as a clue value** (tag: clue-tap): If yes, every clue has a "can't read" choice, and when every row reads can't read, the list falls back to due order and the sheet says so. Seen in: docs/design-churn/ideas-r2/mockups/orphan-clues.html.
+- **Unreadable mark as a clue value** (tag: clue-tap): If yes, every clue has a choice that marks it unreadable, and when every row is marked unreadable, the list falls back to due order and the sheet says so. Seen in: docs/design-churn/ideas-r2/mockups/orphan-clues.html.
 - **Two open orders for one seller** (tag: orphaned-composer): If yes, a seller with two open orders expands to both, and the owner picks the order; the clues never pick it. Seen in: docs/design-churn/ideas-r2/mockups/orphan-clues.html.
 - **Hint that the order may not be imported yet** (tag: orphaned-link): If yes, when no order is open, the sheet says the envelope may come from an order not yet imported, and the envelope stays in Orphaned. Seen in: docs/design-churn/ideas-r2/mockups/orphan-clues.html.

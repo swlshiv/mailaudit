@@ -25,6 +25,6 @@ Each feature is one yes/no for the owner.
 - **F11 Import from the box when the ledger is empty** (tag: import-flow): If yes, with no data the box offers one control to import an order CSV, and the import opens over the same view. Cost or catch: on the phone this brings CSV import to the native app, which `csv-import-stays-web` keeps on the web. Seen in: docs/design-churn/ideas-r2/mockups/ask-box.html (no import yet, "Import an order CSV to ask").
 
 ## Also drawn
-- **Six question types when unsure** (tag: ask-ledger): If yes, a question the box does not understand lists the six kinds it can answer as tap targets, and names the word it did not understand. Seen in: docs/design-churn/ideas-r2/mockups/ask-box.html.
+- **Six question types when unsure** (tag: ask-ledger): If yes, a question the box cannot read lists the six kinds it can answer as tap targets, and names the word that stopped it. Seen in: docs/design-churn/ideas-r2/mockups/ask-box.html.
 - **Orphan questions link to Orphaned** (tag: orphaned-link): If yes, a question about an envelope with no known sender links to Orphaned and matches nothing. Seen in: docs/design-churn/ideas-r2/mockups/ask-box.html.
 - **Retry when the ledger cannot be read** (tag: ask-ledger): If yes, when the ledger cannot be read, the sheet says so, offers Retry, and shows no cached answer. Seen in: docs/design-churn/ideas-r2/mockups/ask-box.html.
