@@ -220,9 +220,12 @@ public final class VersionsModel {
     private let sleep: @Sendable (Int) async -> Void
     @ObservationIgnored private var lapse: Task<Void, Never>?
 
+    /// The real timer, a named function and not a closure in a default argument.
+    public nonisolated static func realSleep(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+
     public init(
         store: LedgerStore, versions: VersionStore,
-        sleep: @escaping @Sendable (Int) async -> Void = { ms in try? await Task.sleep(for: .milliseconds(ms)) }
+        sleep: @escaping @Sendable (Int) async -> Void = VersionsModel.realSleep
     ) { self.store = store; self.versions = versions; self.sleep = sleep }
 
     public func refresh() {
