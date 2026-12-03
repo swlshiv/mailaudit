@@ -686,4 +686,35 @@ final class PhotoSyncTests: XCTestCase {
         XCTAssertEqual(lists, 2, "anchor: the queued pass ran")
         XCTAssertEqual(run.lost, [], "the last pass found pho-gone-1 held here, so the last report names nothing lost")
     }
+
+    /// A Stop during the running pass ends the call. The batch holds two photos, so the Stop is seen before the
+    /// second one starts and the report is stopped. The stopped pass ends the loop, so the pass queued during it
+    /// never runs: no second Worker list, and no put after the Stop. The stopped report shows no line but still
+    /// names the photo its plan found lost.
+    func testAStopMidPushEndsTheCallSoTheQueuedPassDoesNotRun() async throws {
+        let rig = try await makeRig(local: ["pho-a-1", "pho-b-1", "pho-c-1"])
+        let ledger = try makeLedger(photos: ["pho-a-1", "pho-c-1", "pho-gone-1"])
+        let nameA = try await fname(rig, "pho-a-1")
+        let hold = PhotoCallHold()
+        await rig.fake.setHold(hold)
+        await rig.fake.setPut(nameA, .hold)
+        let run = PhotoRun()
+
+        let first = Task { await run.run(push: rig.sync, ledger: ledger) }
+        await hold.awaitEntry()
+        await run.run(push: rig.sync, ledger: ledger)
+        try ledger.commitPhoto("pho-b-1", toEnvelope: "env-1")
+        XCTAssertTrue(rig.sync.running, "anchor: the Stop lands while the first pass is out")
+        rig.sync.stop()
+        hold.release()
+        await first.value
+
+        let lists = await rig.fake.listCalls
+        XCTAssertEqual(lists, 1, "a Stop ends the call, so the queued pass never lists the Worker")
+        let started = await rig.fake.putStarted
+        XCTAssertEqual(started, [nameA], "a Stop starts no more puts, so pho-c-1 and the photo added mid-push are not sent")
+        XCTAssertNil(run.message, "a stopped report shows no line")
+        XCTAssertEqual(run.lost, ["pho-gone-1"], "the stopped pass still names the photo its plan found lost")
+        XCTAssertFalse(run.pushing, "pushing is false once the call returns")
+    }
 }
