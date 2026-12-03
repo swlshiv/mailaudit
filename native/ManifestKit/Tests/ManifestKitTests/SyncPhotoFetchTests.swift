@@ -1,4 +1,4 @@
-// Photo fetch order on the sync client (native-merge-skips-photo-fetch, lane photo-fetch-order).
+// Photo fetch order on the sync client (lane photo-fetch-order).
 //
 // Both flows call photoSync.pull(referenced:) after the photo-id keep and before the press gate and the
 // apply. The referenced ids are those of the reply's live envelopes. The tests pin:
@@ -11,8 +11,11 @@
 //   - stop() during a photo fetch stops the photo run: the pull is stopped, the reply is not adopted, and no
 //     later photo is fetched (10)
 //
-// Contract the tests name (the only new API, on SyncClient):
+//   - onPhotoPull gets each photo pull's report before the apply, and no report for a reply that names no photo (11)
+//
+// Contract the tests name (the new API, on SyncClient):
 //   public var photoSync: PhotoSync?   // nil: no photo fetch
+//   public var onPhotoPull: (@MainActor (PhotoSyncReport) -> Void)?   // called with the report of each photo pull
 //   public var syncing: Bool { get }   // true while any call is out: a run() in flight, or the retry's POST
 //
 // Fakes. PhotoFakeTransport (PhotoSyncTests.swift) is the Worker. It has no hook on get() and no gate, so
@@ -42,6 +45,21 @@ final class SyncPhotoProbe {
     func sawGet(_ file: String, envelope id: String) {
         getNames.append(file)
         heldAtGet.append(syncPhotoEnvelope(store, id) != nil)
+    }
+}
+
+/// What the report hook saw: each photo pull's report, and whether the reply's envelope was in the ledger when it fired.
+@MainActor
+final class SyncPhotoPullProbe {
+    private let store: LedgerStore
+    private(set) var reports: [PhotoSyncReport] = []
+    private(set) var heldAtHook: [Bool] = []
+
+    init(store: LedgerStore) { self.store = store }
+
+    func saw(_ report: PhotoSyncReport, envelope id: String) {
+        reports.append(report)
+        heldAtHook.append(syncPhotoEnvelope(store, id) != nil)
     }
 }
 
@@ -367,5 +385,28 @@ final class SyncPhotoFetchTests: SyncTestCase {
         XCTAssertNil(syncPhotoEnvelope(store, "e1"), "the reply's envelope is not in the ledger")
         let fetched = await rig.worker.getCalls
         XCTAssertEqual(fetched, [first], "the second photo's fetch never started, so only the first name was fetched")
+    }
+
+    // MARK: the pull report
+
+    // Case 11. The hook gets the report of each photo pull once, before the reply applies. A reply that names no
+    // photo makes no pull, so the hook is not called for it.
+    func testTheHookGetsEachPhotoPullsReportBeforeTheApply() async throws {
+        let store = try makeStore()
+        let client = try makeClient(store)
+        let file = try await photoFile("pho-aaa-1")
+        _ = try wirePhotos(client, worker: [file: Self.photo])
+        let probe = SyncPhotoPullProbe(store: store)
+        client.onPhotoPull = { report in probe.saw(report, envelope: "e1") }
+        net.enqueue(try photoAnswer([Kit.liveEnvelope("e1", photos: ["pho-aaa-1"])]),
+                    try photoAnswer([Kit.liveEnvelope("e1", photos: [])]))
+
+        _ = await client.pull()
+        XCTAssertEqual(probe.reports.count, 1, "the photo pull reports once")
+        XCTAssertEqual(probe.reports.first?.pulled, ["pho-aaa-1"], "the report is the pull's: the photo it fetched")
+        XCTAssertEqual(probe.heldAtHook, [false], "the report arrives before the reply's envelope is in the ledger")
+
+        _ = await client.pull()
+        XCTAssertEqual(probe.reports.count, 1, "a reply that names no photo makes no pull, so there is no report")
     }
 }
