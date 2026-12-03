@@ -119,7 +119,8 @@ final class OrphanedSandbox: @unchecked Sendable {
 
     init() throws {
         // Inside this run's folder (test-temp-standard), so the run's sweep and teardown reach it.
-        dir = try PhotoTestKit.tempDir("n7")
+        dir = FileManager.default.temporaryDirectory.appending(path: "n7-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     }
 
     /// The `items` of the shared fixture, as raw JSON objects.
