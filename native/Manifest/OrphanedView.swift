@@ -193,7 +193,7 @@ private struct ComposerView: View {
     /// 44 pt strip that `duo-fold-and-keyboard` records above the open Duo's reported frame is not added to the margin. The Duo's
     /// reported frame against this is unmeasured (`duo-keyboard-gap-unmeasured`).
     private static let keyMargin: CGFloat = 12
-    /// A shortfall under this starts no scroll, so a sub-point miss of `keyMargin` does not move the page. A bandaid: 2 pt is a
+    /// A shortfall under this starts no scroll, so a sub-point miss of the row's bottom margin does not move the page. A bandaid: 2 pt is a
     /// chosen threshold, not a measured one.
     private static let deadband: CGFloat = 2
     private static let saveRow = "orphaned-composer-save-row"
@@ -320,7 +320,7 @@ private struct ComposerView: View {
         if onSpread { scrollTo(Self.saveRow) } else { keepSaveClear() }
     }
 
-    /// Scrolls up by the distance the Save row lies inside `keyMargin` of the keys' reported top, and does nothing when it is clear,
+    /// Scrolls the Save row (which carries `keyMargin` as its bottom padding) to the bottom of the space above the keys when its bottom lies below the keys' reported top, and does nothing when it is clear,
     /// so the composer moves only when it must (no-layout-shift-under-pointer, the owner's exception for this move). It waits one turn,
     /// so the row's new place has been read when it measures.
     private func keepSaveClear() {
