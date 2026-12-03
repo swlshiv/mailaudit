@@ -120,7 +120,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
 | Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
-| Keyboard after a check-in | No focus call. | Find takes the keys and selects the query. Keep typing turns it off. | Purpose | `find-refocus-after-check-in` |
+| Keyboard after a check-in | No focus call. | Find takes the keys and selects the query, if the pill held the keys when the press saved. Keep typing turns it off. | Purpose | `find-refocus-after-check-in` |
 | Hide received | Packages and Tally share one state. Starts on unreceived. | Same. | Same | `ruled-head-showing-unreceived` |
 | Showing resets after 60 s away | Yes, with the just-checked rows. | Same. | Same | `ruled-head-resume-is-reopening` |
 | Just-checked rows stay | Until the query, filter or view changes. | Same on Packages and Tally. A Tally bulk press has its own row below. | Same | `ruled-head-showing-unreceived` |
