@@ -32,6 +32,8 @@
 // The fixtures prove the checker: a good set passes, each mutant fails its named check, and the
 // scanners get the comment-opener, multi-line string and lone-quote cases.
 //
+//   kr5  duo-ui.yml sets KNOWN_RED=1 on PRO_A_CMD, PRO_B_CMD, PRO_C_CMD and PRO_D_CMD, the four pro shards;
+//   kr6  KNOWN_RED appears on no workflow line but those four pro command lines, in any workflow file (comment lines aside);
 // The workflow reader is a copy of the subset reader in test/ci-wiring.test.mjs. That file runs its
 // checks when it loads and exports nothing, and another lane owns it, so this file carries its own
 // copy. The Swift reader, the make probe and the if: evaluator are new here.
@@ -1471,6 +1473,42 @@ for (const [name, files, want] of SCAN_CASES) {
     `scanner: ${name}`,
     JSON.stringify([...got].sort()) === JSON.stringify([...want].sort()),
     `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`
+  );
+}
+
+// kr5 and kr6, the known-red flag. duo-ui.yml sets KNOWN_RED=1 on all four pro commands, so each pro shard skips the
+// listed ids, and no other workflow line names KNOWN_RED. The owner's answer is page item 133, option a, 2026-11-28 21:53 CST.
+{
+  const KNOWN_RED_CMDS = { PRO_A_CMD: "ui-a", PRO_B_CMD: "ui-b1", PRO_C_CMD: "ui-b2", PRO_D_CMD: "ui-b3" };
+  const duoText = readRepo(WORKFLOW_PATH) ?? "";
+  const cmdValue = (name) => {
+    const m = new RegExp(`^\\s*${name}:[ \\t]*(.*?)[ \\t]*$`, "m").exec(duoText);
+    return m ? words(m[1]).join(" ") : undefined;
+  };
+  const bad5 = Object.entries(KNOWN_RED_CMDS).filter(([name, target]) => {
+    const v = cmdValue(name);
+    return v !== `make ${target} KNOWN_RED=1` && v !== `make KNOWN_RED=1 ${target}`;
+  });
+  expect(
+    "kr5 duo-ui.yml sets KNOWN_RED=1 on PRO_A_CMD, PRO_B_CMD, PRO_C_CMD and PRO_D_CMD",
+    bad5.length === 0,
+    bad5.map(([name, target]) => `${name} is "${cmdValue(name) ?? "unset"}", want make ${target} KNOWN_RED=1`).join("; ")
+  );
+  const dir = resolve(ROOT, ".github/workflows");
+  const stray = [];
+  for (const file of readdirSync(dir).filter((n) => n.endsWith(".yml"))) {
+    readFileSync(resolve(dir, file), "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        if (!line.includes("KNOWN_RED") || /^\s*#/.test(line)) return;
+        const pro = file === "duo-ui.yml" && /^\s*PRO_(A|B|C|D)_CMD:/.test(line);
+        if (!pro) stray.push(`${file}:${i + 1}`);
+      });
+  }
+  expect(
+    "kr6 KNOWN_RED appears on no workflow line but the PRO_A, PRO_B, PRO_C and PRO_D command lines of duo-ui.yml",
+    stray.length === 0,
+    `KNOWN_RED outside those lines at ${stray.join(", ")}`
   );
 }
 

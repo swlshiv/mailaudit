@@ -1,0 +1,1 @@
+- web-refund-warning-cut-375: At 375px on the web, the card warning cuts to "151d — refund window cl…" and drops "contact seller". It reads in full at 1280px. Screens: packages-done, packages-done-open, packages-tracked, focus-ring. Seen: 2026-11-28.

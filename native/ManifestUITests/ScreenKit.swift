@@ -20,11 +20,16 @@ enum ScreenKit {
         let isEnabled: Bool
     }
 
+    /// The fixtures in shared/fixtures that a test seeds from by name. The bundled ledger.json is the default seed.
+    static let twoOrdersSeed = "ledger-two-orders.json", oneOrderSeed = "ledger-one-order.json"
+
     /// The seeded app on a tab (Packages unless told), at the width the shell tests pass (-ManifestUITestWidth). A nil width
-    /// passes no width, so the app runs at the device's own width.
-    @MainActor static func launch(width: Int? = 375, tab: String = "Packages") -> XCUIApplication {
+    /// passes no width, so the app runs at the device's own width. `seed` is a fixture name, passed right after
+    /// -ManifestUITestSeed (ManifestApp.seedResource reads it); nil seeds the bundled ledger.json.
+    @MainActor static func launch(width: Int? = 375, tab: String = "Packages", seed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed"]
+        if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         app.launchArguments = args
         app.launch()
@@ -32,44 +37,93 @@ enum ScreenKit {
         return app
     }
 
-    @MainActor static func el(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    /// The first element `id` of `type`. An untyped query (.any) walks the whole tree on each evaluation, which took seconds per
+    /// check on the CI runner. Pass the type the SwiftUI view draws. A wrong type finds nothing, so a gone-check on it passes
+    /// forever: a typed gone-check must reuse a query that found the element earlier in the same test.
+    @MainActor static func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement {
+        app.descendants(matching: type).matching(identifier: id).firstMatch
     }
 
-    @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 5,
+    @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 15,
                                 file: StaticString = #filePath, line: UInt = #line) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: e)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)
     }
 
     /// Waits for the element, scrolls it into reach when it is not hittable, taps it.
-    @MainActor static func tap(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
-        let e = el(app, id)
+    @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        let e = el(app, id, type)
         XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
         if !e.isHittable { app.reveal(e) }
         e.tap()
     }
 
     /// Waits 2 seconds for the element, then scrolls toward it with reveal: the Packages list is lazy, so a card far down is not
-    /// in the accessibility tree until the list has scrolled near it. Returns whether it exists.
-    @MainActor @discardableResult static func mount(_ app: XCUIApplication, _ id: String) -> Bool {
-        let e = el(app, id)
+    /// in the accessibility tree until the list has scrolled near it. Returns whether it exists. Pass the type the view draws:
+    /// a package card is a container (PackagesView.swift, package-row), so it is .other.
+    @MainActor @discardableResult static func mount(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> Bool {
+        let e = el(app, id, type)
         if !e.waitForExistence(timeout: 2) { app.reveal(e) }
         return e.exists
     }
 
     /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out until its label reads Undo.
+    /// Both prefixes are one Button, the check-in Button with checkInID (ItemLine.swift), so every caller is typed .button here.
     @MainActor static func checkIn(_ app: XCUIApplication, _ key: String, prefix: String = "checkin:",
                                    file: StaticString = #filePath, line: UInt = #line) {
-        tap(app, prefix + key, file: file, line: line)
-        wait("label BEGINSWITH 'Undo check in'", for: el(app, prefix + key), "the check-in of \(key) did not land", file: file, line: line)
+        tap(app, prefix + key, .button, file: file, line: line)
+        wait("label BEGINSWITH 'Undo check in'", for: el(app, prefix + key, .button), "the check-in of \(key) did not land", file: file, line: line)
     }
 
-    /// Opens the Tally row `name` by its toggle, waits for its copy `copy` to list, and brings the whole row on screen.
+    /// Opens the Tally row `name` by its toggle (a Button), waits for its copy `copy` to list, and brings the whole row on screen.
+    /// The row is a container (`.accessibilityElement(children: .contain)`, TallyView.swift), so it is typed .other.
     @MainActor static func openTallyRow(_ app: XCUIApplication, _ name: String, copy: String, file: StaticString = #filePath, line: UInt = #line) {
-        tap(app, "tally-toggle:\(name)", file: file, line: line)
+        tap(app, "tally-toggle:\(name)", .button, file: file, line: line)
         XCTAssertTrue(el(app, "tally-copy:\(copy)").waitForExistence(timeout: 5), "the \(name) row did not list its copies", file: file, line: line)
-        app.reveal(el(app, "tally-row:\(name)"), whole: true)
+        app.reveal(el(app, "tally-row:\(name)", .other), whole: true)
+    }
+
+    /// The frame lies wholly between the window's top and the tab bar's top, so the tab bar covers none of it and an audit
+    /// reads it whole. An empty frame fails, whether it is the subject's, the window's or the tab bar's. A zero frame would
+    /// otherwise pass whenever the window top is 0, so each empty frame is its own failure.
+    @MainActor static func assertFrameClearOfTheTabBar(_ app: XCUIApplication, _ f: CGRect, _ what: String,
+                                                       file: StaticString = #filePath, line: UInt = #line) {
+        let window = app.windows.firstMatch.frame, bar = app.tabBars.firstMatch.frame
+        guard !f.isEmpty else { return XCTFail("\(what) reads as an empty frame, so it cannot be read clear of the tab bar", file: file, line: line) }
+        guard !window.isEmpty else { return XCTFail("the window reads as an empty frame, so \(what) has no window top to sit below", file: file, line: line) }
+        guard !bar.isEmpty else { return XCTFail("the tab bar reads as an empty frame, so \(what) has no bar top to sit above", file: file, line: line) }
+        XCTAssertTrue(f.minY >= window.minY && f.maxY <= bar.minY,
+                      "\(what) is \(f.minY) to \(f.maxY), not wholly between the window top \(window.minY) and the tab bar top \(bar.minY)", file: file, line: line)
+    }
+
+    /// The element `id` exists, and its frame is wholly clear of the tab bar (assertFrameClearOfTheTabBar). Called before an
+    /// audit, so the audit reads the subject whole.
+    @MainActor static func assertClearOfTheTabBar(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        let e = el(app, id)
+        XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing before the audit", file: file, line: line)
+        assertFrameClearOfTheTabBar(app, e.frame, id, file: file, line: line)
+    }
+
+    /// The frame is at least 44pt each way: the floor of every control the owner taps, on a frame already read (a snapshot).
+    /// A frame comes back with float noise (a minHeight 44 row reads 43.99999999999997), so the floor has a thousandth of a
+    /// point of slack, as assertHitRegion(_:) has. The global assertHitRegion takes an element and reads it itself.
+    static func assertHitRegionFrame(_ f: CGRect, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertGreaterThanOrEqual(f.width, 44 - 0.001, "\(what) is \(f.width)pt wide, under 44pt", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(f.height, 44 - 0.001, "\(what) is \(f.height)pt high, under 44pt", file: file, line: line)
+    }
+
+    /// At least `atLeast` elements whose identifier starts with `prefix` come up within 5 seconds, and each lies wholly clear of
+    /// the tab bar (assertFrameClearOfTheTabBar). Read before an audit, as assertClearOfTheTabBar is.
+    @MainActor static func assertRowsClearOfTheTabBar(_ app: XCUIApplication, prefix: String, atLeast: Int,
+                                                      file: StaticString = #filePath, line: UInt = #line) {
+        let nth = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).element(boundBy: atLeast - 1)
+        wait("exists == true", for: nth, "fewer than \(atLeast) \(prefix) rows came up", file: file, line: line)
+        let rows = snapshot(app, prefixes: [prefix], file: file, line: line)
+        XCTAssertGreaterThanOrEqual(rows.count, atLeast, "\(rows.count) \(prefix) rows read, under \(atLeast)", file: file, line: line)
+        for (id, seen) in rows.sorted(by: { $0.key < $1.key }) {
+            assertFrameClearOfTheTabBar(app, seen.frame, id, file: file, line: line)
+        }
     }
 
     /// Keeps one screenshot of the app in the test's results under `name`, kept past the run.
@@ -83,15 +137,18 @@ enum ScreenKit {
     /// The first stamp: Stamp, a kind, an optional note, Save. It ends with the editor gone.
     @MainActor static func stamp(_ app: XCUIApplication, _ gk: String, kind: String, note: String? = nil,
                                  file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(mount(app, "package-row:\(gk)"), "\(gk) is not on the list", file: file, line: line)
-        tap(app, "stamp-button:\(gk)", file: file, line: line)
-        tap(app, "stamp-kind:\(gk)|\(kind)", file: file, line: line)
+        XCTAssertTrue(mount(app, "package-row:\(gk)", .other), "\(gk) is not on the list", file: file, line: line)  // a container
+        tap(app, "stamp-button:\(gk)", .button, file: file, line: line)  // Stamp, Kind and Save are Buttons (StampViews.swift)
+        // The editor is a container (StampViews.swift, stamp-editor). The gone-check after Save reuses this query, which finds it first.
+        let editor = el(app, "stamp-editor:\(gk)", .other)
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "Stamp did not open the editor on \(gk)", file: file, line: line)
+        tap(app, "stamp-kind:\(gk)|\(kind)", .button, file: file, line: line)
         if let note {
             tap(app, "stamp-note:\(gk)", file: file, line: line)
             el(app, "stamp-note:\(gk)").typeText(note)
         }
-        tap(app, "stamp-save:\(gk)", file: file, line: line)
-        wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "Save did not close the editor on \(gk)", file: file, line: line)
+        tap(app, "stamp-save:\(gk)", .button, file: file, line: line)
+        wait("exists == false", for: editor, "Save did not close the editor on \(gk)", file: file, line: line)
     }
 
     /// Each element whose identifier starts with one of `prefixes`, by identifier, from one snapshot of the app's tree.

@@ -4,4 +4,6 @@
 
 **Status:** open, 2026-10-29.
 
+**Ruling.** Page item 133, option a, owner 2026-11-28 21:53 CST: leave `PackageStampUITests.testAccessibilityAuditStampRemoveArmed` out of the pro-ui pull request run only. The Makefile list `UI_KNOWN_RED` names it and `KNOWN_RED=1` applies it. The milestone workflow and local runs still run it. The grant covers that one test only. This is a named list outside the audit, not an audit skip, and it does not close this debt. In CI run 46218612856 (head `7bdc0302`, 2026-11-28, 2 tries) the ask was found 2.0 and 1.8 s after the Remove tap, and the audit started at 3.1 and 2.9 s and ended at 8.6 and 8.9 s. The audit call alone took 5.5 and 6.0 s, longer than the 4 s lapse.
+
 **Decision:** `stamp-band-opens-the-editor`.

@@ -20,7 +20,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `native-swift-rebuild` — MANIFEST is rebuilt as a native Swift client.
 - `native-build-lanes` — The native build runs in ordered lanes.
-- `native-parity-table` — Each feature has one scope in the native rebuild, and a table compares each web behaviour with its native state.
+- `native-parity-table` — Each feature has one scope in the native rebuild, and a table compares web with native.
 - `rules-run-in-javascriptcore` — The Swift client runs the view rules in JavaScriptCore.
 - `shared-tokens-and-fixtures` — Both clients read one token file and one fixture set.
 - `native-key-via-url-scheme` — The native client takes its key through a custom URL scheme.
@@ -32,7 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area.
+- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts
 
@@ -61,10 +61,10 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
 - `native-envelope-has-no-photos` — Native envelopes have no photos.
 - `native-orphaned-colours-unbuilt` — The native Orphaned composer audits flag text with no element.
-- `orphaned-composer-contrast` — The ready Orphaned composer fails contrast on its card count and its Save (duo-ui run 42653870499, job pro-ui-a, 2 of 2 tries).
+- `orphaned-composer-contrast` — The ready Orphaned composer fails contrast on its card count and its Save.
 - `tabbar-hides-partial-controls` — The tab-bar skip never checks a control partly under the bar.
 - `native-undo-notice-padding` — The native Undo notice pads 4pt, not 8pt.
-- `composer-fields-two-lines` — The envelope composer's two-line card name and note fields are right on the phone.
+- `composer-fields-two-lines` — The envelope composer's two-line fields are right on the phone.
 - `native-discard-arm-unpinned` — No test pins the native Discard arm.
 - `native-key-scan-skips-views` — The native key scan skips SwiftUI view state.
 - `native-compose-is-one-fade` — The native letterhead composes in one fade.
@@ -72,14 +72,14 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-seller-scale-unmeasured` — The native seller shrinks to half size, and the cause is unmeasured.
 - `native-pinned-card-dynamic-type` — The pinned-head audit flags Dynamic Type on one card.
 - `native-cold-launch-ledger-shift` — The Ledger tab may jump at cold launch.
-- `native-masthead-foot-row-gap` — The native masthead foot's second row sits 4.6pt low.
+- `native-masthead-foot-row-gap` — The native masthead foot's second row sits low.
 - `native-masthead-axl-clips` — The native masthead wraps and clips at accessibility text sizes.
 - `native-stamp-load-unmeasured` — The native Packages load with stamps is unmeasured.
 - `native-armed-audit-misses-ask` — The native armed stamp audit cannot see the ask.
-- `app-build-waits-xcode-27` — No `app-build` job exists; `duo-ui` builds the app on a pull request, and the milestone build has no green run yet.
+- `app-build-waits-xcode-27` — No `app-build` job exists; the milestone build has no green run.
 - `native-card-gestures-unpinned` — No UI test pins the native card header gestures.
 - `native-card-state-in-swift` — The native card copies the line and package done rules in Swift.
-- `native-sync-tally-rules-in-swift` — The native Sync panel and Tally row copy six view rules in Swift.
+- `native-sync-tally-rules-in-swift` — The native Sync panel and Tally row copy view rules in Swift.
 - `native-backup-has-no-photos` — Native Backup holds no photos.
 - `native-backup-ui-unpinned` — No UI test taps Backup.
 - `native-backup-web-restore-unrun` — No test restores a native backup file on the web.
@@ -87,7 +87,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-masthead-stale-after-tabs` — The native masthead and Packages go stale after another tab writes.
 - `native-ledger-pins-missing` — No test pins that the app passes its own rules.js to the ledger store.
 - `mac-target-unbuilt` — The Mac has no native app.
-- `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified; the `xcode-27` image has Xcode 27.1.
+- `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified.
 - `native-runner-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
 - `native-job-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
 - `native-photo-screens-unwired` — No native screen shows a photo, and nothing takes one.
@@ -100,14 +100,14 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-tab-items-twice` — The Duo tab bar repeats the tab titles in RootView.
 - `duo-bar-dynamic-type-clips` — The Duo tab bar labels clip at every accessibility text size.
 - `duo-stacked-poses-unbuilt` — The Duo has no stacked poses.
-- `duo-hand-mockup-gaps` — Eight parts of the Card in Hand mockup are not built.
-- `duo-post-bar-unmeasured-s-m` — The pinned Post bar of Card in Hand is read at L and AX5 (`duo-card-in-hand`), the slim head at AX3 and AX5; the bar at S, M and AX3 is unmeasured, and its offer word is ruled "held" (page item 97, option b, 2026-11-21 19:58 CST).
+- `duo-hand-mockup-gaps` — Parts of the Card in Hand mockup are not built.
+- `duo-post-bar-unmeasured-s-m` — The pinned Post bar is unmeasured at S, M and AX3, and its refused receipt is unforced; its offer word is ruled "held" (`duo-card-in-hand`).
 - `hand-stale-checkin-error` — A good post leaves an old check-in error showing.
 - `stamped-toggle-clears-error` — The stamped toggle clears a failed check-in's error.
 - `checkin-error-bar-is-sans` — The native Packages error bar is set in sans on material.
 - `hand-open-under-bar-at-l` — At AccessibilityL the Card in Hand control sits under the tab bar.
 - `hand-tap-label-unpinned` — No test pins the tapped name's sideways place.
-- `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured (a `DuoShellUITests` comment caps the bar at 76 pt); low priority, after restyle's step 8.
+- `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured; low priority, after restyle's step 8.
 - `duo-hand-first-case-timeout` — A Duo UI wait times out in CI while its value is already right.
 - `duo-keys-minimize-pref` — A simulator keyboard preference fails the keys-up tests.
 - `duo-checkin-error-under-bar` — A Packages check-in error can sit under the Duo bar.
@@ -123,3 +123,4 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `duo-fold-and-keyboard` — Fold strip, keyboard frame and outer screen on the iPhone Duo simulator.
 - `native-card-load-time` — Native Packages load time on 600 packages.
+- `audit-contrast-sampling` — How the native accessibility audit judges contrast, and why it runs as two calls.

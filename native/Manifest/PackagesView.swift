@@ -278,7 +278,8 @@ struct PackageRow: View {
                         .fixedSize()
                         .accessibilityIdentifier("card-pill:\(pkg.gk)")
                 case .received:
-                    Text("RECEIVED").font(.mono(10.5).weight(.bold)).tracking(1).foregroundStyle(paint(.border, .done))
+                    // .caption, as the stamp band: scaled with .body, a 10.5pt face holds one size across two text sizes.
+                    Text("RECEIVED").font(.mono(10.5, relativeTo: .caption).weight(.bold)).tracking(1).foregroundStyle(paint(.border, .done))
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(paint(.border, .done), lineWidth: 2))
                         .rotationEffect(.degrees(-4))

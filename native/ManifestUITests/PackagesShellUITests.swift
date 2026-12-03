@@ -35,9 +35,10 @@ final class PackagesShellUITests: XCTestCase {
 
     // MARK: helpers
 
-    func launch(width: Int? = nil) -> XCUIApplication {
+    func launch(width: Int? = nil, seed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed"]
+        if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         app.launchArguments = args
         app.launch()
@@ -124,10 +125,12 @@ final class PackagesShellUITests: XCTestCase {
     /// contrast flags. The pill skip lives in the shared helper, so this test passes no pill skip. No skip covers the
     /// Tally meta line. Every owner-ruled skip lives in AuditSkippingTabBarUITests, except the disabled-element contrast that
     /// OrphanedUITests holds (inactiveContrast).
-    func auditTab(_ title: String) throws {
-        let app = launch()
+    /// `seed` names the fixture; `rowsClear` also checks, before the audit, that at least four rows lie clear of the tab bar.
+    func auditTab(_ title: String, seed: String? = nil, rowsClear: Bool = false) throws {
+        let app = launch(seed: seed)
         tab(app, title).tap()
         XCTAssertTrue(tab(app, title).isSelected, "the \(title) tab did not open before the audit")
+        if rowsClear { ScreenKit.assertRowsClearOfTheTabBar(app, prefix: "tally-row:", atLeast: 4) }
         if title == "Tally" {
             try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
         } else {
@@ -137,7 +140,9 @@ final class PackagesShellUITests: XCTestCase {
 
     func testAccessibilityAuditLedgerScreen() throws { try auditTab("Ledger") }
     func testAccessibilityAuditOrphanedScreen() throws { try auditTab("Orphaned") }
-    func testAccessibilityAuditTallyScreen() throws { try auditTab("Tally") }
+    func testAccessibilityAuditTallyScreen() throws {
+        try auditTab("Tally", seed: ScreenKit.twoOrdersSeed, rowsClear: true)
+    }
     func testAccessibilityAuditPackagesScreen() throws { try auditTab("Packages") }
 
     // MARK: no layout shift under the pointer

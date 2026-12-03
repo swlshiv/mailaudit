@@ -1,0 +1,1 @@
+- web-all-received-empty-state: The web empty state for all received is one sentence with no control. The search bar sits over nothing. Seen: 2026-11-28.
