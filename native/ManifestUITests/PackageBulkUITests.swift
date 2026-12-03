@@ -287,7 +287,8 @@ final class PackageBulkUITests: XCTestCase {
         confirm.tap()
 
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)", .button), "the second tap did not clear Brainstorm")
-        wait("value == '0/14'", for: el(app, "tally-cards"), "the masthead does not count the cleared cards out")
+        // Typed .other like the masthead waits above: an untyped query walks the whole tree, and timed out here on the CI runner.
+        wait("value == '0/14'", for: el(app, "tally-cards", .other), "the masthead does not count the cleared cards out", timeout: 15)
         wait("exists == false", for: clear, "Clear stays with nothing left to clear")
         // Undo stays untyped: it is never found earlier in this test, so a typed absence check could pass on a wrong type.
         XCTAssertFalse(el(app, "bulk-undo:\(gk)").exists, "a Clear offers an Undo: the ask is its guard")
