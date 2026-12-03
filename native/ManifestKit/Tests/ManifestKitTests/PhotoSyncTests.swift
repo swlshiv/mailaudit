@@ -525,6 +525,20 @@ final class PhotoSyncTests: XCTestCase {
         XCTAssertEqual(run.lost, [], "an unknown list names nothing lost")
     }
 
+    /// Both runs set `unreadable` from the report, and clear it when a later run reads. A pull gives no line for it.
+    func testBothRunsSetAndClearUnreadable() {
+        let run = PhotoRun()
+        run.apply(push: runReport(unreadable: true))
+        XCTAssertTrue(run.unreadable, "an unreadable push sets it")
+        run.apply(pull: runReport())
+        XCTAssertFalse(run.unreadable, "a readable pull clears it")
+        run.apply(pull: runReport(unreadable: true))
+        XCTAssertTrue(run.unreadable, "an unreadable pull sets it")
+        XCTAssertNil(run.message, "a pull gives no line for it")
+        run.apply(push: runReport())
+        XCTAssertFalse(run.unreadable, "a readable push clears it")
+    }
+
     /// apply(push:) takes the lost set from a known, readable run only. An unknown list or an unreadable store
     /// names nothing lost, so the set from an earlier run goes.
     func testApplyPushTakesTheLostSetOnlyFromAKnownReadableRun() {
