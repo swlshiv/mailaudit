@@ -56,8 +56,8 @@ public final class PackagesModel {
     /// Moves by one after each saved press that adds copies while Find holds a query and "Keep typing" is on. The Find pill
     /// takes focus on each move (find-refocus-after-check-in).
     public private(set) var refocusRequest = 0
-    /// True while the Find pill holds the keys. The screen mirrors it in. A check-in refocuses only when it was true as the
-    /// press began, so keys put away with Return stay away (find-refocus-after-check-in).
+    /// True while the Find pill holds the keys. The screen mirrors it in. A check-in refocuses only when it was true when the
+    /// press saves, so keys put away with Return stay away (find-refocus-after-check-in).
     public var findHoldsKeys = false
     /// The figures of the cards Find or Showing cut down, per gk. `pills`, `bars`, `gots` and `refundPills` stay whole, as Card in
     /// Hand reads them.

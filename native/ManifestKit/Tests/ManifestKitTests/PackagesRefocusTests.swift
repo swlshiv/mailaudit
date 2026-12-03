@@ -1,6 +1,6 @@
 // Refocus cases. Refocus is a request counter on PackagesModel (refocusRequest): it moves by one after a
 // saved press that raises a count, while the device setting is on, Find holds a non-blank query, and the
-// Find pill held the keys when the press began (findHoldsKeys). It never moves on un-check, a stepper minus,
+// Find pill held the keys when the press saves (findHoldsKeys). It never moves on un-check, a stepper minus,
 // Clear, Undo, a failed save, an empty or blank query, the setting off, a press made with the keys put away,
 // or a load from sync. The setting is device-local and lives in UserDefaults, never in ledger.json.
 //
