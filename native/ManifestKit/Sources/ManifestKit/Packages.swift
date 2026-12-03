@@ -24,8 +24,9 @@ public final class PackagesModel {
     /// packages are out. Card in Hand reads it, not `rows` (stamped-filter-on-the-pipeline).
     public private(set) var liveRows: [Package] = []
     public private(set) var received: [String: Int] = [:]
-    /// The counts the last successful `load()` drew the rows from. Only `load()` sets it, so a check-in after a failed
-    /// read cannot hide the drift from `catchUp`.
+    /// The counts the last `load()` that reached its end drew the rows from. Only `load()` sets it, so a check-in after
+    /// a read that failed early cannot hide the drift from `catchUp`. A read that fails inside `refresh` still sets it
+    /// (debt `native-packages-labels-stay-after-failed-refresh`).
     private var loadedReceived: [String: Int] = [:]
     /// "N of M" per item key, from the bundle's countLabel.
     public private(set) var labels: [String: String] = [:]

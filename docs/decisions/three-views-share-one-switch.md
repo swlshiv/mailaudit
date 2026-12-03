@@ -8,7 +8,7 @@ Orphaned hides the shared controls, because they apply to nothing there. That co
 
 Re-import, Backup and Reset must stay reachable from Orphaned. No test pins that. Debt: `orphaned-reach-unpinned`.
 
-Native: Packages counts each step and box tap from the store, as Tally does, and reads the ledger again when its tab comes back (`PackagesModel.catchUp`). A failed read keeps the retry: `catchUp` compares against the counts the last good load drew, which a check-in does not move, so the next tab return reads again.
+Native: Packages counts each step and box tap from the store, as Tally does, and reads the ledger again when its tab comes back (`PackagesModel.catchUp`). A read that fails early keeps the retry: `catchUp` compares against the counts the last load drew, which a check-in does not move, so the next tab return reads again. A read that fails inside `refresh` does not (`native-packages-labels-stay-after-failed-refresh`).
 
 The old Hide received control is now Showing. See `ruled-head-showing-unreceived`.
 
