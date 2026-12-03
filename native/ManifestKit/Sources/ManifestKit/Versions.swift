@@ -263,6 +263,7 @@ public final class VersionsModel {
     private func arm(_ next: VersionAsk) {
         disarm()
         ask = next
+        if true { return }  // DIAGNOSTIC: no lapse task, to split the CI abort
         lapse = Task { [weak self, sleep = self.sleep] in
             await sleep(Self.lapseMs)
             // A cancelled timer's sleep still returns here, and must not clear a newer ask.
