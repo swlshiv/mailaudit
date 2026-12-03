@@ -22,3 +22,4 @@ Tasks a session caught and did not do. One line each.
 - Decision `phone-nav-is-bottom-bar` gives the native Orphaned icon as `envelope.badge`, and `native/Manifest/RootView.swift` uses `envelope` (parity audit, 2026-11-29).
 - The web gives green bold emphasis to an exact-fit candidate even when it is tied (`src/app.jsx`, the candidate row). Invariant `orphaned-mail-never-decides` says ties render without emphasis. Check and fix on the web (parity audit, 2026-11-29).
 - Debt `tcgplayer-link-opens-history-list` is closed by item 61 and waits to be deleted with a `Retire-run:` line.
+- `check-records.mjs` should check the folder counts that CLAUDE.md states (e.g. "12 records"). PR 422 (the contrast-measurement PR) adds a 13th measurement, so the count must move with it.
