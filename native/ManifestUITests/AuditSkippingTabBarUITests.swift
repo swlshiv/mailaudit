@@ -140,8 +140,8 @@ extension XCUIApplication {
         at(from).press(forDuration: 0.05, thenDragTo: at(to), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
-    /// The one scroll helper of these tests. Plain: drag up until the element is reachable (isReachable), at most 5 drags.
-    /// A lazy list mounts a row only near the screen, so an element not there yet is dragged toward, a second at a time.
+    /// The one scroll helper of these tests. Plain: scroll up until the element is reachable (isReachable), at most 5 times.
+    /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward, a second at a time.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
     /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
     /// It drags the list by the measured gap (a drag that holds before it lifts has no fling, so it cannot
@@ -149,13 +149,24 @@ extension XCUIApplication {
     /// caller reads its at-rest state after this call, never before.
     func reveal(_ element: XCUIElement, whole: Bool = false) {
         guard whole else {
-            // Plain: a drag from 40 pt above listBottom, half the band per drag, as whole's drags start. It is not swipeUp():
-            // XCTest chooses swipeUp's start point, and a start on the Find pill moves nothing.
-            var drags = 0
-            while !isReachable(element) && drags < 5 {
-                let top = listTop, bottom = listBottom
-                dragUp(from: bottom - 40, to: bottom - 40 - (bottom - top - 80) / 2)
-                drags += 1
+            // Plain: with no Find pill drawn, the scroll is swipeUp, as it was. With a pill, XCTest picks swipeUp's start, and a
+            // start on the pill moves nothing, so the drag starts 40 pt above listBottom. A covered element moves by its own gap,
+            // so it clears listBottom and the screen stays as near rest as it can. Any other element moves half a band.
+            var swipes = 0
+            while !isReachable(element) && swipes < 5 {
+                if findPillFrame == nil {
+                    swipeUp()
+                } else {
+                    let top = listTop, bottom = listBottom
+                    if element.exists && element.frame.maxY > bottom {
+                        // 1 pt clear of the pill's top edge, so float noise cannot leave the element under it
+                        let gap = element.frame.maxY - bottom + 1
+                        dragUp(from: bottom - 40, to: bottom - 40 - min(gap, bottom - top - 80))
+                    } else {
+                        dragUp(from: bottom - 40, to: bottom - 40 - (bottom - top - 80) / 2)
+                    }
+                }
+                swipes += 1
                 _ = element.waitForExistence(timeout: 1)
             }
             return
