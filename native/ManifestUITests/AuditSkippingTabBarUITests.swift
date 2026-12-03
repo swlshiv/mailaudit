@@ -118,6 +118,17 @@ extension XCUIApplication {
         return findPillFrame.map { min(bar, $0.minY) } ?? bar
     }
 
+    /// Whether a tap on `element` reaches it: it exists, it is hittable, and no Find pill covers its frame. XCTest reports an
+    /// element under the pill as hittable, yet the pill takes the tap, so an overlap counts as not reachable. The pill's own
+    /// container, field and clear control are exempt, since a tap on them is the point. reveal and ScreenKit.tap read this.
+    func isReachable(_ element: XCUIElement) -> Bool {
+        guard element.exists && element.isHittable else { return false }
+        guard let pill = findPillFrame, ![FindPillID.pill, FindPillID.field, FindPillID.clear].contains(element.identifier) else {
+            return true
+        }
+        return pill.intersection(element.frame).isEmpty
+    }
+
     /// One drag up a list, from `from` to `to` in screen points, at `x` (the window's middle by default). It holds before it
     /// lifts, so it has no fling. It runs in the window's space: on the open Duo, app coordinates land on the outer display.
     func dragUp(from: CGFloat, to: CGFloat, x: CGFloat? = nil) {
@@ -129,38 +140,32 @@ extension XCUIApplication {
         at(from).press(forDuration: 0.05, thenDragTo: at(to), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
-    /// The one scroll helper of these tests. Plain: swipe up until the element exists and can be tapped, at most 5 swipes.
-    /// A lazy list mounts a row only near the screen, so an element not there yet is swiped toward, a second at a time.
+    /// The one scroll helper of these tests. Plain: drag up until the element is reachable (isReachable), at most 5 drags.
+    /// A lazy list mounts a row only near the screen, so an element not there yet is dragged toward, a second at a time.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
-    /// list and moves every frame, so the element must lie fully between the status bar and the tab bar first.
+    /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
     /// It drags the list by the measured gap (a drag that holds before it lifts has no fling, so it cannot
     /// overshoot), then waits until the element's frame stops changing. A drag can start on a control, so a
     /// caller reads its at-rest state after this call, never before.
     func reveal(_ element: XCUIElement, whole: Bool = false) {
         guard whole else {
-            var swipes = 0
-            while !(element.exists && element.isHittable) && swipes < 5 {
-                if findPillFrame != nil && keyboards.firstMatch.exists {
-                    // With the keys up the Find pill rises over the swipe's start, measured at y 537 of 874. With the keys down
-                    // it sits at y 735, below that start, and swipeUp moves the list. A swipe that starts on the pill moves
-                    // nothing (owner ruling 95 b), so a drawn pill with the keys up takes a 200 pt drag from above it.
-                    let from = listBottom - 40
-                    dragUp(from: from, to: from - 200)
-                } else {
-                    swipeUp()
-                }
-                swipes += 1
+            // Plain: a drag from 40 pt above listBottom, half the band per drag, as whole's drags start. It is not swipeUp():
+            // XCTest chooses swipeUp's start point, and a start on the Find pill moves nothing.
+            var drags = 0
+            while !isReachable(element) && drags < 5 {
+                let top = listTop, bottom = listBottom
+                dragUp(from: bottom - 40, to: bottom - 40 - (bottom - top - 80) / 2)
+                drags += 1
                 _ = element.waitForExistence(timeout: 1)
             }
             return
         }
-        guard element.waitForExistence(timeout: 5), tabBars.firstMatch.exists else {
-            XCTFail("reveal: the element or the tab bar is missing")
+        guard element.waitForExistence(timeout: 5), tabBars.firstMatch.exists || duoBar.exists else {
+            XCTFail("reveal: the element or the bar is missing")
             return
         }
-        let screen = windows.firstMatch.frame
         let top = listTop
-        let bottom = tabBars.firstMatch.frame.minY
+        let bottom = listBottom
         func inView() -> Bool { element.frame.minY >= top && element.frame.maxY <= bottom }
         func settle() {
             var last = element.frame
@@ -176,10 +181,7 @@ extension XCUIApplication {
             let span = bottom - top - 80
             let from = gap > 0 ? bottom - 40 : top + 40
             let to = from - max(-span, min(span, gap))
-            let x = screen.midX
-            coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: from))
-                .press(forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: to)),
-                       withVelocity: .slow, thenHoldForDuration: 0.3)
+            dragUp(from: from, to: to)
             settle()
         }
         settle()

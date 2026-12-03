@@ -50,12 +50,13 @@ enum ScreenKit {
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)
     }
 
-    /// Waits for the element, scrolls it into reach when it is not hittable, taps it.
+    /// Waits for the element, scrolls it into reach when no tap would reach it (isReachable: not hittable, or under the Find
+    /// pill), taps it.
     @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
                                file: StaticString = #filePath, line: UInt = #line) {
         let e = el(app, id, type)
         XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
-        if !e.isHittable { app.reveal(e) }
+        if !app.isReachable(e) { app.reveal(e) }
         e.tap()
     }
 
