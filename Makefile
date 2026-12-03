@@ -34,7 +34,7 @@ UI_KNOWN_RED := PackageStampUITests/testAccessibilityAuditStampRemoveArmed
 UI_SKIP_KNOWN_RED := $(if $(filter 1,$(KNOWN_RED)),$(addprefix -skip-testing:ManifestUITests/,$(UI_KNOWN_RED)))
 # The Duo test methods that call requirePose(.closed), as Class/method. They run in the closed pose; every other Duo test runs flat.
 # scripts/ci-sim.sh duo-counts proves each id names a method in the Swift sources.
-DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoSpreadUITests/testClosedTallyIsOnePage
+DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoSpreadUITests/testClosedTallyIsOnePage DuoSpreadUITests/testClosedOrphanedComposerSaveClearsTheKeys
 UI_ONLY_DUO := $(addprefix -only-testing:ManifestUITests/,$(DUO_UI_TESTS))
 UI_SKIP_DUO_CLOSED := $(addprefix -skip-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))
 UI_ONLY_DUO_CLOSED := $(addprefix -only-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))
