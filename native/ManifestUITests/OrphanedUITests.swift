@@ -338,8 +338,11 @@ final class OrphanedUITests: XCTestCase {
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
-    /// With the keys up and a card added, Save lies wholly above the keyboard and a tap can reach it (debt
-    /// `orphaned-composer-contrast`: the keyboard covered Save). Measured in the window's points, no audit involved.
+    /// With the keys up and a card added, Save lies wholly above the keys' drawn top and a tap can reach it (debt
+    /// `orphaned-composer-contrast`: the keyboard covered Save). The keys draw their prediction strip above the keyboard
+    /// element's frame, by `DuoHandUITests.keyboardDrawnAbove` (44 pt: strip top y 546, element from y 590 on the iPhone 18
+    /// Pro). So the top that counts is the element's minY less that offset, not the element's frame. Measured in the
+    /// window's points, no audit involved.
     func testSaveStaysClearOfTheKeyboard() throws {
         let app = launch()
         openOrphaned(app)
@@ -348,17 +351,47 @@ final class OrphanedUITests: XCTestCase {
         let settled = settleKeyboard(app)
         let keys = app.keyboards.firstMatch
         XCTAssertTrue(keys.exists, "the keys are not up, so the test proves nothing (\(settled))")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(keys.frame.maxY, screen.maxY,
+                                 "the keys are not on screen (keyboard frame \(keys.frame) in a window \(screen)), so the test proves nothing (\(settled))")
         let save = el(app, "orphaned-save")
         XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
-        let window = app.windows.firstMatch.frame
+        let drawnTop = keys.frame.minY - DuoHandUITests.keyboardDrawnAbove
         let f = save.frame
-        // The keyboard element's frame can start below the suggestion bar the keys carry (CI read y 590 where the bar
-        // spans 546 to 590), so the top that counts is the highest thing the keyboard draws.
-        let cells = keys.descendants(matching: .any).allElementsBoundByIndex.map(\.frame).filter { !$0.isEmpty && $0.minY > window.height / 2 }
-        let top = min(keys.frame.minY, cells.map(\.minY).min() ?? keys.frame.minY)
-        XCTAssertGreaterThanOrEqual(f.minY, window.minY, "Save starts above the window: \(f)")
-        XCTAssertLessThanOrEqual(f.maxY, top, "Save \(f) reaches into the keyboard, which draws from \(top) (\(settled))")
-        XCTAssertTrue(save.isHittable, "Save is not hittable with the keys up: \(f), keys \(keys.frame)")
+        print("KEYS-UP save \(f) drawnTop \(drawnTop) keyboard \(keys.frame)")
+        XCTAssertLessThanOrEqual(f.maxY, drawnTop, "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard element from y \(keys.frame.minY), \(settled))")
+        XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard element \(keys.frame))")
+    }
+
+    /// Once the keys drop, the page keeps no room that the keys held. The composer pads its card by the keys' height only
+    /// while they are up (`keysRoom`), so a stale room would let the page scroll with the keys down. A list drag hides the
+    /// keys but also scrolls the page, so Save's movement from the drop itself is not read here. The room is read by a drag
+    /// up the list with the keys down, which must not move Save (no-layout-shift-under-pointer).
+    func testSaveStaysPutWithTheKeysDownAndNoRoomIsLeft() throws {
+        let app = launch()
+        openOrphaned(app)
+        el(app, "orphaned-record").tap()
+        addCard(app, typed: "urza", name: "Urza's Saga")
+        let settled = settleKeyboard(app)
+        let keys = app.keyboards.firstMatch
+        XCTAssertTrue(keys.exists, "the keys are not up before the drop, so the drop proves nothing (\(settled))")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(keys.frame.maxY, screen.maxY,
+                                 "the keys are not on screen before the drop (keyboard frame \(keys.frame) in a window \(screen)), so the drop proves nothing (\(settled))")
+        let save = el(app, "orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        app.dragToHideKeys()
+        guard keys.waitForNonExistence(timeout: 5) else {
+            XCTFail("the list drag did not hide the keys (keyboard frame \(keys.frame)), so the drop proves nothing")
+            return
+        }
+        let down = save.settledFrame()
+        XCTAssertTrue(save.isHittable, "Save \(down) is not hittable with the keys down")
+        app.dragUpTheList()
+        let dragged = save.settledFrame()
+        print("KEYS-DOWN save down \(down) after drag up \(dragged) delta \(dragged.minY - down.minY)")
+        XCTAssertLessThanOrEqual(abs(dragged.minY - down.minY), 1,
+                                 "Save moved from y \(down.minY) to y \(dragged.minY) on a drag up with the keys down: the page kept room the keys held")
     }
 
     /// Save reports its real state to VoiceOver: disabled while the composer holds no card, enabled once it does.
