@@ -68,6 +68,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `csv-import-stays-web` | Kind: build | [`docs/decisions/csv-import-stays-web.md`](../docs/decisions/csv-import-stays-web.md) |
 | `duo-card-in-hand` | Kind: build | [`docs/decisions/duo-card-in-hand.md`](../docs/decisions/duo-card-in-hand.md) |
 | `duo-ui-runs-on-pr-label` | The workflow `.github/workflows/duo-ui.yml` runs the UI tests that need a simulator the milestone run does not cover. | [`docs/decisions/duo-ui-runs-on-pr-label.md`](../docs/decisions/duo-ui-runs-on-pr-label.md) |
+| `find-refocus-after-check-in` | Kind: build | [`docs/decisions/find-refocus-after-check-in.md`](../docs/decisions/find-refocus-after-check-in.md) |
 | `head-panels-carry-paper-fill` | **Status:** ruled. | [`docs/decisions/head-panels-carry-paper-fill.md`](../docs/decisions/head-panels-carry-paper-fill.md) |
 | `ledger-remote-needed-for-seed` | Kind: build | [`docs/decisions/ledger-remote-needed-for-seed.md`](../docs/decisions/ledger-remote-needed-for-seed.md) |
 | `live-verification` | This file draws the line between proven and unproven. | [`docs/decisions/live-verification.md`](../docs/decisions/live-verification.md) |
@@ -317,12 +318,12 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-discard-arm-unpinned` | No test pins the native Discard ask. | [`docs/debts/native-discard-arm-unpinned.md`](../docs/debts/native-discard-arm-unpinned.md) |
 | `native-discard-panel-covers-head` | On Orphaned, an armed Discard opens a panel that covers the envelope header at every text size: the date label, Edit and Discard. | [`docs/debts/native-discard-panel-covers-head.md`](../docs/debts/native-discard-panel-covers-head.md) |
 | `native-envelope-has-no-photos` | The native Orphaned view shows no photo and has no capture control. | [`docs/debts/native-envelope-has-no-photos.md`](../docs/debts/native-envelope-has-no-photos.md) |
-| `native-filters-tally-only` | Lane N6 built search, hide-received and the six sort keys on the Tally view. | [`docs/debts/native-filters-tally-only.md`](../docs/debts/native-filters-tally-only.md) |
+| `native-filters-tally-only` | `PackagesModel` sorts with the fixed key "newest". | [`docs/debts/native-filters-tally-only.md`](../docs/debts/native-filters-tally-only.md) |
 | `native-job-hosted-time-unmeasured` | The 8 to 15 minute estimate for the full native job is unmeasured. | [`docs/debts/native-job-hosted-time-unmeasured.md`](../docs/debts/native-job-hosted-time-unmeasured.md) |
 | `native-kept-copy-has-no-route` | No native view opens the kept copy, and no lane records a route to it. | [`docs/debts/native-kept-copy-has-no-route.md`](../docs/debts/native-kept-copy-has-no-route.md) |
 | `native-key-scan-skips-views` | No lane scans SwiftUI view state, such as `@State` in a view. | [`docs/debts/native-key-scan-skips-views.md`](../docs/debts/native-key-scan-skips-views.md) |
 | `native-ledger-pins-missing` | `LedgerStoreTests` pins the millisecond kept-copy name, a missing ledger file, and the failed-save sentence. | [`docs/debts/native-ledger-pins-missing.md`](../docs/debts/native-ledger-pins-missing.md) |
-| `native-ledger-tab-unbuilt` | The native Ledger tab holds the Sync row and panel, the History row, the Backup row and the Reset box, in `native/Manifest/LedgerTab.swift`. | [`docs/debts/native-ledger-tab-unbuilt.md`](../docs/debts/native-ledger-tab-unbuilt.md) |
+| `native-ledger-tab-unbuilt` | The native Ledger tab holds the View group (Showing and Keep typing), the Sync row and panel, the History row, the Backup row and the Reset box, in `native/Manifest/LedgerTab.swift`. | [`docs/debts/native-ledger-tab-unbuilt.md`](../docs/debts/native-ledger-tab-unbuilt.md) |
 | `native-masthead-axl-clips` | At accessibility text sizes two masthead lines break. | [`docs/debts/native-masthead-axl-clips.md`](../docs/debts/native-masthead-axl-clips.md) |
 | `native-masthead-foot-row-gap` | On every tab, the masthead foot's second row sits about 4.6pt lower than the web's. | [`docs/debts/native-masthead-foot-row-gap.md`](../docs/debts/native-masthead-foot-row-gap.md) |
 | `native-masthead-stale-after-tabs` | `MastheadModel.refresh()` now runs at boot, after a check-in on Packages or Tally, after each Orphaned write and after a Ledger reset or restore. | [`docs/debts/native-masthead-stale-after-tabs.md`](../docs/debts/native-masthead-stale-after-tabs.md) |
@@ -351,7 +352,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-tally-ellipsis-unpinned` | The native Tally meta line draws its own "…" in `native/Manifest/TallyView.swift` (`metaLine`). | [`docs/debts/native-tally-ellipsis-unpinned.md`](../docs/debts/native-tally-ellipsis-unpinned.md) |
 | `native-tally-resorts-on-return` | The web holds the Tally row order after a Mark all or a stamp on Packages. | [`docs/debts/native-tally-resorts-on-return.md`](../docs/debts/native-tally-resorts-on-return.md) |
 | `native-ui-tests-not-in-ci` | The native job runs the ST tests only, so native UI tests and builds are not in CI. | [`docs/debts/native-ui-tests-not-in-ci.md`](../docs/debts/native-ui-tests-not-in-ci.md) |
-| `native-undo-notice-padding` | The Undo notice in `native/Manifest/OrphanedView.swift` pads its rows 4pt above and below. | [`docs/debts/native-undo-notice-padding.md`](../docs/debts/native-undo-notice-padding.md) |
+| `native-undo-notice-padding` | The Undo notice in `native/Manifest/UndoNoticeBar.swift` pads its rows 4pt above and below. | [`docs/debts/native-undo-notice-padding.md`](../docs/debts/native-undo-notice-padding.md) |
 | `order-id-visible-unbuilt` | The package header gives the order id its own line (built 2026-10-20). | [`docs/debts/order-id-visible-unbuilt.md`](../docs/debts/order-id-visible-unbuilt.md) |
 | `orders-job-unbuilt` | Orders come from a browser extension. | [`docs/debts/orders-job-unbuilt.md`](../docs/debts/orders-job-unbuilt.md) |
 | `orphaned-composer-contrast` | `testAccessibilityAuditOrphanedComposerReady` (the ready composer's contrast audit) failed "Contrast failed" on 2 of 2 tries in duo-ui run 42653870499, job pro-ui-a, on main `9bafcad` plus one Makefile comment line (2026-11-09). | [`docs/debts/orphaned-composer-contrast.md`](../docs/debts/orphaned-composer-contrast.md) |
