@@ -5,12 +5,14 @@
 //
 // The contract the cases name (the builder adds it):
 //   step(key:by:) and toggle(key:) count from the store's received(), not the model's copy.
-//   catchUp() async throws re-reads the ledger when store.received() differs from `received`, and sets
-//   received, done, readouts and pills to what a fresh load reads from the same store.
+//   catchUp() async throws re-reads the ledger when store.received() differs from the counts the last load() read,
+//   a snapshot only load() sets. checkIn moves `received` without a read, so a failed read must not hide the drift.
+//   It sets received, done, readouts, labels and pills to what a fresh load reads from the same store.
 //
 // Red on a6c69d49, with the no-op stub `public func catchUp() async throws {}` after `tap(key:)` (the stub
 // exception in the brief): each red case fails on an #expect, never on a compile error or a crash. The controls
 // pass on a6c69d49: they load Packages after Tally's write, so the stale copy is fresh there.
+// The failed-read case is red on d85f6dcd: its catchUp finds no drift and leaves the Brainstorm row stale.
 //
 // Counts are chosen so the stale and the fresh answer differ. toggleCount (rules.js, Ce) is 0 when a line is
 // done and its qty when it is not. Lightning Bolt A1|0 has qty 1. Brainstorm A1|2 has qty 2.
@@ -48,11 +50,13 @@ enum CatchUpFixture {
     static let brainstorm = "A1|2|pBrainstorm"
     /// Every copy of Lightning Bolt, the product Tally pools across sellers.
     static let boltCopies = ["A1|0|pLightningBolt", "B1|0|pLightningBolt", "C1|0|pLightningBolt"]
+    /// Alone in D1, so a check-in on it touches no other package.
+    static let urza = "D1|0|pUrzasSaga"
 
     /// Both models on one store, each loaded as the app loads them at boot. Packages loads first, so it holds the
-    /// counts from before any Tally write that a case makes next.
-    static func models(_ store: LedgerStore) async throws -> (packages: PackagesModel, tally: TallyModel) {
-        let engine = try PhotoTestKit.engine()
+    /// counts from before any Tally write that a case makes next. `rules` swaps the engine; the default is the real bundle.
+    static func models(_ store: LedgerStore, rules: RulesEngine? = nil) async throws -> (packages: PackagesModel, tally: TallyModel) {
+        let engine = try rules ?? PhotoTestKit.engine()
         let packages = PackagesModel(engine: engine, store: store)
         let tally = TallyModel(engine: engine, store: store)
         try await packages.load()
@@ -65,6 +69,33 @@ enum CatchUpFixture {
         let packages = PackagesModel(engine: try PhotoTestKit.engine(), store: store)
         try await packages.load()
         return packages
+    }
+
+    /// The real bundle with one armed read fault. `dropCanceled` is the first engine call load() makes, so an armed
+    /// fault fails load() before it sets any state. It fires once; the next read works again. The file goes in `dir`.
+    static func readFaultEngine(in dir: URL) throws -> RulesEngine {
+        let real = try String(contentsOf: RulesGoldenTests.bundleURL, encoding: .utf8)
+        let override = """
+        ;var readFaultArmed = false;
+        Rules = Object.assign({}, Rules, {
+          dropCanceled: (function (real) {
+            return function () {
+              if (readFaultArmed) { readFaultArmed = false; throw new Error("read fault"); }
+              return real.apply(null, arguments);
+            };
+          })(Rules.dropCanceled),
+          armReadFault: function () { readFaultArmed = true; return true; }
+        });
+
+        """
+        let url = dir.appending(path: "read-fault-bundle.js")
+        try (real + override).write(to: url, atomically: true, encoding: .utf8)
+        return try RulesEngine(bundleURL: url)
+    }
+
+    /// The next read load() makes fails once.
+    static func armReadFault(_ rules: RulesEngine) async throws {
+        _ = try await rules.call("armReadFault", "[]")
     }
 
     /// The counts saved in the ledger file, read back from disk as the toggle tests do.
@@ -81,6 +112,7 @@ enum CatchUpFixture {
         #expect(model.done == fresh.done, "done does not match a fresh load after catchUp")
         #expect(model.readouts == fresh.readouts, "readouts do not match a fresh load after catchUp")
         #expect(model.pills == fresh.pills, "pills do not match a fresh load after catchUp")
+        #expect(model.labels == fresh.labels, "labels do not match a fresh load after catchUp")
     }
 }
 
@@ -229,6 +261,36 @@ struct PackagesCatchUpTests {
         #expect(packages.done[CatchUpFixture.bolt] == false, "catchUp still shows Lightning Bolt done after Tally's Undo")
     }
 
+    // MARK: catchUp after a failed read (red): a check-in must not hide the drift
+
+    /// A failed read leaves `received` behind the store. The check-in on another line then copies the store into
+    /// `received`, so the next catchUp sees no drift and never re-reads: the Brainstorm row keeps the count from
+    /// before the write. Red on d85f6dcd.
+    @Test func catchUpAfterAFailedReadStillRereadsEveryRow() async throws {
+        let ledger = try CatchUpLedger()
+        let store = ledger.store
+        let rules = try CatchUpFixture.readFaultEngine(in: ledger.dir)
+        let (packages, _) = try await CatchUpFixture.models(store, rules: rules)
+        try store.commitReceived(CatchUpFixture.brainstorm, count: 1)  // Packages is off screen for this write
+        try #require(packages.received != store.received(), "scope: Packages should be stale before catchUp")
+
+        try await CatchUpFixture.armReadFault(rules)
+        await #expect(throws: (any Error).self) { try await packages.catchUp() }
+        try #require(packages.checkInError != nil, "setup: the failed read did not reach checkInError")
+
+        try await packages.checkIn(key: CatchUpFixture.urza, count: 1)  // another line, in its own package
+        try #require(packages.readouts[CatchUpFixture.brainstorm] == "0/2",
+                     "setup: the Brainstorm row should still show the count from before the write")
+
+        try await packages.catchUp()
+
+        try await CatchUpFixture.expectMatchesFreshLoad(packages, store)
+        #expect(packages.labels[CatchUpFixture.brainstorm] == "1 of 2",
+                "the Brainstorm label did not catch up to the write after a failed read")
+        #expect(packages.readouts[CatchUpFixture.brainstorm] == "1/2",
+                "the Brainstorm readout did not catch up to the write after a failed read")
+    }
+
     // MARK: control (green on a6c69d49): a load after Tally's write matches the store
 
     @Test func controlLoadAfterTallyBulkMatchesTheStore() async throws {
@@ -238,5 +300,17 @@ struct PackagesCatchUpTests {
         let packages = try await CatchUpFixture.freshPackages(ledger.store)
 
         try await CatchUpFixture.expectMatchesFreshLoad(packages, ledger.store)
+    }
+
+    /// Control (green on d85f6dcd): no read fails, so a check-in after a good catchUp keeps Packages equal to a fresh load.
+    @Test func controlCheckInAfterAGoodCatchUpMatchesAFreshLoad() async throws {
+        let ledger = try CatchUpLedger()
+        let store = ledger.store
+        let (packages, _) = try await CatchUpFixture.models(store)
+        try store.commitReceived(CatchUpFixture.brainstorm, count: 1)
+        try await packages.catchUp()
+        try await packages.checkIn(key: CatchUpFixture.urza, count: 1)
+        try await packages.catchUp()
+        try await CatchUpFixture.expectMatchesFreshLoad(packages, store)
     }
 }
