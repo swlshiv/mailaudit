@@ -1,0 +1,1 @@
+- web-copy-and-undo-gaps: The web search placeholder has no "…" and no example. The buttons use sentence case. "Clear check-ins" and "Discard" show no undo or confirm in the shot. Seen: 2026-11-28.

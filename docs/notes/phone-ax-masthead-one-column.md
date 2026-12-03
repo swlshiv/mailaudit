@@ -1,0 +1,1 @@
+- phone-ax-masthead-one-column: At accessibility sizes, the phone packages masthead stacks CARDS, PACKAGES and VALUE in one column. "9 still missing" wraps to three lines, and the first card starts near 80% of the screen height. The debt `native-masthead-axl-clips` covers the three-line wrap, not the stack or the card's start. Seen: 2026-11-28.

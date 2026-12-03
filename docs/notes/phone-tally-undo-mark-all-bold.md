@@ -1,0 +1,1 @@
+- phone-tally-undo-mark-all-bold: With a phone Tally row open, "Undo mark all" is bold beside the regular-weight "Clear check-ins". Seen: 2026-11-28.

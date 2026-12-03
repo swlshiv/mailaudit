@@ -52,12 +52,13 @@ final class TallyUITests: XCTestCase {
         return app
     }
 
-    func element(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    /// The one home for an element lookup is ScreenKit.el; `type` is the type the SwiftUI view draws.
+    func element(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement {
+        ScreenKit.el(app, id, type)
     }
 
-    func elements(_ app: XCUIApplication, prefix: String) -> [XCUIElement] {
-        app.descendants(matching: .any)
+    func elements(_ app: XCUIApplication, prefix: String, _ type: XCUIElement.ElementType = .any) -> [XCUIElement] {
+        app.descendants(matching: type)
             .matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).allElementsBoundByIndex
     }
 
@@ -94,9 +95,11 @@ final class TallyUITests: XCTestCase {
 
     // The audit, app.auditSkippingTabBar(ruled:), lives in AuditSkippingTabBarUITests.swift.
 
+    /// Seeded from the two-order fixture, so the four rows fit above the tab bar; each row is checked clear of it before the audit.
     func testAccessibilityAuditTallyScreenWithRows() throws {
-        let app = launch()
+        let app = launch(seed: ScreenKit.twoOrdersSeed)
         openTally(app)
+        ScreenKit.assertRowsClearOfTheTabBar(app, prefix: "tally-row:", atLeast: 4)
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
@@ -106,14 +109,18 @@ final class TallyUITests: XCTestCase {
     func testAccessibilityAuditTallyScreenWithARowOpen() throws {
         let app = launch()
         openTally(app)
+        // Untyped: typed as a text view the field was not found (3 of 3 local tries, 2026-11-29).
         let search = element(app, "tally-search")
         XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
         search.tap()
         search.typeText("Lightning\n")  // the return key closes the keyboard, so the tab bar shows
+        // A row is a container (TallyView.swift:200-201), typed .other. The row list below reads the same type, and
+        // Lightning Bolt must come back in it, so a wrong type fails the test there as well.
+        let ponder = element(app, "tally-row:Ponder", .other)
         let ponderGone = NSPredicate(format: "exists == false")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ponderGone, object: element(app, "tally-row:Ponder"))], timeout: 5),
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ponderGone, object: ponder)], timeout: 5),
                        .completed, "the search left the Ponder row on screen")
-        XCTAssertEqual(elements(app, prefix: "tally-row:").map(\.identifier), ["tally-row:Lightning Bolt"],
+        XCTAssertEqual(elements(app, prefix: "tally-row:", .other).map(\.identifier), ["tally-row:Lightning Bolt"],
                        "the search should leave one product")
         open(app, "Lightning Bolt", firstCopy: "B1|0|pLightningBolt")
 
@@ -197,6 +204,9 @@ final class TallyUITests: XCTestCase {
         let app = launch(width: 375)
         openTally(app)
         open(app, "Urza's Saga", firstCopy: "D1|0|pUrzasSaga")
+        // The control sits under the tab bar at 375pt. XCTest's tap scrolls the list to reach it and moves every row, so the
+        // control is brought whole onto the screen first, and the before-frames are read after that.
+        app.reveal(element(app, "tally-checkin:D1|0|pUrzasSaga"), whole: true)
         let controlId = "tally-checkin:D1|0|pUrzasSaga"
         let control = element(app, controlId)
         XCTAssertTrue(control.exists, "the copy has no check-in control")

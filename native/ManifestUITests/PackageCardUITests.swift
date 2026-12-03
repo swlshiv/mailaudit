@@ -292,8 +292,9 @@ final class PackageCardUITests: XCTestCase {
         XCTAssertEqual(slot.value as? String, pill.label, "the status slot's value must be the pill's text")
 
         for key in Self.lines {
-            let control = element(app, "checkin:\(key)")
-            XCTAssertTrue(control.waitForExistence(timeout: 5), "the check-in control \(key) is missing")
+            // The check-in control is a Button (ItemLine.swift): a typed query, not the whole-tree walk, which timed out on the runner.
+            let control = app.descendants(matching: .button).matching(identifier: "checkin:\(key)").firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 15), "the check-in control \(key) is missing")
             control.tap()
             wait("label BEGINSWITH 'Undo check in'", for: control, "the check-in of \(key) did not land")
         }

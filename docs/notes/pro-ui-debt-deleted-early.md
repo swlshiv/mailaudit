@@ -1,0 +1,1 @@
+- pro-ui-debt-deleted-early: On PR 422's branch, commit abd9b4de deletes debt `pro-ui-standing-red` before a green pro-ui run of the head. Merge only on that green run. The debt's decision is `audit-skips-measured-flags`.
