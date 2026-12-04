@@ -28,6 +28,8 @@ The web lane is L11 in `ux-house-rules-govern`.
 
 ## The native bar
 
+Native Packages draws the Find pill (`FindPill.swift`): above the tab bar on one page, and on the right page above the custom bar on an open Duo. Native Tally keeps its in-page search field (debt `native-filters-tally-only`).
+
 The Swift app uses the system tab bar, built in lane N5, see `native-build-lanes`. The system tab bar gives the real iOS 26 glass. Lane N6 built Tally and lane N7 built Orphaned. Lane N8 built the Backup row of the Ledger tab and nothing else. Debt: `native-ledger-tab-unbuilt`.
 
 Orchestrator default, 2026-10-12, N5: the native app is iPhone-only (`TARGETED_DEVICE_FAMILY` 1). The four tabs, left to right, are Ledger (`gearshape`), Orphaned (`envelope.badge`), Tally (`number`) and Packages (`shippingbox`). `RootView` builds them.

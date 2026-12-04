@@ -10,6 +10,7 @@
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 enum ScreenKit {
@@ -50,13 +51,31 @@ enum ScreenKit {
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)
     }
 
-    /// Waits for the element, scrolls it into reach when it is not hittable, taps it.
+    /// Waits for the element, scrolls it into reach when no tap would reach it (isReachable: not hittable, or under the Find
+    /// pill), taps it.
     @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
                                file: StaticString = #filePath, line: UInt = #line) {
         let e = el(app, id, type)
         XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
-        if !e.isHittable { app.reveal(e) }
+        if !app.isReachable(e) { app.reveal(e) }
         e.tap()
+    }
+
+    /// Room for an ask: the control that arms it is scrolled whole into reach, then up by the shortfall of `room` points below
+    /// it (the ask's height, unmeasured) above the Find pill. Run it before the arming tap, since the ask's window
+    /// starts at that tap and tapAsk then runs no query.
+    @MainActor static func clearRoomForAsk(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any, room: CGFloat = 130) {
+        let trigger = el(app, id, type)
+        app.reveal(trigger, whole: true)
+        let short = trigger.frame.maxY + room - app.listBottom
+        if app.findPillFrame != nil, short > 0 { app.dragUp(from: app.listBottom - 40, to: app.listBottom - 40 - short, x: app.dragX) }
+    }
+
+    /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. No wait and no query runs before
+    /// the tap, since each query takes up to 3 seconds on a slow runner and the ask lapses with the window. The caller clears
+    /// room first (clearRoomForAsk), so the ask's buttons lie above the Find pill and the tab bar.
+    @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String) {
+        el(app, id, .button).tap()
     }
 
     /// Waits 2 seconds for the element, then scrolls toward it with reveal: the Packages list is lazy, so a card far down is not
@@ -184,5 +203,19 @@ enum ScreenKit {
                 XCTAssertEqual(a, b, accuracy: 0.5, "\(id) moved when \(what): \(edge) \(b) to \(a)", file: file, line: line)
             }
         }
+    }
+
+    /// The system keys are up, whole inside the window: waits for them and returns their frame. A keyboard that is missing or
+    /// off the window proves nothing about the space above it, so each of those fails. With the simulator preference
+    /// AutomaticMinimizationEnabled true the keys come up minimized, off the window (debt duo-keys-minimize-pref).
+    /// Measured keyboard heights: 263 pt on the open Duo, 245 pt folded, 226 pt on the 18 Pro.
+    @MainActor static func requireKeysUp(_ app: XCUIApplication) -> CGRect {
+        let keys = app.keyboards.firstMatch
+        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the system keys are not up, so nothing here shows the space above them is clear; with a hardware keyboard attached the keys never draw (Simulator, I/O, Keyboard, Connect Hardware Keyboard off); with the simulator preference AutomaticMinimizationEnabled true they come up minimized (set it false: xcrun simctl spawn <udid> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false; debt duo-keys-minimize-pref)")
+        let k = keys.frame, win = app.window.frame
+        XCTAssertGreaterThan(k.height, 200, "the keyboard frame \(k) is too short to be the keys")
+        XCTAssertGreaterThanOrEqual(k.minY, win.minY, "the keyboard frame \(k) starts above the window \(win)")
+        XCTAssertLessThanOrEqual(k.maxY, win.maxY + DuoMetrics.tolerance, "the keyboard frame \(k) ends below the window \(win): the keys are not up")
+        return k
     }
 }

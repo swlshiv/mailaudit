@@ -11,6 +11,21 @@ public struct LedgerItem: Codable, Equatable, Sendable {
 public struct Package: Decodable, Equatable, Sendable {
     public let gk, orderId, seller, date, tracking: String
     public let items: [LedgerItem]
+    /// The lines Find took out of this card, from the bundle's filterPackages. 0 on a package that lost none.
+    public let hiddenByFilters: Int
+
+    private enum CodingKeys: String, CodingKey { case gk, orderId, seller, date, tracking, items, hiddenByFilters }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        gk = try c.decode(String.self, forKey: .gk)
+        orderId = try c.decode(String.self, forKey: .orderId)
+        seller = try c.decode(String.self, forKey: .seller)
+        date = try c.decode(String.self, forKey: .date)
+        tracking = try c.decode(String.self, forKey: .tracking)
+        items = try c.decode([LedgerItem].self, forKey: .items)
+        hiddenByFilters = try c.decodeIfPresent(Int.self, forKey: .hiddenByFilters) ?? 0
+    }
 }
 
 /// Rows for the Packages view: the rules engine over the ledger store
@@ -19,7 +34,23 @@ public struct Package: Decodable, Equatable, Sendable {
 public final class PackagesModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
+    /// The cards the list shows: the sorted packages, cut down by Find.
     public private(set) var rows: [Package] = []
+    /// The Find query (src/app.jsx `query`). It is not saved (saved-state-shape).
+    public private(set) var query = ""
+    /// The packages that draw their whole order whatever the query says (src/app.jsx `revealed`). A new query ends them.
+    public private(set) var revealed: Set<String> = []
+    /// Whether the ledger holds any item. The Find pill is drawn only then.
+    public private(set) var hasItems = false
+    /// The sorted packages the cards are cut from, as JSON: the live ones, or the stamped ones under the stamped filter.
+    @ObservationIgnored private var source = "[]"
+    /// The same packages, whole, for finding the package of a line or a card that Find has dropped.
+    @ObservationIgnored private var sourceRows: [Package] = []
+    /// Moved by each refilter() and each load that lands. A listing that finds it moved after its awaits is out of date.
+    @ObservationIgnored private var filterEpoch = 0
+    /// The figures of the cards Find cut down, per gk. `pills`, `bars`, `gots` and `refundPills` stay whole, as Card in
+    /// Hand reads them.
+    private var narrowed: [String: CardFigures] = [:]
     /// Every live package, whatever the stamped filter: the groupPackages of LiveItems.of, so canceled and refunded
     /// packages are out. Card in Hand reads it, not `rows` (stamped-filter-on-the-pipeline).
     public private(set) var liveRows: [Package] = []
@@ -89,8 +120,9 @@ public final class PackagesModel {
     /// groupPackages, then sortPackages "newest" (the web default, src/app.jsx). With the stamped filter on, the list is the
     /// bundle's stampedPackagesOf on the canceled-free items, refunded packages included (stamped-filter-on-the-pipeline).
     /// Every value is built first, then rows and every map are set in one step after the last await, as
-    /// MastheadModel.refresh does, so the view never draws a row without its maps. A failed call leaves its entry
-    /// empty and is thrown after.
+    /// MastheadModel.refresh does, so the view never draws a row without its maps. A failed call for one card's or
+    /// line's entry leaves that entry empty and is thrown after. A failed call that builds the list, Find's filter
+    /// included, throws before anything is set.
     public func load() async throws {
         let got = store.received()
         let held = store.stamps()
@@ -109,17 +141,31 @@ public final class PackagesModel {
         let newLive = try JSONDecoder().decode([Package].self, from: Data(liveGrouped.utf8))
         let grouped = on ? stampedRaw : liveGrouped
         let sorted = try await engine.call("sortPackages", "[\(grouped),\"newest\",\(try json(got))]")
-        let newRows = try JSONDecoder().decode([Package].self, from: Data(sorted.utf8))
+        let newSource = try JSONDecoder().decode([Package].self, from: Data(sorted.utf8))
         let refunds = try await StampRules.keys(where: "isRefundStamp", in: held, engine: engine)
         let kinds = try await StampRules.kinds(engine: engine)
         // The maps cover the live lines the filter hides too, and the refunded packages the stamped list adds.
         let liveGks = Set(newLive.map(\.gk))
-        let covered = newLive + newRows.filter { !liveGks.contains($0.gk) }
+        let covered = newLive + newSource.filter { !liveGks.contains($0.gk) }
         var (updates, failure) = try await refresh(covered.map { ($0, $0.items) }, received: got, withStatic: true)
         let (texts, textFailure) = await stampTexts(stamped, held: held, refunds: refunds, received: got)
         updates += texts
         failure = failure ?? textFailure
-        rows = newRows
+        // Find comes last: a query typed during any await above, or during this one, decides the rows set below. No await
+        // may come between the last check and the sets.
+        var seen: Int
+        var shown: Listing
+        repeat {
+            seen = filterEpoch
+            shown = try await listing(sorted, stamps: held, refunds: refunds, received: got)
+        } while seen != filterEpoch
+        filterEpoch += 1  // a refilter still in flight read the old list, so its result is dropped
+        failure = failure ?? shown.failure
+        source = sorted
+        sourceRows = newSource
+        rows = shown.rows
+        narrowed = shown.narrowed
+        hasItems = !store.items().isEmpty
         liveRows = newLive
         received = got
         loadedReceived = got
@@ -145,6 +191,87 @@ public final class PackagesModel {
         // the failure, must not hide a failure the owner has not retried.
         if checkInError != nil, store.postsSaved > errorPosts { checkInError = nil }
         if let failure { throw failure }
+    }
+
+    /// A card's pill, bar and copies in. A card Find cut down reads them over the lines it shows, as the web card does
+    /// (src/app.jsx PackageCard takes the filtered package), so the Clear ask counts only what Clear takes.
+    public struct CardFigures: Equatable, Sendable {
+        public var pill, refundPill: String?
+        public var bar: Double?
+        public var got = 0
+    }
+
+    public func figures(_ gk: String) -> CardFigures {
+        narrowed[gk] ?? CardFigures(pill: pills[gk], refundPill: refundPills[gk], bar: bars[gk], got: gots[gk] ?? 0)
+    }
+
+    /// What Find leaves of a list: the cards, the figures of each card it cut down, and the first failed figure's error.
+    private struct Listing {
+        let rows: [Package]
+        let narrowed: [String: CardFigures]
+        let failure: Error?
+    }
+
+    /// The bundle's filterPackages over `source`, input order kept. The stamps cross as data, so Find reads a stamp's label
+    /// and note. Native has no Showing yet (debt native-filters-tally-only), so hideDone is off and nothing is sticky.
+    private func listing(_ source: String, stamps: [String: [String: Any]], refunds: Set<String>,
+                         received: [String: Int]) async throws -> Listing {
+        let opts: [String: Any] = [
+            "query": query, "hideDone": false, "received": received, "stamps": stamps,
+            "sticky": ["$set": [String]()], "revealed": ["$set": Array(revealed)],
+        ]
+        let out = try await engine.call("filterPackages", "[\(source),\(try json(opts))]")
+        let shown = try JSONDecoder().decode([Package].self, from: Data(out.utf8))
+        let cut = shown.filter { $0.hiddenByFilters > 0 }
+        if cut.isEmpty { return Listing(rows: shown, narrowed: [:], failure: nil) }
+        let (totals, totalsFailure) = try await refresh(cut.map { ($0, []) }, received: received, withStatic: false)
+        let (texts, textFailure) = await stampTexts(cut.filter { refunds.contains($0.gk) }, held: stamps, refunds: refunds, received: received)
+        var figures = Dictionary(cut.map { ($0.gk, CardFigures()) }, uniquingKeysWith: { first, _ in first })
+        for u in totals + texts {
+            switch u {
+            case .pill(let k, let v): figures[k]?.pill = v
+            case .refundPill(let k, let v): figures[k]?.refundPill = v
+            case .bar(let k, let v): figures[k]?.bar = v
+            case .got(let k, let v): figures[k]?.got = v
+            default: break
+            }
+        }
+        return Listing(rows: shown, narrowed: figures, failure: totalsFailure ?? textFailure)
+    }
+
+    /// Reads the cards again for the query and the reveals as they are now. A result that a later refilter or a load's
+    /// landing has passed is dropped.
+    private func refilter() async throws {
+        filterEpoch += 1
+        let mine = filterEpoch
+        let shown = try await listing(source, stamps: stamps, refunds: refundGks, received: received)
+        guard mine == filterEpoch else { return }
+        rows = shown.rows
+        narrowed = shown.narrowed
+        if let failure = shown.failure { throw failure }
+    }
+
+    /// A new query is a new question: the reveals end (src/app.jsx, the effect on query), and the cards are read again.
+    public func setQuery(_ text: String) async throws {
+        if text != query { revealed = [] }
+        query = text
+        try await refilter()
+    }
+
+    /// Shows the whole order of a card Find cut down, or goes back to the matches. A failed read lands in checkInError.
+    public func toggleReveal(_ gk: String) async {
+        if revealed.remove(gk) == nil { revealed.insert(gk) }
+        do { try await refilter() } catch { fail("Could not read the list. \(error.localizedDescription)") }
+    }
+
+    /// After a write of counts, a card Find cut down reads its figures again. With no query no card is cut down. A failure
+    /// lands in checkInError and is thrown.
+    private func relist() async throws {
+        guard !query.isEmpty else { return }
+        do { try await refilter() } catch {
+            fail("Saved, but the list could not refresh. \(error.localizedDescription)")
+            throw error
+        }
     }
 
     /// The band text of each stamped package and the refunded pill of each refunded one, both from the bundle.
@@ -269,9 +396,9 @@ public final class PackagesModel {
         return (updates, failure)
     }
 
-    /// The package that holds the line: a live one, or a refunded one the stamped list shows.
+    /// The package that holds the line, whole: a live one, or a refunded one the stamped list shows.
     private func package(holding key: String) -> Package? {
-        (liveRows + rows).first { $0.items.contains { $0.key == key } }
+        (liveRows + sourceRows).first { $0.items.contains { $0.key == key } }
     }
 
     /// A tap: the bundle's toggleCount picks the count to write. Every failure, rule or save,
@@ -322,6 +449,7 @@ public final class PackagesModel {
         if let pkg = package(holding: key), let item = pkg.items.first(where: { $0.key == key }) {
             try await reread(pkg, items: [item])
         }
+        try await relist()
     }
 
     /// The package's labels, pill and bar (and a refunded package's pill) from the counts now in `received`.
@@ -341,9 +469,9 @@ public final class PackagesModel {
         }
     }
 
-    /// Mark all received (on) or Clear check-ins (off) on one package: every line goes to its qty or to 0, in one save at one
-    /// time. A Mark all keeps what it added for the Undo; a Clear ends the Undo and leaves none. A failure, rule or save, lands
-    /// in checkInError and is thrown.
+    /// Mark all received (on) or Clear check-ins (off) on one card: every line it shows goes to its qty or to 0, in one save
+    /// at one time, as the web's onBulk(pkg.items) does. A Mark all keeps what it added for the Undo; a Clear ends the Undo
+    /// and leaves none. A failure, rule or save, lands in checkInError and is thrown.
     public func bulk(gk: String, on: Bool) async throws {
         guard let pkg = rows.first(where: { $0.gk == gk }) else { return }
         let takes: [BulkTake]
@@ -380,7 +508,9 @@ public final class PackagesModel {
                 }
             }
         }
-        try await reread(pkg, items: pkg.items)
+        // The lines are the card's. The figures in the maps are the whole package's.
+        try await reread(sourceRows.first { $0.gk == gk } ?? pkg, items: pkg.items)
+        try await relist()
     }
 
     /// Takes back the last Mark all's own delta and keeps every later edit. With nothing held it writes nothing.
@@ -398,7 +528,9 @@ public final class PackagesModel {
         }
         checkInError = nil
         received = store.received()
-        if let pkg = rows.first(where: { $0.gk == gk }) { try await reread(pkg, items: pkg.items) }
+        // Whole: the query may have changed since the Mark all, and a line it hides now was taken back too.
+        if let pkg = sourceRows.first(where: { $0.gk == gk }) { try await reread(pkg, items: pkg.items) }
+        try await relist()
     }
 
     /// A tab change, a restore or a Reset: the held Undo is gone.

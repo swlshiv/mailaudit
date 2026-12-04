@@ -1,0 +1,1 @@
+- reveal-doc-says-swipe-up: the doc comment of `XCUIApplication.reveal` (`native/ManifestUITests/AuditSkippingTabBarUITests.swift`) says the plain mode swipes up at most 5 times. With a Find pill drawn and the keyboard present, each step is a 200 pt drag instead. Seen: 2026-11-29 x1 Decision: duo-ui-runs-on-pr-label.

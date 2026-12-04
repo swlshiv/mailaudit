@@ -15,12 +15,36 @@ struct PackagesView: View {
     let onChange: () async throws -> Void
     /// Set only on two pages side by side: the control that opens Card in Hand (duo-card-in-hand).
     var openHand: (() -> Void)?
+    /// True while Card in Hand is open over this tab. The open Duo's pill is not drawn then.
+    var handOpen = false
+    /// The last Find that failed, so the cards on screen are never silently stale.
+    @State private var failure: String?
+    /// The Find text, held here for both places of the pill and for the empty list's Clear search. The model's query follows
+    /// it. It is not copied back as the query changes: the query lags the typing, and an earlier one would replace what was
+    /// typed since.
+    @State private var typed = ""
+    /// True while the Find field holds the keys.
+    @State private var finding = false
+    @Environment(\.duoSpread) private var spread
+
+    /// The two pages of an open Duo, else nil. Packages is one page on every posture, so it asks as Card in Hand, the screen
+    /// that spreads over this tab.
+    private var pages: (left: CGRect, right: CGRect)? { spread.pages(for: .cardInHand) }
+
+    /// The room the Find pill covers at the foot of the one-page list; the pill is drawn over the list (FindPill.swift).
+    private var pillRoom: CGFloat { pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0 }
+
+    private func find(_ query: String) {
+        Task {
+            do { try await model.setQuery(query); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
+        }
+    }
 
     var body: some View {
         MastheadScreen(masthead: masthead, tab: .packages, sync: sync, openSync: openSync,
                        ruledRow: AnyView(StampedRow(count: model.stampedCount, on: model.showStamped) {
                            Task { try? await model.toggleStamped() }  // a failed read is in model.checkInError, shown below
-                       })) {
+                       }), bottomRoom: pillRoom) {
             VStack(spacing: 0) {
                 if let openHand {
                     HStack {
@@ -34,17 +58,59 @@ struct PackagesView: View {
                     ForEach(model.rows, id: \.gk) { pkg in
                         PackageRow(pkg: pkg, model: model, masthead: masthead, onChange: onChange)
                     }
+                    if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch(finding: finding) { typed = "" } }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+                .padding(.bottom, 8 + pillRoom)
             }
         }
         .overlay(alignment: .bottom) {
-            if let e = model.checkInError {
+            if let e = model.checkInError ?? failure {
                 Text(e).font(.footnote).padding(12).frame(maxWidth: .infinity)
                     .background(.regularMaterial).accessibilityIdentifier("checkin-error")
+                    .padding(.bottom, pillRoom)  // above the pill, which is drawn over the list's foot
             }
         }
+        // The Find pill: on one page an overlay with its room as padding in the list, on two pages an overlay on the right page above the bar. There this
+        // margin replaces DuoSystemBar's, because the nearer contentMargins of one placement overrides the farther one, so
+        // the two never stack. With items it holds the bar and the pill, also while Card in Hand is open and no pill is
+        // drawn. With no items it holds the bar alone.
+        .contentMargins(.bottom, pages == nil ? 0 : (model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height), for: .scrollContent)
+        .findPill(show: model.hasItems && pages == nil, text: $typed, holdsKeys: $finding)
+        .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, text: $typed, holdsKeys: $finding)
+        // A view made again over a model that holds a query shows it in the field.
+        .onAppear { if typed.isEmpty { typed = model.query } }
+        .onChange(of: typed) { _, new in find(new) }
+    }
+}
+
+/// The web's list that a search emptied (src/app.jsx, "No cards match that search."): one sentence and one Clear search,
+/// in the list. The masthead stands above it, so on a short screen it can land under the keys. While the Find field holds
+/// them, it asks the screen to put it above them, when it appears and when they arrive. Another field's keys move nothing.
+private struct NoMatch: View {
+    let finding: Bool
+    let clear: () -> Void
+    @Environment(\.scrollTo) private var scrollTo
+    private static let row = "package-no-match"
+
+    private func raiseAboveKeys() { if finding { scrollTo(Self.row) } }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("No cards match that search.")
+                .font(.cochin(14, relativeTo: .body)).foregroundStyle(Parchment.inkSoft).multilineTextAlignment(.center)
+            Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
+                .accessibilityLabel("Clear search")
+                .accessibilityIdentifier("package-clear")
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 8)
+        .id(Self.row)
+        // One turn later, so the shorter list has been laid out when the screen measures it.
+        .task {
+            await Task.yield()
+            raiseAboveKeys()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in raiseAboveKeys() }
     }
 }
 
@@ -86,7 +152,7 @@ struct PackageRow: View {
     /// write as a stamp is: the slot says saving, the figures follow, then the other tabs read the new counts.
     private var bulkRow: some View {
         BulkRow(prefix: "bulk", key: pkg.gk, scope: "from \(pkg.seller)", totalCopies: totalQty, canMark: packageState != .done,
-                copiesIn: model.gots[pkg.gk] ?? 0, undoOffered: model.bulkUndoGk == pkg.gk, undoCount: model.bulkUndoCount, overhang: $bulkOverhang,
+                copiesIn: figures.got, undoOffered: model.bulkUndoGk == pkg.gk, undoCount: model.bulkUndoCount, overhang: $bulkOverhang,
                 mark: { await write { try await model.bulk(gk: pkg.gk, on: true) } },
                 undo: { await write { try await model.undoBulk() } },
                 clear: { await write { try await model.bulk(gk: pkg.gk, on: false) } })
@@ -121,8 +187,31 @@ struct PackageRow: View {
                         await masthead.finished(failed: model.checkInError != nil)
                     })
             }
+            revealFooter
         }
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 8, bottomTrailingRadius: 8))
+    }
+
+    /// The way out of a search (src/app.jsx PackageCard; search-filters-inside-package): how many lines Find took, and the
+    /// whole order. Below the rows and outside the tap area of any of them. It is 44pt tall; the web's is 34.
+    @ViewBuilder private var revealFooter: some View {
+        let revealed = model.revealed.contains(pkg.gk)
+        if pkg.hiddenByFilters > 0 || revealed {
+            let n = pkg.hiddenByFilters
+            let verb = Text(revealed ? "back to matches" : "show all").underline()
+            Button { Task { await model.toggleReveal(pkg.gk) } } label: {
+                Text(revealed ? "Showing the whole order \(verb)" : "+\(n) more line\(n == 1 ? "" : "s") in this order \(verb)")
+                    .font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .overlay(alignment: .top) { Rectangle().fill(Parchment.line).frame(height: 1) }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(revealed ? "expanded" : "collapsed")
+            .accessibilityIdentifier("reveal:\(pkg.gk)")
+        }
     }
 
     private var header: some View {
@@ -205,11 +294,14 @@ struct PackageRow: View {
             }
     }
 
-    private var status: PackageCard.Status { PackageCard.Status(done: packageState == .done, pill: model.pills[pkg.gk], refundPill: model.refundPills[pkg.gk]) }
+    private var status: PackageCard.Status { PackageCard.Status(done: packageState == .done, pill: figures.pill, refundPill: figures.refundPill) }
+
+    /// The card's pill, bar and copies in, over the lines it shows.
+    private var figures: PackagesModel.CardFigures { model.figures(pkg.gk) }
 
     /// The thin bar on the card's top edge, out of flow: it mounts without moving a row.
     @ViewBuilder private var bar: some View {
-        if let fraction = model.bars[pkg.gk] {
+        if let fraction = figures.bar {
             paint(.barTrack, .open).frame(height: 3)
                 .overlay(alignment: .leading) {
                     GeometryReader { g in paint(.barFill, .open).frame(width: g.size.width * fraction) }

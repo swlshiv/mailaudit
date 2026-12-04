@@ -34,7 +34,7 @@ struct PackagesTab: View {
     var body: some View {
         let open = handOpen && twoPages
         let opener: (() -> Void)? = kit != nil && twoPages ? { handOpen = true } : nil
-        PackagesView(model: model, masthead: masthead, sync: sync, openSync: openSync, notice: notice, onChange: onChange, openHand: opener)
+        PackagesView(model: model, masthead: masthead, sync: sync, openSync: openSync, notice: notice, onChange: onChange, openHand: opener, handOpen: open)
             .accessibilityHidden(open)
             .overlay {
                 if open, let kit { HandScreen(kit: kit, packages: model, masthead: masthead, onChange: onChange, close: { handOpen = false }) }

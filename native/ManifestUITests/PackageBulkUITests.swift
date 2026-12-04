@@ -165,6 +165,7 @@ final class PackageBulkUITests: XCTestCase {
             }
 
             let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
+            ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)", .button)
             tap(app, "bulk-clear:\(gk)", .button)
             XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it at \(width)pt")
             let armed = snap(app)
@@ -173,7 +174,7 @@ final class PackageBulkUITests: XCTestCase {
             }
             assertBox(askConfirm.frame, "the armed ask's second tap at \(width)pt")
             assertBox(cancel.frame, "the armed ask's Cancel at \(width)pt")
-            el(app, "bulk-clear-cancel:\(gk)", .button).tap()
+            ScreenKit.tapAsk(app, "bulk-clear-cancel:\(gk)")
             wait("exists == false", for: confirm, "Cancel did not disarm at \(width)pt")
 
             tap(app, "bulk-mark:\(gk)", .button)
@@ -254,6 +255,7 @@ final class PackageBulkUITests: XCTestCase {
         let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
 
         // The ask is live for 4 seconds from the tap, so the armed state is read once, in one snapshot.
+        ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)", .button)
         tap(app, "bulk-clear:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
         let armed = snap(app)
@@ -271,7 +273,7 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(held.label.hasPrefix("Undo check in"), "the first tap on Clear cleared Brainstorm: \(held.label)")
         ScreenKit.assertStill(before, app, anchor: anchor, "Clear was armed", prefixes: Self.framed, taken: frames(armed))
 
-        el(app, "bulk-clear-cancel:\(gk)", .button).tap()
+        ScreenKit.tapAsk(app, "bulk-clear-cancel:\(gk)")
         wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
         XCTAssertTrue(isIn(app, Self.brain), "Cancel cleared Brainstorm")
         ScreenKit.assertStill(before, app, anchor: anchor, "the ask was cancelled", prefixes: Self.framed)
@@ -282,9 +284,10 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(isIn(app, Self.brain), "the lapse cleared Brainstorm")
         XCTAssertTrue(clear.exists, "Clear is gone after the ask lapsed")
 
+        ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)", .button)
         tap(app, "bulk-clear:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the third arm did not show the ask")
-        confirm.tap()
+        ScreenKit.tapAsk(app, "bulk-clear-confirm:\(gk)")
 
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)", .button), "the second tap did not clear Brainstorm")
         // Typed .other like the masthead waits above: an untyped query walks the whole tree, and timed out here on the CI runner.
@@ -333,11 +336,12 @@ final class PackageBulkUITests: XCTestCase {
         wait("exists == true", for: el(app, "bulk-mark:\(gk)"), "no Mark all after Undo")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Undo was tapped", prefixes: Self.framed)
 
+        ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)")
         tap(app, "bulk-clear:\(gk)")
-        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped directly: a wait and a
-        // hittable check before the tap used up the lapse on the CI runner.
+        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped by tapAsk, which runs no
+        // query before the tap and no wait or hittable check: those used up the lapse on the CI runner.
         guard snap(app)["bulk-clear-confirm:\(gk)"] != nil else { return XCTFail("the first tap on Clear did not arm it") }
-        el(app, "bulk-clear-confirm:\(gk)", .button).tap()
+        ScreenKit.tapAsk(app, "bulk-clear-confirm:\(gk)")
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "Clear did not clear Lightning Bolt")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Clear was confirmed", prefixes: Self.framed)
     }
@@ -412,10 +416,11 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertLessThanOrEqual(editor.frame.maxY, row.frame.minY + 0.5, "the editor does not sit above the bulk row: \(editor.frame) against \(row.frame)")
 
         // Remove: back to the Stamp button in the same slot, and nothing else has moved.
+        ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
         tap(app, "stamp-remove:\(gk)", .button)
-        // The confirm tap is direct: the ask lapses 4 seconds after the Remove tap, and a wait before it would outlast that.
+        // The confirm is tapped by tapAsk: the ask lapses 4 seconds after the Remove tap, and a wait before it would outlast that.
         // The tap fails if the ask is absent, so a Remove that did not arm still fails here.
-        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == true", for: stamp, "no Stamp button after Remove")
         ScreenKit.assertStill(rest, app, anchor: anchor, "the stamp was removed", prefixes: Self.framed)
     }

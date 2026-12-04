@@ -103,6 +103,7 @@ final class PackageStampUITests: XCTestCase {
     /// to 3 seconds on a slow runner, so no wait follows it. The caller reads the ask from one snapshot taken right after this
     /// call (seen), or taps the ask directly; a missing ask fails in either.
     func arm(_ app: XCUIApplication, _ gk: String) {
+        ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
         tap(app, "stamp-remove:\(gk)", .button)  // Remove stamp is a Button (StampViews.swift, buttons)
     }
 
@@ -193,6 +194,13 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled, "Save still reports disabled once a kind is picked")
         tap(app, "stamp-note:\(gk)")
         el(app, "stamp-note:\(gk)").typeText("called twice")
+        // The keys are up and the Find pill rides above them, so Save must lie above the pill. The list moves for about a second as
+        // the keys settle: Save is read until it clears, or for 4 seconds.
+        _ = try XCTUnwrap(app.findPillFrame, "scope: no Find pill is drawn on Packages")
+        var tries = 0
+        while let pill = app.findPillFrame, el(app, "stamp-save:\(gk)").frame.maxY > pill.minY, tries < 20 { Thread.sleep(forTimeInterval: 0.2); tries += 1 }
+        let pill = try XCTUnwrap(app.findPillFrame)
+        XCTAssertLessThanOrEqual(el(app, "stamp-save:\(gk)").frame.maxY, pill.minY, "Save sits under the Find pill with the note's keys up")
         tap(app, "stamp-save:\(gk)")
 
         let band = el(app, "stamp-band:\(gk)")
@@ -272,7 +280,7 @@ final class PackageStampUITests: XCTestCase {
         // The ask is live for 4 seconds from the tap, and arm() uses about 1.5 of them. So the armed state is read once,
         // in one snapshot, before the Cancel tap. The label waits for the next arm.
         arm(app, gk)
-        let ask = el(app, "stamp-ask-confirm:\(gk)"), askCancel = el(app, "stamp-ask-cancel:\(gk)")
+        let ask = el(app, "stamp-ask-confirm:\(gk)")
         let armed = snapshot(app)
         guard let askBox = armed["stamp-ask-confirm:\(gk)"], let cancelBox = armed["stamp-ask-cancel:\(gk)"],
               let saveBox = armed["stamp-save:\(gk)"], let cardBox = armed[anchor] else {
@@ -286,7 +294,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertGreaterThan(askBox.minY, saveBox.midY, "the ask does not hang below the row")
         XCTAssertGreaterThan(cancelBox.minY, saveBox.midY, "the ask's Cancel does not hang below the row")
 
-        askCancel.tap()
+        ScreenKit.tapAsk(app, "stamp-ask-cancel:\(gk)")
         wait("exists == false", for: ask, "the ask's Cancel did not disarm")
         XCTAssertTrue(remove.exists && el(app, "stamp-editor:\(gk)").exists, "the ask's Cancel closed the editor or lost Remove")
         assertStill(before, app, anchor: anchor, "the ask was cancelled")
@@ -297,7 +305,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming closed the editor")
 
         arm(app, gk)
-        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "the second tap did not close the editor")
         XCTAssertFalse(el(app, "stamp-band:\(gk)").exists, "the stamp is still there after the second tap")
         XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "the card has no Stamp button after its stamp was removed")
@@ -387,7 +395,7 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, Self.a1)
         arm(app, Self.a1)
-        el(app, "stamp-ask-confirm:\(Self.a1)", .button).tap()
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(Self.a1)")
 
         wait("isSelected == false", for: el(app, "stamped-cell"), "the filter stays on with no stamp left")
         XCTAssertTrue(el(app, "package-row:\(Self.b1)").waitForExistence(timeout: 5), "the normal list did not come back")
@@ -426,6 +434,8 @@ final class PackageStampUITests: XCTestCase {
         // The tap lands inside the box, half way up the margin the box leaves over the field's own frame, so it is outside
         // the field's frame. No keyboard is up before it, and Return ends the edit so the pick below meets none.
         XCTAssertFalse(app.keyboards.element.exists, "a keyboard is up before the note box was tapped")
+        // A coordinate tap does not scroll, and the Stamp tap leaves the box where the Find pill needs it, which can be under the tab bar.
+        app.reveal(box, whole: true)
         let margin = field.frame.minY - box.frame.minY
         XCTAssertGreaterThan(margin, 1, "the field's own frame reaches the box's top edge: no margin outside it to tap")
         box.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: margin / 2)).tap()
@@ -465,9 +475,9 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, gk)
         arm(app, gk)
-        // The ask lapses 4 seconds after the arming tap. Its confirm is the one typed query after that tap: a Button in AskPanel.
-        // One typed query then the tap, with no exists or hittable query between: the ask lapses 4 seconds after the arming tap.
-        el(app, "stamp-ask-confirm:\(gk)", .button).tap()
+        // The ask lapses 4 seconds after the arming tap. tapAsk taps the confirm (a Button in AskPanel): no wait
+        // or hittable query runs between the arming tap and the tap.
+        ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
     }
@@ -530,7 +540,7 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, Self.a1, kind: "claim")
         openEditor(app, Self.a1)
         ScreenKit.assertClearOfTheTabBar(app, "stamp-editor:\(Self.a1)")
-        el(app, "stamp-remove:\(Self.a1)").tap()
+        ScreenKit.tap(app, "stamp-remove:\(Self.a1)")
         XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)").waitForExistence(timeout: 5),
                       "Remove stamp did not arm: its ask never came up")
         try app.auditSkippingTabBar()

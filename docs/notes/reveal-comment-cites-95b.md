@@ -1,0 +1,1 @@
+- reveal-comment-cites-95b: the comment in `XCUIApplication.reveal` (`native/ManifestUITests/AuditSkippingTabBarUITests.swift`) cites owner ruling 95 b for "a swipe that starts on the pill moves nothing". The ruling covers the contrast audit skip and says nothing about swipes; a test run is what showed the swipe fact. Seen: 2026-11-29 x1 Decision: audit-skips-measured-flags.

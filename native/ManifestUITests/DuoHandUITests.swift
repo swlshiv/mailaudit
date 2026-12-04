@@ -208,16 +208,9 @@ final class DuoHandUITests: XCTestCase {
         return need(app, "hand-post", "the post the next card offers")
     }
 
-    /// The system keys are up, whole inside the window: waits for them and returns their frame. A keyboard that is missing or off
-    /// the window proves nothing about the space above it, so each of those fails.
+    /// The system keys are up, whole inside the window. The one home of the check is ScreenKit.requireKeysUp.
     func requireKeysUp(_ app: XCUIApplication) -> CGRect {
-        let keys = app.keyboards.firstMatch
-        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the system keys are not up, so nothing here shows the offer clears them; with a hardware keyboard attached the keys never draw (Simulator, I/O, Keyboard, Connect Hardware Keyboard off); with the simulator preference AutomaticMinimizationEnabled true they come up minimized (set it false: xcrun simctl spawn <udid> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false; debt duo-keys-minimize-pref)")
-        let k = keys.frame, win = app.window.frame
-        XCTAssertGreaterThan(k.height, 200, "the keyboard frame \(k) is too short to be the keys (measured 263 pt on the open Duo)")
-        XCTAssertGreaterThanOrEqual(k.minY, win.minY, "the keyboard frame \(k) starts above the window \(win)")
-        XCTAssertLessThanOrEqual(k.maxY, win.maxY + Self.tolerance, "the keyboard frame \(k) ends below the window \(win): the keys are not up")
-        return k
+        ScreenKit.requireKeysUp(app)
     }
 
     /// Waits until every element's frame has held for 3 reads, 0.2 s apart, so a read never lands in the keys' slide or the offer's
