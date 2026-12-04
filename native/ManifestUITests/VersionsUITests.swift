@@ -51,7 +51,7 @@ final class VersionsUITests: XCTestCase {
 
     func launch(corruptVersion: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ManifestUITestSeed"] + (corruptVersion ? ["-ManifestUITestCorruptVersion"] : [])
+        app.launchArguments = ["-ManifestUITestSeed", "-ManifestUITestAskLapseMs", "30000"] + (corruptVersion ? ["-ManifestUITestCorruptVersion"] : [])
         app.launch()
         return app
     }
@@ -88,28 +88,6 @@ final class VersionsUITests: XCTestCase {
     func waitFor(_ found: XCUIElement, _ format: String, _ arg: String, _ what: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, arg), object: found)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, what)
-    }
-
-    /// The ask reads armed: arms it again if it lapsed (armed-reset-takes-the-row, 4 s). A test that reads several things
-    /// from an armed ask calls this before each group of reads, so no group has to fit in the time the whole test takes.
-    func ensureArmed(_ app: XCUIApplication, _ id: String, armed: String, at point: CGPoint? = nil) {
-        guard el(app, id).label != armed else { return }
-        if let point { tap(app, at: point) } else { el(app, id).tap() }
-        waitFor(el(app, id), "label == %@", armed, "the \(id) ask armed again after it lapsed")
-    }
-
-    /// The second tap of an armed ask. The ask lapses by itself 4 s after the arming tap (armed-reset-takes-the-row), and a
-    /// slow runner can pass that before this tap: then the tap only arms again. So it reads the label first and arms again
-    /// if the ask lapsed. A lapse between that read and the tap is still possible, so it reads the label after the tap too:
-    /// an ask that reads armed again was only re-armed by it, and one more tap confirms. `point` taps a coordinate in the
-    /// app (the tap-point checks), `nil` taps the element.
-    func confirm(_ app: XCUIApplication, _ id: String, armed: String, at point: CGPoint? = nil) {
-        func press() { if let point { tap(app, at: point) } else { el(app, id).tap() } }
-        ensureArmed(app, id, armed: armed, at: point)
-        press()
-        if el(app, id).exists, el(app, id).label == armed {
-            press()
-        }
     }
 
     func gone(_ found: XCUIElement, _ what: String) {
@@ -184,7 +162,7 @@ final class VersionsUITests: XCTestCase {
         reset.tap()
         waitFor(el(app, "reset"), "label == %@", "Tap again to clear 14 cards", "the reset ask")
         noDialogs(app, "reset armed")
-        confirm(app, "reset", armed: "Tap again to clear 14 cards")
+        el(app, "reset").tap()
         waitFor(el(app, "reset"), "label == %@", "Reset", "a performed reset ends the ask")
         gone(el(app, "reset-cancel"), "and its Cancel")
         XCTAssertEqual(try mastheadCards(app), "0/0", "every tab reads the cleared ledger")
@@ -204,7 +182,7 @@ final class VersionsUITests: XCTestCase {
         XCTAssertEqual(try need(app, "restore-cancel").label, "Cancel")
         noDialogs(app, "restore armed")
         XCTAssertEqual(versionRows(app).count, 1, "one tap took no milestone and restored nothing")
-        confirm(app, "restore", armed: "Tap again to replace 0 cards")
+        el(app, "restore").tap()
 
         XCTAssertEqual(try mastheadCards(app), "0/14", "the restore brought the cards back")
         openLedger(app)
@@ -232,7 +210,7 @@ final class VersionsUITests: XCTestCase {
         let restore = try reveal(app, "restore")
         restore.tap()
         waitFor(el(app, "restore"), "label == %@", "Tap again to replace 14 cards", "the restore ask")
-        confirm(app, "restore", armed: "Tap again to replace 14 cards")
+        el(app, "restore").tap()
 
         let error = try need(app, "version-error")
         XCTAssertEqual(error.label, Self.corruptLine)
@@ -260,11 +238,9 @@ final class VersionsUITests: XCTestCase {
         let armed = el(app, "reset").frame
         XCTAssertEqual(armed.minY, resetBox.minY, accuracy: 0.5, "the armed Reset arms in place")
         XCTAssertEqual(armed.height, resetBox.height, accuracy: 0.5)
-        ensureArmed(app, "reset", armed: "Tap again to clear 14 cards")
         assertHit(el(app, "reset"), "armed Reset")
-        ensureArmed(app, "reset", armed: "Tap again to clear 14 cards")
         assertHit(try need(app, "reset-cancel"), "Reset's Cancel")
-        confirm(app, "reset", armed: "Tap again to clear 14 cards")
+        el(app, "reset").tap()
         waitFor(el(app, "reset"), "label == %@", "Reset", "a performed reset ends the ask")
 
         let history = try reveal(app, "history")
@@ -289,7 +265,7 @@ final class VersionsUITests: XCTestCase {
         XCTAssertEqual(el(app, "restore").frame.minY, restoreBox.minY, accuracy: 0.5, "the armed Restore arms in place")
         assertHit(el(app, "restore"), "armed Restore")
         assertHit(try need(app, "restore-cancel"), "Restore's Cancel")
-        confirm(app, "restore", armed: "Tap again to replace 0 cards", at: firstTap)
+        tap(app, at: firstTap)
         XCTAssertEqual(try mastheadCards(app), "0/14", "a second tap at \(firstTap) confirmed the restore: Cancel did not take it")
     }
 

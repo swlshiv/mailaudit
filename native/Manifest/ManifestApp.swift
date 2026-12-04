@@ -47,6 +47,14 @@ struct ManifestApp: App {
         return CGFloat(w)
     }
 
+    /// -ManifestUITestAskLapseMs <ms>: how long an armed Reset or Restore waits before it lapses, for every UI test that is
+    /// not about the lapse (the real 4000 ms outlasts nothing on a fast Mac and everything on a slow runner).
+    static var askLapseMs: Int? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-ManifestUITestAskLapseMs"), i + 1 < a.count else { return nil }
+        return Int(a[i + 1])
+    }
+
     /// -ManifestUITestSyncStatus <http status>: the sync client runs on a stub that answers that status.
     static var syncStatus: Int? {
         let a = ProcessInfo.processInfo.arguments
@@ -81,7 +89,7 @@ struct ManifestApp: App {
             let ledgerURL = try Self.ledgerURL()
             let store = LedgerStore(fileURL: ledgerURL, now: clock, rulesURL: rules, versions: vs)
             self.store = store  // before load: Backup and History must work on a ledger that will not open
-            versions = VersionsModel(store: store, versions: vs)
+            versions = VersionsModel(store: store, versions: vs, lapseMs: Self.askLapseMs ?? VersionsModel.defaultLapseMs)
             if ProcessInfo.processInfo.arguments.contains("-ManifestUITestCorruptVersion") {
                 _ = try? vs.put(Data(#"{"mailday":2,"items":[]}"#.utf8), label: "before import")
             }

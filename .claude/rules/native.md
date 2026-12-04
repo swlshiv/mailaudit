@@ -44,6 +44,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-apply-no-holds` — A native sync reply holds for a press only.
 - `native-packages-labels-stay-after-failed-refresh` — A failed Packages label refresh is not retried on the next tab return.
+- `native-task-sleep-abort-ci` — A `Task.sleep` in the lapse task aborted the CI native test process on Xcode 26.6.
 - `native-tally-resorts-on-return` — Native Tally re-sorts after a Packages bulk press or stamp.
 - `native-ui-tests-not-in-ci` — Native UI tests and builds are not in CI.
 - `native-sync-live-unrun` — The native sync POST, socket and photo paths are unrun against the Worker.

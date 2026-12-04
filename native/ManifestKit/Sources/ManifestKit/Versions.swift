@@ -216,12 +216,15 @@ public final class VersionsModel {
     public private(set) var listError: String?
     public private(set) var ask: VersionAsk?
     public private(set) var error: RowError?
-    private static let lapseMs = 4000
+    /// How long an armed ask waits before it lapses: the web's 4000 ms. The UI tests launch the app with
+    /// `-ManifestUITestAskLapseMs` for a longer one, so a slow runner's reads do not outlast it; the lapse tests keep 4000.
+    public static let defaultLapseMs = 4000
+    private let lapseMs: Int
     private let sleep: @Sendable (Int) async -> Void
     @ObservationIgnored private var lapse: Task<Void, Never>?
 
     /// The real timer, on a dispatch timer and not `Task.sleep`: a lapse task that called `Task.sleep` aborted the CI test
-    /// process (Xcode 26.6, signal 6) in a later test of PhotoIdsRestoreTests, and the cause is not found.
+    /// process (Xcode 26.6, signal 6) in a later test of PhotoIdsRestoreTests, and the cause is not found (a bandaid, debt `native-task-sleep-abort-ci`).
     public nonisolated static func realSleep(_ ms: Int) async {
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(ms)) { done.resume() }
@@ -229,9 +232,9 @@ public final class VersionsModel {
     }
 
     public init(
-        store: LedgerStore, versions: VersionStore,
+        store: LedgerStore, versions: VersionStore, lapseMs: Int = VersionsModel.defaultLapseMs,
         sleep: @escaping @Sendable (Int) async -> Void = VersionsModel.realSleep
-    ) { self.store = store; self.versions = versions; self.sleep = sleep }
+    ) { self.store = store; self.versions = versions; self.lapseMs = lapseMs; self.sleep = sleep }
 
     public func refresh() {
         do {
@@ -271,8 +274,8 @@ public final class VersionsModel {
     private func arm(_ next: VersionAsk) {
         disarm()
         ask = next
-        lapse = Task { [weak self, sleep = self.sleep] in
-            await sleep(Self.lapseMs)
+        lapse = Task { [weak self, sleep = self.sleep, lapseMs = self.lapseMs] in
+            await sleep(lapseMs)
             // A cancelled timer's sleep still returns here, and must not clear a newer ask.
             if !Task.isCancelled { self?.ask = nil }
         }

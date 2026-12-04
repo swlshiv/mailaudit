@@ -59,7 +59,7 @@ final class MastheadBackupUITests: XCTestCase {
 
     func launch(width: Int? = 375, saveState: String? = nil, syncStatus: Int? = nil, seed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
-        var args = ["-ManifestUITestSeed"]
+        var args = ["-ManifestUITestSeed", "-ManifestUITestAskLapseMs", "30000"]
         if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         if let saveState { args += ["-ManifestUITestSaveState", saveState] }
