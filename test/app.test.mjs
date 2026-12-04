@@ -3582,6 +3582,49 @@ ok(
 await click(stampedCell(), "filter off");
 ok(!card(/Alpha Cards/) && !!card(/Beta Games/), "37.25 the filter comes off the same way");
 
+/* 37.4a to 37.4g: the default kind (owner ruling 2026-12-03 23:27 CST). With no chip picked, a note with text stamps as
+   Other, and Save waits for a chip or a note with text. A picked chip still wins over the note. 37.4 above is unchanged. */
+await fresh();
+{
+  await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor with nothing picked");
+  ok(
+    /Pick a stamp or type a note first\./.test(card(/Alpha Cards/).textContent),
+    "37.4f with nothing picked, the hint names both ways to go on"
+  );
+  await type(noteInput(card(/Alpha Cards/)), "   ");
+  ok(inCard(card(/Alpha Cards/), /^Save$/).disabled, "37.4a a blank note with no chip keeps Save disabled");
+  await type(noteInput(card(/Alpha Cards/)), "case 555, no chip");
+  ok(!inCard(card(/Alpha Cards/), /^Save$/).disabled, "37.4b typing a note with no chip enables Save");
+  await type(noteInput(card(/Alpha Cards/)), "");
+  ok(inCard(card(/Alpha Cards/), /^Save$/).disabled, "37.4e clearing the note back to blank disables Save again");
+}
+await fresh();
+{
+  await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor for a note alone");
+  await type(noteInput(card(/Alpha Cards/)), "case 555, no chip");
+  await click(inCard(card(/Alpha Cards/), /^Save$/), "save the note with no chip");
+  await sleep(SAVE_WAIT);
+  ok(
+    /OTHER · \d\d-\d\d/.test(card(/Alpha Cards/).textContent) && /case 555, no chip/.test(card(/Alpha Cards/).textContent),
+    "37.4c a note with no chip saves as Other: the band reads OTHER and the date, and keeps the note"
+  );
+  eq(saved().stamps?.[GK_A]?.kind, "other", "37.4d the saved kind is other");
+  eq(saved().stamps?.[GK_A]?.note, "case 555, no chip", "37.4d2 and the saved note is the one typed");
+}
+await fresh();
+{
+  await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor for a chip and a note");
+  await click(inCard(card(/Alpha Cards/), /^Seller contacted$/), "pick Seller contacted");
+  await type(noteInput(card(/Alpha Cards/)), "left a message");
+  await click(inCard(card(/Alpha Cards/), /^Save$/), "save the chip with its note");
+  await sleep(SAVE_WAIT);
+  ok(
+    /SELLER CONTACTED · \d\d-\d\d/.test(card(/Alpha Cards/).textContent),
+    "37.4g a picked chip with a note stamps the picked kind, not Other"
+  );
+  eq(saved().stamps?.[GK_A]?.kind, "contacted", "37.4g2 and the saved kind is the one picked");
+}
+
 /* the filter sits ON TOP of Showing, not beside it */
 await fresh();
 await stampPkg(/Beta Games/, "Seller contacted", "asked for tracking");
