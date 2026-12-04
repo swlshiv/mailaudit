@@ -27,7 +27,8 @@
 //   stamp-remove:<gk>       Remove stamp. Only when the card is stamped. The first tap arms it.
 //   stamp-ask-cancel:<gk>   Cancel in the armed ask.
 //   stamp-ask-confirm:<gk>  the armed ask's second tap, labelled "Tap again to remove stamp from N cards". The ask hangs
-//                           below the editor row (an overlay, as Orphaned's Discard ask does) and disarms after 4 seconds. The editor's
+//                           below the editor row (an overlay, as Orphaned's Discard ask does) and disarms when its lapse runs out
+//                           (30 s under launch(); the app's 4 s only in testRemoveArmedDisarmsItselfAfterFourSeconds). The editor's
 //                           frame spans the armed ask: its top, left and right edges hold, its bottom grows to the ask's.
 //   stamped-cell           the ruled row's "N stamped" cell. A button. Its label starts "N stamped". isSelected while the
 //                           stamped filter is on. 44pt each way at least.
@@ -74,7 +75,9 @@ final class PackageStampUITests: XCTestCase {
 
     // MARK: helpers (the steps are ScreenKit's, shared with PackageBulkUITests; each is one line here)
 
-    func launch(width: Int = 375, seed: String? = nil) -> XCUIApplication { ScreenKit.launch(width: width, seed: seed) }
+    func launch(width: Int = 375, seed: String? = nil, realAskLapse: Bool = false) -> XCUIApplication {
+        ScreenKit.launch(width: width, seed: seed, realAskLapse: realAskLapse)
+    }
 
     func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
 
@@ -99,8 +102,8 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(el(app, "stamp-editor:\(gk)", .other).waitForExistence(timeout: 5), "the band did not open the editor on \(gk)")
     }
 
-    /// Remove stamp, armed: the first tap, and nothing after it. The ask lapses 4 seconds after this tap, and a query takes 1
-    /// to 3 seconds on a slow runner, so no wait follows it. The caller reads the ask from one snapshot taken right after this
+    /// Remove stamp, armed: the first tap, and nothing after it. A query takes 1 to 3 seconds on a slow runner, so no wait
+    /// follows it. The caller reads the ask from one snapshot taken right after this
     /// call (seen), or taps the ask directly; a missing ask fails in either.
     func arm(_ app: XCUIApplication, _ gk: String) {
         ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
@@ -130,7 +133,7 @@ final class PackageStampUITests: XCTestCase {
     func relative(_ s: [String: CGRect], to anchor: String) -> [String: CGRect] { ScreenKit.relative(s, to: anchor) }
 
     /// Every frame in `before` (already relative to the card's top) that is still on screen sits where it did. `taken` is
-    /// a snapshot the caller read at the moment that matters (the armed ask is live for 4 seconds only); without it the
+    /// a snapshot the caller read at the moment that matters (the armed ask is live for its lapse only); without it the
     /// frames are read now. `growsTo` names a frame whose maxY may grow, to the value given (relative to the card's top)
     /// and no further, and never shrink; its other three edges hold like every other frame's.
     func assertStill(_ before: [String: CGRect], _ app: XCUIApplication, anchor: String, _ what: String,
@@ -266,8 +269,9 @@ final class PackageStampUITests: XCTestCase {
     // MARK: Remove, armed
 
     /// Remove stamp takes two taps (no-native-dialogs). The first arms it and the ask hangs below the row: nothing moves,
-    /// not a card, not a control, not Remove itself under the finger. The ask's Cancel disarms it. The ask disarms
-    /// itself after 4 seconds. The second tap removes the stamp and closes the editor.
+    /// not a card, not a control, not Remove itself under the finger. The ask's Cancel disarms it, and only Cancel can here:
+    /// the lapse is 30 s. The second tap removes the stamp and closes the editor. The lapse by itself is timed in
+    /// testRemoveArmedDisarmsItselfAfterFourSeconds.
     func testRemoveIsTwoTapsAndTheAskHangsBelowTheRowMovingNothing() throws {
         let app = launch()
         let gk = Self.a1
@@ -277,10 +281,9 @@ final class PackageStampUITests: XCTestCase {
         let remove = el(app, "stamp-remove:\(gk)"), anchor = "package-row:\(gk)"
         let before = relative(snapshot(app), to: anchor)
 
-        // The ask is live for 4 seconds from the tap, and arm() uses about 1.5 of them. So the armed state is read once,
-        // in one snapshot, before the Cancel tap. The label waits for the next arm.
+        // The ask is live for its lapse from the tap. The armed state is read once, in one snapshot, before the Cancel tap.
         arm(app, gk)
-        let ask = el(app, "stamp-ask-confirm:\(gk)")
+        let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
         let armed = snapshot(app)
         guard let askBox = armed["stamp-ask-confirm:\(gk)"], let cancelBox = armed["stamp-ask-cancel:\(gk)"],
               let saveBox = armed["stamp-save:\(gk)"], let cardBox = armed[anchor] else {
@@ -293,22 +296,33 @@ final class PackageStampUITests: XCTestCase {
         assertStill(before, app, anchor: anchor, "Remove stamp was armed", taken: armed, growsTo: ["stamp-editor:\(gk)": askEnd])
         XCTAssertGreaterThan(askBox.minY, saveBox.midY, "the ask does not hang below the row")
         XCTAssertGreaterThan(cancelBox.minY, saveBox.midY, "the ask's Cancel does not hang below the row")
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the armed ask's confirm is not found as a Button")  // types the gone-check below
 
         ScreenKit.tapAsk(app, "stamp-ask-cancel:\(gk)")
-        wait("exists == false", for: ask, "the ask's Cancel did not disarm")
+        wait("exists == false", for: ask, "the ask's Cancel did not disarm", timeout: 10)  // the lapse is 30 s: only Cancel clears it
         XCTAssertTrue(remove.exists && el(app, "stamp-editor:\(gk)").exists, "the ask's Cancel closed the editor or lost Remove")
         assertStill(before, app, anchor: anchor, "the ask was cancelled")
 
         arm(app, gk)
         XCTAssertEqual(seen(app)["stamp-ask-confirm:\(gk)"]?.label, "Tap again to remove stamp from 4 cards", "the ask's label")
-        wait("exists == false", for: ask, "the ask did not disarm after 4 seconds", timeout: 7)
-        XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming closed the editor")
-
-        arm(app, gk)
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "the second tap did not close the editor")
         XCTAssertFalse(el(app, "stamp-band:\(gk)").exists, "the stamp is still there after the second tap")
         XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "the card has no Stamp button after its stamp was removed")
+    }
+
+    /// Remove stamp's ask disarms by itself when its lapse runs out. The one case that keeps the app's real 4 s lapse
+    /// (realAskLapse), so the lapse is what it times. Arming and the ask's label are read in the case above, under the 30 s lapse.
+    func testRemoveArmedDisarmsItselfAfterFourSeconds() throws {
+        let app = launch(realAskLapse: true)
+        let gk = Self.a1
+        stamp(app, gk, kind: "claim")
+        app.reveal(el(app, "stamp-band:\(gk)"), whole: true)
+        openEditor(app, gk)
+        let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
+        arm(app, gk)
+        wait("exists == false", for: ask, "the Remove ask did not disarm after 4 seconds", timeout: 7)
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming the Remove ask closed the editor")
     }
 
     /// One card reads "1 card", as Orphaned's Discard ask does.
@@ -451,13 +465,12 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, gk)
         assertHitRegion(el(app, "stamp-remove:\(gk)"), "Remove stamp")
-        // The ask disarms 4 seconds after its tap, so each ask button is read in one snapshot taken right after an arming tap.
-        // The ask is waited out in between, so the second arm taps an unarmed Remove.
+        // Both ask buttons are read in one snapshot taken right after the arming tap. The lapse by itself is timed in
+        // testRemoveArmedDisarmsItselfAfterFourSeconds.
         arm(app, gk)
-        assertArmedHitRegion(seen(app), "stamp-ask-confirm:\(gk)", "the armed ask's second tap")
-        wait("exists == false", for: el(app, "stamp-ask-confirm:\(gk)"), "the ask did not disarm after 4 seconds", timeout: 7)
-        arm(app, gk)
-        assertArmedHitRegion(seen(app), "stamp-ask-cancel:\(gk)", "the armed ask's Cancel")
+        let armed = seen(app)
+        assertArmedHitRegion(armed, "stamp-ask-confirm:\(gk)", "the armed ask's second tap")
+        assertArmedHitRegion(armed, "stamp-ask-cancel:\(gk)", "the armed ask's Cancel")
     }
 
     /// Nothing moves because a stamp is saved or removed: the card at rest has one size and one place for its lines
@@ -475,8 +488,7 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, gk)
         arm(app, gk)
-        // The ask lapses 4 seconds after the arming tap. tapAsk taps the confirm (a Button in AskPanel): no wait
-        // or hittable query runs between the arming tap and the tap.
+        // tapAsk taps the confirm (a Button in AskPanel): no wait or hittable query runs between the arming tap and the tap.
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
@@ -533,8 +545,8 @@ final class PackageStampUITests: XCTestCase {
     }
 
     /// Remove stamp armed, with its ask on screen. The editor is checked before the arming tap. The ask must come up right
-    /// after that tap, and then the audit runs. The ask lapses 4 seconds after the tap, so the audit mostly sees it gone
-    /// (debt native-armed-audit-misses-ask).
+    /// after that tap, and then the audit runs. The ask is live for its lapse from the tap (30 s under launch()), so the audit
+    /// reads it armed; the app's real 4 s lapse was the cause of debt native-armed-audit-misses-ask.
     func testAccessibilityAuditStampRemoveArmed() throws {
         let app = launch(seed: ScreenKit.twoOrdersSeed)
         stamp(app, Self.a1, kind: "claim")

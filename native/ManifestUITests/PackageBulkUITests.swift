@@ -32,8 +32,9 @@
 //   tally-bulk-row:<name>, tally-bulk-mark:<name>, tally-bulk-undo:<name>, tally-bulk-clear:<name>,
 //   tally-bulk-clear-confirm:<name>, tally-bulk-clear-cancel:<name>   the same six on the open Tally row. Stamp is not there.
 // A control that does not apply is hidden and keeps its slot: it is not in the accessibility tree (exists is false) and the
-// control beside it does not move. The ask hangs below the row, and lapses after 4 seconds (stamp-band-opens-the-editor).
-// Launch arguments are the shell tests': -ManifestUITestSeed, -ManifestUITestWidth.
+// control beside it does not move. The ask hangs below the row, and lapses after its length (stamp-band-opens-the-editor):
+// 30 s under launch(), the app's 4 s only in the one case that times the lapse (testTheClearAskLapsesByItselfAfterFourSeconds).
+// Launch arguments are the shell tests': -ManifestUITestSeed, -ManifestUITestWidth, and -ManifestUITestAskLapseMs (ScreenKit).
 //
 // Readings the tests carry:
 //   - The seed is the shared fixture: A1 / Alpha Cards holds Lightning Bolt (1), Counterspell (1) and Brainstorm (2), four
@@ -41,13 +42,13 @@
 //   - The ask reads Brainstorm alone in on A1: N is 2 copies, where the lines in are 1 and the card's total is 4. The three
 //     readings differ, so the label tells which one the build counts. N = 1 reads "Tap again to clear 1 check-in", singular,
 //     as the stamp ask reads "1 card" (coordinator, 2026-10-29); D1 / Delta Cards has the one line of qty 1 for it.
-//   - The armed ask is live 4 seconds from the tap, so it is read once, in one snapshot (ScreenKit.snapshot), right after it
-//     appears, and never lengthened. The lapse is waited for after that.
+//   - The armed ask is live for its lapse from the tap, so it is read once, in one snapshot (ScreenKit.snapshot), right after
+//     it appears, and never lengthened. The lapse by itself is timed only in its own case, which launches with the app's 4 s.
 //   - "Nothing moves" compares each frame to half a point, relative to the card's own top, as the stamp cases do. What mounts
 //     or unmounts on purpose (the card's bar and pill, the ask) is not compared.
 //
 // Not here, and why:
-//   - An accessibility audit with the ask armed: the audit runs about 5 s and the ask lapses after 4 (debt
+//   - An accessibility audit with the ask armed: the audit runs about 5 s, longer than the app's real 4 s lapse (debt
 //     native-armed-audit-misses-ask). The ask's label, enabled state and 44pt frames are read from one snapshot instead.
 //   - First focus on Cancel, the hints ("Asks first. Clears N check-ins from <seller>") and the VoiceOver names: XCUITest
 //     reads neither focus nor a hint (debt native-ask-has-no-cancel-focus).
@@ -77,7 +78,9 @@ final class PackageBulkUITests: XCTestCase {
 
     // MARK: helpers (the launch, find, wait, tap and snapshot steps are ScreenKit's)
 
-    func launch(width: Int = 375, seed: String? = nil) -> XCUIApplication { ScreenKit.launch(width: width, seed: seed) }
+    func launch(width: Int = 375, seed: String? = nil, realAskLapse: Bool = false) -> XCUIApplication {
+        ScreenKit.launch(width: width, seed: seed, realAskLapse: realAskLapse)
+    }
     /// `type` is the element's type as the SwiftUI view draws it, named at each call. Left at .any only where the source does not
     /// pin a type, or where the element is never found earlier in the test (see the call).
     func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
@@ -101,8 +104,8 @@ final class PackageBulkUITests: XCTestCase {
         el(app, prefix + key, .button).label.hasPrefix("Undo check in")
     }
 
-    /// The frame is at least 44pt each way. The same floor as assertHitRegion, on a frame already read, because the armed
-    /// ask is gone 4 seconds after its tap and assertHitRegion waits a second before it reads.
+    /// The frame is at least 44pt each way. The same floor as assertHitRegion, on a frame already read, because assertHitRegion
+    /// waits and queries again before it reads.
     func assertBox(_ f: CGRect, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertGreaterThanOrEqual(f.width, 44 - 0.001, "\(what) is \(f.width)pt wide, under 44pt", file: file, line: line)
         XCTAssertGreaterThanOrEqual(f.height, 44 - 0.001, "\(what) is \(f.height)pt high, under 44pt", file: file, line: line)
@@ -139,7 +142,7 @@ final class PackageBulkUITests: XCTestCase {
 
     /// Every control the owner taps has a hit region of at least 44pt each way, at 375 and at the 320 stress width, where
     /// the labels wrap: Mark all, Clear, Undo mark all, and the armed ask's two buttons. They sit inside the card and in
-    /// the bulk row, and no two frames overlap. The ask is read from one snapshot, inside its 4 seconds.
+    /// the bulk row, and no two frames overlap. The ask is read from one snapshot right after its tap.
     func testEveryBulkControlHasA44ptHitRegionInsideItsCard() throws {
         for width in [320, 375] {
             let app = launch(width: width)
@@ -174,8 +177,9 @@ final class PackageBulkUITests: XCTestCase {
             }
             assertBox(askConfirm.frame, "the armed ask's second tap at \(width)pt")
             assertBox(cancel.frame, "the armed ask's Cancel at \(width)pt")
+            // The lapse is 30 s here, so a gone ask inside 10 s is Cancel's doing. The confirm is typed .button and found above.
             ScreenKit.tapAsk(app, "bulk-clear-cancel:\(gk)")
-            wait("exists == false", for: confirm, "Cancel did not disarm at \(width)pt")
+            wait("exists == false", for: confirm, "Cancel did not disarm at \(width)pt", timeout: 10)
 
             tap(app, "bulk-mark:\(gk)", .button)
             assertHitRegion(el(app, "bulk-undo:\(gk)", .button), "Undo mark all at \(width)pt")
@@ -242,8 +246,8 @@ final class PackageBulkUITests: XCTestCase {
 
     /// Clear takes two taps (no-native-dialogs). The first arms it and writes nothing: Brainstorm, the only line in, stays
     /// in. The ask names the copies in now, hangs below the row and moves nothing, not a card, not a control, not Clear
-    /// under the finger. Cancel disarms it. The ask lapses by itself after 4 seconds. The second tap clears, and a Clear
-    /// leaves no Undo.
+    /// under the finger. Cancel disarms it. The second tap clears, and a Clear leaves no Undo. The lapse by itself is timed
+    /// in testTheClearAskLapsesByItselfAfterFourSeconds.
     func testClearIsTwoTapsAndTheAskHangsBelowItsRowMovingNothing() throws {
         let app = launch()
         let gk = Self.a1, anchor = "package-row:\(gk)"
@@ -254,7 +258,7 @@ final class PackageBulkUITests: XCTestCase {
         let before = ScreenKit.relative(frames(snap(app)), to: anchor)
         let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
 
-        // The ask is live for 4 seconds from the tap, so the armed state is read once, in one snapshot.
+        // The ask is live for its lapse from the tap, so the armed state is read once, in one snapshot.
         ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)", .button)
         tap(app, "bulk-clear:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
@@ -274,19 +278,13 @@ final class PackageBulkUITests: XCTestCase {
         ScreenKit.assertStill(before, app, anchor: anchor, "Clear was armed", prefixes: Self.framed, taken: frames(armed))
 
         ScreenKit.tapAsk(app, "bulk-clear-cancel:\(gk)")
-        wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
+        wait("exists == false", for: confirm, "the ask's Cancel did not disarm", timeout: 10)  // the lapse is 30 s: only Cancel clears it
         XCTAssertTrue(isIn(app, Self.brain), "Cancel cleared Brainstorm")
         ScreenKit.assertStill(before, app, anchor: anchor, "the ask was cancelled", prefixes: Self.framed)
 
-        tap(app, "bulk-clear:\(gk)", .button)
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the second arm did not show the ask")
-        wait("exists == false", for: confirm, "the ask did not lapse after 4 seconds", timeout: 7)
-        XCTAssertTrue(isIn(app, Self.brain), "the lapse cleared Brainstorm")
-        XCTAssertTrue(clear.exists, "Clear is gone after the ask lapsed")
-
         ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)", .button)
         tap(app, "bulk-clear:\(gk)", .button)
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the third arm did not show the ask")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the second arm did not show the ask")
         ScreenKit.tapAsk(app, "bulk-clear-confirm:\(gk)")
 
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.brain)", .button), "the second tap did not clear Brainstorm")
@@ -299,9 +297,27 @@ final class PackageBulkUITests: XCTestCase {
         ScreenKit.assertStill(before, app, anchor: anchor, "Clear was confirmed", prefixes: Self.framed)
     }
 
+    /// The Clear ask disarms by itself when its lapse runs out. The one case that keeps the app's real 4 s lapse (realAskLapse),
+    /// so the lapse is what it times. The ask's reading when armed, and Cancel, are in the Clear case above, under the 30 s lapse.
+    func testTheClearAskLapsesByItselfAfterFourSeconds() throws {
+        let app = launch(realAskLapse: true)
+        let gk = Self.a1
+        checkIn(app, Self.brain)
+        app.reveal(el(app, "package-row:\(gk)", .other), whole: true)
+        let clear = el(app, "bulk-clear:\(gk)", .button)
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "control: Clear is not on the card with a copy in")  // found first, by this query
+        let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
+
+        ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)", .button)
+        tap(app, "bulk-clear:\(gk)", .button)
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
+        wait("exists == false", for: confirm, "the ask did not lapse after 4 seconds", timeout: 7)
+        XCTAssertTrue(isIn(app, Self.brain), "the lapse cleared Brainstorm")
+        XCTAssertTrue(clear.exists, "Clear is gone after the ask lapsed")
+    }
+
     /// One copy in reads "1 check-in", singular, as the stamp ask reads "1 card" (testTheAskNamesOneCardInTheSingular in
-    /// PackageStampUITests). D1 / Delta Cards holds the one line of qty 1. The label is read from one snapshot, inside the
-    /// ask's 4 seconds.
+    /// PackageStampUITests). D1 / Delta Cards holds the one line of qty 1. The label is read from one snapshot right after the tap.
     func testTheClearAskNamesOneCheckInInTheSingular() throws {
         let app = launch()
         let gk = Self.d1
@@ -338,8 +354,8 @@ final class PackageBulkUITests: XCTestCase {
 
         ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)")
         tap(app, "bulk-clear:\(gk)")
-        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped by tapAsk, which runs no
-        // query before the tap and no wait or hittable check: those used up the lapse on the CI runner.
+        // One snapshot reads the ask, and its confirm is tapped by tapAsk, which runs no query before the tap: each query
+        // takes 1 to 3 seconds on the CI runner.
         guard snap(app)["bulk-clear-confirm:\(gk)"] != nil else { return XCTFail("the first tap on Clear did not arm it") }
         ScreenKit.tapAsk(app, "bulk-clear-confirm:\(gk)")
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "Clear did not clear Lightning Bolt")
@@ -418,7 +434,7 @@ final class PackageBulkUITests: XCTestCase {
         // Remove: back to the Stamp button in the same slot, and nothing else has moved.
         ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
         tap(app, "stamp-remove:\(gk)", .button)
-        // The confirm is tapped by tapAsk: the ask lapses 4 seconds after the Remove tap, and a wait before it would outlast that.
+        // The confirm is tapped by tapAsk, with no wait before it: each query takes 1 to 3 seconds on the CI runner.
         // The tap fails if the ask is absent, so a Remove that did not arm still fails here.
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == true", for: stamp, "no Stamp button after Remove")
@@ -469,7 +485,7 @@ final class PackageBulkUITests: XCTestCase {
         checkIn(app, Self.brainA, prefix: "tally-checkin:")
         app.reveal(el(app, anchor), whole: true)
         let before = ScreenKit.relative(frames(snap(app, tally: true)), to: anchor)
-        let confirm = el(app, "tally-bulk-clear-confirm:\(name)")
+        let confirm = el(app, "tally-bulk-clear-confirm:\(name)", .button)
 
         tap(app, "tally-bulk-clear:\(name)")
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on the Tally row's Clear did not arm it")
@@ -487,7 +503,7 @@ final class PackageBulkUITests: XCTestCase {
         ScreenKit.assertStill(before, app, anchor: anchor, "the Tally Clear was armed", prefixes: Self.tallyFramed, taken: frames(armed), minimum: 5)
 
         el(app, "tally-bulk-clear-cancel:\(name)", .button).tap()
-        wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
+        wait("exists == false", for: confirm, "the Tally ask's Cancel did not disarm", timeout: 10)  // the lapse is 30 s: only Cancel clears it
         XCTAssertTrue(isIn(app, Self.brainA, prefix: "tally-checkin:"), "Cancel cleared the copy")
 
         tap(app, "tally-bulk-clear:\(name)")
