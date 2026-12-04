@@ -91,16 +91,20 @@ final class VersionsUITests: XCTestCase {
     }
 
     /// The second tap of an armed ask. The ask lapses by itself 4 s after the arming tap (armed-reset-takes-the-row), and a
-    /// slow runner can pass that before this tap: then the tap would only arm again. So it reads the label first, arms
-    /// again if the ask lapsed, and taps once the ask reads armed. A lapse between that read and the tap is still
-    /// possible but the window is one find, not the whole test.
-    func confirm(_ app: XCUIApplication, _ id: String, armed: String) {
-        let ask = el(app, id)
-        if ask.label != armed {
-            ask.tap()
+    /// slow runner can pass that before this tap: then the tap only arms again. So it reads the label first and arms again
+    /// if the ask lapsed. A lapse between that read and the tap is still possible, so it reads the label after the tap too:
+    /// an ask that reads armed again was only re-armed by it, and one more tap confirms. `point` taps a coordinate in the
+    /// app (the tap-point checks), `nil` taps the element.
+    func confirm(_ app: XCUIApplication, _ id: String, armed: String, at point: CGPoint? = nil) {
+        func press() { if let point { tap(app, at: point) } else { el(app, id).tap() } }
+        if el(app, id).label != armed {
+            press()
             waitFor(el(app, id), "label == %@", armed, "the \(id) ask armed again after it lapsed")
         }
-        el(app, id).tap()
+        press()
+        if el(app, id).exists, el(app, id).label == armed {
+            press()
+        }
     }
 
     func gone(_ found: XCUIElement, _ what: String) {
@@ -278,7 +282,7 @@ final class VersionsUITests: XCTestCase {
         XCTAssertEqual(el(app, "restore").frame.minY, restoreBox.minY, accuracy: 0.5, "the armed Restore arms in place")
         assertHit(el(app, "restore"), "armed Restore")
         assertHit(try need(app, "restore-cancel"), "Restore's Cancel")
-        tap(app, at: firstTap)
+        confirm(app, "restore", armed: "Tap again to replace 0 cards", at: firstTap)
         XCTAssertEqual(try mastheadCards(app), "0/14", "a second tap at \(firstTap) confirmed the restore: Cancel did not take it")
     }
 
