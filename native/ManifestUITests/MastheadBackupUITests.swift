@@ -59,11 +59,14 @@ final class MastheadBackupUITests: XCTestCase {
 
     func launch(width: Int? = 375, saveState: String? = nil, syncStatus: Int? = nil, seed: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
-        var args = ["-ManifestUITestSeed", "-ManifestUITestAskLapseMs", "30000"]
+        var args = ["-ManifestUITestSeed"]
         if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         if let saveState { args += ["-ManifestUITestSaveState", saveState] }
         if let syncStatus { args += ["-ManifestUITestSyncStatus", String(syncStatus)] }
+        // After the seed and its value: launch arguments are read as key-value pairs, and this pair between them would
+        // take the seed file's place.
+        args += ["-ManifestUITestAskLapseMs", "30000"]
         app.launchArguments = args
         app.launch()
         return app
