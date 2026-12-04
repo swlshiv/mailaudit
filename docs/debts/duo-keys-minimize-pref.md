@@ -4,6 +4,8 @@
 
 **Seen again 2026-12-03.** The iPhone 18 Pro (86F9268A) and iPhone Duo 3553660D both had `AutomaticMinimizationEnabled` true. With it true the keys sat parked under the window (keyboard element at the window's height plus 44 pt: y 918 in 874 pt, y 722 in 678 pt), so Pro and Duo keys-up tests failed or proved nothing. The Sim Manager session set it false on both while the devices were shut down. A fresh simulator may still carry it.
 
+**Seen again 2026-12-04.** On the iPhone 18 Pro, `ScreenKit.requireKeysUp` failed on unmutated code in the PR 426 lane ("keys are not up", hardware keyboard seen), measured 01:17 CST. The Pro's `AutomaticMinimizationEnabled`, set false on 2026-12-03, had reverted to true. After it was set false again and Simulator `ConnectHardwareKeyboard` set false, the rerun at 01:18 to 01:30 CST had the keys up (mutant red, restored green). So the Pro carries this gap too, and the preference does not stay set. The claude-settings step `sim-keys-up-pref-check` is queued to check and set both preferences before a keys-up test, and its plan finds what resets the preference.
+
 **Status:** open. The hint at `requireKeysUp` now names the preference (2026-11-08); nothing sets it yet.
 
 **Decision:** `duo-card-in-hand`.
