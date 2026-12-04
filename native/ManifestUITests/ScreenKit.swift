@@ -10,6 +10,7 @@
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 enum ScreenKit {
@@ -60,12 +61,13 @@ enum ScreenKit {
         e.tap()
     }
 
-    /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. The caller passes the Find pill's
-    /// frame, read before the arming tap: the window is 4 s, and one query takes 1 to 3 s on CI runners, so the window
-    /// holds only the button's own frame read. A button the pill covers is revealed first, then tapped.
-    @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String, pill: CGRect?) {
+    /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. No wait and no hittable query runs
+    /// before the tap, since the ask lapses with the window. It reads the button's frame and the Find pill's, both typed (the
+    /// pill's container is a `.contain` group, FindPill.swift, so `.other`), and reveals only when the pill covers the button.
+    @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String) {
         let e = el(app, id, .button)
-        if let pill, !pill.intersection(e.frame).isEmpty { app.reveal(e) }
+        let pill = app.descendants(matching: .other).matching(identifier: FindPillID.pill).firstMatch
+        if pill.exists, !pill.frame.intersection(e.frame).isEmpty { app.reveal(e) }
         e.tap()
     }
 
