@@ -321,6 +321,7 @@ final class PackageStampUITests: XCTestCase {
         openEditor(app, gk)
         let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
         arm(app, gk)
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the first tap on Remove stamp did not arm it")
         wait("exists == false", for: ask, "the Remove ask did not disarm after 4 seconds", timeout: 7)
         XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming the Remove ask closed the editor")
     }
