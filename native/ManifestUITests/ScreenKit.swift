@@ -10,6 +10,7 @@
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 enum ScreenKit {
