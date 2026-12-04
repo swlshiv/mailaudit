@@ -338,8 +338,8 @@ final class PackageBulkUITests: XCTestCase {
 
         ScreenKit.clearRoomForAsk(app, "bulk-clear:\(gk)")
         tap(app, "bulk-clear:\(gk)")
-        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped by tapAsk, which does no
-        // query, wait or hittable check: those used up the lapse on the CI runner.
+        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped by tapAsk, which runs no
+        // query before the tap and no wait or hittable check: those used up the lapse on the CI runner.
         guard snap(app)["bulk-clear-confirm:\(gk)"] != nil else { return XCTFail("the first tap on Clear did not arm it") }
         ScreenKit.tapAsk(app, "bulk-clear-confirm:\(gk)")
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "Clear did not clear Lightning Bolt")
