@@ -218,7 +218,7 @@ public final class VersionsModel {
     public private(set) var error: RowError?
     /// How long an armed ask waits before it lapses: the web's 4000 ms. The UI tests launch the app with
     /// `-ManifestUITestAskLapseMs` for a longer one, so a slow runner's reads do not outlast it; the lapse tests keep 4000.
-    public static let defaultLapseMs = 4000
+    nonisolated public static let defaultLapseMs = 4000
     private let lapseMs: Int
     private let sleep: @Sendable (Int) async -> Void
     @ObservationIgnored private var lapse: Task<Void, Never>?

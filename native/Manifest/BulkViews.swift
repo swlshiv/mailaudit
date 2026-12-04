@@ -5,7 +5,7 @@ import SwiftUI
 /// (native-bulk-check-in). It is a 48pt row of its own, under the card's Stamp slot, so a stamp's Save moves nothing under
 /// the thumb (no-layout-shift-under-pointer). Each of the two slots is sized by its widest face, drawn hidden, and the live
 /// face draws over it at that size. A control that cannot apply leaves its slot empty, so the other never moves. Mark all
-/// offers Undo in its own slot; Clear asks, with two taps, and lapses after 4 seconds (stamp-band-opens-the-editor).
+/// offers Undo in its own slot; Clear asks, with two taps, and lapses after 4 seconds unless a UI test lengthens it (stamp-band-opens-the-editor).
 /// Each identifier is `<prefix>-<part>:<key>`: "bulk" on the card (key the group key), "tally-bulk" on the Tally row (key the name).
 struct BulkRow: View {
     let prefix: String
@@ -29,6 +29,7 @@ struct BulkRow: View {
     let clear: () async -> Void
 
     @State private var armed = false
+    @Environment(\.askLapse) private var askLapse
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// A non-breaking hyphen, so the label breaks as "Clear / check-ins", never "check- / ins".
@@ -56,7 +57,7 @@ struct BulkRow: View {
                 .padding(.trailing, 12)
         }
         .zIndex(1)  // the armed ask hangs over the lines below
-        .task(id: armed) { if armed { try? await Task.sleep(for: .seconds(4)); armed = false } }
+        .task(id: armed) { if armed { try? await Task.sleep(for: askLapse); armed = false } }
         .onChange(of: armed) { _, a in overhang = a }
         .onChange(of: copiesIn) { _, n in if n == 0 { armed = false } }  // nothing left to clear, so nothing to ask about
     }
