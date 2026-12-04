@@ -22,7 +22,7 @@
 //   stamp-note-box:<gk>     the box around the note field: 44pt each way at least. A tap anywhere in it, the margin
 //                           around the field's own frame included, gives the field keyboard focus.
 //   stamp-note:<gk>         the note field. Its value is the typed text. Its own frame may be shorter than the box.
-//   stamp-save:<gk>         Save. Disabled until a kind is picked.
+//   stamp-save:<gk>         Save. Disabled until a kind is picked or the note has text; a note with no kind saves as Other.
 //   stamp-cancel:<gk>       Cancel. It closes the editor and drops the pick.
 //   stamp-remove:<gk>       Remove stamp. Only when the card is stamped. The first tap arms it.
 //   stamp-ask-cancel:<gk>   Cancel in the armed ask.
@@ -49,7 +49,7 @@
 //   - "A stamp hides the lost flag": the native card draws no lost-mail flag and step 6 adds none (debt
 //     native-card-lost-flags-unbuilt). An assertion would pass on any build. V2.4 in test/view-rules.test.mjs pins
 //     the bundle half (lostMail takes done || stamped).
-//   - The band's note ellipsis and the Save reason VoiceOver reads ("Pick a stamp first."): XCUITest reads neither a
+//   - The band's note ellipsis and the Save reason VoiceOver reads ("Pick a stamp or type a note first."): XCUITest reads neither a
 //     child of a one-element button nor an accessibility hint.
 //   - First focus on Cancel in the armed ask: XCUITest cannot read VoiceOver focus (debt native-ask-has-no-cancel-focus).
 //
@@ -211,6 +211,34 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(spoken(band).contains("CLAIM FILED \(Self.dot) \(Self.today())"), "the band does not read the kind and today: \(spoken(band))")
         XCTAssertTrue(spoken(band).contains("called twice"), "the band does not carry the note: \(spoken(band))")
         XCTAssertTrue(el(app, "stamped-cell").label.hasPrefix("1 stamped"), "the stamped cell reads \(el(app, "stamped-cell").label.debugDescription)")
+    }
+
+    /// A note with no chip picked saves as Other (owner ruling 2026-12-03 23:27 CST). Save waits for the note to hold text:
+    /// with nothing typed, and with a blank note, it stays disabled. Typing a note enables it, and the band reads OTHER, a
+    /// month and day, and the note. The day is read as MM-DD, not checked against today, so the assert reads no clock.
+    func testANoteWithNoChipSavesAsOther() throws {
+        let app = launch()
+        let gk = Self.a1
+        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "an unstamped card has no Stamp button")
+
+        tap(app, "stamp-button:\(gk)")
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open the editor")
+        let save = el(app, "stamp-save:\(gk)")
+        XCTAssertFalse(save.isEnabled, "Save reports enabled with no chip and no note")
+
+        tap(app, "stamp-note:\(gk)")
+        el(app, "stamp-note:\(gk)").typeText("   ")
+        XCTAssertFalse(save.isEnabled, "Save reports enabled for a blank note with no chip")
+
+        el(app, "stamp-note:\(gk)").typeText("called twice")
+        ScreenKit.wait("isEnabled == true", for: save, "Save still reports disabled with a note typed and no chip")
+        tap(app, "stamp-save:\(gk)")
+
+        let band = el(app, "stamp-band:\(gk)")
+        XCTAssertTrue(band.waitForExistence(timeout: 5), "Save did not leave a band")
+        XCTAssertNotNil(spoken(band).range(of: "OTHER \(Self.dot) \\d\\d-\\d\\d", options: .regularExpression),
+                        "the band does not read OTHER and a month-day: \(spoken(band))")
+        XCTAssertTrue(spoken(band).contains("called twice"), "the band does not carry the note: \(spoken(band))")
     }
 
     /// The band opens the editor on the stored stamp, and Cancel keeps that stamp: the pick made in between is dropped.

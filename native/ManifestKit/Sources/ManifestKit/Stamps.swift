@@ -21,6 +21,13 @@ enum StampRules {
         return out
     }
 
+    /// The kind a Save stores, from the bundle's stampKindFor: the picked chip, else Other when the note has text, else ""
+    /// (nothing to save). Swift keeps no copy of that default.
+    static func kindFor(kind: String, note: String, engine: RulesEngine) async throws -> String {
+        let answer = try await engine.call("stampKindFor", "[\(try LiveItems.json(kind)),\(try LiveItems.json(note))]")
+        return try JSONSerialization.jsonObject(with: Data(answer.utf8), options: [.fragmentsAllowed]) as? String ?? ""
+    }
+
     /// STAMP_KINDS, in the bundle's order.
     static func kinds(engine: RulesEngine) async throws -> [StampKind] {
         let text = try await engine.constant("STAMP_KINDS")

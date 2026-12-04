@@ -64,6 +64,9 @@ final class MastheadBackupUITests: XCTestCase {
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         if let saveState { args += ["-ManifestUITestSaveState", saveState] }
         if let syncStatus { args += ["-ManifestUITestSyncStatus", String(syncStatus)] }
+        // After the seed and its value: launch arguments are read as key-value pairs, and this pair between them would
+        // take the seed file's place.
+        args += ["-ManifestUITestAskLapseMs", "30000"]
         app.launchArguments = args
         app.launch()
         return app

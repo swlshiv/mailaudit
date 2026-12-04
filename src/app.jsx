@@ -5,7 +5,7 @@ import {
   parseItems, lostMail, normName, isUntracked, gkOf, groupPackages, rankCandidates,
   dateRange, inRange, dropCanceled, dropGks, canceledPackagesOf, stampedPackagesOf,
   tallyGroups, sortTally, sortPackages, filterPackages, stampTextOf, filterTally,
-  totalsOf, bulkApply, outstandingOf, packagePill, refundedPill, STAMP_KINDS, hasStamp, isRefundStamp, nextStamp, stampBandText, itemDetail, tcgplayerOrderUrl, gotQty as gotQtyText, countLine, outstandingNames as outstandingNamesOf, packagesDone, salvageLedger, money, compact,
+  totalsOf, bulkApply, outstandingOf, packagePill, refundedPill, STAMP_KINDS, hasStamp, stampKindFor, isRefundStamp, nextStamp, stampBandText, itemDetail, tcgplayerOrderUrl, gotQty as gotQtyText, countLine, outstandingNames as outstandingNamesOf, packagesDone, salvageLedger, money, compact,
 } from "./view-rules.mjs";
 import { photoPlan } from "./photo-rules.mjs";
 import { shouldSnapshot } from "./version-rules.mjs";
@@ -718,6 +718,8 @@ function PackageCard({
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState("");
   const [note, setNote] = useState("");
+  /* the kind Save stores: the picked chip, else Other when the note has text. The chips still show only the picked one. */
+  const effKind = stampKindFor(kind, note);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const timer = useRef(null);
   const cancelRef = useRef(null);
@@ -1111,23 +1113,23 @@ function PackageCard({
             </button>
             <button
               onClick={() => {
-                onStamp(pkg.gk, { kind, note });
+                onStamp(pkg.gk, { kind: effKind, note });
                 closeEditor();
               }}
-              disabled={!kind}
-              aria-describedby={kind ? undefined : `${whyId}-kind`}
+              disabled={!effKind}
+              aria-describedby={effKind ? undefined : `${whyId}-kind`}
               style={{
                 ...miniBtn,
-                background: kind ? C.ink : C.card,
-                color: kind ? C.card : C.inkSoft,
-                borderColor: kind ? C.ink : C.line,
-                fontWeight: kind ? 700 : 400,
-                cursor: kind ? "pointer" : "default",
+                background: effKind ? C.ink : C.card,
+                color: effKind ? C.card : C.inkSoft,
+                borderColor: effKind ? C.ink : C.line,
+                fontWeight: effKind ? 700 : 400,
+                cursor: effKind ? "pointer" : "default",
               }}
             >
               Save
             </button>
-            {!kind && <Why id={`${whyId}-kind`}>Pick a stamp first.</Why>}
+            {!effKind && <Why id={`${whyId}-kind`}>Pick a stamp or type a note first.</Why>}
           </div>
         </div>
       )}
