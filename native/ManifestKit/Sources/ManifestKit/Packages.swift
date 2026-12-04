@@ -393,6 +393,12 @@ public final class PackagesModel {
         bulkUndoHeld = 0
     }
 
+    /// The kind a Save would store for the picked chip and the note (the bundle's stampKindFor): "" when there is nothing
+    /// to save. The editor asks it for Save's state and again at save time.
+    public func stampKind(kind: String, note: String) async throws -> String {
+        try await StampRules.kindFor(kind: kind, note: note, engine: engine)
+    }
+
     /// Stamps the package (the one stamp writer, StampWriter), then reads the ledger again: a refund leaves the list,
     /// and the stamped count and the bands follow. A failure lands in checkInError and is thrown.
     public func stamp(_ gk: String, kind: String, note: String) async throws {
