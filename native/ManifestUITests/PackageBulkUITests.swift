@@ -43,7 +43,7 @@
 //     readings differ, so the label tells which one the build counts. N = 1 reads "Tap again to clear 1 check-in", singular,
 //     as the stamp ask reads "1 card" (coordinator, 2026-10-29); D1 / Delta Cards has the one line of qty 1 for it.
 //   - The armed ask is live for its lapse from the tap, so it is read once, in one snapshot (ScreenKit.snapshot), right after
-//     it appears, and never lengthened. The lapse by itself is timed only in its own case, which launches with the app's 4 s.
+//     it appears; the cases launch with a 30 s lapse so a slow runner's reads do not outlast it. The lapse by itself is timed only in its own case, which launches with the app's 4 s.
 //   - "Nothing moves" compares each frame to half a point, relative to the card's own top, as the stamp cases do. What mounts
 //     or unmounts on purpose (the card's bar and pill, the ask) is not compared.
 //
