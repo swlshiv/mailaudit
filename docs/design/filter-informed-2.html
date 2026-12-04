@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter, informed 2: where the Canceled entry sits on the Ledger tab</title>
+<style>
+/* Tokens: shared/tokens.json (design-parchment-ledger). The web ships one theme, light, so this page has one. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --gold:#C9A961; --silver:#C4C3C0;
+  --accent:#6F5CA6; --green:#2B7358; --red:#A8443C; --redSoft:#F4E4D9; --manila:#EADBBA; --manilaInk:#695832;
+  --wax:#A8443C; --waxLit:#C86A5F; --waxDeep:#66231D; --waxCut:#5E1F1A; --waxRaised:#E09A90;
+  --shadow:rgba(28,43,36,0.06);
+  --cochin: Cochin, "Hoefler Text", Palatino, Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--cochin); font-size:16px; line-height:1.45; }
+
+/* ── Page chrome (not the app) ── */
+.page { max-width:1640px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+.banner { background:var(--manila); color:var(--manilaInk); border-radius:8px; padding:8px 12px; font-family:var(--mono); font-size:13px; }
+.page h1 { font-size:26px; font-weight:400; letter-spacing:.04em; margin:4px 0 0; }
+.sub { color:var(--inkSoft); margin:0; max-width:80ch; }
+.kind { font:13px/1.4 var(--mono); color:var(--ink); }
+.ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.ctl .lab { font:12px/1.4 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--inkSoft); min-width:64px; }
+.ctl a, .ctl button { font:13px/1.4 var(--mono); min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+.ctl a[aria-current="true"] { border-color:var(--accent); color:var(--accent); font-weight:700; }
+.ctl button[aria-pressed="true"] { color:var(--inkSoft); text-decoration:line-through; }
+.ctl a:focus-visible, .ctl button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.set-h { font-size:20px; font-weight:400; margin:16px 0 0; }
+.set-p { margin:0; color:var(--inkSoft); max-width:80ch; font-size:15px; }
+.row { display:grid; gap:24px; align-items:start; grid-template-columns:repeat(auto-fill, minmax(var(--fw), 1fr)); }
+body[data-w="375"] .row { --fw:375px; } body[data-w="760"] .row { --fw:760px; }
+figure { margin:0; display:flex; flex-direction:column; gap:8px; min-width:0; }
+figure[hidden] { display:none; }
+.cap { font-size:19px; margin:0; }
+.tags { display:flex; flex-wrap:wrap; gap:4px; }
+/* Tag text is ink: green and red on paper fall under 4.5:1 at this size, so the colour rides on the dashed border. */
+.tag { font:12px/1.4 var(--mono); color:var(--ink); border:1px dashed var(--inkSoft); border-radius:4px; padding:2px 6px; }
+.tag.today { border-color:var(--red); } .tag.new { border-color:var(--green); }
+figcaption { font-size:15px; max-width:60ch; }
+.facts { margin:0; padding-left:20px; max-width:90ch; font-size:15px; }
+code { font:13px/1.4 var(--mono); }
+
+/* ── The device: a fixed-height screen that scrolls inside, with the bar and pill over it ── */
+.screen { position:relative; width:calc(var(--w) * 1px); height:812px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--paper); }
+body[data-w="375"] .screen { --w:375; } body[data-w="760"] .screen { --w:760; }
+.scroll { position:absolute; inset:0; overflow-y:auto; }
+
+/* ── The app, copied from src/app.jsx (class names kept) ── */
+.app { font-family:var(--cochin); color:var(--ink); }
+.col { max-width:760px; margin:0 auto; padding:24px 16px 148px; }
+body[data-w="375"] { --seal:36px; --title:31px; } body[data-w="760"] { --seal:52px; --title:38px; }
+.mdl-head { text-align:center; padding:12px 8px 0; }
+.mdl-rule { display:flex; align-items:center; justify-content:center; gap:12px; max-width:270px; margin:0 auto 12px; }
+.mdl-rule i { flex:1; height:1px; background:var(--gold); opacity:.75; }
+.mdl-seal { width:var(--seal); height:auto; display:block; flex:0 0 auto; }
+.mdl-title { margin:0; font-weight:400; text-transform:uppercase; font-size:var(--title); letter-spacing:.22em; text-indent:.22em; line-height:1.06; }
+.mdl-house { font-family:var(--mono); letter-spacing:.26em; font-size:10px; text-transform:uppercase; color:var(--inkSoft); margin-top:8px; }
+.mdl-tallies { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; text-align:left; }
+.mdl-thirds { display:flex; text-align:center; margin-bottom:8px; }
+.mdl-thirds > div { flex:1; min-width:0; padding:0 4px; }
+.mdl-thirds .mdl-wide { flex:1.7; }
+.mdl-thirds .mdl-mid { border-left:1px solid var(--line); border-right:1px solid var(--line); }
+.mdl-k { font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--inkSoft); }
+.mdl-fig { font-family:var(--mono); font-size:13px; margin-top:4px; white-space:nowrap; }
+.mdl-fig b { color:var(--accent); font-weight:700; } .mdl-fig span { color:var(--inkSoft); }
+.mdl-meter { height:8px; background:var(--silver); border-radius:8px; overflow:hidden; }
+.mdl-meter i { display:block; height:100%; background:var(--accent); border-radius:8px; }
+.mdl-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 12px; margin-top:8px; font-family:var(--mono); font-size:10.5px; color:var(--inkSoft); }
+.mdl-foot b { color:var(--red); }
+/* The sticky running head: unpinned, it is the masthead's 46px bottom margin (app.jsx .mdl-sticky). Drawn unpinned. */
+.mdl-sticky { height:47px; }
+
+.mdl-bar { position:absolute; z-index:50; left:24px; right:24px; max-width:480px; margin:0 auto; height:64px; bottom:12px;
+  display:flex; padding:4px; border:1px solid var(--line); border-radius:999px;
+  background:color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8);
+  box-shadow:0 8px 24px var(--shadow), 0 1px 3px var(--shadow); }
+.mdl-bar span { flex:1; min-width:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:999px;
+  color:var(--ink); font-family:var(--mono); font-size:10px; letter-spacing:.09em; text-transform:uppercase; }
+.mdl-bar svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.mdl-bar span.on { background:color-mix(in srgb, var(--card) 90%, transparent); color:var(--accent); box-shadow:inset 0 0 0 1px var(--line); }
+.mdl-pill { position:absolute; z-index:50; left:24px; right:24px; max-width:480px; margin:0 auto; height:48px; bottom:84px;
+  display:flex; align-items:center; gap:8px; padding:0 16px; border:1px solid var(--line); border-radius:999px;
+  background:color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8);
+  box-shadow:0 8px 24px var(--shadow), 0 1px 3px var(--shadow); color:var(--inkSoft); font-size:16px; }
+.mdl-pill svg { width:20px; height:20px; fill:none; stroke:var(--inkSoft); stroke-width:1.8; stroke-linecap:round; }
+
+/* The Ledger tab (app.jsx .mdl-lh, .mdl-lg, .mdl-lcard, .mdl-lrow, .mdl-reset, .mdl-act) */
+.mdl-lh { margin:16px 0 0; text-align:center; font-weight:400; font-family:var(--mono); font-size:12px; letter-spacing:.3em; text-indent:.3em; text-transform:uppercase; color:var(--inkSoft); }
+.mdl-lg { margin:16px 4px 8px; font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--inkSoft); }
+.mdl-lcard { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.mdl-lrow { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 16px; border:0; border-top:1px solid var(--line);
+  background:transparent; text-align:left; color:var(--ink); cursor:pointer; font-family:var(--cochin); }
+.mdl-lcard > :first-child { border-top:0; }
+.mdl-lrow > .l { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.mdl-lrow .t { font-size:20px; line-height:1.15; }
+.mdl-lrow .s { font-size:13.5px; line-height:1.3; color:var(--inkSoft); }
+.mdl-lrow .v { font-family:var(--mono); font-size:14px; color:var(--accent); text-align:right; }
+.mdl-lrow::after { content:"›"; font-size:22px; line-height:1; color:var(--inkSoft); flex-shrink:0; }
+.mdl-lrow:not([aria-expanded])::after { content:none; }
+/* New: a row that goes to its own page keeps the chevron without aria-expanded (a modifier on LedgerRow, ux-variant-extends-home). */
+.mdl-lrow.mdl-go::after { content:"›"; }
+.mdl-lrow:focus-visible, .mdl-big:focus-visible, .cx-back:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.mdl-reset { display:flex; margin-top:20px; }
+.mdl-act { flex:1; min-width:0; min-height:52px; padding:8px 16px; border:0; background:transparent; text-align:left; font-size:20px; color:var(--red); font-family:var(--cochin); }
+
+/* New, the "card under the heading" option only: one row, the count set large. */
+.mdl-big { display:flex; align-items:center; gap:12px; width:100%; min-height:88px; padding:12px 16px; border:0; background:transparent;
+  text-align:left; color:var(--ink); cursor:pointer; font-family:var(--cochin); }
+.mdl-big .l { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.mdl-big .t { font-size:20px; line-height:1.15; }
+.mdl-big .s { font-size:13.5px; line-height:1.3; color:var(--inkSoft); }
+.mdl-big .n { font-size:44px; line-height:1; font-variant-numeric:lining-nums tabular-nums; color:var(--ink); }
+.mdl-big::after { content:"›"; font-size:22px; line-height:1; color:var(--inkSoft); flex-shrink:0; }
+.mdl-top { margin-top:16px; }
+
+/* Packages cards (inline styles in app.jsx, the package card and its item row) */
+.pk-list { display:flex; flex-direction:column; gap:12px; }
+.pk { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:clip; box-shadow:0 1px 2px var(--shadow); }
+.pk-h { display:flex; align-items:stretch; }
+.pk-car { width:44px; flex-shrink:0; display:flex; justify-content:center; padding-top:16px; font:10px var(--mono); color:var(--inkSoft); }
+.pk-car i { display:inline-block; transform:rotate(90deg); font-style:normal; height:12px; }
+.pk-b { flex:1; min-width:0; padding:12px 12px 28px 16px; }
+.pk-top { display:flex; align-items:center; gap:8px; }
+.pk-top > div { flex:1; min-width:0; }
+.pk-s { font-weight:700; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pk-m { font:11px var(--mono); color:var(--inkSoft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pk-m .tr { color:var(--manilaInk); }
+.pk-left { font-size:12.5px; font-weight:700; color:var(--red); background:var(--redSoft); border-radius:999px; padding:4px 8px; flex-shrink:0; }
+.pk-id { margin-top:28px; font:11px/16px var(--mono); color:var(--inkSoft); text-decoration:underline; text-underline-offset:2px; }
+.pk-act { display:flex; gap:8px; padding:0 12px 8px; justify-content:flex-end; min-height:46px; }
+.pk-act span { font:11.5px var(--mono); padding:8px 12px; border-radius:5px; border:1px solid var(--line); background:var(--card); align-self:flex-start; }
+.pk-act span:first-child { margin-right:auto; }
+.pk-r { display:flex; align-items:flex-start; gap:12px; padding:12px; border-top:1px solid var(--line); }
+.pk-box { width:30px; height:30px; flex-shrink:0; border-radius:8px; border:2px solid var(--inkSoft); background:var(--card); }
+.pk-r > div { flex:1; min-width:0; }
+.pk-n { display:flex; gap:8px; align-items:baseline; }
+.pk-n b { flex:1; min-width:0; font-weight:600; font-size:14px; line-height:1.35; }
+.pk-n span { font:12px var(--mono); color:var(--inkSoft); flex-shrink:0; }
+.pk-sub { margin-top:4px; font-size:11.5px; line-height:13px; color:var(--inkSoft); }
+
+/* The Canceled page. Cards: the reference section's inline styles in app.jsx (canceledPackages.map), unchanged. */
+.cx-top { position:sticky; top:0; z-index:5; height:52px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  padding:0 8px; background:var(--paper); border-bottom:1px solid var(--line); }
+.cx-back { justify-self:start; min-height:44px; min-width:44px; padding:0 8px; display:inline-flex; align-items:center; gap:4px; border:0; background:transparent;
+  font-family:var(--cochin); font-size:17px; color:var(--accent); cursor:pointer; }
+.cx-back b { font-weight:400; font-size:24px; line-height:1; margin-top:-2px; }
+.cx-title { display:flex; align-items:baseline; gap:8px; font-size:20px; }
+.cx-title span { font:13px var(--mono); color:var(--inkSoft); }
+.cx-col { max-width:760px; margin:0 auto; padding:16px 16px 148px; display:flex; flex-direction:column; gap:12px; }
+.cx-cap { font:11px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--inkSoft); }
+.cx-list { display:flex; flex-direction:column; gap:8px; }
+.cx { border:1px dashed var(--inkSoft); border-radius:8px; padding:8px 12px; opacity:.85; }
+.cx-h { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.cx-h > div { flex:1; min-width:0; }
+.cx-s { font-weight:700; font-size:14px; color:var(--inkSoft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cx-m { font:10.5px var(--mono); color:var(--inkSoft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cx-mark { font:700 10px var(--mono); letter-spacing:.1em; color:var(--red); border:1.5px solid var(--red); border-radius:4px; padding:0 8px; flex-shrink:0; }
+.cx-l { display:flex; gap:8px; align-items:baseline; font-size:12.5px; color:var(--inkSoft); padding:4px 0; }
+.cx-l span:first-child { flex:1; min-width:0; }
+.cx-l span:last-child { font:11.5px var(--mono); flex-shrink:0; }
+.cx-empty { margin:24px 0 0; font-size:17px; color:var(--inkSoft); text-align:center; max-width:34ch; align-self:center; }
+</style>
+</head>
+<body data-w="375" data-s="full">
+<div class="page">
+  <div class="banner" role="note">Sample: no figure on this page is real. Sellers, order ids, cards, prices and every count are made up. The 35 canceled lines are a sample of the size the owner named.</div>
+  <h1>Where the Canceled entry sits on the Ledger tab</h1>
+  <p class="kind">Designer kind: informed (filter-informed-2)</p>
+  <p class="sub">The ruled band on Packages goes away, and the View group leaves the Ledger tab. Canceled orders get their own page, opened from one entry on the Ledger tab. Only that entry's place changes between the three options. Everything else on each screen is drawn by the same code.</p>
+
+  <div class="ctl" role="group" aria-label="Width">
+    <span class="lab">Width</span>
+    <a data-k="w" data-v="375">375 px phone</a>
+    <a data-k="w" data-v="760">760 px tablet</a>
+  </div>
+  <div class="ctl" role="group" aria-label="Data">
+    <span class="lab">Data</span>
+    <a data-k="s" data-v="full">35 canceled</a>
+    <a data-k="s" data-v="zero">0 canceled</a>
+  </div>
+  <div class="ctl" role="group" aria-label="Theme">
+    <span class="lab">Theme</span>
+    <a data-k="t" data-v="light">Light, the only theme</a>
+  </div>
+  <div class="ctl" role="group" aria-label="Hide an option">
+    <span class="lab">Hide</span>
+    <button type="button" data-hide="records" aria-pressed="false">Own group above Data</button>
+    <button type="button" data-hide="datafirst" aria-pressed="false">First row of Data</button>
+    <button type="button" data-hide="topcard" aria-pressed="false">Card under the heading</button>
+  </div>
+
+  <h2 class="set-h">The options: Ledger tab</h2>
+  <p class="set-p">The varying value is the place of the Canceled entry. Each picture's chosen element is the entry itself.</p>
+  <div class="row" id="options"></div>
+
+  <h2 class="set-h">Held fixed: the same in every option</h2>
+  <p class="set-p">The Canceled page opens from whichever entry wins. Packages loses its band. Both are drawn once.</p>
+  <div class="row" id="shared"></div>
+
+  <h2 class="set-h">Sizes and sources</h2>
+  <ul class="facts">
+    <li>Widths 375 and 760 px come from the brief. Height 812. The layout tool lists no devices for this repo, and <code>npm run check:screens</code> uses 402, 440 and 466 px (<code>FORMS</code> in test/screens.mjs). One theme, light: shared/tokens.json holds one app palette.</li>
+    <li>Row style: <code>LedgerRow</code> and <code>.mdl-lrow</code> in src/app.jsx. Group label: <code>.mdl-lg</code>. Masthead: <code>.mdl-head</code>; the 46px under it is <code>.mdl-sticky</code>, unpinned.</li>
+    <li>Canceled cards: the reference section in src/app.jsx (<code>canceledPackages.map</code>), drawn unchanged. The count is lines, as <code>canceledCount</code> counts them, so 35 lines sit in 10 orders here.</li>
+    <li>Data group held in one state: Sync healthy, History, Re-import CSV, Backup. No Recent row and no photos.</li>
+    <li>Packages is drawn with sync healthy and no stamped package, so the band would not show today for those either.</li>
+  </ul>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="wax" cx="37%" cy="30%" r="78%"><stop offset="0" stop-color="#C86A5F"/><stop offset="0.5" stop-color="#A8443C"/><stop offset="1" stop-color="#66231D"/></radialGradient></defs></svg>
+<template id="seal"><svg class="mdl-seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 C69 2 80 9 88 20 C96 31 99 45 96 59 C92 75 81 90 65 95 C50 100 34 98 22 89 C9 78 2 62 3 47 C5 30 15 15 31 7 C37 4 43 2 50 2 Z" fill="url(#wax)"/><circle cx="50" cy="50" r="39" fill="none" stroke="var(--waxDeep)" stroke-width="3.5" opacity="0.6"/><g fill="none" stroke="var(--waxCut)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"><path d="M29 58 L50 38 L71 58"/><path d="M31 72 L69 72"/></g><g fill="none" stroke="var(--waxRaised)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"><path d="M29 54.5 L50 34.5 L71 54.5"/><path d="M31 68.5 L69 68.5"/></g></svg></template>
+
+<script>
+/* Sample data: made up. 35 canceled lines in 10 orders. */
+const CANCELED = [
+  ["Kestrel Games", "2026-11-28", "7C1E0A93-5B2D41-AF6C2", [[1,"Arcane Signet",0.89],[2,"Llanowar Elves",0.35],[1,"Cultivate",0.62],[1,"Negate",0.25]]],
+  ["Northgate Collectibles", "2026-11-22", "2B94D7E0-1A6F38-C05D9", [[1,"Fellwar Stone",0.71],[1,"Mind Stone",0.48],[3,"Opt",0.15],[1,"Rampant Growth",0.39],[1,"Farseek",0.84],[1,"Dispel",0.42]]],
+  ["Pemberton Cards", "2026-11-19", "E40B6C11-8D3A27-1F7B4", [[1,"Kodama's Reach",0.55],[1,"Night's Whisper",0.97]]],
+  ["Old Mill TCG", "2026-11-11", "5AD2F806-3C9E14-B82E7", [[1,"Beast Within",0.88],[1,"Chaos Warp",1.10],[2,"Sign in Blood",0.29],[1,"Swan Song",0.92],[1,"Duress",0.20]]],
+  ["Lantern Row Games", "2026-11-02", "9F37A1C4-6E0B52-D49A0", [[1,"Thought Vessel",0.95],[1,"Fatal Push",0.79],[4,"Ponder",0.25]]],
+  ["Brightwater Cards", "2026-10-27", "C61E8B25-0F4D73-6A3C8", [[1,"Heroic Intervention",1.45],[1,"Blasphemous Act",0.99],[1,"Preordain",0.30],[2,"Brainstorm",0.22]]],
+  ["Copperleaf Collect", "2026-10-14", "0D85C3F9-7B21E6-3E50B", [[1,"Swords to Plowshares",1.25]]],
+  ["Harbour Street Games", "2026-10-03", "4B7AE012-9C58D0-71F2D", [[1,"Counterspell",0.68],[1,"Lightning Bolt",0.74],[1,"Path to Exile",1.15],[2,"Evolving Wilds",0.18],[1,"Command Tower",0.21]]],
+  ["Thistle & Fern Cards", "2026-09-21", "A32F9D57-2E0C84-5B6A1", [[1,"Esper Sentinel",0.94],[1,"Mana Leak",0.33],[1,"Explore",0.19]]],
+  ["Gamma Cards", "2026-09-08", "6E08B4D3-4F17A9-28C0E", [[2,"Abrade",0.27],[1,"Lightning Greaves",1.40]]],
+];
+/* the brief's 35: one card per order, the count is lines (canceledCount in app.jsx) */
+const LINES = CANCELED.reduce((n, p) => n + p[3].length, 0);
+const ORDERS = CANCELED.length;
+
+const OPTIONS = [
+  { key: "records",   name: "Own group above Data",
+    tags: [["new", "New: group Records, one row: Canceled"], ["new", "New: View group gone"], ["today", "Today: Data rows and Reset"]],
+    cap: "A new group above Data holds one row. The entry is the first thing under the heading, and its label says the row is a record, not an action." },
+  { key: "datafirst", name: "First row of Data",
+    tags: [["new", "New: Canceled, first row of Data"], ["new", "New: View group gone"], ["today", "Today: Data rows and Reset"]],
+    cap: "No new group. Canceled leads the Data card, above Sync. One card fewer, but the row sits beside actions that change or move the ledger." },
+  { key: "topcard",   name: "Card under the heading",
+    tags: [["new", "New: a card of its own, count set large"], ["new", "New: View group gone"], ["today", "Today: Data rows and Reset"]],
+    cap: "A card of its own straight under the heading, with the count large and a sub line. The count is the loudest figure on the tab." },
+];
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const SEAL = document.getElementById("seal").innerHTML;
+
+const ICON = {
+  ledger: '<circle cx="12" cy="12" r="3"/><path d="M10.7 5.1L10.8 2.6L13.2 2.6L13.3 5.1L15.9 6.2L17.8 4.5L19.5 6.2L17.8 8.1L18.9 10.7L21.4 10.8L21.4 13.2L18.9 13.3L17.8 15.9L19.5 17.8L17.8 19.5L15.9 17.8L13.3 18.9L13.2 21.4L10.8 21.4L10.7 18.9L8.1 17.8L6.2 19.5L4.5 17.8L6.2 15.9L5.1 13.3L2.6 13.2L2.6 10.8L5.1 10.7L6.2 8.1L4.5 6.2L6.2 4.5L8.1 6.2Z"/>',
+  orphaned: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6M10.2 11.2a1.9 1.9 0 1 1 2.6 1.7c-.5.3-.8.6-.8 1.2"/>',
+  tally: '<path d="M5 5v14M9.5 5v14M14 5v14M18.5 5v14M3 17L21 7"/>',
+  packages: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/>',
+};
+const bar = (on) => `<nav class="mdl-bar" aria-label="Views">${["ledger", "orphaned", "tally", "packages"].map((k) =>
+  `<span class="${k === on ? "on" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${k}</span>`).join("")}</nav>`;
+const pill = () => `<div class="mdl-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Find card, set, seller, order</div>`;
+
+/* Sample tally: canceled lines count nowhere, so they are not in these figures. */
+const masthead = () => `
+  <div class="mdl-head">
+    <div class="mdl-rule"><i></i>${SEAL}<i></i></div>
+    <h1 class="mdl-title">Manifest</h1>
+    <div class="mdl-house">C.H Postal Company</div>
+    <div class="mdl-tallies">
+      <div class="mdl-thirds">
+        <div><div class="mdl-k">cards</div><div class="mdl-fig"><b>212</b><span>/248</span></div></div>
+        <div class="mdl-mid"><div class="mdl-k">packages</div><div class="mdl-fig"><b>31</b><span>/40</span></div></div>
+        <div class="mdl-wide"><div class="mdl-k">value</div><div class="mdl-fig"><b>$388</b><span>/$452</span></div></div>
+      </div>
+      <div class="mdl-meter"><i style="width:85%"></i></div>
+      <div class="mdl-foot"><span>40 packages · autosaves</span><b>36 still missing · $64.10</b></div>
+    </div>
+  </div>
+  <div class="mdl-sticky" aria-hidden="true"></div>`;
+
+const count = (s) => (s === "zero" ? 0 : LINES);
+/* The entry, in each option's form. id = the option's focus target. */
+const rowEntry = (key, s) =>
+  `<button class="mdl-lrow mdl-go" id="focus-${key}"><span class="l"><span class="t">Canceled</span></span><span class="v">${count(s)}</span></button>`;
+const bigEntry = (key, s) =>
+  `<div class="mdl-lcard mdl-top"><button class="mdl-big" id="focus-${key}"><span class="l"><span class="t">Canceled</span><span class="s">Kept for cross-checking refunds</span></span><span class="n">${count(s)}</span></button></div>`;
+
+const DATA_ROWS = `
+  <button class="mdl-lrow" aria-expanded="false"><span class="l"><span class="t">Sync</span><span class="s">Backed up 2026-12-03</span></span><span class="v">On</span></button>
+  <button class="mdl-lrow" aria-expanded="false"><span class="l"><span class="t">History</span></span><span class="v">Saved versions</span></button>
+  <button class="mdl-lrow" aria-expanded="false"><span class="l"><span class="t">Re-import CSV</span></span><span class="v">Merges</span></button>
+  <button class="mdl-lrow"><span class="l"><span class="t">Backup</span></span></button>`;
+const RESET = `<div class="mdl-lcard mdl-reset"><button class="mdl-act">Reset</button></div>`;
+
+function ledgerTab(opt, s) {
+  const k = opt.key;
+  const before = k === "topcard" ? bigEntry(k, s) : k === "records" ? `<div class="mdl-lg">Records</div><div class="mdl-lcard">${rowEntry(k, s)}</div>` : "";
+  const first = k === "datafirst" ? rowEntry(k, s) : "";
+  return `<div class="screen"><div class="scroll app"><div class="col">${masthead()}
+    <section aria-label="Ledger options">
+      <h2 class="mdl-lh">Ledger</h2>
+      ${before}
+      <div class="mdl-lg">Data</div>
+      <div class="mdl-lcard">${first}${DATA_ROWS}</div>
+      ${RESET}
+    </section></div></div>${bar("ledger")}</div>`;
+}
+
+const money = (n) => "$" + n.toFixed(2);
+function canceledPage(s) {
+  const n = count(s);
+  const body = s === "zero"
+    ? `<p class="cx-empty">No canceled orders. An order shows here when its import marks it canceled.</p>`
+    : `<div class="cx-cap">${LINES} lines in ${ORDERS} orders, for cross-checking refunds</div>
+       <div class="cx-list">${CANCELED.map(([seller, date, id, lines]) => `
+        <div class="cx">
+          <div class="cx-h"><div><div class="cx-s">${esc(seller)}</div><div class="cx-m" title="${id}">${date} · ${id}</div></div><span class="cx-mark">CANCELED</span></div>
+          ${lines.map(([q, name, p]) => `<div class="cx-l"><span>${q > 1 ? "×" + q + " " : ""}${esc(name)}</span><span>${money(p * q)}</span></div>`).join("")}
+        </div>`).join("")}</div>`;
+  return `<div class="screen"><div class="scroll app">
+    <div class="cx-top"><button class="cx-back" id="focus-back"><b>‹</b>Ledger</button><div class="cx-title">Canceled<span>${n}</span></div><span></span></div>
+    <div class="cx-col">${body}</div></div>${bar("ledger")}</div>`;
+}
+
+const PKGS = [
+  ["Fernhill Cards", "2026-11-30", "● tracked", "3E9A0C71-2D5B84-F16A3", [["Sol Ring", "Commander Masters · Near Mint", 1.89], ["Swords to Plowshares", "Commander Legends · Near Mint", 1.10]]],
+  ["Alpha Cards", "2026-11-27", "○ untracked", "81C4E2B9-0A7F35-4D2E6", [["Rhystic Study", "Prophecy · Lightly Played", 3.40]]],
+  ["Beta Games", "2026-11-25", "○ untracked", "D05B3A68-6C1E92-A8F04", [["Counterspell", "Dominaria Remastered · Near Mint", 0.68], ["Brainstorm", "Mystery Booster · Near Mint", 0.22]]],
+];
+function packages() {
+  return `<div class="screen"><div class="scroll app"><div class="col">${masthead()}
+    <div class="pk-list" id="focus-list">${PKGS.map(([seller, date, tr, id, lines]) => `
+      <div class="pk">
+        <div class="pk-h"><div class="pk-car"><i>▶</i></div><div class="pk-b">
+          <div class="pk-top"><div><div class="pk-s">${esc(seller)}</div><div class="pk-m">${date} · <span class="tr">${tr.slice(0, 1)}</span>${tr.slice(1)}</div></div>
+            <span class="pk-left">${lines.length} left · ${money(lines.reduce((n, l) => n + l[2], 0))}</span></div>
+          <div class="pk-id">${id}</div></div></div>
+        <div class="pk-act"><span>Stamp</span><span>Mark all received</span></div>
+        ${lines.map(([name, sub, p]) => `<div class="pk-r"><span class="pk-box"></span><div><div class="pk-n"><b>${esc(name)}</b><span>${money(p)}</span></div><div class="pk-sub">${esc(sub)}</div></div></div>`).join("")}
+      </div>`).join("")}</div></div></div>${pill()}${bar("packages")}</div>`;
+}
+
+const fig = (o, name, tags, screenHtml, cap) => `
+  <figure data-o="${o}">
+    <p class="cap">${esc(name)}</p>
+    <div class="tags">${tags.map(([c, t]) => `<span class="tag ${c}">${esc(t)}</span>`).join("")}</div>
+    ${screenHtml}
+    <figcaption>${esc(cap)}</figcaption>
+  </figure>`;
+
+const hidden = new Set();
+function state() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  return { w: h.get("w") === "760" ? "760" : "375", s: h.get("s") === "zero" ? "zero" : "full", t: "light", o: h.get("o") };
+}
+function render() {
+  const s = state();
+  document.body.dataset.w = s.w; document.body.dataset.s = s.s;
+  for (const a of document.querySelectorAll(".ctl a[data-k]")) {
+    a.setAttribute("aria-current", String(s[a.dataset.k] === a.dataset.v));
+    const q = { w: s.w, s: s.s, t: s.t, [a.dataset.k]: a.dataset.v }; if (s.o) q.o = s.o;
+    a.href = "#" + new URLSearchParams(q).toString();
+  }
+  document.getElementById("options").innerHTML = OPTIONS.map((o) => fig(o.key, o.name, o.tags, ledgerTab(o, s.s), o.cap)).join("");
+  document.getElementById("shared").innerHTML =
+    fig("page", "Canceled page, shared", [["new", "New: its own page, back to Ledger"], ["today", "Today: the dashed cards"]], canceledPage(s.s),
+      s.s === "zero" ? "With none canceled, the page says so in one sentence. Its one control is the way back." :
+      "The cards are today's reference section, unchanged. The bar stays, with Ledger lit. No Find pill, as on the Ledger tab.") +
+    fig("packages", "Packages after the change, shared", [["new", "New: no ruled band"], ["today", "Today: cards, pill, bar"]], packages(),
+      "The first package card sits under the tally's 46px of air. Nothing above the list changes size when an order is canceled.");
+  for (const f of document.querySelectorAll("figure")) f.hidden = hidden.has(f.dataset.o) || (!!s.o && OPTIONS.some((x) => x.key === s.o) && f.dataset.o !== s.o && OPTIONS.some((x) => x.key === f.dataset.o));
+}
+for (const b of document.querySelectorAll("button[data-hide]"))
+  b.addEventListener("click", () => {
+    const o = b.dataset.hide; hidden.has(o) ? hidden.delete(o) : hidden.add(o);
+    b.setAttribute("aria-pressed", String(hidden.has(o))); render();
+  });
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
