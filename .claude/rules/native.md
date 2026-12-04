@@ -76,7 +76,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-stamp-load-unmeasured` — The native Packages load with stamps is unmeasured.
 - `native-armed-audit-misses-ask` — The native armed stamp audit cannot see the ask.
 - `bulk-undo-survives-hand-check-in` — The Mark all Undo sometimes outlives a hand check-in.
-- `cancel-disarm-waits-pass-on-lapse` — Four "Cancel disarms" waits also pass when the ask lapses on its own.
 - `app-build-waits-xcode-27` — No `app-build` job exists; the milestone build has no green run.
 - `native-card-gestures-unpinned` — No UI test pins the native card header gestures.
 - `native-card-state-in-swift` — The native card copies the line and package done rules in Swift.
