@@ -47,8 +47,8 @@ struct ManifestApp: App {
         return CGFloat(w)
     }
 
-    /// -ManifestUITestAskLapseMs <ms>: how long an armed Reset or Restore waits before it lapses, for every UI test that is
-    /// not about the lapse (the real 4000 ms outlasts nothing on a fast Mac and everything on a slow runner).
+    /// -ManifestUITestAskLapseMs <ms>: how long an armed Reset or Restore waits before it lapses, for the UI tests that arm a Reset
+    /// or Restore and are not about the lapse (the real 4000 ms outlasts nothing on a fast Mac and everything on a slow runner).
     static var askLapseMs: Int? {
         let a = ProcessInfo.processInfo.arguments
         guard let i = a.firstIndex(of: "-ManifestUITestAskLapseMs"), i + 1 < a.count else { return nil }
