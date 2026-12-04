@@ -220,8 +220,13 @@ public final class VersionsModel {
     private let sleep: @Sendable (Int) async -> Void
     @ObservationIgnored private var lapse: Task<Void, Never>?
 
-    /// The real timer, a named function and not a closure in a default argument.
-    public nonisolated static func realSleep(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+    /// The real timer, on a dispatch timer and not `Task.sleep`: a lapse task that called `Task.sleep` aborted the CI test
+    /// process (Xcode 26.6, signal 6) in a later test of PhotoIdsRestoreTests, and the cause is not found.
+    public nonisolated static func realSleep(_ ms: Int) async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(ms)) { done.resume() }
+        }
+    }
 
     public init(
         store: LedgerStore, versions: VersionStore,
