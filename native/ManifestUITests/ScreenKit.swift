@@ -61,9 +61,19 @@ enum ScreenKit {
         e.tap()
     }
 
+    /// Room for an ask: the control that arms it is scrolled whole into reach, then up by the shortfall of `room` points below
+    /// it (an unmeasured guess at the ask's height, which the first run showed enough on the stamp ask) above the Find pill. Run it before the arming tap, since the ask's window
+    /// starts at that tap and tapAsk then runs no query. Without a pill the tab bar's reveal is all it needs.
+    @MainActor static func clearRoomForAsk(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any, room: CGFloat = 130) {
+        let trigger = el(app, id, type)
+        app.reveal(trigger, whole: true)
+        let short = trigger.frame.maxY + room - app.listBottom
+        if app.findPillFrame != nil, short > 0 { app.dragUp(from: app.listBottom - 40, to: app.listBottom - 40 - short, x: app.dragX) }
+    }
+
     /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. No wait and no query runs before
     /// the tap, since each query takes up to 3 seconds on a slow runner and the ask lapses with the window. The caller clears
-    /// room below the row before it arms, so the ask's buttons lie above the Find pill and the tab bar.
+    /// room first (clearRoomForAsk), so the ask's buttons lie above the Find pill and the tab bar.
     @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String) {
         el(app, id, .button).tap()
     }

@@ -103,12 +103,7 @@ final class PackageStampUITests: XCTestCase {
     /// to 3 seconds on a slow runner, so no wait follows it. The caller reads the ask from one snapshot taken right after this
     /// call (seen), or taps the ask directly; a missing ask fails in either.
     func arm(_ app: XCUIApplication, _ gk: String) {
-        // The ask hangs below the row, so room is cleared first, before the window starts: Remove is scrolled whole into reach, then
-        // up by the shortfall of the 130 pt the ask needs above the Find pill, so the ask's buttons end above it and the tab bar.
-        let remove = el(app, "stamp-remove:\(gk)", .button)
-        app.reveal(remove, whole: true)
-        let short = remove.frame.maxY + 130 - app.listBottom
-        if app.findPillFrame != nil, short > 0 { app.dragUp(from: app.listBottom - 40, to: app.listBottom - 40 - short, x: app.dragX) }
+        ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
         tap(app, "stamp-remove:\(gk)", .button)  // Remove stamp is a Button (StampViews.swift, buttons)
     }
 
@@ -445,8 +440,8 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, gk)
         arm(app, gk)
-        // The ask lapses 4 seconds after the arming tap. tapAsk reads the confirm (a Button in AskPanel) and the pill's frame,
-        // then taps: no wait or hittable query runs between the arming tap and the tap.
+        // The ask lapses 4 seconds after the arming tap. tapAsk taps the confirm (a Button in AskPanel): no wait
+        // or hittable query runs between the arming tap and the tap.
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
