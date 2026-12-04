@@ -126,7 +126,7 @@ final class Step7DesignShotsUITests: XCTestCase {
 
     /// A done card: every line checked in by hand, so the Mark all slot is hidden and Clear stays in place.
     func packagesDone(_ width: Int?) {
-        let app = packagesWithA1(width)
+        let app = packagesWithA1(width, everything: true)  // the whole card checks in by hand; Unreceived would drop it
         for key in [PackageBulkUITests.bolt, PackageBulkUITests.counter, PackageBulkUITests.brain] {
             ScreenKit.checkIn(app, key)
         }
