@@ -1,0 +1,1 @@
+- aud-head-closure-misnames: A default closure in the head of `auditContrastFirst` would end the head match in `test/ci-wiring.test.mjs` early, so check aud1 would turn red and name a call outside the helper. The red is right to stop the edit; its reason is wrong. Seen: 2026-11-29.
