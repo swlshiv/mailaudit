@@ -17,7 +17,8 @@ struct MastheadScreen<Content: View>: View {
     /// A drag on the scroll hides the keys at once (`.immediately`: `.interactively` waits for the finger to reach the keys). Off by default: only the Orphaned tab, whose composer's keys cover the tab bar, asks for it.
     var dismissesKeyboard = false
     /// Room at the scroll's foot that an overlay of the tab covers (Packages' Find pill). A view the tab asks to keep in sight
-    /// (`scrollTo`) is put this far above the foot, so the overlay does not sit over it.
+    /// (`scrollTo`) is aligned at the point `bottomRoom` above the foot, which puts its foot about that far up (a little less
+    /// for a tall view), so the overlay does not sit over it.
     var bottomRoom: CGFloat = 0
     @ViewBuilder let content: Content
 
@@ -36,7 +37,7 @@ struct MastheadScreen<Content: View>: View {
     var body: some View {
         // The scroll closure runs off the main actor, so it reads a copy of the height, never the state.
         let pinAt = headHeight
-        // The bottom edge of a kept view lands `bottomRoom` above the scroll's foot.
+        // One unit point for the view and the scroll: 1 is the foot, less than 1 stands `bottomRoom` higher.
         let keepAnchor = UnitPoint(x: 0.5, y: scrollHeight > 0 ? max(0, 1 - bottomRoom / scrollHeight) : 1)
         // On the open Duo spread the scroll keeps no position binding and no offset tracking, so it scrolls as it did before scrollBy
         // existed. Whether the binding caused the spread's flat Orphaned failure is unproven.

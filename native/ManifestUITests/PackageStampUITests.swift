@@ -194,13 +194,13 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled, "Save still reports disabled once a kind is picked")
         tap(app, "stamp-note:\(gk)")
         el(app, "stamp-note:\(gk)").typeText("called twice")
-        // The keys are up and the Find pill rides above them: Save must lie above the pill, as it did when the pill was an inset. The
-        // list moves for about a second as the keys settle, so Save is read until it clears or 4 seconds pass.
+        // The keys are up and the Find pill rides above them, so Save must lie above the pill. The list moves for about a second as
+        // the keys settle: Save is read until it clears, or for 4 seconds.
+        _ = try XCTUnwrap(app.findPillFrame, "scope: no Find pill is drawn on Packages")
         var tries = 0
         while let pill = app.findPillFrame, el(app, "stamp-save:\(gk)").frame.maxY > pill.minY, tries < 20 { Thread.sleep(forTimeInterval: 0.2); tries += 1 }
-        if let pill = app.findPillFrame {
-            XCTAssertLessThanOrEqual(el(app, "stamp-save:\(gk)").frame.maxY, pill.minY, "Save sits under the Find pill with the note's keys up")
-        }
+        let pill = try XCTUnwrap(app.findPillFrame)
+        XCTAssertLessThanOrEqual(el(app, "stamp-save:\(gk)").frame.maxY, pill.minY, "Save sits under the Find pill with the note's keys up")
         tap(app, "stamp-save:\(gk)")
 
         let band = el(app, "stamp-band:\(gk)")
