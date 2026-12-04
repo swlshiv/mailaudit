@@ -177,7 +177,7 @@ button { cursor: pointer; }
 .dot { position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
 
 /* ---------- Dial concept ---------- */
-.circ.dial { background: var(--surface); color: var(--text); }
+.circ.dial { background: var(--surface); color: var(--text); border-color: transparent; }
 .circ.dial .ring-svg { position: absolute; inset: -7px; width: 62px; height: 62px; pointer-events: none; }
 .petal { position: absolute; z-index: 7; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(23,33,43,.2); transform: translate(-50%, -50%); }
 .petal svg { width: 22px; height: 22px; }
@@ -496,7 +496,7 @@ const Dial = {
     const arc = (a0, a1) => { const r = 27, c = 31, p = a => [c + r * Math.sin(a * Math.PI / 180), c - r * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return 'M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2); };
     return '<svg class="ring-svg" viewBox="0 0 62 62" aria-hidden="true">' + g.map((x, i) => {
       const a0 = i * (span + gap) + gap / 2 - 45, on = ch.includes(x.k);
-      return '<path d="' + arc(a0, a0 + span) + '" fill="none" stroke="' + (on ? 'var(--accent)' : 'var(--line-strong)') + '" stroke-width="' + (on ? 5 : 1.5) + '" stroke-linecap="round"/>';
+      return '<path d="' + arc(a0, a0 + span) + '" fill="none" stroke="' + (on ? 'var(--accent)' : 'var(--line-strong)') + '" stroke-width="' + (on ? 6 : 3) + '" stroke-linecap="round"/>';
     }).join('') + '</svg>';
   },
   render(st, res) {
