@@ -16,11 +16,15 @@ struct MastheadScreen<Content: View>: View {
     var ruledRow: AnyView?
     /// A drag on the scroll hides the keys at once (`.immediately`: `.interactively` waits for the finger to reach the keys). Off by default: only the Orphaned tab, whose composer's keys cover the tab bar, asks for it.
     var dismissesKeyboard = false
+    /// Room at the scroll's foot that an overlay of the tab covers (Packages' Find pill). A view the tab asks to keep in sight
+    /// (`scrollTo`) is put this far above the foot, so the overlay does not sit over it.
+    var bottomRoom: CGFloat = 0
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.duoSpread) private var spread
     @State private var headHeight: CGFloat = 0
+    @State private var scrollHeight: CGFloat = 0
     @State private var pinned = false
     @State private var position = ScrollPosition()
     // The live content offset. A box, so a write each scroll frame does not redraw the content.
@@ -32,6 +36,8 @@ struct MastheadScreen<Content: View>: View {
     var body: some View {
         // The scroll closure runs off the main actor, so it reads a copy of the height, never the state.
         let pinAt = headHeight
+        // The bottom edge of a kept view lands `bottomRoom` above the scroll's foot.
+        let keepAnchor = UnitPoint(x: 0.5, y: scrollHeight > 0 ? max(0, 1 - bottomRoom / scrollHeight) : 1)
         // On the open Duo spread the scroll keeps no position binding and no offset tracking, so it scrolls as it did before scrollBy
         // existed. Whether the binding caused the spread's flat Orphaned failure is unproven.
         let offSpread = spread.pages(for: tab.duoTab) == nil
@@ -57,7 +63,8 @@ struct MastheadScreen<Content: View>: View {
         .modifier(ScrollByTracking(on: offSpread, position: $position, offset: offset))
         .scrollDismissesKeyboard(dismissesKeyboard ? .immediately : .automatic)
         // A tab's content asks for a view by id (a focused field, its Save) to be kept above the keyboard.
-        .environment(\.scrollTo, { id in withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .bottom) } })
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { scrollHeight = $0 }
+        .environment(\.scrollTo, { id in withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(id, anchor: keepAnchor) } })
         // A tab's content asks to be moved by a distance: it knows where its view lies and where the keys start, which an id cannot say.
         .environment(\.scrollBy, offSpread ? scrollByReal : scrollByNone)
         // Pinned once the slot's top has passed the scroll view's top edge. A short tab never scrolls that far.

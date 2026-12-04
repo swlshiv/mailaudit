@@ -31,6 +31,9 @@ struct PackagesView: View {
     /// that spreads over this tab.
     private var pages: (left: CGRect, right: CGRect)? { spread.pages(for: .cardInHand) }
 
+    /// The room the Find pill covers at the foot of the one-page list; the pill is drawn over the list (FindPill.swift).
+    private var pillRoom: CGFloat { pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0 }
+
     private func find(_ query: String) {
         Task {
             do { try await model.setQuery(query); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
@@ -41,7 +44,7 @@ struct PackagesView: View {
         MastheadScreen(masthead: masthead, tab: .packages, sync: sync, openSync: openSync,
                        ruledRow: AnyView(StampedRow(count: model.stampedCount, on: model.showStamped) {
                            Task { try? await model.toggleStamped() }  // a failed read is in model.checkInError, shown below
-                       })) {
+                       }), bottomRoom: pillRoom) {
             VStack(spacing: 0) {
                 if let openHand {
                     HStack {
@@ -58,16 +61,17 @@ struct PackagesView: View {
                     if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch(finding: finding) { typed = "" } }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 8 + (pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0))
+                .padding(.bottom, 8 + pillRoom)
             }
         }
         .overlay(alignment: .bottom) {
             if let e = model.checkInError ?? failure {
                 Text(e).font(.footnote).padding(12).frame(maxWidth: .infinity)
                     .background(.regularMaterial).accessibilityIdentifier("checkin-error")
+                    .padding(.bottom, pillRoom)  // above the pill, which is drawn over the list's foot
             }
         }
-        // The Find pill: on one page a bottom inset, on two pages an overlay on the right page above the bar. There this
+        // The Find pill: on one page an overlay with its room as padding in the list, on two pages an overlay on the right page above the bar. There this
         // margin replaces DuoSystemBar's, because the nearer contentMargins of one placement overrides the farther one, so
         // the two never stack. With items it holds the bar and the pill, also while Card in Hand is open and no pill is
         // drawn. With no items it holds the bar alone.
