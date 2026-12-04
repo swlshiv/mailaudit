@@ -39,12 +39,12 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-opens-on-ledger` — The native app opens on Ledger, not Packages.
 - `native-row-tap-box-only` — Only the box checks in a native item row.
 - `native-card-no-collapse` — A native package card does not collapse.
-- `native-assign-undo-stale` — The native assign Undo acts on stale data.
-- `native-reset-ask-never-lapses` — An armed native Reset or Restore never lapses.
 - `native-composer-input-rules` — The native envelope composer differs on input.
 - `native-advisory-lines-short` — Native working screens show two sync advisory lines.
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-apply-no-holds` — A native sync reply holds for a press only.
+- `native-packages-labels-stay-after-failed-refresh` — A failed Packages label refresh is not retried on the next tab return.
+- `native-task-sleep-abort-ci` — A `Task.sleep` in the lapse task aborted the CI native test process on Xcode 26.6.
 - `native-tally-resorts-on-return` — Native Tally re-sorts after a Packages bulk press or stamp.
 - `native-ui-tests-not-in-ci` — Native UI tests and builds are not in CI.
 - `native-sync-live-unrun` — The native sync POST, socket and photo paths are unrun against the Worker.
@@ -84,7 +84,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-backup-ui-unpinned` — No UI test taps Backup.
 - `native-backup-web-restore-unrun` — No test restores a native backup file on the web.
 - `native-count-line-clips` — The native count line clips with no ellipsis at 4-digit counts.
-- `native-masthead-stale-after-tabs` — The native masthead and Packages go stale after another tab writes.
 - `native-ledger-pins-missing` — No test pins that the app passes its own rules.js to the ledger store.
 - `mac-target-unbuilt` — The Mac has no native app.
 - `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified.

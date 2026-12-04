@@ -24,6 +24,10 @@ public final class PackagesModel {
     /// packages are out. Card in Hand reads it, not `rows` (stamped-filter-on-the-pipeline).
     public private(set) var liveRows: [Package] = []
     public private(set) var received: [String: Int] = [:]
+    /// The counts the last `load()` that reached its end drew the rows from. Only `load()` sets it, so a check-in after
+    /// a read that failed early cannot hide the drift from `catchUp`. A read that fails inside `refresh` still sets it
+    /// (debt `native-packages-labels-stay-after-failed-refresh`).
+    private var loadedReceived: [String: Int] = [:]
     /// "N of M" per item key, from the bundle's countLabel.
     public private(set) var labels: [String: String] = [:]
     /// Whether each item key is fully in, from the bundle's isDone.
@@ -118,6 +122,7 @@ public final class PackagesModel {
         rows = newRows
         liveRows = newLive
         received = got
+        loadedReceived = got
         // A press or a clear that ran during the awaits above set its own count, so this one only fills the same Undo.
         if bulkUndoGk == heldGk && bulkUndoTakes == takes { bulkUndoHeld = undoHeld }
         stamps = held
@@ -274,7 +279,7 @@ public final class PackagesModel {
     public func toggle(key: String) async throws {
         guard let item = package(holding: key)?.items.first(where: { $0.key == key }) else { return }
         do {
-            let out = try await engine.call("toggleCount", "[\(received[key] ?? 0),\(item.qty)]")
+            let out = try await engine.call("toggleCount", "[\(store.received()[key] ?? 0),\(item.qty)]")
             guard let count = Int(out) else { throw RulesEngine.Failure.threw("toggleCount gave \(out)") }
             try await checkIn(key: key, count: count)
         } catch {
@@ -286,11 +291,23 @@ public final class PackagesModel {
     /// For the view: a tap whose failure is already in checkInError.
     public func tap(key: String) async { try? await toggle(key: key) }
 
+    /// The Packages tab came back: another view may have changed the counts. It reads the ledger again until `received`
+    /// matches the store, as a write can land during a read. It compares against the last load, not `received`, which a
+    /// check-in moves without redrawing the other lines. A failed read lands in checkInError and is thrown.
+    public func catchUp() async throws {
+        while store.received() != loadedReceived {
+            do { try await load() } catch {
+                fail("Could not read the list. \(error.localizedDescription)")
+                throw error
+            }
+        }
+    }
+
     /// A stepper tap, as the web stepper: one copy more or fewer, kept within 0 and the line's qty.
     /// It takes the checkbox's save path, checkIn, so a failure lands in checkInError.
     public func step(key: String, by delta: Int) async {
         guard let item = package(holding: key)?.items.first(where: { $0.key == key }) else { return }
-        let got = min(received[key] ?? 0, item.qty)  // an over-count steps from the clamped figure, as on the web
+        let got = min(store.received()[key] ?? 0, item.qty)  // an over-count steps from the clamped figure, as on the web
         try? await checkIn(key: key, count: min(max(got + delta, 0), item.qty))
     }
 
