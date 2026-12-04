@@ -1,8 +1,6 @@
-// The Find pill on the iPhone Duo's Packages page (lane duo-find: the Packages cases of PR 387's DuoFindPillUITests,
-// ported onto main). Packages is one page on every posture (DuoSpread.spreads(.packages) is false), so the pill stays on
-// that page. `.closed` is the folded Duo and `.flat` the open one (DuoPose on main). Each case returns when the window is
-// not that pose (requirePose). Launch with -ManifestUITestSeed only (XCUIApplication.launchedOnSeed).
-// Compile-checked only on this lane: no simulator is booted here. The run is owed to the Mac's one short check per batch.
+// The Find pill on the iPhone Duo's Packages page. Packages is one page on every posture (DuoSpread.spreads(.packages) is
+// false), so the pill stays on that page. `.closed` is the folded Duo and `.flat` the open one (DuoPose). Each case returns
+// when the window is not that pose (requirePose). Launch with -ManifestUITestSeed only (XCUIApplication.launchedOnSeed).
 
 import ManifestKit
 import XCTest
