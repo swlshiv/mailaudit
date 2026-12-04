@@ -90,6 +90,14 @@ final class VersionsUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, what)
     }
 
+    /// The ask reads armed: arms it again if it lapsed (armed-reset-takes-the-row, 4 s). A test that reads several things
+    /// from an armed ask calls this before each group of reads, so no group has to fit in the time the whole test takes.
+    func ensureArmed(_ app: XCUIApplication, _ id: String, armed: String, at point: CGPoint? = nil) {
+        guard el(app, id).label != armed else { return }
+        if let point { tap(app, at: point) } else { el(app, id).tap() }
+        waitFor(el(app, id), "label == %@", armed, "the \(id) ask armed again after it lapsed")
+    }
+
     /// The second tap of an armed ask. The ask lapses by itself 4 s after the arming tap (armed-reset-takes-the-row), and a
     /// slow runner can pass that before this tap: then the tap only arms again. So it reads the label first and arms again
     /// if the ask lapsed. A lapse between that read and the tap is still possible, so it reads the label after the tap too:
@@ -97,10 +105,7 @@ final class VersionsUITests: XCTestCase {
     /// app (the tap-point checks), `nil` taps the element.
     func confirm(_ app: XCUIApplication, _ id: String, armed: String, at point: CGPoint? = nil) {
         func press() { if let point { tap(app, at: point) } else { el(app, id).tap() } }
-        if el(app, id).label != armed {
-            press()
-            waitFor(el(app, id), "label == %@", armed, "the \(id) ask armed again after it lapsed")
-        }
+        ensureArmed(app, id, armed: armed, at: point)
         press()
         if el(app, id).exists, el(app, id).label == armed {
             press()
@@ -255,7 +260,9 @@ final class VersionsUITests: XCTestCase {
         let armed = el(app, "reset").frame
         XCTAssertEqual(armed.minY, resetBox.minY, accuracy: 0.5, "the armed Reset arms in place")
         XCTAssertEqual(armed.height, resetBox.height, accuracy: 0.5)
+        ensureArmed(app, "reset", armed: "Tap again to clear 14 cards")
         assertHit(el(app, "reset"), "armed Reset")
+        ensureArmed(app, "reset", armed: "Tap again to clear 14 cards")
         assertHit(try need(app, "reset-cancel"), "Reset's Cancel")
         confirm(app, "reset", armed: "Tap again to clear 14 cards")
         waitFor(el(app, "reset"), "label == %@", "Reset", "a performed reset ends the ask")
