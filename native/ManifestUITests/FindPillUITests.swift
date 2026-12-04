@@ -100,7 +100,7 @@ final class FindPillUITests: XCTestCase {
         let app = ScreenKit.launch(width: 375)
         let field = ScreenKit.el(app, FindPillID.field)
         XCTAssertTrue(field.waitForExistence(timeout: 5), "scope: the find field \(FindPillID.field) is missing on Packages")
-        try app.performAccessibilityAudit(for: .hitRegion) { issue in
+        try app.auditContrastFirst(for: .hitRegion) { issue in
             issue.element?.identifier != FindPillID.field
         }
     }
