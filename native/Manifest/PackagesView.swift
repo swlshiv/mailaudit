@@ -58,7 +58,7 @@ struct PackagesView: View {
                     if model.rows.isEmpty && model.hasItems && !model.query.isEmpty { NoMatch(finding: finding) { typed = "" } }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+                .padding(.bottom, 8 + (pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0))
             }
         }
         .overlay(alignment: .bottom) {

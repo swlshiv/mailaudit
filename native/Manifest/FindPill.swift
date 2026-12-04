@@ -181,14 +181,18 @@ private final class CentredTextView: UITextView {
 enum FindPillMetrics {
     static let height: CGFloat = 48
     static var duoRoom: CGFloat { DuoBarMetrics.height + 8 + height + 8 }
+    /// The room the pill takes at the foot of the phone's list: 8 pt above it, the pill, 8 pt below it. The list holds it as
+    /// padding inside its content: a scroll margin or a safe-area inset of the same height makes the pinned-head audit flag the
+    /// card header's Dynamic Type (measured, MastheadBackupUITests testAccessibilityAuditWithTheRunningHeadPinned).
+    static var phoneRoom: CGFloat { height + 16 }
 }
 
 extension View {
-    /// The Find pill 8pt above the tab bar, and a clear stretch of list above it. The bottom inset moves the last card clear
-    /// of the pill, and the pill lifts above the keyboard with it. `show` is false on a ledger with no items and on the open
-    /// Duo.
+    /// The Find pill 8pt above the tab bar, drawn over the list, which holds `FindPillMetrics.phoneRoom` of padding at its
+    /// foot so the last card clears the pill. The pill lifts above the keyboard with the safe area. `show` is false on a
+    /// ledger with no items and on the open Duo.
     func findPill(show: Bool, text: Binding<String>, holdsKeys: Binding<Bool>) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
+        overlay(alignment: .bottom) {
             if show { FindPill(text: text, holdsKeys: holdsKeys).padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8) }
         }
     }
