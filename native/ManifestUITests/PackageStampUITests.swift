@@ -223,7 +223,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertFalse(save.isEnabled, "Save reports enabled for a blank note with no chip")
 
         el(app, "stamp-note:\(gk)").typeText("called twice")
-        XCTAssertTrue(save.isEnabled, "Save still reports disabled with a note typed and no chip")
+        ScreenKit.wait("isEnabled == true", for: save, "Save still reports disabled with a note typed and no chip")
         tap(app, "stamp-save:\(gk)")
 
         let band = el(app, "stamp-band:\(gk)")

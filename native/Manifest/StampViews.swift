@@ -245,7 +245,7 @@ struct StampSection: View {
         .padding(.horizontal, 12).padding(.bottom, 12)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("stamp-editor:\(pkg.gk)")
-        // Save's state comes from the bundle, so it follows the chip and the note one engine hop behind them.
+        // Save's state for a note-only stamp comes from the bundle, so it follows the note one engine hop behind.
         .task(id: [kind, note]) {
             let resolved = (try? await model.stampKind(kind: kind, note: note)) ?? ""
             if !Task.isCancelled { effectiveKind = resolved }
@@ -309,7 +309,8 @@ struct StampSection: View {
     private var buttons: some View {
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        let ready = !effectiveKind.isEmpty
+        // A picked chip enables Save at once: a tap that lands before the engine hop would hit a disabled Save and the editor would stay open.
+        let ready = !kind.isEmpty || !effectiveKind.isEmpty
         return layout {
             if stamp != nil {
                 Button(role: .destructive) { armed.toggle() } label: {
