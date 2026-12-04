@@ -61,14 +61,21 @@ enum ScreenKit {
         e.tap()
     }
 
-    /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. No wait and no hittable query runs
-    /// before the tap, since the ask lapses with the window. It reads the button's frame and the Find pill's, both typed (the
-    /// pill's container is a `.contain` group, FindPill.swift, so `.other`), and reveals only when the pill covers the button.
+    /// Room for an ask: the control that arms it is scrolled whole into reach, then up by the shortfall of `room` points below
+    /// it (the ask's height, unmeasured) above the Find pill. Run it before the arming tap, since the ask's window
+    /// starts at that tap and tapAsk then runs no query.
+    @MainActor static func clearRoomForAsk(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any, room: CGFloat = 130) {
+        let trigger = el(app, id, type)
+        app.reveal(trigger, whole: true)
+        let short = trigger.frame.maxY + room - app.listBottom
+        if app.findPillFrame != nil, short > 0 { app.dragUp(from: app.listBottom - 40, to: app.listBottom - 40 - short, x: app.dragX) }
+    }
+
+    /// Taps an ask's button inside the ask's 4 second window, which its arming tap starts. No wait and no query runs before
+    /// the tap, since each query takes up to 3 seconds on a slow runner and the ask lapses with the window. The caller clears
+    /// room first (clearRoomForAsk), so the ask's buttons lie above the Find pill and the tab bar.
     @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String) {
-        let e = el(app, id, .button)
-        let pill = app.descendants(matching: .other).matching(identifier: FindPillID.pill).firstMatch
-        if pill.exists, !pill.frame.intersection(e.frame).isEmpty { app.reveal(e) }
-        e.tap()
+        el(app, id, .button).tap()
     }
 
     /// Waits 2 seconds for the element, then scrolls toward it with reveal: the Packages list is lazy, so a card far down is not

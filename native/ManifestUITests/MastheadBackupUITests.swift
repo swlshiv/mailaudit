@@ -556,7 +556,10 @@ final class MastheadBackupUITests: XCTestCase {
         let app = launch(width: 375)
         show(app, "Packages")
         ScreenKit.tap(app, "stamp-button:A1::Alpha Cards")
-        XCTAssertTrue(find(app, "stamp-editor:A1::Alpha Cards").waitForExistence(timeout: 5), "the stamp editor did not open")
+        let editor = find(app, "stamp-editor:A1::Alpha Cards")
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "the stamp editor did not open")
+        // The Stamp tap scrolls only as far as the Find pill needs, so the editor is scrolled whole into reach here: that is what pins the head.
+        app.reveal(editor, whole: true)
         let running = find(app, "running-head")
         guard running.waitForExistence(timeout: 5) else {
             return XCTFail("the running head did not pin at 375pt, so its text was not read")

@@ -118,16 +118,28 @@ extension XCUIApplication {
         return findPillFrame.map { min(bar, $0.minY) } ?? bar
     }
 
-    /// Whether a tap on `element` reaches it: it exists, it is hittable, and no Find pill covers its frame. XCTest reports an
+    /// Whether a tap on `element` reaches it: it exists, it is hittable, no tab bar covers its middle, and no Find pill covers its frame. XCTest reports an
     /// element under the pill as hittable, yet the pill takes the tap, so an overlap counts as not reachable. The pill's own
     /// container, field and clear control are exempt, since a tap on them is the point. reveal and ScreenKit.tap read this.
     func isReachable(_ element: XCUIElement) -> Bool {
         guard element.exists && element.isHittable else { return false }
+        // XCTest also reports an element under the translucent tab bar as hittable, and the bar takes the tap and switches the
+        // tab. The bar's own buttons are exempt, since a tap on them is the point.
+        let bar = tabBars.firstMatch.exists ? tabBars.firstMatch : duoBar
+        if bar.exists, bar.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)),
+           !bar.buttons.allElementsBoundByIndex.contains(where: { $0.frame == element.frame }) {
+            return false
+        }
         guard let pill = findPillFrame, ![FindPillID.pill, FindPillID.field, FindPillID.clear].contains(element.identifier) else {
             return true
         }
         return pill.intersection(element.frame).isEmpty
     }
+
+    /// Where reveal's drags start across: the strip left of the cards, inside the tab bar's width. A drag that starts on a
+    /// control can end as its tap (a chip is picked, with no tap made), and the window's middle is on the chip row. nil on the
+    /// Duo, which has no system tab bar, where the window's middle stays.
+    var dragX: CGFloat? { tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minX + 8 : nil }
 
     /// One drag up a list, from `from` to `to` in screen points, at `x` (the window's middle by default). It holds before it
     /// lifts, so it has no fling. It runs in the window's space: on the open Duo, app coordinates land on the outer display.
@@ -161,9 +173,9 @@ extension XCUIApplication {
                     if element.exists && element.frame.maxY > bottom {
                         // 1 pt clear of the pill's top edge, so float noise cannot leave the element under it
                         let gap = element.frame.maxY - bottom + 1
-                        dragUp(from: bottom - 40, to: bottom - 40 - min(gap, bottom - top - 80))
+                        dragUp(from: bottom - 40, to: bottom - 40 - min(gap, bottom - top - 80), x: dragX)
                     } else {
-                        dragUp(from: bottom - 40, to: bottom - 40 - (bottom - top - 80) / 2)
+                        dragUp(from: bottom - 40, to: bottom - 40 - (bottom - top - 80) / 2, x: dragX)
                     }
                 }
                 swipes += 1
@@ -192,7 +204,7 @@ extension XCUIApplication {
             let span = bottom - top - 80
             let from = gap > 0 ? bottom - 40 : top + 40
             let to = from - max(-span, min(span, gap))
-            dragUp(from: from, to: to)
+            dragUp(from: from, to: to, x: dragX)
             settle()
         }
         settle()

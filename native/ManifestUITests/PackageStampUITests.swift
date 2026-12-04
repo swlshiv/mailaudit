@@ -103,6 +103,7 @@ final class PackageStampUITests: XCTestCase {
     /// to 3 seconds on a slow runner, so no wait follows it. The caller reads the ask from one snapshot taken right after this
     /// call (seen), or taps the ask directly; a missing ask fails in either.
     func arm(_ app: XCUIApplication, _ gk: String) {
+        ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
         tap(app, "stamp-remove:\(gk)", .button)  // Remove stamp is a Button (StampViews.swift, buttons)
     }
 
@@ -398,6 +399,8 @@ final class PackageStampUITests: XCTestCase {
         // The tap lands inside the box, half way up the margin the box leaves over the field's own frame, so it is outside
         // the field's frame. No keyboard is up before it, and Return ends the edit so the pick below meets none.
         XCTAssertFalse(app.keyboards.element.exists, "a keyboard is up before the note box was tapped")
+        // A coordinate tap does not scroll, and the Stamp tap leaves the box where the Find pill needs it, which can be under the tab bar.
+        app.reveal(box, whole: true)
         let margin = field.frame.minY - box.frame.minY
         XCTAssertGreaterThan(margin, 1, "the field's own frame reaches the box's top edge: no margin outside it to tap")
         box.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: margin / 2)).tap()
@@ -437,8 +440,8 @@ final class PackageStampUITests: XCTestCase {
 
         openEditor(app, gk)
         arm(app, gk)
-        // The ask lapses 4 seconds after the arming tap. tapAsk reads the confirm (a Button in AskPanel) and the pill's frame,
-        // then taps: no wait or hittable query runs between the arming tap and the tap.
+        // The ask lapses 4 seconds after the arming tap. tapAsk taps the confirm (a Button in AskPanel): no wait
+        // or hittable query runs between the arming tap and the tap.
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == true", for: el(app, "stamp-button:\(gk)", .button), "no Stamp button after Remove")
         assertStill(rest, app, anchor: anchor, "the stamp was removed")
