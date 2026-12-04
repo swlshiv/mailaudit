@@ -141,6 +141,9 @@ struct StampSection: View {
     @State private var editing = false
     @State private var kind = ""
     @State private var note = ""
+    /// The kind Save would store, from the bundle's stampKindFor (a chip, else Other for a note with text, else ""). It
+    /// gates Save only; save() asks again.
+    @State private var effectiveKind = ""
     @State private var armed = false
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -183,6 +186,7 @@ struct StampSection: View {
         let live = model.bands[pkg.gk] != nil
         kind = live ? held?["kind"] as? String ?? "" : ""
         note = live ? held?["note"] as? String ?? "" : ""
+        effectiveKind = ""
         armed = false
         editing = true
     }
@@ -193,6 +197,7 @@ struct StampSection: View {
         focused = false
         kind = ""
         note = ""
+        effectiveKind = ""
     }
 
     // MARK: the band
@@ -240,6 +245,11 @@ struct StampSection: View {
         .padding(.horizontal, 12).padding(.bottom, 12)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("stamp-editor:\(pkg.gk)")
+        // Save's state for a note-only stamp comes from the bundle, so it follows the note one engine hop behind.
+        .task(id: [kind, note]) {
+            let resolved = (try? await model.stampKind(kind: kind, note: note)) ?? ""
+            if !Task.isCancelled { effectiveKind = resolved }
+        }
         // The keyboard would cover Save, so bring the row up when the field takes focus (as the Orphaned composer does).
         .onChange(of: focused) { _, f in if f { scrollTo(saveRow) } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
@@ -299,7 +309,8 @@ struct StampSection: View {
     private var buttons: some View {
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        let ready = !kind.isEmpty
+        // A picked chip enables Save at once: a tap that lands before the engine hop would hit a disabled Save and the editor would stay open.
+        let ready = !kind.isEmpty || !effectiveKind.isEmpty
         return layout {
             if stamp != nil {
                 Button(role: .destructive) { armed.toggle() } label: {
@@ -310,14 +321,14 @@ struct StampSection: View {
             if !stacked { Spacer(minLength: 0) }
             Button(action: close) { MiniLabel(title: "Cancel") }
                 .buttonStyle(.plain).accessibilityIdentifier("stamp-cancel:\(pkg.gk)")
-            // With no kind picked Save is disabled, so VoiceOver reports it Disabled and reads why.
+            // With no chip picked and no note Save is disabled, so VoiceOver reports it Disabled and reads why.
             Button { Task { await save() } } label: {
                 ready
                     ? MiniLabel(title: "Save", bold: true, text: paint(.saveReadyText), fill: paint(.saveReadyFill), border: paint(.saveReadyFill))
                     : MiniLabel(title: "Save", text: paint(.saveOffText), border: paint(.saveOffBorder))
             }
             .buttonStyle(PaintedButtonStyle()).disabled(!ready)
-            .accessibilityHint(ready ? "" : "Pick a stamp first.")
+            .accessibilityHint(ready ? "" : "Pick a stamp or type a note first.")
             .accessibilityIdentifier("stamp-save:\(pkg.gk)")
         }
         .hangingAsk(armed) {
@@ -342,7 +353,11 @@ struct StampSection: View {
         if landed { close() }
     }
 
-    private func save() async { await write { try await model.stamp(pkg.gk, kind: kind, note: note) } }
+    /// Asks the bundle for the kind again, so a Save that beat the editor's refresh still writes what the chip and note say now.
+    private func save() async {
+        guard let resolved = try? await model.stampKind(kind: kind, note: note), !resolved.isEmpty else { return }
+        await write { try await model.stamp(pkg.gk, kind: resolved, note: note) }
+    }
 
     private func remove() async { await write { try await model.removeStamp(pkg.gk) } }
 }

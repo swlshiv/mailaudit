@@ -302,5 +302,8 @@ final class FindPillUITests: XCTestCase {
         XCTAssertLessThanOrEqual(clear.frame.maxY, keyboard.frame.minY, "the keyboard covers the empty list's Clear search")
         XCTAssertLessThanOrEqual(clear.frame.maxY, ScreenKit.el(app, FindPillID.pill).frame.minY,
                                  "the empty list's Clear search sits under the find pill")
+        // The pill is drawn over the list (findPill), so its own field's keys must lift it: a pill left under them hides the field.
+        XCTAssertLessThanOrEqual(ScreenKit.el(app, FindPillID.pill).frame.maxY, keyboard.frame.minY,
+                                 "the keyboard covers the find pill while its own field holds the keys")
     }
 }

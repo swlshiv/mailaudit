@@ -86,9 +86,10 @@ struct RootView: View {
         .frame(width: width)
         .tint(Parchment.accent)
         // A tab change ends the held Mark all Undo of both views (undo-removes-only-its-delta).
-        .onChange(of: tab) { _, _ in
+        .onChange(of: tab) { _, new in
             model?.endBulkUndo()
             tally?.endBulkUndo()
+            if new == .packages { Task { try? await model?.catchUp() } }
         }
         .duoSpine(selection: $tab, items: [
             .init(id: .ledger, title: "Ledger", symbol: "gearshape"), .init(id: .orphaned, title: "Orphaned", symbol: "envelope", badge: orphaned?.badgeCount ?? 0),

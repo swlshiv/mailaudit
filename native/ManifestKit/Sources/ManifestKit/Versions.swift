@@ -116,6 +116,7 @@ extension LedgerStore {
         loaded = true
         generation += 1
         do { try save() } catch { (doc, generation, loaded) = (oldDoc, oldGen, oldLoaded); throw error }
+        replacements += 1
         onLocalSave?()
     }
 
@@ -136,6 +137,7 @@ extension LedgerStore {
         let (held, lines, checked) = try heldBytes()
         try v.put(held, label: "before restore", kind: "milestone", lines: lines, checked: checked)
         try adoptRaw(kept) { try self.restamped($0, cur: cur, core: core) }
+        replacements += 1
         onLocalSave?()
     }
 
@@ -214,8 +216,25 @@ public final class VersionsModel {
     public private(set) var listError: String?
     public private(set) var ask: VersionAsk?
     public private(set) var error: RowError?
+    /// How long an armed ask waits before it lapses: the web's 4000 ms. The UI tests launch the app with
+    /// `-ManifestUITestAskLapseMs` for a longer one, so a slow runner's reads do not outlast it; the lapse tests keep 4000.
+    public static let defaultLapseMs = 4000
+    private let lapseMs: Int
+    private let sleep: @Sendable (Int) async -> Void
+    @ObservationIgnored private var lapse: Task<Void, Never>?
 
-    public init(store: LedgerStore, versions: VersionStore) { self.store = store; self.versions = versions }
+    /// The real timer, on a dispatch timer and not `Task.sleep`: a lapse task that called `Task.sleep` aborted the CI test
+    /// process (Xcode 26.6, signal 6) in a later test of PhotoIdsRestoreTests, and the cause is not found (a bandaid, debt `native-task-sleep-abort-ci`).
+    public nonisolated static func realSleep(_ ms: Int) async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(ms)) { done.resume() }
+        }
+    }
+
+    public init(
+        store: LedgerStore, versions: VersionStore, lapseMs: Int = VersionsModel.defaultLapseMs,
+        sleep: @escaping @Sendable (Int) async -> Void = VersionsModel.realSleep
+    ) { self.store = store; self.versions = versions; self.lapseMs = lapseMs; self.sleep = sleep }
 
     public func refresh() {
         do {
@@ -233,15 +252,15 @@ public final class VersionsModel {
     }
 
     public func pressReset() {
-        guard case .reset = ask else { ask = .reset(cards: ledgerCards() + envelopeCards()); return }
-        ask = nil; error = nil
+        guard case .reset = ask else { arm(.reset(cards: ledgerCards() + envelopeCards())); return }
+        disarm(); error = nil
         do { try store.reset() } catch { self.error = RowError(site: .reset, message: "The ledger could not be reset.") }
         refresh()
     }
 
     public func pressRestore(_ id: String) {
-        guard case .restore(let armed, _) = ask, armed == id else { ask = .restore(id: id, cards: ledgerCards()); return }
-        ask = nil; error = nil
+        guard case .restore(let armed, _) = ask, armed == id else { arm(.restore(id: id, cards: ledgerCards())); return }
+        disarm(); error = nil
         do { try store.restore(id) }
         catch VersionError.unreadable { error = RowError(site: .version(id), message: VersionNotice.unreadable) }
         catch VersionError.corrupt { error = RowError(site: .version(id), message: VersionNotice.corrupt) }
@@ -249,5 +268,18 @@ public final class VersionsModel {
         refresh()
     }
 
-    public func cancelAsk() { ask = nil }
+    public func cancelAsk() { disarm() }
+
+    /// The web's shared `arm` (src/app.jsx): one ask and one timer, and a lapse only disarms.
+    private func arm(_ next: VersionAsk) {
+        disarm()
+        ask = next
+        lapse = Task { [weak self, sleep = self.sleep, lapseMs = self.lapseMs] in
+            await sleep(lapseMs)
+            // A cancelled timer's sleep still returns here, and must not clear a newer ask.
+            if !Task.isCancelled { self?.ask = nil }
+        }
+    }
+
+    private func disarm() { lapse?.cancel(); ask = nil }
 }

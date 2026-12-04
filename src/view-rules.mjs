@@ -275,6 +275,10 @@ export const STAMP_KINDS = [
 ];
 const STAMP_LABEL = Object.fromEntries(STAMP_KINDS);
 export const hasStamp = (s) => !!(s && s.kind);
+/* The kind a Save stores. A picked chip wins. With none, a note that has text stamps as Other, so a stamp
+   needs no chip to say "something happened"; no chip and no text stores nothing (owner ruling 2026-12-03). The
+   web Save and the native Save both ask this one rule. */
+export const stampKindFor = (kind, note) => kind || ((note || "").trim() ? "other" : "");
 /* both refund kinds take the package out of the ledger's counts, as a canceled order is:
    the money is back, so nothing is outstanding */
 export const isRefundStamp = (s) => s?.kind === "refunded" || s?.kind === "partial";

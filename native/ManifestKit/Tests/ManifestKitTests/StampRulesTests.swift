@@ -24,6 +24,8 @@
 //       stampKinds    the bundle's STAMP_KINDS constant, in its order (the element type is the builder's)
 //     A test cannot name a property that does not exist yet, so the cases that read them go through Mirror (the way
 //     PackageCardTokensTests finds the count part by name). They read `name` or the `_name` @Observable stores it under.
+//   - StampRules.kindFor(kind:note:engine:) asks the bundle's stampKindFor and returns its String answer: the default
+//     kind (owner ruling 2026-12-03 23:27 CST). It is async throws and keeps no rule of its own.
 //   - PastTransitModel.stamp saves the record the bundle's nextStamp returns: PastTransitModelTests.
 //
 // Fake fixtures only. LiveFixture (TallyPackagesLiveItemsTests.swift) builds the ledgers.
@@ -405,5 +407,32 @@ final class StampRulesTests: XCTestCase {
             XCTAssertEqual(model.showStamped, was, "\(what): a failed toggle left the flag at \(model.showStamped)")
             XCTAssertEqual(held(model), before, "\(what): a failed toggle changed the maps or the list")
         }
+    }
+
+    // MARK: the default kind (owner ruling 2026-12-03 23:27 CST; stampKindFor in view-rules.mjs)
+
+    /// No chip picked and a note typed stamps as Other; no chip and a blank note stores nothing; a picked chip wins over
+    /// the note. StampRules.kindFor asks the bundle, so Swift keeps no copy of the default.
+    func testTheSavedKindIsTheBundlesDefault() async throws {
+        let engine = try LiveFixture.engine()
+        let noChipNote = try await StampRules.kindFor(kind: "", note: "case 123", engine: engine)
+        XCTAssertEqual(noChipNote, "other", "no chip and a note: the stamp is Other")
+        let noChipBlank = try await StampRules.kindFor(kind: "", note: "   ", engine: engine)
+        XCTAssertEqual(noChipBlank, "", "no chip and a blank note: nothing to save")
+        let chip = try await StampRules.kindFor(kind: "refunded", note: "case 123", engine: engine)
+        XCTAssertEqual(chip, "refunded", "a picked chip wins over the note")
+    }
+
+    /// stampKindFor is replaced by a shim that answers a kind of its own. kindFor must return that answer, or it holds a
+    /// rule of its own and the default does not come from the bundle.
+    static let kindShim = #"Rules = Object.assign({}, Rules, { stampKindFor: function (kind, note) { return "shimkind"; } });"#
+
+    func testTheSavedKindKeepsWhatTheBundleSays() async throws {
+        let engine = try RulesEngine(bundleURL: try probeBundleFile(Self.kindShim, for: self))
+        // positive control: the shim is live, so the answer "shimkind" can only come from the bundle
+        let live = try await engine.call("stampKindFor", #"["","case 123"]"#)
+        XCTAssertTrue(live.contains("shimkind"), "the shim's stampKindFor must be live, or this test proves nothing: \(live)")
+        let kind = try await StampRules.kindFor(kind: "", note: "case 123", engine: engine)
+        XCTAssertEqual(kind, "shimkind", "kindFor returns the bundle's answer")
     }
 }
