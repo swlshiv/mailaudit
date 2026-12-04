@@ -64,6 +64,24 @@ struct VersionsAskLapseTests {
 
     // MARK: the lapse
 
+    /// A model built with a longer lapse arms for that long: the UI tests launch the app with `-ManifestUITestAskLapseMs`
+    /// so an armed Reset does not lapse under a slow runner's reads, and every other model keeps the web's 4000 ms.
+    @Test func aModelBuiltWithALongerLapseArmsForThatLong() async throws {
+        let box = try Box()
+        defer { box.cleanup() }
+        let gate = SleepGate()
+        defer { releaseAll(gate) }
+        let (store, vs) = try box.open(try Box.ledger())
+        let model = VersionsModel(store: store, versions: vs, lapseMs: 30_000, sleep: { ms in await gate.sleep(ms) })
+
+        model.pressReset()
+
+        let armed = await reached { gate.delays == [30_000] }
+        #expect(armed, "the timer sleeps the length the model was built with")
+        #expect(model.ask != nil, "the Reset ask is armed")
+    }
+
+
     /// A Reset armed on the full ledger, and on an empty one, lapses after 4000 ms and clears nothing.
     @Test(arguments: [false, true]) func anArmedResetLapsesAndClearsNothing(emptied: Bool) async throws {
         let box = try Box()
