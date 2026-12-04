@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter control: three concepts (blind designer 1)</title>
+<style>
+/* House tokens: 4 px space step, 8 px radius, system font, colour by role. Light set only (brief). */
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --radius: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5rem;
+
+  --page: #E3E7EB;          /* doc page behind the frames */
+  --canvas: #F6F7F9;        /* app background */
+  --surface: #FFFFFF;       /* rows, sheet, field */
+  --text: #17212B;
+  --text-muted: #546170;
+  --line: #D3D9DF;
+  --line-strong: #8E99A5;
+  --accent: #0A6964;        /* the one action and the "on" state */
+  --on-accent: #FFFFFF;
+  --accent-soft: #DCEEEB;
+  --scrim: rgba(23, 33, 43, 0.36);
+  --today: #5F6B78;         /* dashed "Today:" marks */
+  --new: #A8430C;           /* dashed "New:" marks */
+  --sample: #FFF2C7;
+  --focus: #1D4ED8;
+}
+@media (prefers-color-scheme: dark) { :root { color-scheme: light; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--text); font-family: var(--font); font-size: var(--text-md); line-height: 1.4; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- doc chrome ---------- */
+.sample { background: var(--sample); border-bottom: 1px solid #E3C766; padding: var(--space-2) var(--space-4); font-size: var(--text-sm); }
+.doc { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-4) var(--space-12); max-width: 1280px; margin-inline: auto; }
+.doc-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.doc-head h1 { margin: 0; font-size: var(--text-xl); line-height: 1.2; }
+.doc-head p { margin: 0; max-width: 68ch; color: var(--text-muted); }
+.kind { font-weight: 600; color: var(--text); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); align-items: flex-end; }
+.ctl { display: flex; flex-direction: column; gap: var(--space-1); }
+.ctl-name { font-size: var(--text-xs); color: var(--text-muted); }
+.seg { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.seg button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--radius); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.concepts { display: flex; flex-direction: column; gap: var(--space-10); }
+.concept { display: flex; flex-direction: column; gap: var(--space-3); }
+.concept[hidden] { display: none; }
+.concept-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; }
+.concept-head h2 { margin: 0; font-size: var(--text-lg); }
+.concept-head p { margin: 0; color: var(--text-muted); font-size: var(--text-sm); flex: 1 1 32ch; }
+.hide-btn { border: 1px solid var(--line-strong); background: transparent; border-radius: var(--radius); padding: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+.frames { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.frame-wrap { display: flex; flex-direction: column; gap: var(--space-2); }
+.frame-cap { font-size: var(--text-xs); color: var(--text-muted); }
+.restore { font-size: var(--text-sm); }
+.restore[hidden] { display: none; }
+
+/* ---------- app frame ---------- */
+.app {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--canvas); border: 1px solid var(--line-strong); border-radius: var(--radius);
+  display: flex; flex-direction: column;
+}
+.app.w375 { width: 375px; height: 740px; }
+.app.w760 { width: 760px; height: 640px; }
+.app-head { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-6) var(--space-4) var(--space-3); background: var(--canvas); }
+.app.w760 .app-head, .app.w760 .list-inner { width: 100%; max-width: 560px; margin-inline: auto; }
+.app-title { margin: 0; font-size: var(--text-xl); line-height: 1.2; }
+.app-sub { margin: 0; font-size: var(--text-sm); color: var(--text-muted); min-height: 1.4em; }
+.list { flex: 1; overflow-y: auto; padding: 0 var(--space-4) 176px; }
+.list-inner { display: flex; flex-direction: column; gap: var(--space-2); }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); }
+.row-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-owed { font-variant-numeric: tabular-nums; text-align: right; }
+.row-owed.zero { color: var(--text-muted); }
+.row-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; font-size: var(--text-sm); color: var(--text-muted); grid-column: 1 / -1; }
+.pips { display: inline-flex; gap: 2px; }
+.pip { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--line-strong); }
+.pip.in { background: var(--text-muted); border-color: var(--text-muted); }
+.handled-mark { display: inline-flex; align-items: center; color: var(--accent); }
+.more { font-size: var(--text-sm); color: var(--text-muted); text-align: center; padding: var(--space-3); }
+.empty { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; padding: var(--space-6) var(--space-1); }
+.empty p { margin: 0; }
+
+/* dock: floating bar above the tab bar */
+.dock { position: absolute; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; gap: var(--space-3); padding-inline: var(--space-4); }
+.bar { display: flex; gap: var(--space-2); align-items: center; width: 100%; max-width: 480px; margin-inline: auto; }
+.circ { position: relative; z-index: 7; flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(23,33,43,.12); }
+.circ svg { width: 22px; height: 22px; }
+.circ.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 var(--space-1); border-radius: 10px; background: var(--surface); color: var(--accent); border: 2px solid var(--accent); font-size: 0.75rem; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+.field { flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); border-radius: 24px; border: 1px solid var(--line-strong); background: var(--surface); box-shadow: 0 2px 8px rgba(23,33,43,.12); }
+.field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: var(--text-md); }
+.field:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.field svg { width: 18px; height: 18px; color: var(--text-muted); flex: none; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); width: calc(100% + 2 * var(--space-4)); margin-inline: calc(-1 * var(--space-4)); background: var(--surface); border-top: 1px solid var(--line); padding: var(--space-1) 0 var(--space-5); }
+.app.w760 .tabs { width: 100%; max-width: 480px; margin-inline: auto; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; padding-bottom: var(--space-2); }
+.tab { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-1); font-size: 0.75rem; color: var(--text-muted); min-height: 48px; }
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tab.placeholder { font-style: italic; }
+
+.scrim { position: absolute; inset: 0; z-index: 5; background: var(--scrim); border: 0; padding: 0; cursor: default; }
+
+/* annotation marks: outline only, so they move nothing */
+.ann { position: relative; }
+.mark-today { outline: 2px dashed var(--today); outline-offset: 3px; }
+.mark-new { outline: 2px dashed var(--new); outline-offset: 3px; }
+.tag { position: absolute; z-index: 1; font-size: 0.6875rem; font-weight: 600; background: var(--surface); padding: 0 var(--space-1); border-radius: 4px; white-space: nowrap; pointer-events: none; line-height: 1.5; }
+.tag.today { color: var(--today); border: 1px dashed var(--today); }
+.tag.new { color: var(--new); border: 1px dashed var(--new); }
+.nolabels .tag { display: none; }
+.nolabels .mark-today, .nolabels .mark-new { outline: none; }
+
+/* shared choice controls */
+.group { display: flex; flex-direction: column; gap: var(--space-2); border: 0; margin: 0; padding: 0; min-width: 0; }
+.group-name { font-size: var(--text-sm); font-weight: 600; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { min-height: 44px; padding: 0 var(--space-3); border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface); font-size: var(--text-sm); display: inline-flex; align-items: center; gap: var(--space-1); }
+.chip[aria-checked="true"], .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.chip .tick { width: 14px; height: 14px; }
+.chip:not([aria-checked="true"]):not([aria-pressed="true"]) .tick { display: none; }
+.dates { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.dates label { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); flex: 1 1 120px; }
+.dates input { height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0 var(--space-2); background: var(--surface); color: var(--text); }
+.switch-row { display: flex; align-items: center; gap: var(--space-3); justify-content: space-between; }
+.switch-row small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.switch { flex: none; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--line-strong); background: var(--surface); position: relative; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--line-strong); }
+.switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"]::after { left: 22px; background: var(--on-accent); }
+.primary { min-height: 48px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-weight: 600; width: 100%; }
+.quiet { border: 0; background: transparent; color: var(--accent); font-weight: 600; min-height: 44px; padding: 0 var(--space-2); text-decoration: underline; text-underline-offset: 3px; }
+.quiet.slot-hidden { visibility: hidden; }
+
+/* ---------- Sheet concept ---------- */
+.sheet { position: absolute; z-index: 8; inset-inline: 0; bottom: 0; background: var(--surface); border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -8px 24px rgba(23,33,43,.18); display: flex; flex-direction: column; max-height: 92%; }
+.app.w760 .sheet { inset-inline: auto; left: calc(50% - 240px); bottom: 148px; width: 480px; border-radius: var(--radius); max-height: calc(100% - 164px); }
+.sheet-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: var(--space-2) auto 0; flex: none; }
+.app.w760 .sheet-grab { display: none; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-4) 0; }
+.sheet-head h3 { margin: 0; font-size: var(--text-lg); }
+.sheet-body { overflow-y: auto; padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); overscroll-behavior: contain; }
+.sheet-foot { padding: var(--space-3) var(--space-4) var(--space-6); border-top: 1px solid var(--line); }
+.app.w760 .sheet-foot { padding-bottom: var(--space-4); }
+.segment { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+.segment button { min-height: 44px; border: 0; background: var(--surface); font-size: var(--text-sm); }
+.segment button + button { border-left: 1px solid var(--line-strong); }
+.segment button[aria-checked="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.sort-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.sort-grid .chip { justify-content: flex-start; }
+
+/* ---------- Sentence concept ---------- */
+.sentence { margin: 0; font-size: var(--text-lg); line-height: 1.5; font-weight: 400; }
+.app-head .sentence { font-size: var(--text-md); color: var(--text); }
+.app-head .sentence .count { font-weight: 700; }
+.tok { font-weight: 600; border-bottom: 2px solid var(--line-strong); padding-bottom: 1px; }
+.tok.changed { border-bottom: 3px solid var(--accent); background: var(--accent-soft); border-radius: 4px 4px 0 0; padding-inline: 2px; }
+.editor { position: absolute; z-index: 6; left: var(--space-4); right: var(--space-4); bottom: 148px; background: var(--surface); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(23,33,43,.2); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); max-height: calc(100% - 172px); }
+.editor-options { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+.app.w760 .editor { left: calc(50% - 240px); right: auto; width: 480px; }
+.editor .sentence button.tok { border: 0; border-bottom: 2px solid var(--line-strong); background: transparent; padding: 0 2px 1px; font-size: inherit; line-height: inherit; text-align: left; }
+.editor .sentence button.tok.changed { border-bottom: 3px solid var(--accent); background: var(--accent-soft); }
+.editor .sentence button.tok[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); border-bottom-color: var(--accent); border-radius: 4px; }
+.editor-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+.editor-hint { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.circ.ring { box-shadow: 0 0 0 3px var(--canvas), 0 0 0 5px var(--accent), 0 2px 8px rgba(23,33,43,.12); }
+.dot { position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); }
+
+/* ---------- Dial concept ---------- */
+.circ.dial { background: var(--surface); color: var(--text); }
+.circ.dial .ring-svg { position: absolute; inset: -7px; width: 62px; height: 62px; pointer-events: none; }
+.petal { position: absolute; z-index: 7; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(23,33,43,.2); transform: translate(-50%, -50%); }
+.petal svg { width: 22px; height: 22px; }
+.petal.changed { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.petal.changed::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--accent); }
+.petal-label { position: absolute; z-index: 7; background: var(--surface); border-radius: var(--radius); padding: var(--space-1) var(--space-2); box-shadow: 0 2px 8px rgba(23,33,43,.16); font-size: var(--text-xs); line-height: 1.3; white-space: nowrap; pointer-events: none; }
+.petal-label b { display: block; font-size: var(--text-sm); }
+.ladder { position: absolute; z-index: 7; display: flex; gap: var(--space-2); align-items: flex-end; }
+.ladder-col { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.ladder-title { background: var(--surface); border-radius: var(--radius); padding: var(--space-1) var(--space-2); font-size: var(--text-sm); font-weight: 600; box-shadow: 0 2px 8px rgba(23,33,43,.16); }
+.ladder .chip { box-shadow: 0 2px 8px rgba(23,33,43,.16); min-width: 176px; justify-content: space-between; }
+.ladder .dates { background: var(--surface); padding: var(--space-2); border-radius: var(--radius); width: 152px; flex-direction: column; box-shadow: 0 2px 8px rgba(23,33,43,.16); }
+.ladder .dates label { flex: none; }
+.fan { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.fan > * { pointer-events: auto; }
+.fan .tag, .fan .petal-label { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app.animate .sheet, .app.animate .editor { animation: rise 160ms ease-out; }
+  .app.animate .petal, .app.animate .petal-label, .app.animate .ladder { animation: fade 140ms ease-out; }
+  @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+  @keyframes fade { from { opacity: 0; } }
+}
+@media (forced-colors: active) {
+  .circ.on, .petal.changed, .chip[aria-checked="true"], .segment button[aria-checked="true"], .switch[aria-checked="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .tok.changed { border-bottom-color: Highlight; }
+}
+</style>
+</head>
+<body>
+<div class="sample" role="note"><strong>Sample.</strong> No figure, seller, card name or date on this page is real. The list holds made-up data so the filters can run.</div>
+<div class="doc">
+  <header class="doc-head">
+    <h1>Filter control beside the search field: three concepts</h1>
+    <p><span class="kind">Designer kind: blind.</span> Designer filter-blind-1. Drawn from the job only, with no look at today's screen. Each frame below is live: press the round control, pick, and the list behind changes at once.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Mockup controls">
+    <div class="ctl"><span class="ctl-name" id="st-name">State</span><div class="seg" id="ctl-state" role="group" aria-labelledby="st-name"></div></div>
+    <div class="ctl"><span class="ctl-name" id="w-name">Width</span><div class="seg" id="ctl-width" role="group" aria-labelledby="w-name"></div></div>
+    <div class="ctl"><span class="ctl-name" id="l-name">Marks</span><div class="seg" id="ctl-labels" role="group" aria-labelledby="l-name"></div></div>
+    <button class="hide-btn restore" id="restore" hidden>Show hidden concepts</button>
+  </div>
+
+  <div class="concepts" id="concepts"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ---------------- sample data (seeded, so every load draws the same picture) ---------------- */
+let seed = 20261203;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pick = a => a[Math.floor(rnd() * a.length)];
+const TODAY = Date.UTC(2026, 11, 3);
+const DAY = 86400000;
+
+const sellerA = ['North', 'Copper', 'Little', 'Old', 'Blue', 'Hollow', 'Iron', 'Maple', 'Quiet', 'Harbor', 'Pine', 'Red', 'Owl', 'Lantern', 'Stone', 'Second', 'Willow', 'Brass', 'Fox', 'Cedar'];
+const sellerB = ['Gate Cards', 'Deck Shop', 'Card Barn', 'Table Games', 'Loft Singles', 'Counter', 'Box Trading', 'Binder Co', 'Hobby', 'Card House'];
+const sellers = []; while (sellers.length < 44) { const s = pick(sellerA) + ' ' + pick(sellerB); if (!sellers.includes(s)) sellers.push(s); }
+const cardA = ['Ember', 'Tidal', 'Hollow', 'Gilded', 'Restless', 'Silent', 'Copper', 'Verdant', 'Ashen', 'Lunar', 'Brazen', 'Withered', 'Radiant', 'Feral', 'Sunken', 'Frost', 'Thorn', 'Wandering', 'Storm', 'Glass'];
+const cardB = ['Fox', 'Archivist', 'Sentinel', 'Lantern', 'Wyrm', 'Pilgrim', 'Oracle', 'Bastion', 'Herald', 'Golem', 'Siren', 'Tactician', 'Mender', 'Drake', 'Scholar', 'Warden', 'Courier', 'Revenant', 'Matron', 'Gambit', 'Hound', 'Beacon', 'Tinker', 'Shrine', 'Vanguard', 'Ferryman', 'Augur', 'Bramble', 'Duelist', 'Spire', 'Mirage', 'Keeper'];
+const products = [];
+for (const a of cardA) for (const b of cardB) products.push(a + ' ' + b);
+const productPool = products.filter(() => rnd() < 0.98).slice(0, 620);
+
+const packages = [];
+for (let i = 0; i < 700; i++) {
+  const age = Math.floor(Math.pow(rnd(), 1.6) * 430);
+  const date = TODAY - age * DAY;
+  const n = rnd() < 0.5 ? 1 + Math.floor(rnd() * 2) : 1 + Math.floor(rnd() * 6);
+  const cards = [];
+  for (let k = 0; k < n; k++) {
+    const price = Math.round((0.1 + Math.pow(rnd(), 2.2) * 3.4) * 100) / 100;
+    cards.push({ name: pick(productPool), price, here: false });
+  }
+  const arriveP = age > 40 ? 0.995 : age > 14 ? 0.8 : age > 6 ? 0.35 : 0.05;
+  for (const c of cards) c.here = rnd() < arriveP;
+  packages.push({ id: i, seller: pick(sellers), date, cards, handled: false });
+}
+/* 30 handled packages: open ones, all older than 10 days, so "last 7 days + handled only" empties the list */
+const handledPool = packages.filter(p => p.cards.some(c => !c.here) && (TODAY - p.date) > 10 * DAY);
+for (let i = 0; i < 30 && handledPool.length; i++) handledPool.splice(Math.floor(rnd() * handledPool.length), 1)[0].handled = true;
+for (const p of packages) {
+  p.total = p.cards.length;
+  p.here = p.cards.filter(c => c.here).length;
+  p.waiting = p.total - p.here;
+  p.owed = Math.round(p.cards.filter(c => !c.here).reduce((s, c) => s + c.price, 0) * 100) / 100;
+}
+const CARD_LINES = packages.reduce((s, p) => s + p.total, 0);
+
+/* ---------------- the job's enums ---------------- */
+const SHOWING = [['open', 'Not here yet'], ['all', 'Everything']];
+const SORTS_PKG = [['newest', 'Newest order'], ['oldest', 'Oldest order'], ['name', 'Seller A to Z'], ['owed', 'Most owed'], ['waiting', 'Most cards waiting'], ['largest', 'Largest order']];
+const SORTS_CARD = [['newest', 'Newest order'], ['oldest', 'Oldest order'], ['name', 'Card name A to Z'], ['owed', 'Most owed'], ['waiting', 'Most cards waiting'], ['largest', 'Largest order']];
+const FROM = [['all', 'All time'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 90 days'], ['month', 'This month'], ['year', 'This year'], ['lastyear', 'Last year'], ['custom', 'Custom dates']];
+const label = (list, k) => (list.find(x => x[0] === k) || ['', k])[1];
+const sorts = st => st.tab === 'cards' ? SORTS_CARD : SORTS_PKG;
+
+/* sentence phrasing for the Sentence concept: the same values, read as words */
+const PH = {
+  showing: { open: 'not here yet', all: 'all' },
+  sort: { newest: 'newest first', oldest: 'oldest first', name: 'by seller, A to Z', owed: 'most owed first', waiting: 'most cards waiting first', largest: 'largest first' },
+  sortCard: { name: 'by card name, A to Z' },
+  from: { all: 'any time', '7d': 'in the last 7 days', '30d': 'in the last 30 days', '90d': 'in the last 90 days', month: 'this month', year: 'this year', lastyear: 'last year', custom: 'between two dates' },
+  handled: { false: 'handled or not', true: 'handled only' }
+};
+const sortPhrase = (st, k) => (st.tab === 'cards' && PH.sortCard[k]) || PH.sort[k];
+
+/* ---------------- filtering ---------------- */
+const fmtDate = ms => { const d = new Date(ms); const m = d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); return d.getUTCDate() + ' ' + m + (d.getUTCFullYear() === 2026 ? '' : ' ' + d.getUTCFullYear()); };
+const iso = ms => new Date(ms).toISOString().slice(0, 10);
+const parseIso = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+function range(st) {
+  switch (st.from) {
+    case '7d': return [TODAY - 7 * DAY, TODAY];
+    case '30d': return [TODAY - 30 * DAY, TODAY];
+    case '90d': return [TODAY - 90 * DAY, TODAY];
+    case 'month': return [Date.UTC(2026, 11, 1), TODAY];
+    case 'year': return [Date.UTC(2026, 0, 1), TODAY];
+    case 'lastyear': return [Date.UTC(2025, 0, 1), Date.UTC(2025, 11, 31)];
+    case 'custom': return [parseIso(st.a), parseIso(st.b)];
+    default: return [-Infinity, Infinity];
+  }
+}
+function results(st) {
+  if (st.nodata) return [];
+  const [lo, hi] = range(st);
+  const q = st.q.trim().toLowerCase();
+  if (st.tab === 'packages') {
+    let r = packages.filter(p => p.date >= lo && p.date <= hi && (st.showing === 'all' || p.waiting > 0) && (!st.handled || p.handled)
+      && (!q || p.seller.toLowerCase().includes(q) || p.cards.some(c => c.name.toLowerCase().includes(q))));
+    const by = { newest: (a, b) => b.date - a.date, oldest: (a, b) => a.date - b.date, name: (a, b) => a.seller.localeCompare(b.seller) || b.date - a.date, owed: (a, b) => b.owed - a.owed, waiting: (a, b) => b.waiting - a.waiting || b.date - a.date, largest: (a, b) => b.total - a.total || b.date - a.date }[st.sort];
+    return r.sort(by);
+  }
+  const groups = new Map();
+  for (const p of packages) {
+    if (p.date < lo || p.date > hi) continue;
+    for (const c of p.cards) {
+      if (q && !c.name.toLowerCase().includes(q)) continue;
+      let g = groups.get(c.name);
+      if (!g) { g = { name: c.name, total: 0, here: 0, owed: 0, sellers: new Set(), date: 0 }; groups.set(c.name, g); }
+      g.total++; if (c.here) g.here++; else g.owed += c.price;
+      g.sellers.add(p.seller); g.date = Math.max(g.date, p.date);
+    }
+  }
+  let r = [...groups.values()].map(g => ({ ...g, waiting: g.total - g.here, owed: Math.round(g.owed * 100) / 100 }));
+  if (st.showing === 'open') r = r.filter(g => g.waiting > 0);
+  const by = { newest: (a, b) => b.date - a.date, oldest: (a, b) => a.date - b.date, name: (a, b) => a.name.localeCompare(b.name), owed: (a, b) => b.owed - a.owed, waiting: (a, b) => b.waiting - a.waiting, largest: (a, b) => b.total - a.total }[st.sort];
+  return r.sort(by);
+}
+const changedKeys = st => {
+  const k = [];
+  if (st.showing !== 'open') k.push('showing');
+  if (st.sort !== 'newest') k.push('sort');
+  if (st.from !== 'all') k.push('from');
+  if (st.tab === 'packages' && st.handled) k.push('handled');
+  return k;
+};
+const noun = (st, n) => st.tab === 'cards' ? (n === 1 ? 'card' : 'cards') : (n === 1 ? 'package' : 'packages');
+const money = v => '$' + v.toFixed(2);
+
+/* ---------------- icons ---------------- */
+const I = {
+  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  tick: '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 3h2v18H6zM8 4h11l-2.5 4L19 12H8z"/></svg>',
+  flagLine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 21V3M7 4h11l-2.5 4L18 12H7"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 6v13a2 2 0 0 0 2 2h9"/></svg>',
+  blank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  sort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+};
+
+/* ---------------- shared pieces ---------------- */
+function pips(here, total) {
+  const n = Math.min(total, 8);
+  let s = '<span class="pips" aria-hidden="true">';
+  for (let i = 0; i < n; i++) s += '<span class="pip' + (i < Math.round(here * n / total) ? ' in' : '') + '"></span>';
+  return s + '</span>';
+}
+function rowHtml(st, r) {
+  if (st.tab === 'packages') {
+    return '<article class="row"><span class="row-name">' + r.seller + '</span><span class="row-owed' + (r.owed ? '' : ' zero') + '">' + (r.owed ? money(r.owed) : 'All here') + '</span>'
+      + '<span class="row-meta">' + pips(r.here, r.total) + '<span>' + r.here + ' of ' + r.total + ' here</span><span>Ordered ' + fmtDate(r.date) + '</span>'
+      + (r.handled ? '<span class="handled-mark" role="img" aria-label="Marked handled">' + I.flag + '</span>' : '') + '</span></article>';
+  }
+  return '<article class="row"><span class="row-name">' + r.name + '</span><span class="row-owed' + (r.owed ? '' : ' zero') + '">' + (r.owed ? money(r.owed) : 'All here') + '</span>'
+    + '<span class="row-meta">' + pips(r.here, r.total) + '<span>' + r.here + ' of ' + r.total + ' here</span><span>From ' + r.sellers.size + (r.sellers.size === 1 ? ' seller' : ' sellers') + '</span></span></article>';
+}
+function listHtml(st, res) {
+  if (st.nodata) return '<div class="empty"><p>This list fills when you import your order history.</p><button class="primary" style="width:auto;padding:0 20px" data-act="noop">Import orders</button></div>';
+  if (!res.length) return '<div class="empty"><p>No ' + noun(st, 2) + ' match these filters.</p><button class="primary" style="width:auto;padding:0 20px" data-act="clear" data-k="clear">Clear filters</button></div>';
+  const shown = res.slice(0, 40).map(r => rowHtml(st, r)).join('');
+  return shown + (res.length > 40 ? '<p class="more">The mockup draws the first 40 of ' + res.length + '.</p>' : '');
+}
+function tabsHtml(st) {
+  const t = (key, ic, name, ph) => '<button class="tab' + (ph ? ' placeholder' : '') + '" data-act="tab" data-v="' + key + '" data-k="tab-' + key + '"' + (st.tab === key ? ' aria-current="page"' : '') + '>' + ic + '<span>' + name + '</span></button>';
+  return '<nav class="tabs ann mark-today" aria-label="Tabs"><span class="tag today" style="left:8px;top:-12px">Today: tab bar</span>'
+    + t('packages', I.box, 'Packages') + t('cards', I.cards, 'Cards') + t('x3', I.blank, 'Tab 3', true) + t('x4', I.blank, 'Tab 4', true) + '</nav>';
+}
+function fieldHtml(st, res, placeholder) {
+  return '<label class="field ann mark-today"><span class="tag today" style="right:12px;top:-12px">Today: search field</span>' + I.search
+    + '<span class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</span>'
+    + '<input type="search" data-act="q" data-k="q" value="' + st.q.replace(/"/g, '&quot;') + '" placeholder="' + placeholder + '"></label>';
+}
+function choiceChips(name, list, cur, act, extraClass) {
+  return '<div class="chips' + (extraClass ? ' ' + extraClass : '') + '" role="radiogroup" aria-label="' + name + '">'
+    + list.map(([k, l]) => '<button class="chip" role="radio" aria-checked="' + (cur === k) + '" data-act="' + act + '" data-v="' + k + '" data-k="' + act + '-' + k + '">' + I.tick + l + '</button>').join('') + '</div>';
+}
+function datesHtml(st) {
+  return '<div class="dates"><label>From<input type="date" data-act="a" data-k="a" value="' + st.a + '" max="' + iso(TODAY) + '"></label><label>To<input type="date" data-act="b" data-k="b" value="' + st.b + '" max="' + iso(TODAY) + '"></label></div>';
+}
+
+/* ---------------- concept: Sheet ---------------- */
+const Sheet = {
+  name: 'Sheet', id: 'filter-sheet',
+  idea: 'The round control opens one sheet that holds all four groups. Each pick applies to the list behind at once; the button names how many rows you will see. When a filter is on, the control fills and shows how many.',
+  render(st, res) {
+    const ch = changedKeys(st);
+    const head = '<header class="app-head"><h2 class="app-title">' + (st.tab === 'cards' ? 'Cards' : 'Packages') + '</h2><p class="app-sub">' + (st.nodata ? '' : res.length + ' of ' + (st.tab === 'cards' ? CARD_LINES + ' card lines' : '700') + ' shown') + '</p></header>';
+    const circ = st.nodata ? '' : '<button class="circ ann mark-new' + (ch.length ? ' on' : '') + '" data-act="toggle" data-k="circ" aria-expanded="' + st.open + '" aria-label="Filter and sort' + (ch.length ? ', ' + ch.length + ' on' : '') + '">' + I.sliders
+      + (ch.length ? '<span class="badge" aria-hidden="true">' + ch.length + '</span>' : '') + '<span class="tag new" style="left:-4px;top:-26px">New: filter control</span></button>';
+    let panel = '';
+    if (st.open) {
+      panel = '<button class="scrim" data-act="close" aria-label="Close and show the list" tabindex="-1"></button>'
+        + '<section class="sheet ann mark-new" role="dialog" aria-label="Filter and sort"><span class="tag new" style="right:12px;top:-12px">New: filter sheet</span><div class="sheet-grab"></div>'
+        + '<div class="sheet-head"><h3>Filter and sort</h3><button class="quiet' + (ch.length ? '' : ' slot-hidden') + '" data-act="clear" data-k="reset">Clear filters</button></div>'
+        + '<div class="sheet-body">'
+        + '<div class="group"><span class="group-name">Showing</span><div class="segment" role="radiogroup" aria-label="Showing">' + SHOWING.map(([k, l]) => '<button role="radio" aria-checked="' + (st.showing === k) + '" data-act="showing" data-v="' + k + '" data-k="showing-' + k + '">' + l + '</button>').join('') + '</div></div>'
+        + '<div class="group"><span class="group-name">Sorted by</span>' + choiceChips('Sorted by', sorts(st), st.sort, 'sort', 'sort-grid') + '</div>'
+        + '<div class="group"><span class="group-name">Orders from</span>' + choiceChips('Orders from', FROM, st.from, 'from') + (st.from === 'custom' ? datesHtml(st) : '') + '</div>'
+        + (st.tab === 'packages' ? '<div class="switch-row"><span><span class="group-name">Handled only</span><small>' + packages.filter(p => p.handled).length + ' packages are marked</small></span><button class="switch" role="switch" aria-checked="' + st.handled + '" aria-label="Handled only" data-act="handled" data-k="handled"></button></div>' : '')
+        + '</div><div class="sheet-foot"><button class="primary" data-act="close" data-k="show">Show ' + res.length + ' ' + noun(st, res.length) + '</button></div></section>';
+    }
+    return head + '<main class="list"><div class="list-inner">' + listHtml(st, res) + '</div></main>'
+      + panel + '<div class="dock"><div class="bar">' + circ + fieldHtml(st, res, 'Search') + '</div>' + tabsHtml(st) + '</div>';
+  }
+};
+
+/* ---------------- concept: Sentence ---------------- */
+const Sentence = {
+  name: 'Sentence', id: 'filter-sentence',
+  idea: 'The list says what it holds, in one sentence, at the top of the first screen. The round control lifts that sentence to the thumb; press a word to change it. Changed words are underlined thick and shaded.',
+  sentenceParts(st) {
+    const ch = changedKeys(st);
+    const parts = [
+      ['showing', PH.showing[st.showing]],
+      ['sort', sortPhrase(st, st.sort)],
+      ['from', st.from === 'custom' ? fmtDate(parseIso(st.a)) + ' to ' + fmtDate(parseIso(st.b)) : PH.from[st.from]]
+    ];
+    if (st.tab === 'packages') parts.push(['handled', PH.handled[st.handled]]);
+    return parts.map(([k, t]) => ({ k, t, changed: ch.includes(k) }));
+  },
+  read(st, res, asButtons) {
+    const p = this.sentenceParts(st);
+    const tok = x => asButtons
+      ? '<button class="tok' + (x.changed ? ' changed' : '') + '" data-act="tok" data-v="' + x.k + '" data-k="tok-' + x.k + '" aria-expanded="' + (st.sub === x.k) + '">' + x.t + '</button>'
+      : '<span class="tok' + (x.changed ? ' changed' : '') + '">' + x.t + '</span>';
+    const n = noun(st, res.length);
+    let s = '<span class="count">' + res.length + '</span> ' + n + ' ';
+    if (p[0].k === 'showing' && st.showing === 'open') s += tok(p[0]) + ', ';
+    else s += '(' + tok(p[0]) + '), ';
+    s += tok(p[1]) + ', ordered ' + tok(p[2]);
+    if (p[3]) s += ', ' + tok(p[3]);
+    return s + '.';
+  },
+  options(st) {
+    const k = st.sub;
+    if (k === 'showing') return choiceChips('Showing', SHOWING.map(([v]) => [v, PH.showing[v]]), st.showing, 'showing');
+    if (k === 'sort') return choiceChips('Sorted by', sorts(st).map(([v]) => [v, sortPhrase(st, v)]), st.sort, 'sort');
+    if (k === 'from') return choiceChips('Orders from', FROM.map(([v]) => [v, PH.from[v]]), st.from, 'from') + (st.from === 'custom' ? datesHtml(st) : '');
+    if (k === 'handled') return choiceChips('Handled only', [['false', PH.handled.false], ['true', PH.handled.true]], String(st.handled), 'handledv');
+    return '<p class="editor-hint">Press an underlined word to change it.</p>';
+  },
+  render(st, res) {
+    const ch = changedKeys(st);
+    const head = '<header class="app-head"><h2 class="app-title">' + (st.tab === 'cards' ? 'Cards' : 'Packages') + '</h2>'
+      + (st.nodata ? '<p class="app-sub"></p>' : '<p class="sentence ann mark-new" id="sentence-head-' + st.w + '"' + (st.open ? ' style="visibility:hidden"' : '') + '><span class="tag new" style="right:0;top:-18px">New: list sentence</span>' + this.read(st, res, false) + '</p>') + '</header>';
+    const circ = st.nodata ? '' : '<button class="circ ann mark-new' + (ch.length ? ' ring' : '') + '" data-act="toggle" data-k="circ" aria-expanded="' + st.open + '" aria-label="' + (st.open ? 'Close the sentence' : 'Change what the list shows') + (ch.length ? ', ' + ch.length + ' changed' : '') + '">'
+      + (st.open ? I.close : I.sliders) + (ch.length && !st.open ? '<span class="dot" aria-hidden="true"></span>' : '') + '<span class="tag new" style="left:-4px;top:-26px">New: filter control</span></button>';
+    let panel = '';
+    if (st.open) {
+      panel = '<button class="scrim" data-act="close" aria-label="Close and show the list" tabindex="-1" style="background:rgba(23,33,43,.18)"></button>'
+        + '<section class="editor ann mark-new" role="dialog" aria-label="Change what the list shows"><span class="tag new" style="right:12px;top:-12px">New: sentence editor</span>'
+        + '<p class="sentence">' + this.read(st, res, true) + '</p>'
+        + '<div class="editor-options">' + this.options(st) + '</div>'
+        + '<div class="editor-foot"><button class="quiet' + (ch.length ? '' : ' slot-hidden') + '" data-act="clear" data-k="reset">Clear filters</button><button class="quiet" data-act="close" data-k="done">Done</button></div></section>';
+    }
+    return head + '<main class="list"><div class="list-inner">' + listHtml(st, res) + '</div></main>'
+      + panel + '<div class="dock"><div class="bar">' + circ + fieldHtml(st, res, 'Search') + '</div>' + tabsHtml(st) + '</div>';
+  }
+};
+
+/* ---------------- concept: Dial ---------------- */
+const Dial = {
+  name: 'Dial', id: 'filter-dial',
+  idea: 'Bold. The round control is a dial with one rim mark per group; a thick mark means that group is changed. Press it and four buttons fan out on the thumb’s arc. Two of them flip with one press; Sorted by and Orders from raise a ladder of choices.',
+  groups(st) {
+    const g = [
+      { k: 'showing', name: 'Showing', icon: I.eye, value: label(SHOWING, st.showing) },
+      { k: 'sort', name: 'Sorted by', icon: I.sort, value: label(sorts(st), st.sort) },
+      { k: 'from', name: 'Orders from', icon: I.cal, value: st.from === 'custom' ? fmtDate(parseIso(st.a)) + ' to ' + fmtDate(parseIso(st.b)) : label(FROM, st.from) }
+    ];
+    if (st.tab === 'packages') g.push({ k: 'handled', name: 'Handled only', icon: I.flagLine, value: st.handled ? 'On' : 'Off' });
+    return g;
+  },
+  ring(st) {
+    const ch = changedKeys(st);
+    const g = this.groups(st);
+    const n = g.length, gap = 14, span = (360 - n * gap) / n;
+    const arc = (a0, a1) => { const r = 27, c = 31, p = a => [c + r * Math.sin(a * Math.PI / 180), c - r * Math.cos(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return 'M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2); };
+    return '<svg class="ring-svg" viewBox="0 0 62 62" aria-hidden="true">' + g.map((x, i) => {
+      const a0 = i * (span + gap) + gap / 2 - 45, on = ch.includes(x.k);
+      return '<path d="' + arc(a0, a0 + span) + '" fill="none" stroke="' + (on ? 'var(--accent)' : 'var(--line-strong)') + '" stroke-width="' + (on ? 5 : 1.5) + '" stroke-linecap="round"/>';
+    }).join('') + '</svg>';
+  },
+  render(st, res) {
+    const ch = changedKeys(st);
+    const head = '<header class="app-head"><h2 class="app-title">' + (st.tab === 'cards' ? 'Cards' : 'Packages') + '</h2><p class="app-sub">' + (st.nodata ? '' : res.length + ' ' + noun(st, res.length)) + '</p></header>';
+    const H = st.w === 375 ? 740 : 640;
+    const cx = st.hub ? st.hub.cx : 40, cy = st.hub ? st.hub.cy : H - 109;
+    const circ = st.nodata ? '' : '<button class="circ dial ann mark-new" data-act="toggle" data-k="circ" aria-expanded="' + st.open + '" aria-label="' + (st.open ? 'Close the dial' : 'Filter and sort') + (ch.length ? ', ' + ch.length + ' changed' : '') + '">'
+      + (st.open ? I.close : I.sliders) + (st.open ? '' : this.ring(st)) + '<span class="tag new" style="left:-4px;top:-30px">New: dial</span></button>';
+    let panel = '';
+    if (st.open) {
+      panel = '<button class="scrim" data-act="close" aria-label="Close and show the list" tabindex="-1"></button>';
+      const g = this.groups(st);
+      const R = 148;
+      const angles = g.length === 4 ? [90, 60, 30, 0] : [90, 55, 20];
+      if (!st.sub || st.sub === 'showing' || st.sub === 'handled') {
+        panel += '<div role="group" aria-label="Filter and sort" class="fan">';
+        g.forEach((x, i) => {
+          const a = angles[i] * Math.PI / 180, px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
+          const flips = x.k === 'showing' || x.k === 'handled';
+          panel += '<button class="petal' + (ch.includes(x.k) ? ' changed' : '') + '" style="left:' + px.toFixed(1) + 'px;top:' + py.toFixed(1) + 'px" data-act="petal" data-v="' + x.k + '" data-k="petal-' + x.k + '" aria-label="' + x.name + ': ' + x.value + (flips ? '. Press to switch.' : '. Press to choose.') + '"' + (flips ? ' aria-pressed="' + ch.includes(x.k) + '"' : '') + '>' + x.icon + '</button>';
+          let lx, ly, tf;
+          if (angles[i] === 90) { lx = px - 26; ly = py - 34; tf = 'translateY(-100%)'; }
+          else if (angles[i] >= 55) { lx = px + 34; ly = py - 18; tf = 'translateY(-50%)'; }
+          else { lx = px + 34; ly = py; tf = 'translateY(-50%)'; }
+          panel += '<span class="petal-label" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px;transform:' + tf + '"><b>' + x.name + '</b>' + x.value + '</span>';
+        });
+        panel += '<span class="tag new" style="left:' + (cx - 24) + 'px;top:' + (cy - R - 104) + 'px">New: dial fan</span></div>';
+      } else {
+        const list = st.sub === 'sort' ? sorts(st) : FROM;
+        const cur = st.sub === 'sort' ? st.sort : st.from;
+        const name = st.sub === 'sort' ? 'Sorted by' : 'Orders from';
+        panel += '<div class="ladder" style="left:' + (cx - 24) + 'px;bottom:' + (H - cy + 36) + 'px" role="group" aria-label="' + name + '">'
+          + '<div class="ladder-col"><span class="ladder-title">' + name + '</span>'
+          + '<div class="chips" role="radiogroup" aria-label="' + name + '" style="flex-direction:column;align-items:flex-start">'
+          + list.map(([k, l]) => '<button class="chip" role="radio" aria-checked="' + (cur === k) + '" data-act="' + (st.sub === 'sort' ? 'sortl' : 'froml') + '" data-v="' + k + '" data-k="l-' + k + '">' + l + I.tick + '</button>').join('')
+          + '</div></div>' + (st.sub === 'from' && st.from === 'custom' ? datesHtml(st) : '') + '</div>';
+      }
+    }
+    return head + '<main class="list"><div class="list-inner">' + listHtml(st, res) + '</div></main>'
+      + panel + '<div class="dock"><div class="bar">' + circ + fieldHtml(st, res, 'Search') + '</div>' + tabsHtml(st) + '</div>';
+  }
+};
+
+const CONCEPTS = [Sheet, Sentence, Dial];
+
+/* ---------------- states (deep links) ---------------- */
+const STATES = [
+  ['rest', 'Rest'], ['open', 'Open'], ['pick', 'Picking a sort'], ['active', 'Filters on'], ['custom', 'Custom dates'], ['empty', 'Filter emptied'], ['cards', 'Card list'], ['nodata', 'No data']
+];
+function stateFor(name, w) {
+  const base = { w, tab: 'packages', showing: 'open', sort: 'newest', from: 'all', a: '2026-10-01', b: '2026-10-31', handled: false, q: '', open: false, sub: null, nodata: false };
+  switch (name) {
+    case 'open': return { ...base, open: true };
+    case 'pick': return { ...base, open: true, sub: 'sort', sort: 'owed' };
+    case 'active': return { ...base, sort: 'owed', from: '30d', handled: true };
+    case 'custom': return { ...base, open: true, sub: 'from', from: 'custom' };
+    case 'empty': return { ...base, from: '7d', handled: true };
+    case 'cards': return { ...base, tab: 'cards', open: true, sub: null };
+    case 'nodata': return { ...base, nodata: true };
+    default: return base;
+  }
+}
+
+/* ---------------- page wiring ---------------- */
+const hp = () => Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(x => x.split('=').map(decodeURIComponent)));
+let H = hp();
+let pageState = H.s && STATES.some(s => s[0] === H.s) ? H.s : 'rest';
+let width = H.w === '375' || H.w === '760' ? H.w : 'both';
+let marks = H.l !== '0';
+const hidden = new Set((H.hide || '').split(',').filter(Boolean));
+const solo = H.c || null;
+const frames = [];
+
+function writeHash() {
+  const p = [];
+  if (solo) p.push('c=' + solo);
+  p.push('s=' + pageState);
+  if (width !== 'both') p.push('w=' + width);
+  if (!marks) p.push('l=0');
+  if (hidden.size) p.push('hide=' + [...hidden].join(','));
+  history.replaceState(null, '', '#' + p.join('&'));
+}
+function seg(el, list, cur, on) {
+  el.innerHTML = list.map(([k, l]) => '<button aria-pressed="' + (cur === k) + '" data-v="' + k + '">' + l + '</button>').join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) on(b.dataset.v); };
+}
+function controls() {
+  seg(document.getElementById('ctl-state'), STATES, pageState, v => { pageState = v; writeHash(); build(); });
+  seg(document.getElementById('ctl-width'), [['both', 'Both'], ['375', '375 px'], ['760', '760 px']], width, v => { width = v; writeHash(); build(); });
+  seg(document.getElementById('ctl-labels'), [['on', 'Today and New marks on'], ['off', 'Marks off']], marks ? 'on' : 'off', v => { marks = v === 'on'; writeHash(); build(); });
+  const r = document.getElementById('restore');
+  r.hidden = !hidden.size;
+  r.onclick = () => { hidden.clear(); writeHash(); build(); };
+}
+
+function renderFrame(f) {
+  const st = f.st, el = f.el;
+  const active = document.activeElement && el.contains(document.activeElement) ? document.activeElement : null;
+  const k = active && active.dataset.k, selS = active && active.selectionStart, selE = active && active.selectionEnd;
+  const listEl = el.querySelector('.list'); const scroll = listEl ? listEl.scrollTop : 0;
+  const res = results(st);
+  el.innerHTML = f.concept.render(st, res);
+  el.classList.toggle('nolabels', !marks);
+  el.classList.toggle('animate', !!f.animate);
+  f.animate = false;
+  /* the Dial fans out from the circle's real centre, read once from layout */
+  const c = el.querySelector('[data-k="circ"]');
+  const a = el.getBoundingClientRect();
+  if (c && !st.hub && a.width) {
+    const b = c.getBoundingClientRect();
+    st.hub = { cx: b.left - a.left - 1 + b.width / 2, cy: b.top - a.top - 1 + b.height / 2 };
+    if (f.concept === Dial && st.open) { renderFrame(f); return; }
+  }
+  const nl = el.querySelector('.list'); if (nl) nl.scrollTop = scroll;
+  if (k) { const n = el.querySelector('[data-k="' + k + '"]'); if (n) { n.focus(); if (n.tagName === 'INPUT' && n.type === 'search' && selS != null) n.setSelectionRange(selS, selE); } }
+}
+function act(f, t, ev) {
+  const st = f.st, a = t.dataset.act, v = t.dataset.v;
+  switch (a) {
+    case 'toggle': st.open = !st.open; st.sub = null; f.animate = st.open; break;
+    case 'close': st.open = false; st.sub = null; break;
+    case 'clear': Object.assign(st, { showing: 'open', sort: 'newest', from: 'all', handled: false, q: '' }); if (f.concept === Dial) st.sub = null; break;
+    case 'showing': st.showing = v; break;
+    case 'sort': st.sort = v; break;
+    case 'from': st.from = v; break;
+    case 'handled': st.handled = !st.handled; break;
+    case 'handledv': st.handled = v === 'true'; break;
+    case 'tok': st.sub = st.sub === v ? null : v; break;
+    case 'petal':
+      if (v === 'showing') st.showing = st.showing === 'open' ? 'all' : 'open';
+      else if (v === 'handled') st.handled = !st.handled;
+      else st.sub = v;
+      break;
+    case 'sortl': st.sort = v; st.sub = null; break;
+    case 'froml': st.from = v; if (v !== 'custom') st.sub = null; break;
+    case 'tab': if (v === 'packages' || v === 'cards') { st.tab = v; if (st.tab === 'cards' && st.sub === 'handled') st.sub = null; } break;
+    default: return;
+  }
+  renderFrame(f);
+  /* opening moves focus to the chosen value inside the panel, so a keyboard user lands where the choice is */
+  if (a === 'toggle' && st.open) {
+    const first = f.el.querySelector('.sheet [aria-checked="true"], .editor .tok, .fan .petal');
+    if (first) first.focus();
+  }
+}
+
+function build() {
+  controls();
+  const root = document.getElementById('concepts');
+  root.innerHTML = '';
+  frames.length = 0;
+  for (const c of CONCEPTS) {
+    const key = c.name.toLowerCase();
+    if (solo && solo !== key) continue;
+    const sec = document.createElement('section');
+    sec.className = 'concept';
+    sec.hidden = hidden.has(key);
+    sec.setAttribute('aria-labelledby', 'h-' + key);
+    sec.innerHTML = '<div class="concept-head"><h2 id="h-' + key + '">' + c.name + '</h2><p>' + c.idea + '</p><button class="hide-btn" data-hide="' + key + '">Hide ' + c.name + '</button></div><div class="frames"></div>';
+    sec.querySelector('[data-hide]').onclick = () => { hidden.add(key); writeHash(); build(); };
+    root.appendChild(sec);
+    const fr = sec.querySelector('.frames');
+    for (const w of [375, 760]) {
+      if (width !== 'both' && String(w) !== width) continue;
+      const wrap = document.createElement('div');
+      wrap.className = 'frame-wrap';
+      const app = document.createElement('div');
+      app.className = 'app w' + w;
+      if (w === 375 || width === '760') app.id = c.id;
+      app.setAttribute('role', 'region');
+      app.setAttribute('aria-label', c.name + ' at ' + w + ' px');
+      wrap.innerHTML = '<span class="frame-cap">' + w + ' px wide, ' + (w === 375 ? 'phone, touch, 740 px tall (height not in the brief)' : 'desktop or tablet, pointer, 640 px tall (height not in the brief)') + '</span>';
+      wrap.appendChild(app);
+      fr.appendChild(wrap);
+      const f = { concept: c, st: stateFor(pageState, w), el: app };
+      app.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (t && app.contains(t)) act(f, t, e); });
+      app.addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.act === 'q') { f.st.q = t.value; renderFrame(f); }
+        if (t.dataset.act === 'a' && t.value) { f.st.a = t.value; renderFrame(f); }
+        if (t.dataset.act === 'b' && t.value) { f.st.b = t.value; renderFrame(f); }
+      });
+      app.addEventListener('keydown', e => { if (e.key === 'Escape' && f.st.open) { f.st.open = false; f.st.sub = null; renderFrame(f); const c2 = app.querySelector('[data-k="circ"]'); if (c2) c2.focus(); } });
+      frames.push(f);
+      renderFrame(f);
+    }
+  }
+}
+window.addEventListener('hashchange', () => { const n = hp(); if (n.s && n.s !== pageState) { pageState = n.s; build(); } });
+build();
+})();
+</script>
+</body>
+</html>
