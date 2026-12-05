@@ -105,7 +105,7 @@ struct OrphanedView: View {
     }
 }
 
-/// How many armed Discard asks have lapsed on their own 4 s timer since launch. It lives outside the card's state, so a pick
+/// How many armed Discard asks have lapsed on their own timer (4 s unless a UI test lengthens it) since launch. It lives outside the card's state, so a pick
 /// that destroys the card does not reset it. The UI test reads it to tell a carried-over ask from one that simply timed out.
 @MainActor @Observable final class DiscardLapses {
     static let shared = DiscardLapses()
@@ -395,6 +395,7 @@ private struct EnvelopeCard: View {
     var page = Page.full
     @State private var showAll = false
     @State private var armed = false
+    @Environment(\.askLapse) private var askLapse
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isCell: Bool { if case .cell = page { true } else { false } }
@@ -512,7 +513,7 @@ private struct EnvelopeCard: View {
         .task(id: armed) {
             guard armed else { return }
             // A cancelled sleep (a pick that destroys the card, Cancel, a re-tap or Confirm) is not a lapse.
-            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            do { try await Task.sleep(for: askLapse) } catch { return }
             guard !Task.isCancelled else { return }
             // The count goes up in the step that clears the ask, so a reader that sees the ask gone also sees the count.
             DiscardLapses.shared.lapsed()

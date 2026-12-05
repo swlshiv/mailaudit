@@ -27,6 +27,7 @@ struct ManifestApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
+                .environment(\.askLapse, .milliseconds(Self.askLapseMs ?? VersionsModel.defaultLapseMs))
                 .background { PressWatcher(gate: gate) }
                 .task { await boot() }
                 .onChange(of: scenePhase) { _, phase in
@@ -47,8 +48,8 @@ struct ManifestApp: App {
         return CGFloat(w)
     }
 
-    /// -ManifestUITestAskLapseMs <ms>: how long an armed Reset or Restore waits before it lapses, for the UI tests that arm a Reset
-    /// or Restore and are not about the lapse (the real 4000 ms outlasts nothing on a fast Mac and everything on a slow runner).
+    /// -ManifestUITestAskLapseMs <ms>: how long an armed Reset, Restore, Clear, Remove or Discard waits before it lapses, for the UI tests that arm
+    /// one and are not about the lapse (the real 4000 ms outlasts nothing on a fast Mac and everything on a slow runner).
     static var askLapseMs: Int? {
         let a = ProcessInfo.processInfo.arguments
         guard let i = a.firstIndex(of: "-ManifestUITestAskLapseMs"), i + 1 < a.count else { return nil }
