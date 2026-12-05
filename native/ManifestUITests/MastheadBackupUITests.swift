@@ -547,6 +547,9 @@ final class MastheadBackupUITests: XCTestCase {
         let head = try live(app, "masthead", tab: "Packages")
         drag(app, up: head.frame.height + 40)
         XCTAssertTrue(find(app, "running-head").waitForExistence(timeout: 5), "the running head did not pin, so the audit reads the unpinned screen")
+        // The head fades and slides 3 pt in as it mounts. An audit that starts inside that move reads its text at two sizes and
+        // reports Dynamic Type on the head's title and figure, which hosted runs on a slow simulator did and a fast one did not.
+        settle(find(app, "running-head"))
         try app.auditSkippingTabBar()
     }
 
