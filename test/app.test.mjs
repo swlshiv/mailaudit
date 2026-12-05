@@ -1210,7 +1210,9 @@ ok(
   "23.16 and only months the ledger actually has"
 );
 await click(monthChips()[0], "pick the newest month");
-ok(/Jul/.test(pressedIn(rangeGrid())), "23.17 which reads back as that month on the pressed option, not 'Custom'");
+/* the pressed By month cell comes first in the grid, so the read-back is the pressed month chip */
+const pressedChip = monthChips().find((b) => b.getAttribute("aria-pressed") === "true");
+ok(/Jul/.test(pressedChip?.textContent ?? ""), "23.17 which reads back as that month on the pressed chip, not 'Custom'");
 ok(
   !document.querySelector('input[type="date"]'),
   "23.18 and needs no native date field to do it"
