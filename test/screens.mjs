@@ -7,7 +7,7 @@
 
      1. No sideways overflow, in every view, at 402, 440 and 466px, and in the
         lost-photo tile state (LOST_STATE). The Filters popover on Packages and Tally, open
-        with its Sorted by grid at the longest label, must hold no overflow (build spec;
+        with its Sorted by grid open and set to the longest label, must hold no overflow (build spec;
         the popover took the sort row the ruled head's three cells held;
         measurements/ruled-head-heights.md).
      2. Every check-in moves no other row in its card (invariant
@@ -79,8 +79,8 @@
         chip below. Reach is walked from the drawn box in 0.25px steps. The span,
         centring and midpoint checks allow 0.25px (cause in the claim 12 header).
     13. Sorted by top rule (L6): at each form touch on Packages, with the Filters popover open, each
-        tap in the top 1px band of the "Sorted by" row, inset 2px from each end (every 0.25px
-        down, every 4px across), returns "Sorted by", not the row above it.
+        point in the top 1px band of the plain "Sorted by" head, inset 2px from each end (every 0.25px
+        down, every 4px across), lands on that head, not on the row above it.
     14. Spacing grid (decision spacing-on-4px-grid, owner ruling 2026-10-11 "Re-space
         to the grid"): at 402, 440 and 466px, and at each form touch (the pointer: coarse
         block sets its own padding), in every state of SCREEN_STATES, each visible
@@ -124,10 +124,10 @@
         and sit outside claim 10. A tap on the subject text undoes nothing: only the Undo
         control is a tap target.
     19. Head panels carry the paper fill (decision head-panels-carry-paper-fill; owner ruling,
-        page item 63 a, 2026-11-18 21:56 CST) at 402, 440 and 466px: Sorted by, a row of the Filters
-        popover on Packages, and History, a row of the Ledger tab, each once tapped, opens exactly one
-        panel, and that panel's computed
-        background is the `paper` token from shared/tokens.json. Pinned: the fill only. Not
+        page item 63 a, 2026-11-18 21:56 CST) at 402, 440 and 466px: the Sorted by head of the Filters
+        popover on Packages has its option panel open on load with no tap, and that panel's computed
+        background is the `paper` token from shared/tokens.json. History, a row of the Ledger tab, once
+        tapped, opens exactly one panel with the same fill. Pinned: the fill only. Not
         pinned: the square edge with `paper` (the ruling leaves it unmeasured), any rule under
         the panel, the overlay's geometry, and the Orders from, Sync and Recent panels, which
         carry the fill as a default the owner did not confirm.
@@ -782,30 +782,34 @@ async function loadedOk(page) {
   }
 }
 
-/* The Filters popover on Packages or Tally (build spec, Contract). It opens, its Sorted by grid
-   opens and is measured, then the grid's longest label is picked and the row, showing it, is
-   measured again. The popover is shut at the end. Returns { ok, why, sw, iw }: ok is false when
-   the popover cannot be reached, and the caller reports that as its own failure. */
+/* The Filters popover on Packages or Tally (build spec, Contract). It opens with its Sorted by
+   grid already open (choice 5: no tap opens a grid), and the grid is measured. Then the grid's
+   longest label is picked and the popover, showing it, is measured again. The popover is shut at
+   the end. Returns { ok, why, sw, iw }: ok is false when the popover cannot be reached, and the
+   caller reports that as its own failure. */
 async function filterPopoverWidest(page) {
   const filters = page.getByRole("button", { name: /^Filters/ });
   if (!(await filters.click({ timeout: 3000 }).then(() => true, () => false)))
     return { ok: false, why: "no Filters button on this view" };
   const dialog = page.locator('[role="dialog"][aria-label="Filters"]');
-  if (!(await dialog.getByRole("button", { name: /^Sorted by/ }).click({ timeout: 3000 }).then(() => true, () => false)))
-    return { ok: false, why: 'no "Sorted by" row in the Filters popover' };
   await page.waitForTimeout(150);
   const grid = await page.evaluate(overflowOf);
   const picked = await page.evaluate(() => {
     const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
-    const options = [...(d?.querySelectorAll("button") ?? [])].filter(
-      (b) => !/^(Showing|Sorted by|Orders from|Stamped)/.test(b.textContent.trim())
+    const head = [...(d?.querySelectorAll(".mdl-lrow.mdl-static") ?? [])].find((h) =>
+      h.textContent.trim().startsWith("Sorted by")
     );
+    if (!head) return "nohead";
+    /* 4 is Node.DOCUMENT_POSITION_FOLLOWING: the first option panel after the head is the sort grid */
+    const panel = [...d.querySelectorAll(".mdl-panel")].find((p) => head.compareDocumentPosition(p) & 4);
+    const options = [...(panel?.querySelectorAll("button") ?? [])];
     options.sort((a, b) => b.textContent.trim().length - a.textContent.trim().length);
-    if (!options[0]) return false;
+    if (!options[0]) return "noopt";
     options[0].click();
-    return true;
+    return "ok";
   });
-  if (!picked) return { ok: false, why: "the Sorted by grid holds no option" };
+  if (picked === "nohead") return { ok: false, why: 'no "Sorted by" head in the Filters popover' };
+  if (picked === "noopt") return { ok: false, why: "the Sorted by grid holds no option" };
   await page.waitForTimeout(150);
   const row = await page.evaluate(overflowOf);
   if (await dialog.count()) await filters.click({ timeout: 3000 }).catch(() => {});
@@ -1423,10 +1427,11 @@ async function syncPanelCheck(browser, width) {
 /* ---------- claim 19: the head panels carry the paper fill (decision head-panels-carry-paper-fill) ----------
    The ruling sets the fill: an overlay panel takes `paper`, an opaque fill, so the rows under it do not
    show. Pinned for the two panels the owner confirmed (item 63 a, 2026-11-18 21:56 CST). The edge, the
-   rule and the geometry are left out, since the ruling leaves them open. Sorted by is a row of the
-   Filters popover on Packages; History is a row of the Ledger tab (build spec, Contract). */
+   rule and the geometry are left out, since the ruling leaves them open. Sorted by is a plain head of
+   the Filters popover on Packages, and its option grid is open on load (choice 5), so no tap opens
+   it. History is a row of the Ledger tab, which a tap opens (build spec, Contract). */
 const PAPER_PANELS = [
-  { label: "Sorted by", row: /^Sorted by/, on: "Filters" },
+  { label: "Sorted by", on: "Filters" },
   { label: "History", row: /^History/, on: "Ledger" },
 ];
 /* The `paper` token from shared/tokens.json, the one home of the palette, in the form a computed style
@@ -1454,23 +1459,38 @@ async function panelFillCheck(browser, width, { label, row: rowRe, on }) {
       fail(name, "seeded ledger did not render");
       return;
     }
-    const inPopover = on === "Filters";
-    if (inPopover) {
+    if (on === "Filters") {
       if (!(await page.getByRole("button", { name: /^Filters/ }).click({ timeout: 3000 }).then(() => true, () => false))) {
         fail(name, "no Filters button on Packages");
         return;
       }
-    } else {
-      const tab = page.locator(BAR_SEL).getByRole("button", { name: /^Ledger/ });
-      if (!(await tab.click({ timeout: 3000 }).then(() => true, () => false))) {
-        fail(name, "no Ledger tab opens");
-        return;
-      }
+      /* the Sorted by grid is open on load (choice 5): its option panel is checked with no tap */
+      await page.locator('[role="dialog"][aria-label="Filters"] .mdl-lrow.mdl-static').first().waitFor({ timeout: 4000 }).catch(() => {});
+      const got = await page.evaluate(() => {
+        const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
+        const head = [...(d?.querySelectorAll(".mdl-lrow.mdl-static") ?? [])].find((h) =>
+          h.textContent.trim().startsWith("Sorted by")
+        );
+        if (!head) return { head: false };
+        /* 4 is Node.DOCUMENT_POSITION_FOLLOWING: the option panel that follows the head */
+        const panel = [...d.querySelectorAll(".mdl-panel")].find((p) => head.compareDocumentPosition(p) & 4);
+        return { head: true, panel: !!panel, fill: panel ? getComputedStyle(panel).backgroundColor : null };
+      });
+      if (!got.head) fail(name, 'no "Sorted by" head in the Filters popover');
+      else if (!got.panel) fail(name, "no option panel under the Sorted by head");
+      else if (got.fill !== want) fail(name, `the Sorted by panel's fill is ${got.fill}; want the paper token ${want}`);
+      for (const e of pageErrors) fail(name, `page error: ${e}`);
+      return;
     }
-    const scope = inPopover ? page.getByRole("dialog", { name: "Filters" }) : page;
+    const tab = page.locator(BAR_SEL).getByRole("button", { name: /^Ledger/ });
+    if (!(await tab.click({ timeout: 3000 }).then(() => true, () => false))) {
+      fail(name, "no Ledger tab opens");
+      return;
+    }
+    const scope = page;
     const row = scope.getByRole("button", { name: rowRe }).first();
     if (!(await row.waitFor({ timeout: 4000 }).then(() => true, () => false))) {
-      fail(name, `no ${label} row ${inPopover ? "in the Filters popover" : "on the Ledger tab"}`);
+      fail(name, `no ${label} row on the Ledger tab`);
       return;
     }
     await row.click();
@@ -2221,9 +2241,10 @@ async function stampChipCheck(browser, width) {
 }
 
 /* Claim 13 (L6, Sorted by top rule): in the Filters popover on Packages at each form touch,
-   each tap on the painted 1px top rule of "Sorted by" lands on "Sorted by". Sampled every 0.25px
-   down the rule and every 4px across the row, inset 2px from each end. The row moved from the
-   Ledger tab into the popover (build spec, Contract). */
+   each point on the painted 1px top rule of the "Sorted by" head lands on that head. The head is a
+   plain row, not a button (choice 5). Sampled every 0.25px down the rule and every 4px across the
+   head, inset 2px from each end. The row moved from the Ledger tab into the popover (build spec,
+   Contract). */
 async function sortedByRuleCheck(browser, width) {
   const name = `sorted by rule ${width}px`;
   checks++;
@@ -2244,8 +2265,8 @@ async function sortedByRuleCheck(browser, width) {
     await page.waitForTimeout(150);
     const res = await page.evaluate(() => {
       const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
-      const row = [...(d?.querySelectorAll("button") ?? [])].find((b) =>
-        b.textContent.trim().startsWith("Sorted by")
+      const row = [...(d?.querySelectorAll(".mdl-lrow.mdl-static") ?? [])].find((h) =>
+        h.textContent.trim().startsWith("Sorted by")
       );
       if (!row) return { missing: true, taps: 0, misses: [] };
       row.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
@@ -2255,16 +2276,16 @@ async function sortedByRuleCheck(browser, width) {
       for (let y = r.top; y < r.top + 1; y += 0.25) {
         for (let x = r.left + 2; x <= r.right - 2; x += 4) {
           taps++;
-          const h = document.elementFromPoint(x, y);
-          const b = h && h.closest("button");
-          if (b !== row) misses.push(`(${x.toFixed(1)}, ${y.toFixed(2)}) lands on ${b ? b.textContent.trim().slice(0, 20) : "nothing"}`);
+          const hit = document.elementFromPoint(x, y);
+          const head = hit && hit.closest(".mdl-lrow.mdl-static");
+          if (head !== row) misses.push(`(${x.toFixed(1)}, ${y.toFixed(2)}) lands on ${head ? head.textContent.trim().slice(0, 20) : "no Sorted by head"}`);
         }
       }
       return { missing: false, taps, misses };
     });
-    if (res.missing) fail(name, 'no "Sorted by" row in the Filters popover');
+    if (res.missing) fail(name, 'no "Sorted by" head in the Filters popover');
     else if (res.misses.length)
-      fail(name, `${res.misses.length} of ${res.taps} taps on the "Sorted by" top rule go elsewhere; first: ${res.misses[0]}`);
+      fail(name, `${res.misses.length} of ${res.taps} points on the "Sorted by" top rule miss its head; first: ${res.misses[0]}`);
     for (const e of pageErrors) fail(name, `page error: ${e}`);
   } finally {
     await ctx.close();

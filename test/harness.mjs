@@ -1032,9 +1032,11 @@ export const reachFor = async (re) => {
 /* ---------- the Filters popover ----------
    Packages and Tally hold Showing, Sorted by and Orders from behind the Filters
    button, which sits by the Find pill. Packages also holds Stamped. The popover
-   is a dialog labelled Filters, and its rows are buttons (build spec, Contract).
-   A helper here opens the popover when it needs a row and shuts it again when it
-   was the one that opened it, so a caller's own state is kept. */
+   is a dialog labelled Filters. Showing and Stamped are buttons. Sorted by and
+   Orders from are plain heads (div.mdl-lrow.mdl-static), each followed by its
+   option panel, and both panels are open on load (build spec, choice 5). A helper
+   here opens the popover when it needs a row and shuts it again when it was the
+   one that opened it, so a caller's own state is kept. */
 export const filterButton = () =>
   buttons().find((b) => /^Filters(, \d+ on)?$/.test(b.getAttribute("aria-label") ?? ""));
 export const filterOpen = () => filterButton()?.getAttribute("aria-expanded") === "true";
@@ -1043,6 +1045,24 @@ export const filterRow = (re) =>
   filterPanel()
     ? [...filterPanel().querySelectorAll("button")].find((b) => re.test(b.textContent.trim()))
     : undefined;
+/* Sorted by and Orders from are plain heads, not buttons, and carry no value */
+export const filterHead = (re) =>
+  filterPanel()
+    ? [...filterPanel().querySelectorAll(".mdl-lrow.mdl-static")].find((h) =>
+        re.test(h.textContent.trim())
+      )
+    : undefined;
+/* the option panel that follows a head in the popover, in document order */
+const gridUnder = (re) => {
+  const head = filterHead(re);
+  if (!head) return undefined;
+  /* 4 is Node.DOCUMENT_POSITION_FOLLOWING */
+  return [...filterPanel().querySelectorAll(".mdl-panel")].find(
+    (p) => head.compareDocumentPosition(p) & 4
+  );
+};
+/* a grid's read-back is its pressed option's label, or "" with no grid or none pressed */
+export const pressedIn = (grid) => grid?.querySelector('[aria-pressed="true"]')?.textContent.trim() ?? "";
 export const openFilters = async () => {
   if (filterOpen()) return true;
   if (!filterButton()) {
@@ -1121,30 +1141,29 @@ export async function backgroundFor(awayMs) {
   }
 }
 
-/* Leaves the popover open with the Orders from grid open: the caller reads or
-   picks its options next, and shuts the popover when it is done. */
+/* The Sorted by and Orders from grids are both open in the popover, with no
+   disclosure (build spec: choice 5, the popover). No tap opens either grid, so
+   these helpers only open the popover. The Orders from head must be on screen. */
 export const openRange = async () => {
   await onFilterView();
   if (!(await openFilters())) return;
-  const c = filterRow(/^Orders from/);
-  if (!c) {
-    fails.push("no Orders from row in the Filters popover");
-    return;
-  }
-  if (c.getAttribute("aria-expanded") !== "true") await click(c, "open range");
+  if (!filterHead(/^Orders from/)) fails.push("no Orders from head in the Filters popover");
 };
 
-/* Sort is a panel of options, not a <select>, so pick by visible label. */
+/* The option panels under the Sorted by and Orders from heads. Undefined with no popover. */
+export const sortGrid = () => gridUnder(/^Sorted by/);
+export const rangeGrid = () => gridUnder(/^Orders from/);
+
+/* Sort is a panel of options, not a <select>, so pick by visible label. The grid
+   is open already, so the pick is the only tap. */
 export const pickSort = async (label) => {
   const prev = await onFilterView();
   await withFilters(async () => {
-    const c = filterRow(/^Sorted by/);
-    if (!c) {
-      fails.push("no Sorted by row in the Filters popover");
+    if (!filterHead(/^Sorted by/)) {
+      fails.push("no Sorted by head in the Filters popover");
       return;
     }
-    if (c.getAttribute("aria-expanded") !== "true") await click(c, "open sort");
-    const opt = [...(filterPanel()?.querySelectorAll("button") ?? [])].find(
+    const opt = [...(sortGrid()?.querySelectorAll("button") ?? [])].find(
       (b) => b.textContent.trim() === label
     );
     if (!opt) {

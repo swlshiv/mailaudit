@@ -42,6 +42,10 @@ import {
   filterOpen,
   filterPanel,
   filterRow,
+  filterHead,
+  sortGrid,
+  rangeGrid,
+  pressedIn,
   openFilters,
   closeFilters,
   withFilters,
@@ -1153,24 +1157,31 @@ ok(!cell(/^Sorted by/), "23.5 so does sort");
 ok(!filterButton(), "23.5b and the Filters button that holds it");
 
 /* The date range is a row of the Filters popover, on Packages and Tally. It
-   reports the active range AND how many lines are in it, and opens the full
-   option set beneath the row rather than as a wrapping chip row. A fresh load
-   opens on Packages (view state starts at "packages"), so the test opens the
-   popover there (build spec, Filters popover). */
+   reads the active range off its pressed option AND says how many lines are in it
+   on its head, and its option set sits beneath the head, open on load with no
+   disclosure (build spec: choice 5, the
+   popover). A fresh load opens on Packages (view state starts at "packages"), so
+   the test opens the popover there. */
 await fresh();
 await openFilters();
 
-const rangeCell = () =>
-  filterRow(/^Orders from/) || { textContent: "", getAttribute: () => null };
+const rangeHead = () => filterHead(/^Orders from/) || { textContent: "", getAttribute: () => null };
 
-eq(opts().length, 0, "23.6 the option set is collapsed on load");
-ok(/All time/.test(rangeCell().textContent), "23.7 the row reports the active range");
-ok(/12 lines/.test(rangeCell().textContent), "23.8 and how many lines are in it");
-eq(rangeCell().getAttribute("aria-expanded"), "false", "23.9 shut on load");
-
-await openRange();
-eq(opts().length, 7, "23.10 opening reveals every range, including the free one");
-eq(rangeCell().getAttribute("aria-expanded"), "true", "23.11 and reports it open");
+eq(opts().length, 7, "23.6 the range grid is open on load: all seven ranges show, with no tap");
+eq(pressedIn(rangeGrid()), "All time", "23.7 the pressed range option reads back the active range");
+ok(/12 lines/.test(rangeHead().textContent), "23.8 the Orders from head still says how many lines are in it");
+ok(
+  !!filterHead(/^Orders from/) && rangeHead().getAttribute("aria-expanded") === null,
+  "23.9 the Orders from head is on screen and is not a disclosure: no aria-expanded"
+);
+ok(
+  !!filterHead(/^Orders from/) && filterHead(/^Orders from/).tagName !== "BUTTON",
+  "23.10 and the head is a plain row, not a button"
+);
+ok(
+  [...(sortGrid()?.querySelectorAll("button") ?? [])].some((b) => b.textContent.trim() === "Newest"),
+  "23.11 and the sort grid is open beside it, with no tap"
+);
 
 /* state conveyed by colour alone is invisible to a screen reader; the view
    switch already sets aria-pressed, so these match it */
@@ -1186,7 +1197,7 @@ eq(
 );
 
 await click(opt("30 days"), "pick 30 days");
-ok(/30 days/.test(rangeCell().textContent), "23.14 picking a range updates the cell");
+eq(pressedIn(rangeGrid()), "30 days", "23.14 picking a range moves the pressed option to it");
 
 /* The custom range is picked from the months the ledger actually contains —
    no typing, because iOS's numeric keypad has no hyphen key, and no way to
@@ -1199,7 +1210,7 @@ ok(
   "23.16 and only months the ledger actually has"
 );
 await click(monthChips()[0], "pick the newest month");
-ok(/Jul/.test(rangeCell().textContent), "23.17 which reads back as that month, not 'Custom'");
+ok(/Jul/.test(pressedIn(rangeGrid())), "23.17 which reads back as that month on the pressed option, not 'Custom'");
 ok(
   !document.querySelector('input[type="date"]'),
   "23.18 and needs no native date field to do it"
@@ -8166,13 +8177,9 @@ eq((pileL1?.textContent.match(/[.!?](?=\s|$)/g) || []).length, 1, "61.26 and it 
    is 12 characters and shows whole; "Biggest po..." was cut after 10. */
 await fresh();
 await goTo("tally");
-/* the sort row sits in the Filters popover and offers the view's own sorts (63.8).
-   The sort options are the popover's buttons that are not its rows. */
+/* the sort grid is open in the popover with no tap, and offers the view's own sorts (63.8) */
 await openFilters();
-await click(filterRow(/^Sorted by/), "open the Tally sort");
-const sortLabelsL1 = [...(filterPanel()?.querySelectorAll("button") ?? [])]
-  .map((b) => b.textContent.trim())
-  .filter((l) => !/^(Showing|Sorted by|Orders from|Stamped)/.test(l));
+const sortLabelsL1 = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
 eq(sortLabelsL1.length, 6, "61.27 the Tally sort panel lists its six keys (tally-sort-keys-are-six)");
 eq(sortLabelsL1.filter((l) => l.length > 12), [], "61.28 every Tally sort label is 12 characters or fewer");
 await closeFilters();
@@ -8611,24 +8618,24 @@ eq(currentTab(), ["Ledger"], "63.7 the Ledger tab is current after the visit");
 
 /* Sorted by offers the options of the working view it is opened on. This is an
    inference from ruled sort behaviour (package-sort-swaps-with-view), not an
-   owner ruling. The row now sits in the Filters popover on Packages and Tally. */
+   owner ruling. The sort grid is open in the popover on Packages and Tally, with no tap. */
 await fresh();
 await goTo("tally");
 await openFilters();
-await click(filterRow(/^Sorted by/), "open sort on Tally");
-ok(
-  buttons().some((b) => b.textContent.trim() === "Name A–Z") &&
-    !buttons().some((b) => b.textContent.trim() === "Seller A–Z"),
-  "63.8 Sorted by in the Filters popover on Tally offers the Tally sorts"
-);
+{
+  const tallySorts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  ok(
+    tallySorts.includes("Name A–Z") && !tallySorts.includes("Seller A–Z"),
+    "63.8 Sorted by in the Filters popover on Tally offers the Tally sorts"
+  );
+}
 await closeFilters();
 await goTo("packages");
 await openFilters();
-await click(filterRow(/^Sorted by/), "open sort on Packages");
-ok(
-  buttons().some((b) => b.textContent.trim() === "Seller A–Z"),
-  "63.9 and on Packages offers the Packages sorts"
-);
+{
+  const packageSorts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  ok(packageSorts.includes("Seller A–Z"), "63.9 and on Packages offers the Packages sorts");
+}
 await closeFilters();
 
 /* Sync and History open inside the Ledger tab, and close each other */
@@ -8769,7 +8776,10 @@ eq(popoverState(), "false", "63b.11 a tap on the page background shuts it too");
 await stampPkg(/Alpha Cards/, "Claim filed");
 await click(filterButton(), "open Filters on Packages");
 {
-  const names = [...(filterPanel()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  /* Showing and Stamped are buttons; Sorted by and Orders from are plain heads */
+  const names = [...(filterPanel()?.querySelectorAll("button, .mdl-lrow.mdl-static") ?? [])].map((b) =>
+    b.textContent.trim()
+  );
   const at = (re) => names.findIndex((n) => re.test(n));
   ok(
     at(/^Showing/) >= 0 &&
@@ -8778,6 +8788,19 @@ await click(filterButton(), "open Filters on Packages");
       at(/^Orders from/) < at(/Only stamped packages/) &&
       at(/Only stamped packages/) >= 0,
     "63b.12 Packages' popover holds Showing, Sorted by, Orders from, then Stamped, in that order"
+  );
+}
+/* both grids are open on load with no tap: the sort options and the seven ranges (choice 5) */
+{
+  const sortOpts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  const rangeOpts = [...(rangeGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  ok(
+    sortOpts.includes("Seller A–Z") && sortOpts.includes("Newest"),
+    "63b.12a the sort grid is open on load, with no tap: Seller A–Z and Newest are in it"
+  );
+  ok(
+    rangeOpts.length === 7 && rangeOpts.includes("All time") && rangeOpts.includes("By month"),
+    "63b.12b and the range grid is open beside it: all seven ranges, with no tap"
   );
 }
 eq(
@@ -8800,21 +8823,20 @@ eq(popoverState(), "true", "63b.14b and the pick back keeps it open");
 await click(filterRow(/^Showing/), "Showing, inside the popover");
 eq(popoverState(), "true", "63b.14c a pick on the Showing row keeps it open");
 await click(filterRow(/^Showing/), "Showing back, inside the popover");
-await click(filterRow(/^Orders from/), "open Orders from, inside the popover");
 await click(opt("30 days"), "30 days, inside the popover");
 eq(popoverState(), "true", "63b.14d a range pick keeps it open");
 await click(opt("All time"), "All time, inside the popover");
-await click(filterRow(/^Sorted by/), "open Sorted by, inside the popover");
 await click(
-  [...(filterPanel()?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Seller A–Z"),
+  [...(sortGrid()?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Seller A–Z"),
   "Seller A–Z, inside the popover"
 );
 eq(popoverState(), "true", "63b.14e a sort pick keeps it open");
+eq(pressedIn(sortGrid()), "Seller A–Z", "63b.14f and the pressed sort option reads back Seller A–Z");
 await closeFilters();
 await goTo("tally");
 await click(filterButton(), "open Filters on Tally");
 ok(
-  !!filterRow(/^Showing/) && !!filterRow(/^Sorted by/) && !!filterRow(/^Orders from/),
+  !!filterRow(/^Showing/) && !!filterHead(/^Sorted by/) && !!filterHead(/^Orders from/),
   "63b.15 Tally's popover holds Showing, Sorted by and Orders from"
 );
 ok(
@@ -8834,8 +8856,12 @@ eq(filterDot(), "none", "63b.18a and Showing off its default shows no dot");
 await pickSort("Seller A–Z");
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.19 nor does a sort that is not the default");
 eq(filterDot(), "none", "63b.19a and a sort off its default shows no dot");
+/* July holds Alpha's stamped package (2026-07-01 in shared/fixtures/ledger.json). A 30-day
+   range from today holds no fixture line and would hide the Stamped row, which 63b.21 and
+   63b.21b need. The month is fixed in the fixture, so the pick does not move with the date. */
 await openRange();
-await click(opt("30 days"), "pick 30 days");
+await click(opt("By month"), "by month");
+await click(monthChips().find((b) => /Jul/.test(b.textContent)), "pick July");
 await closeFilters();
 eq(filterButton()?.getAttribute("aria-label"), "Filters, 1 on", "63b.20 Orders from off All time counts as one: Filters, 1 on");
 eq(filterDot(), "dot", "63b.20a and that filter shows the dot, hidden from assistive tech");
