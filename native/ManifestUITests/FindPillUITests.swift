@@ -281,6 +281,32 @@ final class FindPillUITests: XCTestCase {
                        "the typed text's ink centre is \(String(format: "%.1f", ink)) pt from the pill's top, the clear control's centre \(String(format: "%.1f", icon)) pt \(what)")
     }
 
+    // MARK: a typed search's first match with the keyboard up (debt search-match-under-keys)
+
+    /// A query that matches one package, typed with the keys up, must leave that package's first line wholly above the pill
+    /// and the keyboard, and hittable: the masthead above it must not push the match under them. Red before the list scrolls
+    /// to the match: the card's first line sat under the pill.
+    func testATypedSearchShowsItsFirstMatchAboveTheKeyboard() throws {
+        let app = launchPackages()
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Urza")
+        let keyboard = app.keyboards.firstMatch
+        _ = ScreenKit.requireKeysUp(app)
+        XCTAssertTrue(ScreenKit.el(app, "package-row:D1::Delta Cards").waitForExistence(timeout: 5), "scope: the Urza match is missing")
+        let line = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: the match shows no line")
+        // The list scrolls to the match one turn after the query lands.
+        let above = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            line.frame.maxY <= ScreenKit.el(app, FindPillID.pill).frame.minY && line.frame.minY > 0
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: 5), .completed,
+                       "the first matching line is not above the find pill: line \(line.frame), pill \(ScreenKit.el(app, FindPillID.pill).frame)")
+        XCTAssertLessThanOrEqual(line.frame.maxY, keyboard.frame.minY, "the keyboard covers the first matching line")
+        XCTAssertTrue(line.isHittable, "the first matching line is not hittable with the keyboard up")
+    }
+
     // MARK: the empty list's Clear search with the keyboard up (owner report, 2026-11-28 23:48 CST)
 
     /// A query that matches nothing draws the list's one sentence and its Clear search (package-clear), in the place the web

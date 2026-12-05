@@ -186,7 +186,7 @@ final class DuoShellUITests: XCTestCase {
 
     /// One drag up the right page, from 40 pt above listBottom to 15 % of the window's height. On the open Duo listBottom is
     /// the top of the Find pill (findPillFrame), which floats 8 pt above the custom bar. The old start at 80 % of the
-    /// height fell on that pill and moved nothing (owner ruling 95 b). The drag holds before it lifts, so it has no fling
+    /// height fell on that pill and moved nothing (measured in a run; owner ruling 95 b covers only the contrast skip). The drag holds before it lifts, so it has no fling
     /// (as reveal(_:whole:) does).
     func dragListUp(_ app: XCUIApplication) {
         let window = app.window.frame

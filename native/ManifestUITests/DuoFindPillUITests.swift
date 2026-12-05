@@ -1,8 +1,6 @@
-// The Find pill on the iPhone Duo's Packages page (lane duo-find: the Packages cases of PR 387's DuoFindPillUITests,
-// ported onto main). Packages is one page on every posture (DuoSpread.spreads(.packages) is false), so the pill stays on
-// that page. `.closed` is the folded Duo and `.flat` the open one (DuoPose on main). Each case returns when the window is
-// not that pose (requirePose). Launch with -ManifestUITestSeed only (XCUIApplication.launchedOnSeed).
-// Compile-checked only on this lane: no simulator is booted here. The run is owed to the Mac's one short check per batch.
+// The Find pill on the iPhone Duo's Packages page. Packages is one page on every posture (DuoSpread.spreads(.packages) is
+// false), so the pill stays on that page. `.closed` is the folded Duo and `.flat` the open one (DuoPose). Each case returns
+// when the window is not that pose (requirePose). Launch with -ManifestUITestSeed only (XCUIApplication.launchedOnSeed).
 
 import ManifestKit
 import XCTest
@@ -65,5 +63,28 @@ final class DuoFindPillUITests: XCTestCase {
         XCTAssertLessThanOrEqual(clear.frame.maxY, keyboard.frame.minY, "the keyboard covers the empty list's Clear search on the folded Duo")
         XCTAssertLessThanOrEqual(clear.frame.maxY, app.element(FindPillID.pill).frame.minY,
                                  "the empty list's Clear search sits under the find pill on the folded Duo")
+    }
+
+    /// The folded Duo: a query that matches one package leaves that package's first line wholly above the pill and the keyboard
+    /// (debt search-match-under-keys), as the phone case in FindPillUITests checks.
+    func testClosedDuoTypedSearchShowsItsFirstMatchAboveTheKeyboard() throws {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.closed) else { return }
+        openPackages(app)
+        let field = app.element(FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
+        field.tap()
+        field.typeText("Urza")
+        let keyboard = ScreenKit.requireKeysUp(app)
+        let line = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: the Urza match shows no line on the folded Duo")
+        // The list scrolls to the match one turn after the query lands.
+        let above = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            line.frame.maxY <= app.element(FindPillID.pill).frame.minY && line.frame.minY > 0
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: 5), .completed,
+                       "the first matching line is not above the find pill on the folded Duo: line \(line.frame), pill \(app.element(FindPillID.pill).frame)")
+        XCTAssertLessThanOrEqual(line.frame.maxY, keyboard.minY, "the keyboard covers the first matching line on the folded Duo")
+        XCTAssertTrue(line.isHittable, "the first matching line is not hittable with the keyboard up on the folded Duo")
     }
 }

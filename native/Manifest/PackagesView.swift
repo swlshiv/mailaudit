@@ -26,6 +26,8 @@ struct PackagesView: View {
     /// True while the Find field holds the keys.
     @State private var finding = false
     @Environment(\.duoSpread) private var spread
+    /// Counts the typed searches whose first match is to be brought above the keys; RaiseFirstMatch, inside the scroll, acts on it.
+    @State private var raise = 0
 
     /// The two pages of an open Duo, else nil. Packages is one page on every posture, so it asks as Card in Hand, the screen
     /// that spreads over this tab.
@@ -39,7 +41,14 @@ struct PackagesView: View {
     private var pillRoom: CGFloat { pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0 }
 
     private func find(_ query: String) {
-        Task { await run { try await model.setQuery(query) } }
+        Task {
+            await run { try await model.setQuery(query) }
+            // The masthead stands above the cards, so with the keys up the match sits under them: bring its first line up. One turn
+            // later, so the shorter list has been laid out when the screen measures it. Only the Find field's own keys, and only a
+            // list that holds a match (an empty one raises its Clear search instead).
+            await Task.yield()
+            if finding && !query.isEmpty && !model.rows.isEmpty { raise += 1 }
+        }
     }
 
     var body: some View {
@@ -48,6 +57,7 @@ struct PackagesView: View {
                            Task { try? await model.toggleStamped() }  // a failed read is in model.checkInError, shown below
                        }), bottomRoom: pillRoom) {
             VStack(spacing: 0) {
+                RaiseFirstMatch(token: raise, target: model.rows.first?.gk ?? "")
                 if let openHand {
                     HStack {
                         Spacer(minLength: 0)
@@ -105,6 +115,19 @@ struct PackagesView: View {
         UndoNoticeBar(line: v.line, undoID: "bulk-vacated-undo:\(v.gk)",
                       undo: { await bulkWrite(masthead: masthead, onChange: onChange) { try await model.undoBulk() } },
                       dismiss: { model.dismissVacated(gk: v.gk) }, inert: inert)
+    }
+}
+
+/// Scrolls the first match above the keys each time `token` changes. A view of its own inside the scroll: the scroll's environment
+/// reaches only the content (MastheadScreen), not the screen that holds the query.
+private struct RaiseFirstMatch: View {
+    let token: Int
+    let target: String
+    @Environment(\.scrollToUpper) private var scrollToUpper
+
+    var body: some View {
+        Color.clear.frame(height: 0).accessibilityHidden(true)
+            .onChange(of: token) { scrollToUpper(target) }
     }
 }
 
