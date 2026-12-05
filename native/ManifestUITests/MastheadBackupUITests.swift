@@ -553,8 +553,10 @@ final class MastheadBackupUITests: XCTestCase {
         // The head holds 46 pt and shrinks its two texts at the largest sizes, which the audit reports as Dynamic Type on them. The
         // owner ruled that one finding skipped on those two texts only (item 160 a, 2026-12-04 22:22 CST; decision
         // audit-skips-measured-flags). Every other element and finding stays audited.
-        let headFrame = running.frame
-        try app.auditSkippingTabBar(ruled: { isRunningHeadTypeFlag($0.auditType, element: $0.element?.frame, head: headFrame) })
+        let headFrame = running.frame, headLabel = running.label
+        try app.auditSkippingTabBar(ruled: {
+            isRunningHeadTypeFlag($0.auditType, element: $0.element?.frame, label: $0.element?.label, head: headFrame, headLabel: headLabel)
+        })
     }
 
     /// The running head's own text is not clipped at 375pt. The audit's text-clipped and dynamic-type checks must find nothing on

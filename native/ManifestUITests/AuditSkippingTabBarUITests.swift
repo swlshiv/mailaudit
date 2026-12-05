@@ -11,7 +11,8 @@
 // only. Every skip the owner rules on lives here, in the shared area (audit-skips-measured-flags, owner item 99), except
 // the disabled-element contrast that OrphanedUITests holds (inactiveContrast, ruled 2026-10-21).
 // The helper's other ruled skips: skipMeasuredContrastFlags, the contrast skip on five named elements, and
-// skipKeyboardPredictionCells, the system keyboard's cells in the two composer audits. The Tally audits call
+// skipKeyboardPredictionCells, the system keyboard's cells in the two composer audits, and isRunningHeadTypeFlag, the
+// Dynamic Type finding on the running head's two texts (owner item 160 a). The Tally audits call
 // skipMeasuredContrastFlags. No skip covers the Tally meta line: its audit raises no finding
 // (TallyUITests.testAccessibilityAuditTallyScreenWithATruncatedMetaLine). That test reads its skips back through
 // auditNamingElements, which is auditSkippingTabBar with each failing issue named.
@@ -72,12 +73,14 @@ func isKeyboardPredictionCell(detail: String) -> Bool {
 }
 
 /// The Dynamic Type skip on the running head's two texts, its title and its figure (owner, page item 160 a, 2026-12-04 22:22 CST;
-/// decision audit-skips-measured-flags). The head holds 46 pt and shrinks its text at the largest sizes, which the audit reads as
-/// partial Dynamic Type support. The texts carry no identifier, so the rule reads the frame: a text wholly inside the head's frame
-/// and shorter than it. The head's own element, and every other type and element, stay audited. `head` is the frame of the
-/// `running-head` element, nil when none is on screen.
-func isRunningHeadTypeFlag(_ type: XCUIAccessibilityAuditType, element: CGRect?, head: CGRect?) -> Bool {
-    guard type == .dynamicType, let element, let head, !element.isEmpty, !head.isEmpty else { return false }
+/// decision audit-skips-measured-flags). The head holds 46 pt and the audit reports Dynamic Type on its two texts. They carry no
+/// identifier, so the rule reads both the frame and the words: the element lies wholly inside the head's frame, is shorter than
+/// it, and its label is non-empty and part of the head's own label (the head combines its title and figure). A text that scrolls
+/// under the head, the head's own element, and every other type stay audited. `head` and `headLabel` are the frame and the label of
+/// the `running-head` element, nil when none is on screen.
+func isRunningHeadTypeFlag(_ type: XCUIAccessibilityAuditType, element: CGRect?, label: String?, head: CGRect?, headLabel: String?) -> Bool {
+    guard type == .dynamicType, let element, let head, let label, let headLabel, !element.isEmpty, !head.isEmpty,
+          !label.isEmpty, headLabel.range(of: label, options: .caseInsensitive) != nil else { return false }
     return element.height < head.height - 1 && head.insetBy(dx: -0.5, dy: -0.5).contains(element)
 }
 
@@ -378,21 +381,30 @@ final class AuditSkippingTabBarUITests: XCTestCase {
 
     // MARK: the running head's type skip
 
-    /// The rule on its two inputs (a real issue has no public init). Only the Dynamic Type finding on a text wholly inside the
-    /// running head is skipped. The head's own element, a text below it, and every other audit type on its texts still fail.
+    /// The rule on its inputs (a real issue has no public init). Only the Dynamic Type finding on a text wholly inside the running
+    /// head, whose label is part of the head's, is skipped. The head's own element, a text under the head with another label, an empty
+    /// label, a text below it, and every other audit type on its texts still fail.
     func testTheTypeSkipNamesOnlyTheRunningHeadTexts() {
         let head = CGRect(x: 0, y: 60, width: 402, height: 46)
+        let words = "MANIFEST, 0/14 · $67.50"
         let title = CGRect(x: 46, y: 75.7, width: 110, height: 18.7)
         let figure = CGRect(x: 299.7, y: 78.5, width: 86.3, height: 13)
-        XCTAssertTrue(isRunningHeadTypeFlag(.dynamicType, element: title, head: head), "Dynamic Type on the head's title")
-        XCTAssertTrue(isRunningHeadTypeFlag(.dynamicType, element: figure, head: head), "Dynamic Type on the head's figure")
-        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: head, head: head), "Dynamic Type on the head itself")
-        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: CGRect(x: 28, y: 130, width: 82, height: 18), head: head),
-                       "Dynamic Type on a card's text below the head")
-        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: title, head: nil), "no head on screen")
-        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: nil, head: head), "an issue with no element")
-        XCTAssertFalse(isRunningHeadTypeFlag(.contrast, element: title, head: head), "contrast on the head's title")
-        XCTAssertFalse(isRunningHeadTypeFlag(.textClipped, element: figure, head: head), "clipped text on the head's figure")
+        func skipped(_ type: XCUIAccessibilityAuditType = .dynamicType, _ element: CGRect? = nil, _ label: String? = "MANIFEST",
+                     head: CGRect? = head, headLabel: String? = words) -> Bool {
+            isRunningHeadTypeFlag(type, element: element ?? title, label: label, head: head, headLabel: headLabel)
+        }
+        XCTAssertTrue(skipped(), "Dynamic Type on the head's title")
+        XCTAssertTrue(skipped(.dynamicType, figure, "0/14 · $67.50"), "Dynamic Type on the head's figure")
+        XCTAssertFalse(skipped(.dynamicType, head, words), "Dynamic Type on the head itself")
+        XCTAssertFalse(skipped(.dynamicType, title, "3 stamped"), "Dynamic Type on a text under the head, with another label")
+        XCTAssertFalse(skipped(.dynamicType, title, ""), "an empty label")
+        XCTAssertFalse(skipped(.dynamicType, title, nil), "no label")
+        XCTAssertFalse(skipped(.dynamicType, CGRect(x: 28, y: 130, width: 82, height: 18), "MANIFEST"), "a text below the head")
+        XCTAssertFalse(skipped(head: nil), "no head on screen")
+        XCTAssertFalse(skipped(headLabel: nil), "a head with no label")
+        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: nil, label: "MANIFEST", head: head, headLabel: words), "no element")
+        XCTAssertFalse(skipped(.contrast), "contrast on the head's title")
+        XCTAssertFalse(skipped(.textClipped, figure, "0/14 · $67.50"), "clipped text on the head's figure")
     }
 
     // MARK: the measured contrast skip, on identifiers
