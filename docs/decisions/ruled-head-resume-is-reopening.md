@@ -2,7 +2,7 @@
 
 An iOS home-screen app is usually backgrounded, not closed. The page survives. So waiting for a remount meant that only WebKit evicting the page reset Showing. That can take days.
 
-**Holds while:** `RESUME_RESET_MS` is `60_000` in `src/app.jsx`, and the resume handler resets Showing only after that absence. Tests 12.8 and 12.9 cover both sides.
+**Holds while:** `RESUME_RESET_MS` is `60_000` in `src/view-rules.mjs`, and each client's resume handler resets Showing only after that absence. The native app reads the same constant through the rules bundle (`ViewOptions.returnedToForeground`). Tests 12.8 and 12.9 cover both sides on the web, and `testAReturnStartsShowingOverOnlyAfterTheResumeThreshold` (PackagesShowingAPITests) on native.
 
 A `visibilitychange` listener resets Showing when the app comes back after `RESUME_RESET_MS` (60s) away. The threshold is the whole design. A hop out to read a tracking number and straight back is the same session. Flipping the list under a thumb mid-check-in is exactly the mis-tap that `no-layout-shift-under-pointer` exists to prevent.
 

@@ -9,9 +9,11 @@ struct RootView: View {
     let tally: TallyModel?
     let masthead: MastheadModel?
     let store: LedgerStore?
+    let options: ViewOptions
     let sync: SyncClient?
     let versions: VersionsModel?
     let onLedgerChange: () async -> Void
+    let onShowingChange: () async -> Void
     let failure: String?
     let notice: String?
     let handKit: HandKit?
@@ -43,7 +45,8 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            LedgerTab(masthead: masthead, store: store, versions: versions, sync: sync, photos: photos, syncOpen: $syncOpen, onLedgerChange: onLedgerChange).parchmentPaper()
+            LedgerTab(masthead: masthead, store: store, versions: versions, options: options, hasItems: model?.hasItems ?? false,
+                      onShowingChange: onShowingChange, sync: sync, photos: photos, syncOpen: $syncOpen, onLedgerChange: onLedgerChange).parchmentPaper()
                 .tabItem { Label("Ledger", systemImage: "gearshape") }.tag(Tab.ledger)
             Group {
                 if let orphaned, let masthead {

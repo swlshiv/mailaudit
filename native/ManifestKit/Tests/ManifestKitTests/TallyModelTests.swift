@@ -36,7 +36,7 @@
 //       public private(set) var rows: [TallyRow]    // tallyGroups, sortTally, filterTally, all from the bundle
 //       public private(set) var sort: TallySort     // starts .missing (the web default)
 //       public private(set) var query: String       // starts ""
-//       public private(set) var hideReceived: Bool  // starts false
+//       public private(set) var hideReceived: Bool  // starts true (Showing starts on Unreceived)
 //       public func load() async throws
 //       public func setSort(_ key: TallySort) async throws    // sorts with the received map as it is now
 //       public func setQuery(_ text: String) async throws
@@ -156,7 +156,7 @@ final class TallyModelTests: XCTestCase {
         let (model, _, _) = try await makeModel()
         XCTAssertEqual(model.sort, .missing)
         XCTAssertEqual(model.query, "")
-        XCTAssertFalse(model.hideReceived)
+        XCTAssertTrue(model.hideReceived, "Showing starts on Unreceived, the web's default")
         XCTAssertEqual(model.rows.map(\.name), try goldenOrder("missing"))
     }
 
@@ -204,6 +204,8 @@ final class TallyModelTests: XCTestCase {
     func testSearchHidesCopiesButKeepsEveryShownFigure() async throws {
         let (all, _, _) = try await makeModel()
         let (model, _, _) = try await makeModel()
+        try await all.setHideReceived(false)  // Showing off: the unfiltered rows keep every copy
+        try await model.setHideReceived(false)
         try await model.setQuery("  beta ")  // trimmed, and case-insensitive
         XCTAssertEqual(model.query, "  beta ")
 
@@ -231,6 +233,8 @@ final class TallyModelTests: XCTestCase {
         let rec = ["A1|0|pLightningBolt": 1, "D1|0|pUrzasSaga": 1]
         let (all, _, _) = try await makeModel(received: rec)
         let (model, _, _) = try await makeModel(received: rec)
+        try await all.setHideReceived(false)  // Showing off: the control row is the unfiltered one
+        try await model.setHideReceived(false)  // the test turns Showing on itself below
         if let urza = row(all, "Urza's Saga") { XCTAssertEqual(urza.ratio, "1/1 \u{2713}", "control: the row exists unfiltered") }
 
         try await model.setHideReceived(true)
@@ -325,6 +329,7 @@ final class TallyModelTests: XCTestCase {
     /// Opening the view refreshes the counts and never re-sorts: the rows keep the order they had.
     func testViewOpenedKeepsTheFrozenOrder() async throws {
         let (model, store, engine) = try await makeModel()
+        try await model.setHideReceived(false)  // Showing off: the frozen order is read over every row
         let before = try goldenOrder("missing")
         try store.commitReceived("A1|2|pBrainstorm", count: 2)
         try store.commitReceived("B1|2|pBrainstorm", count: 2)
@@ -365,6 +370,7 @@ final class TallyModelTests: XCTestCase {
     /// The collapsed row's figures, as ItemTotalRow in src/app.jsx writes them.
     func testRowTextMatchesTheWebRow() async throws {
         let (model, _, _) = try await makeModel()
+        try await model.setHideReceived(false)  // Showing off: the Lightning Bolt row is listed with its copies
         if let lb = row(model, "Lightning Bolt") {
             XCTAssertEqual(lb.ratio, "1/3")
             XCTAssertEqual(lb.rateLine, "$1.00 / copy")
@@ -450,6 +456,7 @@ final class TallyModelTests: XCTestCase {
     /// The expanded row lists every copy it counts: seller, date, set and order id, newest first.
     func testRowListsEveryCopyItCounts() async throws {
         let (model, _, _) = try await makeModel()
+        try await model.setHideReceived(false)  // Showing off: every copy is listed, the done ones too
         guard let lb = row(model, "Lightning Bolt") else { return }
         XCTAssertEqual(lb.copies.map(\.key), ["B1|0|pLightningBolt", "A1|0|pLightningBolt", "C1|0|pLightningBolt"])
         XCTAssertEqual(lb.copies.map(\.seller), ["Beta Games", "Alpha Cards", "Gamma Cards"])
@@ -458,6 +465,30 @@ final class TallyModelTests: XCTestCase {
         XCTAssertEqual(lb.copies.map(\.orderId), ["B1", "A1", "C1"])
         XCTAssertEqual(lb.copies.count + lb.hiddenCopies, 3)
         XCTAssertEqual(lb.copies.reduce(0) { $0 + $1.qty }, lb.qty, "the listed copies must add up to the count the row shows")
+    }
+
+    // MARK: Showing starts on Unreceived (the web's hideDone)
+
+    /// Under the default Showing a product whose copies are all in is not listed, as on load in the web.
+    func testTallyDropsAProductFullyInOnLoad() async throws {
+        let (model, _, _) = try await makeModel(received: ["A1|0|pLightningBolt": 1, "D1|0|pUrzasSaga": 1])
+        XCTAssertFalse(model.rows.contains { $0.name == "Urza's Saga" }, "a product with every copy in must drop under the default Showing")
+        XCTAssertNotNil(row(model, "Lightning Bolt"), "control: Lightning Bolt has copies owed and stays listed")
+    }
+
+    /// A check-in keeps its product listed while the copy is sticky, even when every copy is in.
+    func testTallyKeepsAFullyInProductWhileItsCheckInIsSticky() async throws {
+        let (model, _, _) = try await makeModel(received: [:])
+        try await model.checkIn(key: "D1|0|pUrzasSaga", count: 1)
+        XCTAssertEqual(row(model, "Urza's Saga")?.ratio, "1/1 \u{2713}", "a sticky copy keeps its fully-in product listed")
+    }
+
+    /// Coming back to the Tally ends the sticky copies, so a fully-in product drops under Unreceived.
+    func testTallyViewOpenedEndsTheStickyCopyAndDropsAFullyInProduct() async throws {
+        let (model, _, _) = try await makeModel(received: [:])
+        try await model.checkIn(key: "D1|0|pUrzasSaga", count: 1)
+        try await model.viewOpened()
+        XCTAssertFalse(model.rows.contains { $0.name == "Urza's Saga" }, "viewOpened ends the sticky copy, so the fully-in product drops under Unreceived")
     }
 
     // MARK: a check-in writes the store

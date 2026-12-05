@@ -18,7 +18,6 @@ struct TallyView: View {
     @FocusState private var searching: Bool
     /// The last view-level refresh that failed, so the rows on screen are never silently stale.
     @State private var failure: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.duoSpread) private var spread
     /// The name the open Duo's right page shows. nil until a row is tapped, which shows the first row (the mockup selects one at open).
     @State private var picked: String?
@@ -30,7 +29,7 @@ struct TallyView: View {
         Group {
             if let pages {
                 // The mockup (pose 9) draws names with ratios on the left page, and the selected name, its totals and copies on the right.
-                // Search, sort, Hide received and the masthead are not drawn there. Default, not owner: they keep the one-page order, at the top of the left page.
+                // Search, sort and the masthead are not drawn there. Default, not owner: they keep the one-page order, at the top of the left page.
                 DuoPages(pages: pages) { list.overlay(alignment: .bottom) { errorBar } } right: { detail }
             } else {
                 list.overlay(alignment: .bottom) { errorBar }
@@ -40,7 +39,7 @@ struct TallyView: View {
     }
 
     private var list: some View {
-        // Search, sort and Hide received scroll under the masthead until the Ledger tab's View group lands.
+        // Search and sort scroll under the masthead; the web's Sorted by sits on the Ledger tab (debt native-ledger-tab-unbuilt).
         MastheadScreen(masthead: masthead, tab: .tally, sync: sync, openSync: openSync) {
             controls
             VStack(spacing: 12) {
@@ -94,12 +93,7 @@ struct TallyView: View {
                 .textInputAutocapitalization(.never)
                 .accessibilityIdentifier("tally-search")
                 .onChange(of: text) { _, new in Task { await run { try await model.setQuery(new) } } }
-            // One row, stacked at large text sizes so neither control is clipped.
-            if typeSize >= .xxxLarge {
-                VStack(alignment: .leading, spacing: 0) { sortMenu; hideToggle }
-            } else {
-                HStack { sortMenu; Spacer(); hideToggle }
-            }
+            sortMenu
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -124,22 +118,11 @@ struct TallyView: View {
         .accessibilityIdentifier("tally-sort")
     }
 
-    private var hideToggle: some View {
-        Toggle(isOn: Binding(
-            get: { model.hideReceived },
-            set: { on in Task { await run { try await model.setHideReceived(on) } } })) {
-            Text("Hide received").font(.cochin(15, relativeTo: .body)).foregroundStyle(paint(.name))
-        }
-        .tint(Parchment.accent)
-        .frame(minHeight: 44)
-        .accessibilityIdentifier("tally-hide")
-    }
-
     /// One sentence and one Clear control, only while a search is what empties the list.
     private var empty: some View {
         VStack(spacing: 8) {
             Text(!model.query.isEmpty ? "No product matches this search."
-                : model.hideReceived ? "Everything here has been checked in." : "Nothing to show.")
+                : model.hideReceived && model.hasItems ? "Everything here has been checked in." : "Nothing to show.")
                 .font(.cochin(14, relativeTo: .body)).foregroundStyle(paint(.meta)).multilineTextAlignment(.center)
             if !model.query.isEmpty {
                 Button { text = "" } label: { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }

@@ -32,8 +32,9 @@ final class Step7DesignShotsUITests: XCTestCase {
 
     /// The Packages tab, with the A1 card whole on screen. A nil width runs at the device's own width. It stops the test when
     /// the card is not there, so no shot of another tab is kept.
-    func packagesWithA1(_ width: Int?) -> XCUIApplication {
+    func packagesWithA1(_ width: Int?, everything: Bool = false) -> XCUIApplication {
         let app = ScreenKit.launch(width: width)  // taps the Packages tab
+        if everything { ScreenKit.showEverything(app) }  // a shot whose Mark all completes A1 keeps A1 listed
         let card = "package-row:\(Self.gk)"
         // package-row is a container (PackagesView.swift:81-82), so .other: an untyped query timed out on the runner here.
         XCTAssertTrue(ScreenKit.mount(app, card, .other), "\(card) is missing: the Packages tab is not up at \(Self.widthName(width))")
@@ -114,7 +115,7 @@ final class Step7DesignShotsUITests: XCTestCase {
 
     /// Undo shown: Mark all checked in the card's lines, and its slot now reads Undo mark all.
     func packagesUndo(_ width: Int?) {
-        let app = packagesWithA1(width)
+        let app = packagesWithA1(width, everything: true)
         ScreenKit.tap(app, "bulk-mark:\(Self.gk)")
         assertShown(app, ["bulk-undo:\(Self.gk)"])
         ScreenKit.wait("label BEGINSWITH 'Undo check in'", for: ScreenKit.el(app, "checkin:\(PackageBulkUITests.brain)"),
@@ -125,7 +126,7 @@ final class Step7DesignShotsUITests: XCTestCase {
 
     /// A done card: every line checked in by hand, so the Mark all slot is hidden and Clear stays in place.
     func packagesDone(_ width: Int?) {
-        let app = packagesWithA1(width)
+        let app = packagesWithA1(width, everything: true)  // the whole card checks in by hand; Unreceived would drop it
         for key in [PackageBulkUITests.bolt, PackageBulkUITests.counter, PackageBulkUITests.brain] {
             ScreenKit.checkIn(app, key)
         }

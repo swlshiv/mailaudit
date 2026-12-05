@@ -17,6 +17,7 @@ struct FindPill: View {
     /// Written for the screen: true while the field holds the keys.
     @Binding var holdsKeys: Bool
     @State private var focused = false
+    @Environment(\.findRefocus) private var refocus
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The web's words at normal sizes. At accessibility sizes the sentence is cut, because the placeholder holds one line,
@@ -27,7 +28,7 @@ struct FindPill: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").font(.system(size: 20)).foregroundStyle(Parchment.inkSoft)
                 .accessibilityHidden(true)
-            FindField(text: $text, focused: $focused, prompt: promptText,
+            FindField(text: $text, focused: $focused, refocus: refocus, prompt: promptText,
                       mostLines: typeSize.isAccessibilitySize ? 1 : 3, typeSize: typeSize)
                 // Drawn only: the field itself says the prompt to VoiceOver, as its hint.
                 .overlay(alignment: .leading) {
@@ -68,10 +69,17 @@ struct FindPill: View {
     }
 }
 
-/// The pill's field. `focused` is true while it holds the keys, and setting it true takes them.
+extension EnvironmentValues {
+    /// PackagesModel.refocusRequest: each move asks the pill, on either home, to take focus again.
+    @Entry var findRefocus = 0
+}
+
+/// The pill's field. `focused` is true while it holds the keys, and setting it true takes them. A move of `refocus` takes
+/// them too and selects the whole text.
 private struct FindField: UIViewRepresentable {
     @Binding var text: String
     @Binding var focused: Bool
+    let refocus: Int
     let prompt: String
     /// The lines the field grows to. Longer text scrolls inside it.
     let mostLines: Int
@@ -114,6 +122,16 @@ private struct FindField: UIViewRepresentable {
             let coordinator = context.coordinator
             Task { @MainActor in if coordinator.field.focused { view.becomeFirstResponder() } }
         }
+        // A check-in asked for the field back (find-refocus-after-check-in): the keys, then the whole query selected, so
+        // typing replaces it. A field that holds the keys keeps them. `selectedRange` opens no edit menu. One turn later,
+        // for the same reason as above.
+        if context.coordinator.refocus != refocus {
+            context.coordinator.refocus = refocus
+            Task { @MainActor in
+                if !view.isFirstResponder { view.becomeFirstResponder() }
+                view.selectedRange = NSRange(location: 0, length: view.text.utf16.count)
+            }
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: CentredTextView, context: Context) -> CGSize? {
@@ -124,7 +142,9 @@ private struct FindField: UIViewRepresentable {
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var field: FindField
-        init(_ field: FindField) { self.field = field }
+        /// The last `refocus` acted on. It starts at the one the field was made with, so a new field takes no keys.
+        var refocus: Int
+        init(_ field: FindField) { self.field = field; refocus = field.refocus }
 
         // Each writes only a change, so a call that only repeats the value writes no state during a view update.
         func textViewDidBeginEditing(_ view: UITextView) { if !field.focused { field.focused = true } }

@@ -1,5 +1,5 @@
-// Ledger tab UI tests for step 4: the Sync row and panel, the Data order, and the History row layout
-// (ledger-tab-holds-options, sync-panel-is-two-column-grid, sync-particulars-ruled-values,
+// Ledger tab UI tests for step 4: the Sync row and panel, the Data order, the History row layout, and the Showing row at
+// accessibility size (ledger-tab-holds-options, sync-panel-is-two-column-grid, sync-particulars-ruled-values,
 // history-sync-close-each-other, native-parity-table, native-key-via-url-scheme, no-layout-shift-under-pointer).
 //
 // Red-first and NOT RUN by the test-author (another agent holds the one simulator, one-simulator-per-mac). The builder
@@ -26,6 +26,7 @@
 //
 // Every key here is fake. The tests read no Keychain item. No request leaves the process.
 
+import UIKit
 import XCTest
 
 @MainActor
@@ -39,11 +40,13 @@ final class LedgerSyncUITests: XCTestCase {
 
     // MARK: helpers
 
-    func launch(status: Int? = nil, width: Int = 375, version: Bool = false) -> XCUIApplication {
+    /// `size` is a UIContentSizeCategory raw value; pass it where a test depends on the type size.
+    func launch(status: Int? = nil, width: Int = 375, version: Bool = false, size: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed", "-ManifestUITestWidth", String(width)]
         if let status { args += ["-ManifestUITestSyncStatus", String(status)] }
         if version { args += ["-ManifestUITestCorruptVersion"] }
+        if let size { args += ["-UIPreferredContentSizeCategoryName", size] }
         app.launchArguments = args
         app.launch()
         app.tabBars.buttons["Ledger"].tap()
@@ -52,6 +55,69 @@ final class LedgerSyncUITests: XCTestCase {
 
     func el(_ app: XCUIApplication, _ id: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    /// The Showing row on Ledger toggles its value, and Packages then lists a received card once Showing is Everything. Under
+    /// Everything Mark all keeps A1 on the list, so A1 is checked in there first. Then the row goes to Unreceived, which hides
+    /// A1, and back to Everything, which lists it again with its slot on Received.
+    func testTheShowingRowTogglesAndPackagesThenShowsReceivedCards() throws {
+        let app = launch()
+        let value = try need(app, "ledger-showing-value")
+        XCTAssertTrue(value.label.contains("Unreceived"), "anchor: every load starts on Unreceived, the row reads \(value.label)")
+        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything")
+
+        app.tabBars.buttons["Packages"].tap()
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "scope: A1 is not on the Packages list")
+        ScreenKit.tap(app, "bulk-mark:\(PackageBulkUITests.a1)")
+        ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "Mark all did not mark A1 received")
+
+        app.tabBars.buttons["Ledger"].tap()
+        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.wait("label CONTAINS 'Unreceived'", for: value, "the Showing row did not toggle back to Unreceived")
+        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything again")
+
+        app.tabBars.buttons["Packages"].tap()
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "Everything does not list the received card A1")
+        ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "A1's slot does not read Received under Everything")
+    }
+
+    // MARK: the Showing row at accessibility size
+
+    /// At an accessibility size the Showing value stacks under its title and stays one line. Shot 24 (iPhone 18 Pro, accessibility
+    /// Extra Large) broke "● Unreceived" mid-word beside the title. The title is hidden from accessibility (LedgerRow), so the
+    /// case reads the row's own frame. The Sync value is the same LedgerRow in the same mono 14 type, so its height is the
+    /// one-line reference. The control at the default size keeps the value on the title's line.
+    func testTheShowingValueStacksUnderItsTitleAndStaysOneLineAtAccessibilitySize() throws {
+        let small = launch(status: 404, size: UIContentSizeCategory.large.rawValue)
+        let atDefault = try showingRead(small)
+        XCTAssertTrue(atDefault.value.label.contains("Unreceived"), "scope: the Showing value reads \(atDefault.value.label), not Unreceived, at the default size")
+        XCTAssertLessThan(abs(atDefault.value.frame.midY - atDefault.row.frame.midY), 6,
+                          "the Showing value leaves the title's line at the default size: its centre is \(atDefault.value.frame.midY), the row's centre \(atDefault.row.frame.midY)")
+        small.terminate()
+
+        let big = launch(status: 404, size: UIContentSizeCategory.accessibilityExtraLarge.rawValue)
+        let atAX = try showingRead(big)
+        let line = atAX.reference.frame.height
+        XCTAssertTrue(atAX.value.label.contains("Unreceived"), "scope: the Showing value reads \(atAX.value.label), not Unreceived, at accessibility size")
+        XCTAssertGreaterThanOrEqual(line, 1.8 * atDefault.reference.frame.height,
+                                    "scope: the accessibility size did not take: the Sync value is \(line) pt tall, \(atDefault.reference.frame.height) pt at the default size")
+        let drop = atAX.value.frame.minY - atAX.row.frame.minY
+        XCTAssertGreaterThan(drop, line, "the Showing value sits beside its title at accessibility size, not under it: it starts \(drop) pt below the row top, not past one line (\(line) pt)")
+        XCTAssertLessThan(atAX.value.frame.height, 1.5 * line, "the Showing value wraps at accessibility size: it is \(atAX.value.frame.height) pt tall, past one line (\(line) pt)")
+    }
+
+    /// The Showing row, its value and the Sync value (the one-line reference), each read from one snapshot of the app.
+    func showingRead(_ app: XCUIApplication) throws -> (row: ScreenKit.Seen, value: ScreenKit.Seen, reference: ScreenKit.Seen) {
+        _ = try need(app, "ledger-showing-value")
+        _ = try need(app, "sync-value")
+        wait("label == 'On'", for: el(app, "sync-value"), "a healthy server does not read On, so the Sync reference is not a settled line")
+        let seen = ScreenKit.snapshot(app, prefixes: ["ledger-showing", "sync-value"])
+        let row = try XCTUnwrap(seen["ledger-showing"], "the Showing row is missing from the snapshot")
+        let value = try XCTUnwrap(seen["ledger-showing-value"], "the Showing value is missing from the snapshot")
+        let reference = try XCTUnwrap(seen["sync-value"], "the Sync value is missing from the snapshot")
+        return (row, value, reference)
     }
 
     /// The element, scrolled into reach, or a failed assertion that names it.

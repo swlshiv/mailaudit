@@ -8,6 +8,8 @@ In L11b the Showing row moved out of the ruled head. It is the first row of the 
 
 The app opens with mail in hand, so the question is always what is still outstanding. Landing on the full list required a tap before the working view, every time.
 
+A package whose last owed line is checked in leaves the Unreceived list at once, on the web and on native (`src/view-rules.mjs`, pinned natively by `PackagesShowingTests.testAFullyInPackageDropsAtOnceEvenWhileALineIsSticky`). A line checked inside a package that still owes something stays listed until the filters change (the `sticky` set). Owner, page item 159 option a, 22:24 CST Dec 4.
+
 Like the range disclosure, Showing is not persisted. It does not belong in the saved shape (`saved-state-shape`). It is the state each session starts from. One tap brings the received rows back for as long as that session lasts.
 
 ## See also

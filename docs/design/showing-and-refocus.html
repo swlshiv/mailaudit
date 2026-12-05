@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Showing and Refocus</title>
+<style>
+/* Tokens: shared/tokens.json (design-parchment-ledger). The native app is held to light (UIUserInterfaceStyle), so this
+   page draws one theme and sets data-theme="light"; there is no dark state to link. Cochin sets words, Menlo sets numbers.
+   Frame CSS reused from step8-packages-tally-filters.html (the repo's own mockup of the built Find pill and View group). */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --gold:#C9A961; --silver:#C4C3C0;
+  --accent:#6F5CA6; --green:#2E7A5E; --greenSoft:#E6E7D7; --red:#A8443C; --redSoft:#F4E4D9; --manila:#EADBBA; --manilaInk:#695832;
+  --shadow:rgba(28,43,36,0.06);
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, monospace;
+  /* Top safe area: unmeasured. 18 Pro drawn at 54 pt, the Duo at 20 pt, as step8 drew them (a guess; notes, Sizes). */
+  --sat-pro: max(env(safe-area-inset-top), 54px);
+  --sat-duo: max(env(safe-area-inset-top), 20px);
+  --sab: env(safe-area-inset-bottom);
+  /* Keyboard tops. Folded: 289 pt, the taller outer-screen reading. Open: keys drawn from y 405 (duo-fold-and-keyboard).
+     18 Pro: unmeasured; the folded reading is borrowed and labelled. */
+  --kb-fold: 289px; --kb-open: 264px; --kb-pro: 289px;
+  --new:#2E7A5E; --today:#A8443C;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.4;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+main { max-width:1040px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-size:24px; line-height:1.2; margin:0; }
+h2 { font-size:18px; margin:16px 0 0; }
+.sub { color:var(--inkSoft); margin:0; max-width:72ch; }
+nav { display:flex; flex-wrap:wrap; gap:8px; }
+nav a, nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+nav a:focus-visible, nav button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+nav .sep { flex-basis:100%; height:0; }
+figure { margin:0; display:flex; flex-direction:column; gap:8px; }
+figure[hidden], h2[hidden] { display:none; }
+figcaption { max-width:80ch; }
+figcaption b { font-size:16px; }
+.departs { display:block; margin-top:4px; color:var(--today); font-weight:600; }
+.fit { width:100%; overflow:hidden; }
+
+/* ---- device frames, 1 CSS px = 1 pt ---- */
+.dev { position:relative; background:var(--paper); border:1px solid var(--ink); border-radius:24px; overflow:hidden; font-family:var(--cochin); }
+.pro { width:402px; height:874px; --sat:var(--sat-pro); --kb:var(--kb-pro); }
+.fold-out { width:466px; height:678px; --sat:var(--sat-duo); --kb:var(--kb-fold); }
+.duo { width:951px; height:669px; border-radius:12px; --sat:var(--sat-duo); --kb:var(--kb-open); }
+.status { position:absolute; left:0; right:0; top:0; height:var(--sat); display:flex; justify-content:space-between; align-items:center;
+  padding:0 24px; font:600 12px -apple-system, system-ui, sans-serif; z-index:12; background:var(--paper); }
+.scroll { position:absolute; left:0; right:0; top:var(--sat); bottom:0; overflow:hidden; display:flex; flex-direction:column; }
+.scroll .inner { display:flex; flex-direction:column; }
+.duo .fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; background:color-mix(in srgb, var(--line) 45%, transparent); z-index:3; pointer-events:none; }
+.duo .fold span { position:absolute; top:200px; left:50%; transform:translateX(-50%) rotate(-90deg); font:11px var(--mono); color:var(--inkSoft); letter-spacing:1.2px; }
+
+/* system tab bar (iOS chrome), from y 595 on the folded Duo, 83 pt with the bottom inset (duo-fold-and-keyboard) */
+.sysbar { position:absolute; left:0; right:0; bottom:0; height:calc(83px + var(--sab)); z-index:6; display:flex; justify-content:center; padding-top:8px; }
+.sysbar .cap { width:calc(100% - 32px); height:56px; border-radius:28px; border:1px solid var(--line);
+  background:color-mix(in srgb, var(--paper) 62%, transparent); backdrop-filter:blur(18px); display:grid; grid-template-columns:repeat(4,1fr); align-items:center; }
+.sysbar .cap span, .duobar span { display:flex; flex-direction:column; align-items:center; gap:2px; font:11px -apple-system, system-ui, sans-serif; color:var(--inkSoft); }
+.sysbar .cap span i, .duobar span i { width:22px; height:22px; border:1.5px solid currentColor; border-radius:6px; display:block; }
+.sysbar .cap span.on, .duobar span.on { color:var(--accent); }
+.duobar { position:absolute; left:519.5px; width:407.5px; bottom:12px; height:64px; border-radius:32px; z-index:6; padding:4px;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:4px; border:1px solid var(--line);
+  background:color-mix(in srgb, var(--paper) 62%, transparent); box-shadow:0 4px 8px var(--shadow); }
+.duobar span { justify-content:center; border-radius:28px; font-family:var(--cochin); font-size:12px; }
+.duobar span.on { background:color-mix(in srgb, var(--card) 90%, transparent); }
+
+/* ---- the Find pill (FindPill) ---- */
+.find { position:absolute; z-index:11; height:52px; display:flex; align-items:center; gap:8px; padding:4px 6px 4px 16px; border-radius:26px;
+  border:1px solid var(--line); background:var(--paper); }
+.find.focused { border-color:var(--accent); }
+.find svg { flex:none; width:20px; height:20px; fill:none; stroke:var(--inkSoft); stroke-width:1.8; stroke-linecap:round; }
+.find .q { flex:1; min-width:0; font-family:var(--cochin); font-size:16px; color:var(--ink); white-space:nowrap; overflow:visible; display:flex; align-items:center; }
+.find .q.ph { color:var(--inkSoft); }
+.find .clr { flex:none; width:44px; height:44px; display:grid; place-items:center; }
+.find .clr i { width:20px; height:20px; border-radius:50%; background:var(--inkSoft); color:var(--paper); display:grid; place-items:center;
+  font:700 11px -apple-system, system-ui, sans-serif; font-style:normal; }
+.find .clr.spacer { visibility:hidden; }
+.pro .find, .fold-out .find { left:16px; right:16px; bottom:calc(83px + var(--sab) + 8px); }
+.duo .find { left:511.5px; width:423.5px; bottom:calc(76px + 8px); }
+/* keys up: the pill lifts above the keys, 8 pt clear (FindPill's keyboard lift) */
+.dev.keys .find { bottom:calc(var(--kb) + 8px); }
+/* the caret, and the selected query: tint is the app's accent, with the two system handles */
+.caret { display:inline-block; width:2px; height:20px; background:var(--accent); margin-left:1px; }
+.sel { position:relative; background:color-mix(in srgb, var(--accent) 26%, transparent); padding:0 1px; }
+.sel::before, .sel::after { content:""; position:absolute; width:2px; background:var(--accent); top:-2px; bottom:-2px; }
+.sel::before { left:-1px; } .sel::after { right:-1px; }
+.sel b, .sel em { position:absolute; width:8px; height:8px; border-radius:50%; background:var(--accent); left:-4px; }
+.sel b { top:-8px; } .sel em { right:-4px; left:auto; bottom:-8px; }
+
+/* ---- system keyboard, schematic only ---- */
+.kb { position:absolute; left:0; right:0; bottom:0; height:var(--kb); z-index:10; background:color-mix(in srgb, var(--silver) 60%, var(--paper));
+  border-top:1px solid var(--silver); display:flex; flex-direction:column; gap:10px; padding:8px 4px calc(8px + var(--sab)); font-family:-apple-system, system-ui, sans-serif; }
+.kb .bar { height:36px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--inkSoft); }
+.kb .row { display:flex; gap:6px; justify-content:center; }
+.kb .row i { flex:0 1 38px; height:42px; background:var(--card); border-radius:6px; box-shadow:0 1px 0 var(--silver); }
+.kb .row i.w { flex:0 1 80px; } .kb .row i.sp { flex:1 1 auto; max-width:420px; }
+.kb .row i.ret { flex:0 1 92px; background:var(--accent); color:var(--card); font:600 13px -apple-system, system-ui, sans-serif; font-style:normal; display:grid; place-items:center; }
+
+/* ---- masthead, ruled row, lists (as built; drawn short) ---- */
+.mast { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 24px 8px; }
+.mast .lh { font-size:26px; letter-spacing:6px; font-weight:700; }
+.mast .rule { align-self:stretch; height:2px; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold); }
+.mast .count { font:11px var(--mono); color:var(--inkSoft); }
+.slot { height:24px; }
+.ruled { display:flex; flex-direction:column; padding:0 16px 16px; }
+.ruled .r1 { height:1px; background:var(--line); }
+.ruled .r2 { height:1px; background:var(--line); opacity:.55; }
+.ruled .cells { display:flex; justify-content:flex-end; }
+.ruled .cell { min-height:44px; min-width:44px; padding:0 12px; display:flex; align-items:center; gap:4px; border-left:1px solid var(--line);
+  font:11px var(--mono); color:var(--inkSoft); }
+.list { display:flex; flex-direction:column; gap:8px; padding:0 16px 8px; }
+.mini { font:11.5px var(--mono); color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:5px; padding:8px 12px; white-space:nowrap; text-align:center; }
+.hit { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; }
+.pcard { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 1px var(--shadow); display:flex; flex-direction:column; }
+.pbar { position:absolute; left:0; right:0; top:0; height:3px; background:var(--silver); border-radius:8px 8px 0 0; overflow:hidden; }
+.pbar i { display:block; height:100%; background:var(--accent); }
+.phead { display:flex; flex-direction:column; padding:12px 12px 0; }
+.phead .top { display:flex; align-items:center; gap:8px; }
+.phead .who { flex:1; min-width:0; display:flex; flex-direction:column; }
+.phead .seller { font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.phead .date { font:11px var(--mono); color:var(--inkSoft); }
+.spill { font:700 12.5px var(--cochin); padding:4px 8px; border-radius:999px; background:var(--redSoft); color:var(--red); white-space:nowrap; min-height:28px; display:inline-flex; align-items:center; }
+.oid { font:11px var(--mono); color:var(--inkSoft); text-decoration:underline; min-height:45px; display:flex; align-items:center; }
+.srow { display:flex; align-items:center; min-height:48px; padding:0 12px; }
+.brow { display:flex; justify-content:flex-end; align-items:center; gap:8px; min-height:48px; padding:0 12px; }
+.line { display:flex; gap:8px; align-items:flex-start; padding-left:4px; border-top:1px solid var(--line); background:var(--card); }
+.line.done { background:var(--greenSoft); }
+.line .box { flex:0 0 45px; height:45px; display:grid; place-items:center; }
+.line .box i { width:30px; height:30px; border:2px solid var(--inkSoft); border-radius:8px; display:block; background:var(--card); }
+.line.done .box i { background:var(--green); border-color:var(--green); position:relative; }
+.line.done .box i::after { content:""; position:absolute; left:8px; top:3px; width:7px; height:13px; border:solid var(--card); border-width:0 3px 3px 0; transform:rotate(45deg); }
+.line .t { flex:1; display:flex; flex-direction:column; gap:4px; padding:12px 12px 12px 0; }
+.line .t b { font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+.line .t b span { font:12px var(--mono); color:var(--inkSoft); font-weight:400; }
+.line.done .t b { color:var(--inkSoft); }
+.line .t small { font-size:11.5px; color:var(--inkSoft); }
+.reveal { font:11px var(--mono); color:var(--inkSoft); border-top:1px solid var(--line); min-height:44px; padding:8px 12px; display:flex; align-items:center; gap:4px; }
+.reveal u { color:var(--ink); }
+.empty { display:flex; flex-direction:column; align-items:center; gap:8px; padding:32px 8px; text-align:center; font-size:14px; color:var(--inkSoft); }
+.empty .mini { padding:4px 8px; }
+body.hide-emptyctl .empty .opt { display:none; }
+
+/* Tally rows (TallyRowView) and the base's own controls (TallyView.controls) */
+.trow { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 2px var(--shadow); }
+.thead { display:flex; align-items:center; gap:8px; padding:12px; min-height:44px; }
+.thead .dis { font:11px var(--mono); color:var(--inkSoft); }
+.thead .nm { flex:1; min-width:0; display:flex; flex-direction:column; }
+.thead .nm b { font-size:15px; }
+.thead .nm span { font:11px var(--mono); color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.thead .fig { display:flex; flex-direction:column; align-items:flex-end; }
+.thead .fig b { font:700 15px var(--mono); }
+.thead .fig span { font:11.5px var(--mono); color:var(--inkSoft); }
+.thead .fig em { font:700 12px var(--cochin); font-style:normal; color:var(--red); }
+.tctl { display:flex; flex-direction:column; gap:8px; padding:0 16px 12px; }
+.tctl .field { min-height:44px; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:0 12px; display:flex; align-items:center; font-size:16px; color:var(--inkSoft); }
+.tctl .row2 { display:flex; justify-content:space-between; align-items:center; min-height:44px; font-size:15px; }
+.tctl .gone { text-decoration:line-through; text-decoration-color:var(--today); }
+
+/* Ledger tab: View group and Data group (LedgerTab, LedgerRow) */
+.ledger { display:flex; flex-direction:column; padding:0 16px 16px; }
+.ledger .ttl { font:12px var(--mono); letter-spacing:3.6px; text-transform:uppercase; color:var(--inkSoft); text-align:center; }
+.grp { font:11px var(--mono); letter-spacing:2.2px; text-transform:uppercase; color:var(--inkSoft); padding:16px 0 8px 4px; }
+.lcard { background:var(--card); border:1px solid var(--line); border-radius:8px; display:flex; flex-direction:column; }
+.lrow { display:flex; align-items:center; gap:12px; min-height:52px; padding:8px 16px; border-top:1px solid var(--line); }
+.lrow:first-child { border-top:0; }
+.lrow .lt { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.lrow .lt b { font-size:20px; font-weight:400; line-height:1.15; }
+.lrow .lt span { font-size:13.5px; color:var(--inkSoft); line-height:1.3; }
+.lrow .v { font:14px var(--mono); color:var(--accent); text-align:right; white-space:nowrap; }
+.lrow .chev { font-size:22px; color:var(--inkSoft); width:12px; text-align:center; }
+.ledger-wide { max-width:none; }
+/* the system switch, tinted with the accent as TallyView.hideToggle is today; drawn to look, its size is SwiftUI's own */
+.sw { flex:none; width:51px; height:31px; border-radius:16px; background:color-mix(in srgb, var(--silver) 70%, var(--paper)); position:relative; }
+.sw::after { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:var(--card); box-shadow:0 1px 3px rgba(28,43,36,0.25); }
+.sw.on { background:var(--accent); }
+.sw.on::after { left:22px; }
+.lrow.pressed { background:color-mix(in srgb, var(--line) 40%, var(--card)); }
+
+/* tags: dashed outline on what exists today, and on what this work adds */
+[data-tag]:not(.find) { position:relative; }
+[data-tag]::before { content:attr(data-tag); position:absolute; right:4px; top:-9px; font:600 11px/14px -apple-system, system-ui, sans-serif; padding:0 4px;
+  background:var(--paper); z-index:13; white-space:nowrap; }
+.find[data-tag]::before { position:absolute; }
+.tag-new { outline:2px dashed var(--new); outline-offset:2px; } .tag-new::before { color:var(--new); }
+.tag-today { outline:2px dashed var(--today); outline-offset:2px; } .tag-today::before { color:var(--today); }
+body.hide-tags [data-tag]::before { display:none; } body.hide-tags .tag-new, body.hide-tags .tag-today { outline:0; }
+body.hide-dots .opt-dots { display:none; }
+</style>
+</head>
+<body>
+<main>
+<div class="banner">Sample. No seller, card, order id, date, price or count on this page is real.</div>
+<h1>Showing and refocus, native iOS</h1>
+<p class="sub">Designer kind: informed. Light theme only (the native app is held to light). Frames: iPhone Duo folded (466 x 678 pt), iPhone Duo open (951 x 669 pt), iPhone 18 Pro (402 x 874 pt). The one new design is the Keep typing row; the rest ports the web's Showing. Notes: <code>showing-and-refocus-notes.md</code>.</p>
+
+<nav aria-label="States">
+  <a href="#s=f-ledger">Folded: Ledger, on</a>
+  <a href="#s=f-ledger-off">Folded: Ledger, off</a>
+  <a href="#s=f-ledger-dots">Folded: other label</a>
+  <a href="#s=f-packages">Folded: Packages, Unreceived</a>
+  <a href="#s=f-before">Folded: before the check-in</a>
+  <a href="#s=f-refocus">Folded: after, refocused</a>
+  <a href="#s=f-refocus-off">Folded: after, setting off</a>
+  <a href="#s=f-empty">Folded: all checked in</a>
+  <a href="#s=f-tally-today">Folded: Tally today</a>
+  <a href="#s=f-tally">Folded: Tally new</a>
+  <a href="#s=u-ledger">Open: Ledger</a>
+  <a href="#s=u-refocus">Open: refocused</a>
+  <a href="#s=p-ledger">18 Pro: Ledger</a>
+  <a href="#s=p-refocus">18 Pro: refocused</a>
+  <a href="#">All</a>
+  <span class="sep"></span>
+  <button type="button" data-toggle="hide-dots">Hide the dot-value label</button>
+  <button type="button" data-toggle="hide-emptyctl">Hide the Show Everything control</button>
+  <button type="button" data-toggle="hide-tags">Hide tags</button>
+</nav>
+
+<!-- ======== shared parts ======== -->
+<template id="status"><div class="status"><span>9:41</span><span>●●● 100%</span></div></template>
+<template id="mast">
+  <div class="mast"><span class="lh">MANIFEST</span><span class="rule"></span><span class="count">4 packages · 11 cards</span></div>
+  <div class="slot"></div>
+</template>
+<template id="ruled-pkg">
+  <div class="ruled"><span class="r1"></span>
+    <div class="cells"><span class="cell">1 canceled ▸</span><span class="cell">1 stamped ○</span></div><span class="r2"></span></div>
+</template>
+<template id="bar-pkg"><div class="sysbar"><div class="cap"><span><i></i>Ledger</span><span><i></i>Orphaned</span><span><i></i>Tally</span><span class="on"><i></i>Packages</span></div></div></template>
+<template id="bar-tally"><div class="sysbar"><div class="cap"><span><i></i>Ledger</span><span><i></i>Orphaned</span><span class="on"><i></i>Tally</span><span><i></i>Packages</span></div></div></template>
+<template id="bar-ledger"><div class="sysbar"><div class="cap"><span class="on"><i></i>Ledger</span><span><i></i>Orphaned</span><span><i></i>Tally</span><span><i></i>Packages</span></div></div></template>
+<template id="duobar-pkg"><div class="duobar"><span><i></i>Ledger</span><span><i></i>Orphaned</span><span><i></i>Tally</span><span class="on"><i></i>Packages</span></div></template>
+<template id="duobar-ledger"><div class="duobar"><span class="on"><i></i>Ledger</span><span><i></i>Orphaned</span><span><i></i>Tally</span><span><i></i>Packages</span></div></template>
+<template id="find-empty">
+  <div class="find">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <span class="q ph">Find card, set, seller, order</span><span class="clr spacer"></span>
+  </div>
+</template>
+<template id="kb">
+  <div class="kb" aria-label="System keyboard, schematic">
+    <div class="bar">System keyboard, schematic</div>
+    <div class="row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="row"><i class="w"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w"></i></div>
+    <div class="row"><i class="w"></i><i class="sp"></i><i class="ret">search</i></div>
+  </div>
+</template>
+
+<!-- The View group. Showing as built (find-pill-skip LedgerTab.viewGroup); Keep typing is the new row 2. -->
+<template id="view-on">
+  <span class="grp">View</span>
+  <div class="lcard">
+    <div class="lrow tag-today" data-tag="Today: built on find-pill-skip"><span class="lt"><b>Showing</b></span><span class="v">● Unreceived</span></div>
+    <div class="lrow tag-new" data-tag="New: row 2" data-row="keep"><span class="lt"><b>Keep typing</b><span>After a check-in, the keyboard stays up while the search has text. This device only.</span></span><span class="sw on" role="img" aria-label="On"></span></div>
+  </div>
+</template>
+<template id="view-off">
+  <span class="grp">View</span>
+  <div class="lcard">
+    <div class="lrow"><span class="lt"><b>Showing</b></span><span class="v">● Unreceived</span></div>
+    <div class="lrow tag-new" data-tag="New: off" data-row="keep"><span class="lt"><b>Keep typing</b><span>After a check-in, the keyboard stays up while the search has text. This device only.</span></span><span class="sw" role="img" aria-label="Off"></span></div>
+  </div>
+</template>
+<template id="data-grp">
+  <span class="grp">Data</span>
+  <div class="lcard">
+    <div class="lrow"><span class="lt"><b>Sync</b></span><span class="v">On</span><span class="chev">›</span></div>
+    <div class="lrow"><span class="lt"><b>History</b></span><span class="v">Saved versions</span><span class="chev">›</span></div>
+    <div class="lrow"><span class="lt"><b>Backup</b></span></div>
+  </div>
+</template>
+
+<!-- Packages under Unreceived, no query. Lightning Bolt was just checked: it stays (sticky) until the view changes. -->
+<template id="cards-unreceived">
+  <div class="pcard">
+    <div class="pbar"><i style="width:75%"></i></div>
+    <div class="phead">
+      <div class="top"><span class="who"><span class="seller">Gamma Cards</span><span class="date">2026-07-01</span></span><span class="spill">1 left · $0.31</span></div>
+      <span class="oid">SAMPLE-0003-C</span>
+    </div>
+    <div class="brow"><span class="hit"><span class="mini">Stamp</span></span><span class="hit"><span class="mini">Mark All Received</span></span></div>
+    <div class="line done tag-today" data-tag="Today on find-pill-skip: just checked, still shown"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.42</span></b><small>Sample Set · NM</small></span></div>
+    <div class="line"><span class="box"><i></i></span><span class="t"><b>Path to Exile<span>$0.31</span></b><small>Sample Set · NM</small></span></div>
+    <div class="reveal tag-today" data-tag="Today: revealFooter; now also counts received lines">+2 more lines in this order <u>show all</u></div>
+  </div>
+  <div class="pcard">
+    <div class="phead">
+      <div class="top"><span class="who"><span class="seller">Delta Games</span><span class="date">2026-06-30</span></span><span class="spill">1 left · $0.38</span></div>
+      <span class="oid">SAMPLE-0002-D</span>
+    </div>
+  </div>
+</template>
+
+<!-- The search "bolt": two orders with a Lightning Bolt. Gamma's copy is the one the person just checked. -->
+<template id="cards-bolt-open">
+  <div class="pcard">
+    <div class="phead"><span class="oid">SAMPLE-0003-C · Gamma Cards</span></div>
+    <div class="line" data-y="bolt"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.42</span></b><small>Sample Set · NM</small></span></div>
+    <div class="reveal">+4 more lines in this order <u>show all</u></div>
+  </div>
+  <div class="pcard">
+    <div class="phead">
+      <div class="top"><span class="who"><span class="seller">Delta Games</span><span class="date">2026-06-30</span></span><span class="spill">1 left · $0.38</span></div>
+    </div>
+    <div class="line"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.38</span></b><small>Sample Set · LP</small></span></div>
+  </div>
+</template>
+<template id="cards-bolt-done">
+  <div class="pcard">
+    <div class="phead"><span class="oid">SAMPLE-0003-C · Gamma Cards</span></div>
+    <div class="line done" data-y="bolt"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.42</span></b><small>Sample Set · NM</small></span></div>
+    <div class="reveal">+4 more lines in this order <u>show all</u></div>
+  </div>
+  <div class="pcard">
+    <div class="phead">
+      <div class="top"><span class="who"><span class="seller">Delta Games</span><span class="date">2026-06-30</span></span><span class="spill">1 left · $0.38</span></div>
+    </div>
+    <div class="line"><span class="box"><i></i></span><span class="t"><b>Lightning Bolt<span>$0.38</span></b><small>Sample Set · LP</small></span></div>
+  </div>
+</template>
+<template id="find-typed">
+  <div class="find focused">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <span class="q">bolt<span class="caret"></span></span>
+    <span class="clr" role="img" aria-label="Clear search"><i>✕</i></span>
+  </div>
+</template>
+<template id="find-selected">
+  <div class="find focused tag-new" data-tag="New: focus back, query selected">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <span class="q"><span class="sel">bolt<b></b><em></em></span></span>
+    <span class="clr" role="img" aria-label="Clear search"><i>✕</i></span>
+  </div>
+</template>
+<template id="find-kept">
+  <div class="find tag-today" data-tag="Today: keys down, query kept">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <span class="q">bolt</span>
+    <span class="clr" role="img" aria-label="Clear search"><i>✕</i></span>
+  </div>
+</template>
+
+<template id="tally-rows">
+  <div class="trow"><div class="pbar"><i style="width:50%"></i></div>
+    <div class="thead"><span class="dis">▶</span><span class="nm"><b>Lightning Bolt</b><span>3 sellers · 3 orders · Sample Set</span></span>
+      <span class="fig"><b>2/4</b><span>$0.40 / copy</span><em>2 left · $0.80</em></span></div></div>
+  <div class="trow">
+    <div class="thead"><span class="dis">▶</span><span class="nm"><b>Path to Exile</b><span>2 sellers · 2 orders · Sample Set</span></span>
+      <span class="fig"><b>0/2</b><span>$0.31 / copy</span><em>2 left · $0.62</em></span></div></div>
+</template>
+
+<!-- ======================= iPhone Duo, folded (outer screen) ======================= -->
+<h2 data-group="f">iPhone Duo, folded</h2>
+
+<figure id="f-ledger" data-state="f-ledger">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="ledger"><span class="ttl">Ledger</span><div data-fill="view-on"></div><div data-fill="data-grp"></div></div>
+    </div>
+    <div data-fill="bar-ledger"></div>
+  </div></div>
+  <figcaption><b>Ledger tab, Keep typing on (the default).</b> Row 2 of the View group, under Showing. The whole 52 pt row is the control, like Showing; the switch shows its state, tinted with the accent as Tally's toggle is today. On by default, per device. Sorted by and Orders from (find-pill-skip) sit under it when that branch lands; they are not in this work.</figcaption>
+</figure>
+
+<figure id="f-ledger-off" data-state="f-ledger-off">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="ledger"><span class="ttl">Ledger</span><div data-fill="view-off"></div><div data-fill="data-grp"></div></div>
+    </div>
+    <div data-fill="bar-ledger"></div>
+  </div></div>
+  <figcaption><b>Ledger tab, Keep typing off.</b> One change from the frame before: the switch. The sub line stays, so the row says what it does in both states. Showing is held at Unreceived.</figcaption>
+</figure>
+
+<figure id="f-ledger-dots" data-state="f-ledger-dots" class="opt-dots">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="ledger"><span class="ttl">Ledger</span>
+        <span class="grp">View</span>
+        <div class="lcard">
+          <div class="lrow"><span class="lt"><b>Showing</b></span><span class="v">● Unreceived</span></div>
+          <div class="lrow tag-new" data-tag="Not picked: dot value" id="focus-dots"><span class="lt"><b>After a check-in</b><span>While the search has text. This device only.</span></span><span class="v">● Keep typing</span></div>
+        </div>
+        <div data-fill="data-grp"></div>
+      </div>
+    </div>
+    <div data-fill="bar-ledger"></div>
+  </div></div>
+  <figcaption><b>Not picked: the dot value, like Showing.</b> "After a check-in" with "● Keep typing" / "○ Close keyboard". It copies Showing's look exactly, but Showing picks between two lists and this one turns a behaviour on or off; Apple's toggles page asks for a switch in a list row for that. Press "Hide the dot-value label" to cull it.</figcaption>
+</figure>
+
+<figure id="f-packages" data-state="f-packages">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div><div data-fill="ruled-pkg"></div><div class="list" data-fill="cards-unreceived"></div></div>
+    <div data-fill="find-empty"></div>
+    <div data-fill="bar-pkg"></div>
+  </div></div>
+  <figcaption><b>Packages under Showing ● Unreceived, no search.</b> Port of the web (<code>filterPackages</code>, <code>sticky</code> in <code>app.jsx</code>), already built on find-pill-skip (<code>Packages.filtered</code>, <code>setHideReceived</code>); this lane's base has none of it. Lightning Bolt was just checked: it stays on the card, green, so nothing jumps under the thumb, until Showing, the search or the range changes. Two lines received earlier are hidden; the built footer (<code>PackagesView.revealFooter</code>) is the way back, and now counts them too. When a check-in finishes a whole order, the card leaves at once, as on the web.</figcaption>
+</figure>
+
+<figure id="f-before" data-state="f-before">
+  <div class="fit"><div class="dev fold-out keys" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div class="list" style="padding-top:8px" data-fill="cards-bolt-open"></div></div>
+    <div data-fill="find-typed"></div>
+    <div data-fill="kb"></div>
+  </div></div>
+  <figcaption><b>Before the check-in.</b> The person typed "bolt"; the keys are up and the pill sits 8 pt above them. The Gamma Cards Bolt is in the envelope. Keyboard 289 pt, the taller folded reading in <code>duo-fold-and-keyboard</code>, so content is placed against the worse case.</figcaption>
+</figure>
+
+<figure id="f-refocus" data-state="f-refocus">
+  <div class="fit"><div class="dev fold-out keys" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div class="list" style="padding-top:8px" data-fill="cards-bolt-done"></div></div>
+    <div data-fill="find-selected"></div>
+    <div data-fill="kb"></div>
+  </div></div>
+  <figcaption><b>After the check-in, Keep typing on.</b> The line turns green where it was: same y as the frame before, no scroll. The keys stay up (they never drop), and the whole query is selected, so the next name typed replaces "bolt"; Return or the clear button work as before. No edit menu shows over the list.
+  <span class="departs">Departs from: web. The web leaves focus where the press put it; native refocuses and selects the query (coordinator, 02:48 CST).</span></figcaption>
+</figure>
+
+<figure id="f-refocus-off" data-state="f-refocus-off">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div class="list" style="padding-top:8px" data-fill="cards-bolt-done"></div></div>
+    <div data-fill="find-kept"></div>
+    <div data-fill="bar-pkg"></div>
+  </div></div>
+  <figcaption><b>After the check-in, Keep typing off.</b> What the owner reports today: the keys go down, the query stays. A tap on the pill brings them back. Whether the build drops focus on purpose is unknown (notes, item 4).</figcaption>
+</figure>
+
+<figure id="f-empty" data-state="f-empty">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div><div data-fill="ruled-pkg"></div>
+      <div class="list"><div class="empty"><span class="tag-today" data-tag="Today on find-pill-skip">Everything here has been checked in.</span>
+        <span class="hit opt tag-new" data-tag="Option: departs from web" id="focus-emptyctl"><span class="mini">Show Everything</span></span></div></div>
+    </div>
+    <div data-fill="find-empty"></div>
+    <div data-fill="bar-pkg"></div>
+  </div></div>
+  <figcaption><b>Packages, all checked in, no search.</b> The web's sentence, built on find-pill-skip (<code>PackagesView</code> empty). The control sets Showing to Everything, so the list is never a dead end (<code>ux-unknown-is-not-empty</code>). "Hide the Show Everything control" shows the web's version.
+  <span class="departs">Departs from: web. The web shows the sentence with no control (<code>app.jsx</code>, empty list).</span></figcaption>
+</figure>
+
+<figure id="f-tally-today" data-state="f-tally-today">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="tctl"><span class="field">Find card, set, seller, order</span>
+        <div class="row2"><span>Sort: Most missing</span><span class="gone tag-today" data-tag="Today: TallyView.hideToggle, goes" style="display:flex;align-items:center;gap:8px">Hide received <span class="sw on"></span></span></div></div>
+      <div class="list" data-fill="tally-rows"></div>
+    </div>
+    <div data-fill="bar-tally"></div>
+  </div></div>
+  <figcaption><b>Tally today, on this lane's base.</b> Tally has its own Hide received switch. It goes: Showing on the Ledger tab drives both lists, as the web's one <code>hideDone</code> does. Its search field and sort go with find-pill-skip, not with this work.</figcaption>
+</figure>
+
+<figure id="f-tally" data-state="f-tally">
+  <div class="fit"><div class="dev fold-out" data-device="iphone-duo-folded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="list tag-new" data-tag="New: no switch; Showing decides" data-fill="tally-rows"></div>
+    </div>
+    <div data-fill="find-empty"></div>
+    <div data-fill="bar-tally"></div>
+  </div></div>
+  <figcaption><b>Tally, new.</b> No switch on the screen. Under Unreceived a fully received name leaves the list; a just-checked copy stays until the view changes, as on Packages. Keep typing applies here too: a check-in on a Tally copy refocuses the pill the same way.</figcaption>
+</figure>
+
+<!-- ======================= iPhone Duo, open (inner screen) ======================= -->
+<h2 data-group="u">iPhone Duo, open</h2>
+
+<figure id="u-ledger" data-state="u-ledger">
+  <div class="fit"><div class="dev duo" data-device="iphone-duo-unfolded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="ledger"><span class="ttl">Ledger</span><div data-fill="view-on"></div><div data-fill="data-grp"></div></div>
+    </div>
+    <div class="fold"><span>FOLD</span></div>
+    <div data-fill="duobar-ledger"></div>
+  </div></div>
+  <figcaption><b>Duo open, Ledger tab.</b> As built, the Ledger tab stays one full-width page (<code>DuoSpread.spreads</code>: Ledger is false), so the View card crosses the fold. This work adds one row and changes nothing else here; a two-page Ledger is its own question (notes, item 10).</figcaption>
+</figure>
+
+<figure id="u-refocus" data-state="u-refocus">
+  <div class="fit"><div class="dev duo keys" data-device="iphone-duo-unfolded">
+    <div data-fill="status"></div>
+    <div class="scroll"><div class="list" style="padding-top:8px" data-fill="cards-bolt-done"></div></div>
+    <div class="fold"><span>FOLD</span></div>
+    <div data-fill="find-selected"></div>
+    <div data-fill="kb"></div>
+  </div></div>
+  <figcaption><b>Duo open, after a check-in, refocused.</b> Packages keeps its one page across the fold. The keys span both pages and draw from y 405 (<code>duo-fold-and-keyboard</code>); the pill stays on the right page and lifts 8 pt clear of them. The query is selected. The Duo bar sits under the keys.</figcaption>
+</figure>
+
+<!-- ======================= iPhone 18 Pro ======================= -->
+<h2 data-group="p">iPhone 18 Pro</h2>
+
+<figure id="p-ledger" data-state="p-ledger">
+  <div class="fit"><div class="dev pro" data-device="iphone-18-pro">
+    <div data-fill="status"></div>
+    <div class="scroll"><div data-fill="mast"></div>
+      <div class="ledger"><span class="ttl">Ledger</span><div data-fill="view-on"></div><div data-fill="data-grp"></div></div>
+    </div>
+    <div data-fill="bar-ledger"></div>
+  </div></div>
+  <figcaption><b>iPhone 18 Pro, Ledger tab.</b> The narrowest frame: the sub line wraps to two lines and the row grows; the title and the switch hold their places.</figcaption>
+</figure>
+
+<figure id="p-refocus" data-state="p-refocus">
+  <div class="fit"><div class="dev pro keys" data-device="iphone-18-pro">
+    <div data-fill="status"></div>
+    <div class="scroll"><div class="list" style="padding-top:8px" data-fill="cards-bolt-done"></div></div>
+    <div data-fill="find-selected"></div>
+    <div data-fill="kb"></div>
+  </div></div>
+  <figcaption><b>iPhone 18 Pro, after a check-in, refocused.</b> Same as the folded Duo. The 18 Pro keyboard is unmeasured; it is drawn at the folded Duo's 289 pt reading, so its top here is a guess.</figcaption>
+</figure>
+</main>
+
+<script>
+// Fill each frame from its templates, so the shared parts are drawn once.
+document.querySelectorAll('[data-fill]').forEach(el => {
+  el.getAttribute('data-fill').split(' ').forEach(id => el.append(document.getElementById(id).content.cloneNode(true)));
+});
+// The ids that carry the choice: the Keep typing row in the picked frame, and the selected query after a check-in.
+document.querySelector('#f-ledger [data-row="keep"]').id = 'focus-switch';
+document.querySelector('#f-refocus .find').id = 'focus-select';
+// Scale each frame to the page width; the page never scrolls sideways.
+function fit() {
+  document.querySelectorAll('.fit').forEach(w => { const d = w.firstElementChild;
+    const pt = d.classList.contains('duo') ? 951 : d.classList.contains('pro') ? 402 : 466;
+    d.style.zoom = Math.min(1, w.clientWidth / pt); });
+}
+const opts = { 'hide-dots': 'the dot-value label', 'hide-emptyctl': 'the Show Everything control', 'hide-tags': 'tags' };
+document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+  const c = b.dataset.toggle, on = document.body.classList.toggle(c);
+  b.textContent = (on ? 'Show ' : 'Hide ') + opts[c];
+}));
+// Deep link: #s=<state> shows one state; no hash shows all. The light theme is the only one (no t= state).
+function route() {
+  const m = location.hash.match(/s=([\w-]+)/), s = m && m[1];
+  document.querySelectorAll('figure').forEach(f => { f.hidden = !!s && f.dataset.state !== s; });
+  document.querySelectorAll('h2[data-group]').forEach(h => { h.hidden = !!s && !s.startsWith(h.dataset.group + '-'); });
+  document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === (location.hash || '#'))));
+  fit();
+}
+addEventListener('hashchange', route); addEventListener('resize', fit); route();
+</script>
+</body>
+</html>
