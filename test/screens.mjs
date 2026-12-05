@@ -6,8 +6,9 @@
    jsdom has no layout:
 
      1. No sideways overflow, in every view, at 402, 440 and 466px, and in the
-        lost-photo tile state (LOST_STATE). The head's three ruled cells must hold
-        the longest sort label (decisions: the ruled head, `minmax(0, 1fr)`;
+        lost-photo tile state (LOST_STATE). The Filters popover on Packages and Tally, open
+        with its Sorted by grid at the longest label, must hold no overflow (build spec;
+        the popover took the sort row the ruled head's three cells held;
         measurements/ruled-head-heights.md).
      2. Every check-in moves no other row in its card (invariant
         no-layout-shift-under-pointer; measurement card-reserved-geometry). Each
@@ -24,8 +25,10 @@
      5. The bottom bar (decision phone-nav-is-bottom-bar) at 402, 440 and 466px:
         four tabs of at least 44px in order, the bar 24px in from each side and
         capped at 480px, centred, 12px above the bottom edge and clear of a
-        34px home indicator, the search pill 8px above it, and the last row of
-        Tally and Packages clear of both when scrolled to the bottom.
+        34px home indicator, the search pill 8px above it, the Filters button a
+        48px circle left of the pill with the two together keeping the pill's old
+        box (build spec), and the last row of Tally and Packages clear of both when
+        scrolled to the bottom.
      6. The Ledger tab (decision ledger-tab-holds-options) at 402, 440 and 466px:
         each option is a 44px target, Reset is red, the gap above its title is
         16px (decision spacing-on-4px-grid), and Reset ends
@@ -75,8 +78,8 @@
         on its drawn box, that ends at the gap midpoint to the chip above and to the
         chip below. Reach is walked from the drawn box in 0.25px steps. The span,
         centring and midpoint checks allow 0.25px (cause in the claim 12 header).
-    13. Ledger rule (L6, Sorted by top rule): at each form touch on the Ledger tab, each tap in the
-        top 1px band of the "Sorted by" row, inset 2px from each end (every 0.25px
+    13. Sorted by top rule (L6): at each form touch on Packages, with the Filters popover open, each
+        tap in the top 1px band of the "Sorted by" row, inset 2px from each end (every 0.25px
         down, every 4px across), returns "Sorted by", not the row above it.
     14. Spacing grid (decision spacing-on-4px-grid, owner ruling 2026-10-11 "Re-space
         to the grid"): at 402, 440 and 466px, and at each form touch (the pointer: coarse
@@ -121,13 +124,19 @@
         and sit outside claim 10. A tap on the subject text undoes nothing: only the Undo
         control is a tap target.
     19. Head panels carry the paper fill (decision head-panels-carry-paper-fill; owner ruling,
-        page item 63 a, 2026-11-18 21:56 CST) at 402, 440 and 466px: on the Ledger tab, each of
-        Sorted by and History, once tapped, opens exactly one panel, and that panel's computed
+        page item 63 a, 2026-11-18 21:56 CST) at 402, 440 and 466px: Sorted by, a row of the Filters
+        popover on Packages, and History, a row of the Ledger tab, each once tapped, opens exactly one
+        panel, and that panel's computed
         background is the `paper` token from shared/tokens.json. Pinned: the fill only. Not
         pinned: the square edge with `paper` (the ruling leaves it unmeasured), any rule under
         the panel, the overlay's geometry, and the Orders from, Sync and Recent panels, which
         carry the fill as a default the owner did not confirm.
         `SCREENS_ONLY=19 node test/screens.mjs` runs this claim alone.
+    20. Filters popover and Canceled page (build spec, Contract) at 402, 440, 466 and 375x667: the
+        popover ends 8px above the Find pill, starts on screen, scrolls inside itself when it is
+        taller than its space, and adds no sideways overflow. The Canceled page's back bar is
+        sticky at the top. Not pinned: the popover's tail on the button, its lit state, the dot,
+        and the page's colour.
 
    Reduced motion is on, so animation does not skew the numbers. Exit 0 when all
    checks pass; exit 1 with one `FAIL` line per failure and one summary line. */
@@ -720,7 +729,7 @@ const fail = (name, detail) => failures.push(`FAIL ${name}: ${detail}`);
 
 async function openSeeded(browser, width, opts = {}) {
   const ctx = await browser.newContext({
-    viewport: { width, height: heightFor(width) },
+    viewport: { width, height: opts.height ?? heightFor(width) },
     reducedMotion: "reduce",
     ...(opts.touch ? { hasTouch: true, isMobile: true } : {}),
   });
@@ -772,6 +781,37 @@ async function loadedOk(page) {
   }
 }
 
+/* The Filters popover on Packages or Tally (build spec, Contract). It opens, its Sorted by grid
+   opens and is measured, then the grid's longest label is picked and the row, showing it, is
+   measured again. The popover is shut at the end. Returns { ok, why, sw, iw }: ok is false when
+   the popover cannot be reached, and the caller reports that as its own failure. */
+async function filterPopoverWidest(page) {
+  const filters = page.getByRole("button", { name: /^Filters/ });
+  if (!(await filters.click({ timeout: 3000 }).then(() => true, () => false)))
+    return { ok: false, why: "no Filters button on this view" };
+  const dialog = page.locator('[role="dialog"][aria-label="Filters"]');
+  if (!(await dialog.getByRole("button", { name: /^Sorted by/ }).click({ timeout: 3000 }).then(() => true, () => false)))
+    return { ok: false, why: 'no "Sorted by" row in the Filters popover' };
+  await page.waitForTimeout(150);
+  const grid = await page.evaluate(overflowOf);
+  const picked = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
+    const options = [...(d?.querySelectorAll("button") ?? [])].filter(
+      (b) => !/^(Showing|Sorted by|Orders from|Stamped)/.test(b.textContent.trim())
+    );
+    options.sort((a, b) => b.textContent.trim().length - a.textContent.trim().length);
+    if (!options[0]) return false;
+    options[0].click();
+    return true;
+  });
+  if (!picked) return { ok: false, why: "the Sorted by grid holds no option" };
+  await page.waitForTimeout(150);
+  const row = await page.evaluate(overflowOf);
+  if (await dialog.count()) await filters.click({ timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(150);
+  return { ok: true, sw: Math.max(grid.sw, row.sw), iw: row.iw };
+}
+
 async function overflowChecks(browser) {
   const { ctx, page, pageErrors } = await openSeeded(browser, WIDTHS[0]);
   try {
@@ -794,6 +834,15 @@ async function overflowChecks(browser) {
             `overflow ${view} ${width}px`,
             `document is ${sw}px wide in a ${iw}px viewport`
           );
+        if (view === "Packages" || view === "Tally") {
+          const pop = await filterPopoverWidest(page);
+          if (!pop.ok) fail(`overflow ${view} filters ${width}px`, pop.why);
+          else if (pop.sw > pop.iw)
+            fail(
+              `overflow ${view} filters ${width}px`,
+              `with the Filters popover open on the longest sort label, the document is ${pop.sw}px wide in a ${pop.iw}px viewport`
+            );
+        }
       }
     }
     for (const e of pageErrors) fail("overflow page error", e);
@@ -887,19 +936,23 @@ async function rowShiftCheck(browser, { view, anchorText, expand, showAll, stopS
       return;
     }
     if (showAll) {
-      await showView(page, "Ledger");
+      /* Showing is a row of the Filters popover on this view; the popover is shut again after the tap */
+      await showView(page, view);
       try {
-        await page.locator("button.mdl-lrow", { hasText: "Showing" }).click({ timeout: 3000 });
+        await page.getByRole("button", { name: /^Filters/ }).click({ timeout: 3000 });
+        await page.getByRole("dialog", { name: "Filters" }).getByRole("button", { name: /^Showing/ }).click({ timeout: 3000 });
         await page.waitForFunction(
-          () =>
-            [...document.querySelectorAll("button.mdl-lrow")].some((b) =>
-              b.textContent.includes("Everything")
-            ),
+          () => {
+            const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
+            return !!d && [...d.querySelectorAll("button")].some((b) => b.textContent.includes("Everything"));
+          },
           null,
           { timeout: 3000 }
         );
+        if (await page.getByRole("dialog", { name: "Filters" }).count())
+          await page.getByRole("button", { name: /^Filters/ }).click({ timeout: 3000 });
       } catch {
-        fail(name, 'the Ledger "Showing" row did not switch to Everything');
+        fail(name, 'the Filters "Showing" row did not switch to Everything');
         return;
       }
     }
@@ -1104,6 +1157,7 @@ const BAR_BOTTOM_PX = 12;
 const BAR_INSET_PX = 24;
 const BAR_MAX_PX = 480;
 const PILL_GAP_PX = 8;
+const FILTER_PX = 48; // the Filters button, a circle beside the pill (build spec, Contract)
 const TAB_MIN_PX = 44;
 const HOME_INDICATOR_PX = 34;
 
@@ -1115,11 +1169,15 @@ const barState = () => {
   };
   const bar = document.querySelector('nav[aria-label="Views"]');
   const pill = document.querySelector('[role="search"]');
+  const filters = [...document.querySelectorAll("button")].find((b) =>
+    /^Filters(, \d+ on)?$/.test(b.getAttribute("aria-label") || "")
+  );
   return {
     vw: window.innerWidth,
     vh: window.innerHeight,
     bar: bar ? box(bar) : null,
     pill: pill ? box(pill) : null,
+    filters: filters ? box(filters) : null,
     tabs: bar
       ? [...bar.querySelectorAll("button")].map((b) => {
           const aria = b.getAttribute("aria-current");
@@ -1189,8 +1247,19 @@ async function barCheck(browser, width) {
       const pillGap = s.bar.top - s.pill.bottom;
       if (Math.abs(pillGap - PILL_GAP_PX) > 1)
         fail(name, `pill sits ${pillGap.toFixed(1)}px above the bar, want ${PILL_GAP_PX}px`);
-      if (Math.abs(s.pill.width - s.bar.width) > 1)
-        fail(name, `pill is ${s.pill.width.toFixed(1)}px wide, the bar ${s.bar.width.toFixed(1)}px`);
+      /* the Filters button is a 48px circle left of the pill, and the two together keep the
+         pill's old box: the bar's width, from the bar's left edge to the pill's right (build spec) */
+      if (!s.filters) {
+        fail(name, "no Filters button by the search pill on Packages");
+      } else {
+        if (Math.abs(s.filters.width - FILTER_PX) > 1 || Math.abs(s.filters.height - FILTER_PX) > 1)
+          fail(name, `the Filters button is ${s.filters.width.toFixed(1)}x${s.filters.height.toFixed(1)}px, want ${FILTER_PX}px`);
+        if (s.filters.right > s.pill.left + 0.5)
+          fail(name, `the Filters button ends at ${s.filters.right.toFixed(1)}px, past the pill's left edge at ${s.pill.left.toFixed(1)}px`);
+        const pair = s.pill.right - s.filters.left;
+        if (Math.abs(pair - s.bar.width) > 1)
+          fail(name, `the Filters button and the pill span ${pair.toFixed(1)}px, want the pill's old ${s.bar.width.toFixed(1)}px box`);
+      }
     }
     if (s.bar.left < -0.5 || s.bar.right > s.vw + 0.5)
       fail(name, `bar runs off the screen (${s.bar.left.toFixed(1)} to ${s.bar.right.toFixed(1)})`);
@@ -1230,16 +1299,16 @@ async function barCheck(browser, width) {
 }
 
 /* The Ledger tab (decision ledger-tab-holds-options), at 402, 440 and 466px. The
-   options sit on the tab, each a target of at least 44px. Reset is the red
-   control and ends above the bar stack at the bottom of the scroll. Clearance
+   options sit on the tab, each a target of at least 44px: Sync, History, the
+   Canceled card and the Data cells, with Reset the red control. The View group is
+   gone; Showing, Sorted by and Orders from moved to the Filters popover (build
+   spec). Reset ends above the bar stack at the bottom of the scroll. Clearance
    is checked whether or not the tab scrolls: a tab that fits on screen cannot
    hide Reset under the bar, so it is never a failure to fit. */
 const LEDGER_OPTIONS = [
-  /^Showing/,
-  /^Sorted by/,
-  /^Orders from/,
   /^Sync/,
   /^History/,
+  /^Canceled/,
   /^Re-import CSV/,
   /^Backup$/,
   /^Reset$/,
@@ -1353,10 +1422,11 @@ async function syncPanelCheck(browser, width) {
 /* ---------- claim 19: the head panels carry the paper fill (decision head-panels-carry-paper-fill) ----------
    The ruling sets the fill: an overlay panel takes `paper`, an opaque fill, so the rows under it do not
    show. Pinned for the two panels the owner confirmed (item 63 a, 2026-11-18 21:56 CST). The edge, the
-   rule and the geometry are left out, since the ruling leaves them open. */
+   rule and the geometry are left out, since the ruling leaves them open. Sorted by is a row of the
+   Filters popover on Packages; History is a row of the Ledger tab (build spec, Contract). */
 const PAPER_PANELS = [
-  { label: "Sorted by", row: /^Sorted by/ },
-  { label: "History", row: /^History/ },
+  { label: "Sorted by", row: /^Sorted by/, on: "Filters" },
+  { label: "History", row: /^History/, on: "Ledger" },
 ];
 /* The `paper` token from shared/tokens.json, the one home of the palette, in the form a computed style
    prints. Null when the file cannot be read, so the check fails on its own line and never throws. */
@@ -1369,7 +1439,7 @@ function paperRgb() {
     return null;
   }
 }
-async function panelFillCheck(browser, width, { label, row: rowRe }) {
+async function panelFillCheck(browser, width, { label, row: rowRe, on }) {
   const name = `${label} panel fill ${width}px`;
   checks++;
   const want = paperRgb();
@@ -1383,25 +1453,34 @@ async function panelFillCheck(browser, width, { label, row: rowRe }) {
       fail(name, "seeded ledger did not render");
       return;
     }
-    const tab = page.locator(BAR_SEL).getByRole("button", { name: /^Ledger/ });
-    if (!(await tab.click({ timeout: 3000 }).then(() => true, () => false))) {
-      fail(name, "no Ledger tab opens");
-      return;
+    const inPopover = on === "Filters";
+    if (inPopover) {
+      if (!(await page.getByRole("button", { name: /^Filters/ }).click({ timeout: 3000 }).then(() => true, () => false))) {
+        fail(name, "no Filters button on Packages");
+        return;
+      }
+    } else {
+      const tab = page.locator(BAR_SEL).getByRole("button", { name: /^Ledger/ });
+      if (!(await tab.click({ timeout: 3000 }).then(() => true, () => false))) {
+        fail(name, "no Ledger tab opens");
+        return;
+      }
     }
-    const row = page.getByRole("button", { name: rowRe }).first();
+    const scope = inPopover ? page.getByRole("dialog", { name: "Filters" }) : page;
+    const row = scope.getByRole("button", { name: rowRe }).first();
     if (!(await row.waitFor({ timeout: 4000 }).then(() => true, () => false))) {
-      fail(name, `no ${label} row on the Ledger tab`);
+      fail(name, `no ${label} row ${inPopover ? "in the Filters popover" : "on the Ledger tab"}`);
       return;
     }
     await row.click();
-    await page.locator(".mdl-panel").first().waitFor({ timeout: 4000 }).catch(() => {});
+    await scope.locator(".mdl-panel").first().waitFor({ timeout: 4000 }).catch(() => {});
     /* scope first: the row reports its panel open, and exactly one panel is on the page */
     const expanded = await row.getAttribute("aria-expanded");
     if (expanded !== "true") {
       fail(name, `the ${label} row reads aria-expanded="${expanded}" after the tap; want "true"`);
       return;
     }
-    const panels = page.locator(".mdl-panel");
+    const panels = scope.locator(".mdl-panel");
     const open = await panels.count();
     if (open !== 1) {
       fail(name, `${open} panels are open after the ${label} row opens; want one`);
@@ -1409,6 +1488,109 @@ async function panelFillCheck(browser, width, { label, row: rowRe }) {
     }
     const fill = await panels.first().evaluate((el) => getComputedStyle(el).backgroundColor);
     if (fill !== want) fail(name, `the ${label} panel's fill is ${fill}; want the paper token ${want}`);
+    for (const e of pageErrors) fail(name, `page error: ${e}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/* ---------- claim 20: the Filters popover and the Canceled page (build spec, Contract) ----------
+   The popover is an 8px gap above the Find pill. It stays on screen, and where it cannot fit above the
+   pill it scrolls inside itself. With it open no sideways overflow appears. Measured at 402, 440, 466
+   and 375x667, the last the fit the Contract names. The Canceled page keeps its back bar stuck to the
+   top. The tail on the button, the lit state and the page's colour are not pinned here. */
+const POPOVER_FORMS = [...FORMS, { width: 375, height: 667 }];
+const CANCELED_LEDGER = {
+  ...LEDGER,
+  items: LEDGER.items.map((it, i) => (i < 2 ? { ...it, tracking: "Canceled" } : it)),
+};
+
+async function filterPopoverCheck(browser, { width, height }) {
+  const name = `filters popover ${width}x${height}`;
+  checks++;
+  const { ctx, page, pageErrors } = await openSeeded(browser, width, { height });
+  try {
+    if (!(await loadedOk(page))) {
+      fail(name, "seeded ledger did not render");
+      return;
+    }
+    if (!(await showView(page, "Packages"))) {
+      fail(name, "the Packages tab did not open");
+      return;
+    }
+    if (!(await page.getByRole("button", { name: /^Filters/ }).click({ timeout: 3000 }).then(() => true, () => false))) {
+      fail(name, "no Filters button on Packages");
+      return;
+    }
+    await page.waitForTimeout(150);
+    const g = await page.evaluate(() => {
+      const box = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      };
+      const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
+      const pill = document.querySelector('[role="search"]');
+      return {
+        dialog: box(d),
+        pill: box(pill),
+        overflowY: d ? getComputedStyle(d).overflowY : null,
+        scrolls: d ? d.scrollHeight > d.clientHeight + 1 : false,
+      };
+    });
+    const o = await page.evaluate(overflowOf);
+    if (!g.dialog) fail(name, "no Filters popover on screen after the tap");
+    else {
+      if (!g.pill) fail(name, 'no [role="search"] pill for the popover to sit above');
+      else {
+        const gap = g.pill.top - g.dialog.bottom;
+        if (Math.abs(gap - PILL_GAP_PX) > 1)
+          fail(name, `the popover ends ${gap.toFixed(1)}px above the find row, want ${PILL_GAP_PX}px`);
+      }
+      if (g.dialog.top < -0.5) fail(name, `the popover starts ${(-g.dialog.top).toFixed(1)}px off the top of the screen`);
+      if (g.scrolls && g.overflowY !== "auto" && g.overflowY !== "scroll")
+        fail(name, `the popover is taller than its space and does not scroll inside itself (overflow-y ${g.overflowY})`);
+    }
+    if (o.sw > o.iw) fail(name, `with the popover open the document is ${o.sw}px wide in a ${o.iw}px viewport`);
+    for (const e of pageErrors) fail(name, `page error: ${e}`);
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function canceledPageCheck(browser, width) {
+  const name = `canceled page ${width}px`;
+  checks++;
+  const { ctx, page, pageErrors } = await openSeeded(browser, width, { ledger: CANCELED_LEDGER });
+  try {
+    if (!(await loadedOk(page))) {
+      fail(name, "seeded ledger did not render");
+      return;
+    }
+    if (!(await showView(page, "Ledger"))) {
+      fail(name, "the Ledger tab did not open");
+      return;
+    }
+    if (!(await page.locator("button", { hasText: /^Canceled/ }).first().click({ timeout: 3000 }).then(() => true, () => false))) {
+      fail(name, "no Canceled card on the Ledger tab");
+      return;
+    }
+    await page.waitForTimeout(150);
+    const stuck = await page.evaluate(() => {
+      const sec = document.querySelector('section[aria-label="Canceled orders"]');
+      if (!sec) return { page: false };
+      const back = [...sec.querySelectorAll("button")].find((b) => /‹\s*Ledger/.test(b.textContent));
+      for (let el = back; el && el !== sec; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.position === "sticky") return { page: true, sticky: true, top: parseFloat(cs.top) || 0 };
+      }
+      return { page: true, sticky: false };
+    });
+    if (!stuck.page) fail(name, 'the Canceled page did not open: no section labelled "Canceled orders"');
+    else if (!stuck.sticky) fail(name, "the Canceled page's back bar is not sticky");
+    else if (Math.abs(stuck.top) > 1) fail(name, `the Canceled page's back bar sticks ${stuck.top}px from the top, want 0`);
+    const o = await page.evaluate(overflowOf);
+    if (o.sw > o.iw) fail(name, `the Canceled page is ${o.sw}px wide in a ${o.iw}px viewport`);
     for (const e of pageErrors) fail(name, `page error: ${e}`);
   } finally {
     await ctx.close();
@@ -2036,11 +2218,12 @@ async function stampChipCheck(browser, width) {
   }
 }
 
-/* Claim 13 (L6, Sorted by top rule): on the Ledger tab at each form touch, each tap on the
-   painted 1px top rule of "Sorted by" lands on "Sorted by". Sampled every 0.25px
-   down the rule and every 4px across the row, inset 2px from each end. */
-async function ledgerRuleCheck(browser, width) {
-  const name = `ledger rule ${width}px`;
+/* Claim 13 (L6, Sorted by top rule): in the Filters popover on Packages at each form touch,
+   each tap on the painted 1px top rule of "Sorted by" lands on "Sorted by". Sampled every 0.25px
+   down the rule and every 4px across the row, inset 2px from each end. The row moved from the
+   Ledger tab into the popover (build spec, Contract). */
+async function sortedByRuleCheck(browser, width) {
+  const name = `sorted by rule ${width}px`;
   checks++;
   const { ctx, page, pageErrors } = await openSeeded(browser, width, { touch: true });
   try {
@@ -2048,13 +2231,18 @@ async function ledgerRuleCheck(browser, width) {
       fail(name, "seeded ledger did not render");
       return;
     }
-    if (!(await showView(page, "Ledger"))) {
-      fail(name, "the Ledger tab did not open");
+    if (!(await showView(page, "Packages"))) {
+      fail(name, "the Packages tab did not open");
+      return;
+    }
+    if (!(await page.getByRole("button", { name: /^Filters/ }).click({ timeout: 3000 }).then(() => true, () => false))) {
+      fail(name, "no Filters button on Packages");
       return;
     }
     await page.waitForTimeout(150);
     const res = await page.evaluate(() => {
-      const row = [...document.querySelectorAll("button.mdl-lrow")].find((b) =>
+      const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
+      const row = [...(d?.querySelectorAll("button") ?? [])].find((b) =>
         b.textContent.trim().startsWith("Sorted by")
       );
       if (!row) return { missing: true, taps: 0, misses: [] };
@@ -2072,7 +2260,7 @@ async function ledgerRuleCheck(browser, width) {
       }
       return { missing: false, taps, misses };
     });
-    if (res.missing) fail(name, 'no "Sorted by" row on the Ledger tab');
+    if (res.missing) fail(name, 'no "Sorted by" row in the Filters popover');
     else if (res.misses.length)
       fail(name, `${res.misses.length} of ${res.taps} taps on the "Sorted by" top rule go elsewhere; first: ${res.misses[0]}`);
     for (const e of pageErrors) fail(name, `page error: ${e}`);
@@ -2759,7 +2947,7 @@ async function main() {
       ...WIDTHS.map((width) => () => axeCheck(browser, width)),
       ...WIDTHS.map((width) => () => touchCheck(browser, width)),
       ...WIDTHS.map((width) => () => stampChipCheck(browser, width)),
-      ...WIDTHS.map((width) => () => ledgerRuleCheck(browser, width)),
+      ...WIDTHS.map((width) => () => sortedByRuleCheck(browser, width)),
       ...WIDTHS.map((width) => () => barCheck(browser, width)),
       ...WIDTHS.map((width) => () => ledgerCheck(browser, width)),
       ...WIDTHS.map((width) => () => syncPanelCheck(browser, width)),
@@ -2777,6 +2965,8 @@ async function main() {
       ...WIDTHS.map((width) => () => freshVisitorCheck(browser, width)),
       ...WIDTHS.map((width) => () => recentUndoCheck(browser, width)),
       ...WIDTHS.map((width) => () => recentSubjectCheck(browser, width)),
+      ...POPOVER_FORMS.map((form) => () => filterPopoverCheck(browser, form)),
+      ...WIDTHS.map((width) => () => canceledPageCheck(browser, width)),
       ...paperPhases,
       ...syncApplyPhases,
     ];

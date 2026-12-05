@@ -978,8 +978,9 @@ export const allBtns = (re) => buttons().filter((b) => re.test(b.textContent));
 
 export const click = async (el, label) => {
   /* a missing control is recorded as a failed case, and the run goes on: one
-     red case must not stop the groups after it from reporting their own */
-  if (!el) {
+     red case must not stop the groups after it from reporting their own. A stand-in
+     from opt() is not an element, so it counts as missing too. */
+  if (!el || typeof el.dispatchEvent !== "function") {
     fails.push(`no element to click: ${label || "(unlabelled)"}`);
     return;
   }
@@ -1028,19 +1029,77 @@ export const onLedger = async () => {
 export const reachFor = async (re) => {
   if (!buttons().some((b) => re.test(b.textContent.trim()))) await onLedger();
 };
+/* ---------- the Filters popover ----------
+   Packages and Tally hold Showing, Sorted by and Orders from behind the Filters
+   button, which sits by the Find pill. Packages also holds Stamped. The popover
+   is a dialog labelled Filters, and its rows are buttons (build spec, Contract).
+   A helper here opens the popover when it needs a row and shuts it again when it
+   was the one that opened it, so a caller's own state is kept. */
+export const filterButton = () =>
+  buttons().find((b) => /^Filters(, \d+ on)?$/.test(b.getAttribute("aria-label") ?? ""));
+export const filterOpen = () => filterButton()?.getAttribute("aria-expanded") === "true";
+export const filterPanel = () => document.querySelector('[role="dialog"][aria-label="Filters"]');
+export const filterRow = (re) =>
+  filterPanel()
+    ? [...filterPanel().querySelectorAll("button")].find((b) => re.test(b.textContent.trim()))
+    : undefined;
+export const openFilters = async () => {
+  if (filterOpen()) return true;
+  if (!filterButton()) {
+    fails.push("no Filters button on screen");
+    return false;
+  }
+  await click(filterButton(), "open Filters");
+  return filterOpen();
+};
+export const closeFilters = async () => {
+  if (filterOpen()) await click(filterButton(), "close Filters");
+};
+/* Runs fn with the popover open, and shuts it again only if this call opened it.
+   Returns fn's value, or undefined when the popover could not be opened. */
+export const withFilters = async (fn) => {
+  const wasOpen = filterOpen();
+  if (!wasOpen && !(await openFilters())) return undefined;
+  try {
+    return await fn();
+  } finally {
+    if (!wasOpen) await closeFilters();
+  }
+};
+const currentView = () => {
+  const cur = viewTabEls().find(
+    (b) => b.getAttribute("aria-current") && b.getAttribute("aria-current") !== "false"
+  );
+  return cur ? tabLabel(cur) : null;
+};
+/* The working view a filter helper runs on: Packages or Tally, the two views
+   that hold the Filters button. Visits Packages from any other view. Returns the
+   view it came from, for backTo. */
+export const onFilterView = async () => {
+  const prev = currentView();
+  if (prev !== "Packages" && prev !== "Tally") {
+    const t = viewTabEls().find((b) => tabLabel(b) === "Packages");
+    if (t) await click(t, "Packages tab");
+  }
+  return prev;
+};
 export const showingText = async () => {
-  await reachFor(/^Showing/);
-  return cell(/^Showing/)?.textContent ?? "";
+  const prev = await onFilterView();
+  const text = await withFilters(async () => filterRow(/^Showing/)?.textContent ?? "");
+  await backTo(prev);
+  return text ?? "";
 };
 export const backTo = async (prev) => {
-  if (!prev || prev === "Ledger") return;
+  if (!prev || currentView() === prev) return;
   const t = viewTabEls().find((b) => tabLabel(b) === prev);
   if (t) await click(t, `${prev} tab`);
 };
 
 export const toggleShowing = async () => {
-  const prev = cell(/^Showing/) ? null : await onLedger();
-  await click(cell(/^Showing/), "showing cell");
+  const prev = await onFilterView();
+  await withFilters(async () => {
+    await click(filterRow(/^Showing/), "Showing row");
+  });
   await backTo(prev);
 };
 
@@ -1062,33 +1121,38 @@ export async function backgroundFor(awayMs) {
   }
 }
 
+/* Leaves the popover open with the Orders from grid open: the caller reads or
+   picks its options next, and shuts the popover when it is done. */
 export const openRange = async () => {
-  if (!cell(/^Orders from/)) await onLedger();
-  const c = cell(/^Orders from/);
+  await onFilterView();
+  if (!(await openFilters())) return;
+  const c = filterRow(/^Orders from/);
   if (!c) {
-    fails.push("no range cell on screen");
+    fails.push("no Orders from row in the Filters popover");
     return;
   }
   if (c.getAttribute("aria-expanded") !== "true") await click(c, "open range");
 };
 
-/* Sort is a panel of options now, not a <select>, so pick by visible label. */
+/* Sort is a panel of options, not a <select>, so pick by visible label. */
 export const pickSort = async (label) => {
-  const prev = cell(/^Sorted by/) ? null : await onLedger();
-  const c = cell(/^Sorted by/);
-  if (!c) {
-    fails.push("no sort cell on screen");
-    await backTo(prev);
-    return;
-  }
-  if (c.getAttribute("aria-expanded") !== "true") await click(c, "open sort");
-  const opt = buttons().find((b) => b.textContent.trim() === label);
-  if (!opt) {
-    fails.push(`no sort option "${label}"`);
-    await backTo(prev);
-    return;
-  }
-  await click(opt, `sort ${label}`);
+  const prev = await onFilterView();
+  await withFilters(async () => {
+    const c = filterRow(/^Sorted by/);
+    if (!c) {
+      fails.push("no Sorted by row in the Filters popover");
+      return;
+    }
+    if (c.getAttribute("aria-expanded") !== "true") await click(c, "open sort");
+    const opt = [...(filterPanel()?.querySelectorAll("button") ?? [])].find(
+      (b) => b.textContent.trim() === label
+    );
+    if (!opt) {
+      fails.push(`no sort option "${label}"`);
+      return;
+    }
+    await click(opt, `sort ${label}`);
+  });
   await backTo(prev);
 };
 
