@@ -135,8 +135,9 @@
     20. Filters popover and Canceled page (build spec, Contract) at 402, 440, 466 and 375x667: the
         popover ends 8px above the Find pill, starts on screen, scrolls inside itself when it is
         taller than its space, and adds no sideways overflow. The Canceled page's back bar is
-        sticky at the top. Not pinned: the popover's tail on the button, its lit state, the dot,
-        and the page's colour.
+        sticky at the top. Not pinned: the popover's tail on the button, its lit state, the
+        dot's colour, and the page's colour. The dot's presence is pinned in test/app.test.mjs
+        group 63b.
 
    Reduced motion is on, so animation does not skew the numbers. Exit 0 when all
    checks pass; exit 1 with one `FAIL` line per failure and one summary line. */
@@ -1299,16 +1300,16 @@ async function barCheck(browser, width) {
 }
 
 /* The Ledger tab (decision ledger-tab-holds-options), at 402, 440 and 466px. The
-   options sit on the tab, each a target of at least 44px: Sync, History, the
-   Canceled card and the Data cells, with Reset the red control. The View group is
+   options sit on the tab, each a target of at least 44px: the Canceled card under
+   the heading, then Sync, History and the Data cells, with Reset the red control. The View group is
    gone; Showing, Sorted by and Orders from moved to the Filters popover (build
    spec). Reset ends above the bar stack at the bottom of the scroll. Clearance
    is checked whether or not the tab scrolls: a tab that fits on screen cannot
    hide Reset under the bar, so it is never a failure to fit. */
 const LEDGER_OPTIONS = [
+  /^Canceled/,
   /^Sync/,
   /^History/,
-  /^Canceled/,
   /^Re-import CSV/,
   /^Backup$/,
   /^Reset$/,
@@ -1498,7 +1499,8 @@ async function panelFillCheck(browser, width, { label, row: rowRe, on }) {
    The popover is an 8px gap above the Find pill. It stays on screen, and where it cannot fit above the
    pill it scrolls inside itself. With it open no sideways overflow appears. Measured at 402, 440, 466
    and 375x667, the last the fit the Contract names. The Canceled page keeps its back bar stuck to the
-   top. The tail on the button, the lit state and the page's colour are not pinned here. */
+   top. The tail on the button, the lit state, the dot's colour and the page's colour
+   are not pinned here. */
 const POPOVER_FORMS = [...FORMS, { width: 375, height: 667 }];
 const CANCELED_LEDGER = {
   ...LEDGER,

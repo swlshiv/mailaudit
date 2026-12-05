@@ -8571,13 +8571,14 @@ ok(
 
 /* the Ledger tab, in the ruled order, with Reset last and in red. The View
    group is gone: Showing, Sorted by and Orders from live in the Filters popover
-   on Packages and Tally (build spec, Contract), and the Canceled card sits under
-   the Ledger heading, above the Data cells. */
+   on Packages and Tally (build spec, Contract). The Canceled card sits directly
+   under the Ledger heading (page item 156 c, option topcard), so it comes before
+   the Data group, which is Sync, History, Re-import CSV and Backup. */
 await onLedger();
 const seq = [
+  /^Canceled/,
   /^Sync/,
   /^History/,
-  /^Canceled/,
   /^Re-import CSV/,
   /^Backup$/,
   /^Reset$/,
@@ -8586,7 +8587,7 @@ const at = (re) => namesOnLedger().findIndex((n) => re.test(n));
 const idx = seq.map(at);
 ok(
   idx.every((i) => i >= 0) && idx.every((v, i) => i === 0 || v > idx[i - 1]),
-  "63.4 the Ledger tab holds Sync, History, the Canceled card and the Data cells in that order"
+  "63.4 the Ledger tab holds the Canceled card under its heading, then Sync, History, Re-import CSV, Backup and Reset, in that order"
 );
 ok(
   !cell(/^Showing/) && !cell(/^Sorted by/) && !cell(/^Orders from/),
@@ -8711,6 +8712,17 @@ const CANCEL_ONE = ["D1|0|pUrzasSaga"]; // one line, in one order
 const CANCEL_TWO = ["A1|0|pLightningBolt", "B1|0|pLightningBolt"]; // two lines, in two orders
 const canceledPage = () => document.querySelector('section[aria-label="Canceled orders"]');
 const popoverState = () => filterButton()?.getAttribute("aria-expanded");
+/* The dot on the Filters button (the Contract): an element with class mdl-dot,
+   aria-hidden, present when and only when a filter is off its load default.
+   Returns null with no button, "none" with no dot, "dot" with an aria-hidden dot,
+   and "loud" with a dot that assistive tech can see. */
+const filterDot = () => {
+  const b = filterButton();
+  if (!b) return null;
+  const dot = b.querySelector(".mdl-dot");
+  if (!dot) return "none";
+  return dot.getAttribute("aria-hidden") === "true" ? "dot" : "loud";
+};
 
 /* the popover opens from its button, and its button shuts it again */
 await fresh();
@@ -8777,6 +8789,27 @@ ok(
   /○ 1\b/.test(filterRow(/Only stamped packages/)?.textContent ?? ""),
   "63b.14 and its value is the count, ○ 1, with one package stamped"
 );
+
+/* a pick inside the popover keeps it open: the Stamped row both ways, the Showing
+   row, a range and a sort. Each pick is made with the popover open, and the
+   popover is still open after it. */
+await click(filterRow(/Only stamped packages/), "Stamped on, inside the popover");
+eq(popoverState(), "true", "63b.14a a pick on the Stamped row keeps the popover open");
+await click(filterRow(/Only stamped packages/), "Stamped off, inside the popover");
+eq(popoverState(), "true", "63b.14b and the pick back keeps it open");
+await click(filterRow(/^Showing/), "Showing, inside the popover");
+eq(popoverState(), "true", "63b.14c a pick on the Showing row keeps it open");
+await click(filterRow(/^Showing/), "Showing back, inside the popover");
+await click(filterRow(/^Orders from/), "open Orders from, inside the popover");
+await click(opt("30 days"), "30 days, inside the popover");
+eq(popoverState(), "true", "63b.14d a range pick keeps it open");
+await click(opt("All time"), "All time, inside the popover");
+await click(filterRow(/^Sorted by/), "open Sorted by, inside the popover");
+await click(
+  [...(filterPanel()?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Seller A–Z"),
+  "Seller A–Z, inside the popover"
+);
+eq(popoverState(), "true", "63b.14e a sort pick keeps it open");
 await closeFilters();
 await goTo("tally");
 await click(filterButton(), "open Filters on Tally");
@@ -8794,21 +8827,43 @@ await closeFilters();
    sort never count; Orders from not All time counts, and Stamped on counts */
 await goTo("packages");
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.17 the label is plain Filters at the load defaults");
+eq(filterDot(), "none", "63b.17a and no dot at the load defaults");
 await toggleShowing();
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.18 Showing set to Everything does not count");
+eq(filterDot(), "none", "63b.18a and Showing off its default shows no dot");
 await pickSort("Seller A–Z");
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.19 nor does a sort that is not the default");
+eq(filterDot(), "none", "63b.19a and a sort off its default shows no dot");
 await openRange();
 await click(opt("30 days"), "pick 30 days");
 await closeFilters();
 eq(filterButton()?.getAttribute("aria-label"), "Filters, 1 on", "63b.20 Orders from off All time counts as one: Filters, 1 on");
+eq(filterDot(), "dot", "63b.20a and that filter shows the dot, hidden from assistive tech");
 await toggleStamped("filter on");
 eq(filterButton()?.getAttribute("aria-label"), "Filters, 2 on", "63b.21 and Stamped on makes two: Filters, 2 on");
+eq(filterDot(), "dot", "63b.21a and the dot stays with both off their defaults");
 await toggleStamped("filter off");
+eq(filterDot(), "dot", "63b.21b and the dot stays while Orders from alone is off its default");
 await openRange();
 await click(opt("All time"), "all time");
 await closeFilters();
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22 back at the defaults the label is plain again");
+eq(filterDot(), "none", "63b.22a and the dot goes with it");
+await toggleStamped("filter on");
+eq(filterDot(), "dot", "63b.22b Stamped on alone shows the dot");
+await toggleStamped("filter off");
+eq(filterDot(), "none", "63b.22c and the dot goes when Stamped is back at its default");
+/* the dot is the same on Tally, where Orders from is the only filter that can be off its default */
+await goTo("tally");
+await openRange();
+await click(opt("30 days"), "30 days on Tally");
+await closeFilters();
+eq(filterDot(), "dot", "63b.22d on Tally, Orders from off its default shows the dot");
+await openRange();
+await click(opt("All time"), "All time on Tally");
+await closeFilters();
+eq(filterDot(), "none", "63b.22e and Tally's dot goes back to none at the default");
+await goTo("packages");
 
 /* the Ledger tab's Canceled card: shown at 0 and at N, hidden on an empty ledger */
 await fresh();
