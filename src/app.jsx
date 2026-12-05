@@ -5834,7 +5834,8 @@ export default function MailDayLedger() {
         .mdl-lrow:not([aria-expanded])::after { content: none; }
         .mdl-lrow[aria-expanded="true"]::after { transform: rotate(90deg); }
         .mdl-lrow:disabled { opacity: .6; cursor: default; }
-        .mdl-lrow.mdl-static { cursor: default; }
+        /* a div head: border-box, as a button row already is */
+        .mdl-lrow.mdl-static { box-sizing: border-box; cursor: default; }
         /* the Canceled card: a taller row, its count large, with the chevron */
         .mdl-lrow.mdl-big { min-height: 88px; padding: 12px 16px; }
         .mdl-lrow.mdl-big .v { font-family: ${cochin}; font-size: 44px; line-height: 1;
