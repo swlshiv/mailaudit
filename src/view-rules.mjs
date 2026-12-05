@@ -275,6 +275,10 @@ export const STAMP_KINDS = [
 ];
 const STAMP_LABEL = Object.fromEntries(STAMP_KINDS);
 export const hasStamp = (s) => !!(s && s.kind);
+/* The kind a Save stores. A picked chip wins. With none, a note that has text stamps as Other, so a stamp
+   needs no chip to say "something happened"; no chip and no text stores nothing (owner ruling 2026-12-03). The
+   web Save and the native Save both ask this one rule. */
+export const stampKindFor = (kind, note) => kind || ((note || "").trim() ? "other" : "");
 /* both refund kinds take the package out of the ledger's counts, as a canceled order is:
    the money is back, so nothing is outstanding */
 export const isRefundStamp = (s) => s?.kind === "refunded" || s?.kind === "partial";
@@ -297,6 +301,14 @@ export function nextStamp(cur, patch, today, now) {
    without its year. */
 export const stampBandText = (s) =>
   `${(STAMP_LABEL[s.kind] ?? s.kind).toUpperCase()} · ${(s.at || "").slice(5)}`;
+
+/* The text a package's stamp adds to Find: the kind's label, then the note, "" with no live stamp.
+   `stamps` crosses as data, so the native client (JSON in, JSON out) can search a stamp too; the web
+   builds the function filterPackages takes from the same table. */
+export const stampTextOf = (stamps) => (gk) => {
+  const s = stamps?.[gk];
+  return hasStamp(s) ? `${STAMP_LABEL[s.kind] || ""} ${s.note || ""}` : "";
+};
 
 /* callers pass the range-applied, refund-inclusive items, so a refunded
    package is in the stamped list (stamped-filter-on-the-pipeline) */
@@ -389,9 +401,11 @@ export function sortPackages(pkgs, key, received) {
 const lineHit = (it, q) =>
   [it.name, it.set, it.seller, it.orderId].join(" ").toLowerCase().includes(q);
 
-/* opts {query, hideDone, received, sticky, revealed, stampText(gk)}; input order kept */
+/* opts {query, hideDone, received, sticky, revealed, stampText(gk) | stamps}; input order kept.
+   A caller that cannot pass a function (the native client) passes `stamps`, the stamps map. */
 export function filterPackages(pkgs, opts) {
-  const { hideDone, received, sticky, revealed, stampText } = opts;
+  const { hideDone, received, sticky, revealed } = opts;
+  const stampText = opts.stampText ?? stampTextOf(opts.stamps);
   const q = opts.query.trim().toLowerCase();
   return pkgs
     .map((p) => {

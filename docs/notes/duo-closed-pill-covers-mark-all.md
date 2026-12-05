@@ -1,0 +1,1 @@
+- duo-closed-pill-covers-mark-all: on the folded iPhone Duo at rest, the Find pill covers the bottom of the first card's Stamp button and all of "Mark all received" until the list scrolls. `docs/design/find-pill-packages-duo-notes.md` draws both above the pill. Seen: 2026-11-29 x1 Decision: audit-skips-measured-flags.

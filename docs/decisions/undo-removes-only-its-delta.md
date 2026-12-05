@@ -6,6 +6,8 @@ A remote apply keeps the Undo bar and its plan, so Undo after a merge removes on
 
 **Holds while:** `undoAssign` in `src/app.jsx` subtracts the takes in `undo.plan` from `received`, and `setUndo` records the plan rather than a copy of `received`. `applyBackup` keeps `undo` when its source is `server`.
 
+Native: the assign Undo writes only while the envelope still holds the time the assign wrote. A refusal writes nothing and keeps the notice. A Reset or a restore drops it, and a sync reply does not. `AssignUndoStaleTests` pins this.
+
 Kind: build
 
 Plan: docs/decisions/undo-removes-only-its-delta.md#undo-removes-only-its-own-delta (web)

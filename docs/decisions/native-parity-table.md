@@ -17,7 +17,7 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 Each client draws its own screen. The logic has one home, see `rules-run-in-javascriptcore`.
 
 - Packages, Tally and Orphaned, and the bottom bar that switches between them (`phone-nav-is-bottom-bar`).
-- Search, hide-received, the date filter, the six Tally sort keys and the package sort. Native Tally has search, hide-received and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Debt: `native-filters-tally-only`.
+- Search, hide-received, the date filter, the six Tally sort keys and the package sort. Native Tally has search, hide-received and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
@@ -50,7 +50,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 
 ## Parity audit
 
-The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
+The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
 
 Classes:
 
@@ -59,7 +59,7 @@ Classes:
 - **Open.** Native differs, and the question to the owner is open.
 - **Gap.** Native differs, and no ruling or record allows it. A bare builder or orchestrator default counts as a gap.
 - **Missing.** Native has no counterpart.
-- **In flight.** Another lane builds it. PR 421 holds the Packages search. A second lane holds "keep the keyboard open after a check-in". It also holds the Showing slice of PR 238: one Showing state for Packages and Tally with its control on the Ledger tab, a start on unreceived, the reset after 60 s away and the just-checked rows.
+- **In flight.** Another lane builds it. A lane holds "keep the keyboard open after a check-in". It also holds the Showing slice of PR 238: one Showing state for Packages and Tally with its control on the Ledger tab, a start on unreceived, the reset after 60 s away and the just-checked rows.
 
 "On 238" means draft PR 238 (restyle step 8, branch `step8-build`) holds a version that is not on main. The branch is behind main, and its merge readiness is unread.
 
@@ -96,7 +96,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Tap an item row | The whole row checks in. | Only the box checks in. Tally rows share this. | Gap | `native-row-tap-box-only` |
 | Check, un-check, partial | One rule picks the count. | Same rule. The done state is worked out in Swift. | Same | `native-card-state-in-swift` |
 | Stepper | One copy more or fewer. | Same. | Same | `native-sync-tally-rules-in-swift` |
-| Read a Tally check-in | One shared state. | Packages is stale until a reload. A stepper tap then overwrites the Tally count. | Gap | `native-masthead-stale-after-tabs` |
+| Read a Tally check-in | One shared state. | Packages counts from the store, and reads the ledger again when its tab comes back. A Tally check-in shows there. | Same | `three-views-share-one-switch` |
 | Item name | Two lines at most. | No line limit. | Gap | — |
 | Lost-mail flag | "may be lost" from 14 days, then "refund window closing". | Date only. | Missing | `native-card-lost-flags-unbuilt` |
 | Tracked or untracked mark | On the date line. | None. | Missing | `native-card-lost-flags-unbuilt` |
@@ -115,9 +115,9 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
-| Search on Packages | Name, set, seller, order id, stamp. | None on main. On 238. | In flight | `native-filters-tally-only` |
-| "+N more lines" and the way back | A matched package can show all lines. | None. On 238. | In flight | `native-filters-tally-only` |
-| No-match message on Packages | "No cards match that search." with Clear search. | None. On 238. | In flight | `native-filters-tally-only` |
+| Search on Packages | Name, set, seller, order id, stamp. | The Find pill, through the same shared rule. | Same | `search-filters-inside-package` |
+| "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Same | `search-filters-inside-package` |
+| No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
 | Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
 | Keyboard after a check-in | Unmeasured. | Unmeasured. | In flight | — |
@@ -170,8 +170,8 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Candidate meta line | One line. | Wraps. | Purpose | `native-candidate-lines-wrap` |
 | Candidate seller | Ellipsis at full size. | Shrinks to half size. | Gap | — |
 | Assign, recorded cards only, Undo bar | One tap, Undo in place. | Same. | Same | `assign-checks-recorded-cards` |
-| Undo after the envelope changed | Refused. | Writes the old envelope over the change. | Gap | `native-assign-undo-stale` |
-| Undo after Reset or restore | Cleared. | Stays live. | Gap | `native-assign-undo-stale` |
+| Undo after the envelope changed | Refused. | Same. | Same | `undo-removes-only-its-delta` |
+| Undo after Reset or restore | Cleared. | Same. | Same | `undo-removes-only-its-delta` |
 | Colours, tab badge, count line, empty line | By meaning. | Same. An empty Save keeps the system disabled look. | Same | `orphaned-colours-by-meaning` |
 | Composer contrast and flag audits | Checked on the web. | Open audit findings. | Gap | `orphaned-composer-contrast`, `native-orphaned-colours-unbuilt` |
 | Large text header, Undo padding | Fit. | Header breaks mid-word. Undo pads less. | Gap | `native-axl-rows-break`, `native-undo-notice-padding` |
@@ -203,8 +203,8 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | CSV import and upload zone | Yes. | None. New orders arrive by sync. | Purpose | `csv-import-stays-web` |
 | Backup export | A file download. | The share sheet, same file. | Same | `native-backup-ui-unpinned`, `native-backup-web-restore-unrun` |
 | Restore from a file | Yes. | None. | Purpose | `native-parity-table` |
-| Reset ask | Names the card count. Lapses after 4 s. | Names the count. Never lapses. | Gap | `native-reset-ask-never-lapses` |
-| Restore a saved version | Two taps, 4 s lapse. | Two taps. Never lapses. | Gap | `native-reset-ask-never-lapses` |
+| Reset ask | Names the card count. Lapses after 4 s. | Same. | Same | `armed-reset-takes-the-row` |
+| Restore a saved version | Two taps, 4 s lapse. | Same. | Same | `armed-reset-takes-the-row` |
 | A sync reply while an ask is armed | Held. | Applies, so the shown count can go stale. | Gap | `native-apply-no-holds` |
 | Reset with no saved version | Runs, with a banner. | Refuses. | Purpose | `milestones-taken-before-risk` |
 | Kinds of saved version | Check-ins and milestones. | Milestones only. | Gap | `native-build-lanes` |

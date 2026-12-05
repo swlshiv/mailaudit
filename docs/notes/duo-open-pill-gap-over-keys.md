@@ -1,0 +1,1 @@
+- duo-open-pill-gap-over-keys: on the open iPhone Duo with the keyboard up, the Find pill sits about 85 pt above the drawn keys, with list rows between. The mockup's choice 3 assumed a keyboard top of 405 pt and drew 40 pt; the keys drew from about 443 pt. Seen: 2026-11-29 x1 Decision: duo-card-in-hand.

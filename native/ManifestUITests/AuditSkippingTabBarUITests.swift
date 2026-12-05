@@ -5,11 +5,17 @@
 // the bar or lies wholly below the window (owner item 148, pick b, 2026-11-06, audit-skips-measured-flags).
 // Every other issue, and any issue with no element, still fails.
 //
-// It also holds the owner's two other narrow skips (audit-skips-measured-flags): skipMeasuredContrastFlags,
-// the contrast skip on five named elements, and skipKeyboardPredictionCells, the system keyboard's cells in the
-// two composer audits. The Tally audits call skipMeasuredContrastFlags. No skip covers the Tally meta line: its audit
-// raises no finding (TallyUITests.testAccessibilityAuditTallyScreenWithATruncatedMetaLine). That test reads its
-// skips back through auditNamingElements, which is auditSkippingTabBar with each failing issue named.
+// The shared helper also skips a contrast finding under the Find pill (owner ruling 95 b): an element whose frame shares
+// area with the pill's, read through isUnderFindPill and FindPillID. The helper reads the pill's frame itself and skips
+// nothing when no pill is drawn, so the Ledger, Orphaned and Tally audits are unchanged. The pill is drawn on Packages
+// only. Every skip the owner rules on lives here, in the shared area (audit-skips-measured-flags, owner item 99), except
+// the disabled-element contrast that OrphanedUITests holds (inactiveContrast, ruled 2026-10-21).
+// The helper's other ruled skips: skipMeasuredContrastFlags, the contrast skip on five named elements, and
+// skipKeyboardPredictionCells, the system keyboard's cells in the two composer audits, and isRunningHeadTypeFlag, the
+// Dynamic Type finding on the running head's two texts (owner item 160 a). The Tally audits call
+// skipMeasuredContrastFlags. No skip covers the Tally meta line: its audit raises no finding
+// (TallyUITests.testAccessibilityAuditTallyScreenWithATruncatedMetaLine). That test reads its skips back through
+// auditNamingElements, which is auditSkippingTabBar with each failing issue named.
 //
 // This file also holds the narrowness proof. The app has no low-contrast element above the bar,
 // so the on-device case moves the bar away and checks that the same issues now fail.
@@ -45,6 +51,13 @@ func isMeasuredContrastFlag(_ type: XCUIAccessibilityAuditType, identifier: Stri
     isMeasuredContrastFlag(issue.auditType, identifier: issue.element?.identifier)
 }
 
+/// The Find pill skip's test-side entry (owner ruling 95 b). The product rule (ManifestKit, FindPillSkip.swift) takes a Bool for
+/// the contrast type, since XCUIAccessibilityAuditType is XCTest's and the app links no XCTest. This reads the type and passes
+/// the answer, so the shared helper and the on-frame cases call the same rule.
+func isUnderFindPill(_ type: XCUIAccessibilityAuditType, identifier: String?, element: CGRect?, pill: CGRect?) -> Bool {
+    isUnderFindPill(contrast: type == .contrast, identifier: identifier, element: element, pill: pill)
+}
+
 /// The system keyboard's prediction cell, which the app does not draw (decision audit-skips-measured-flags). The
 /// audit reports it with no identifier and no label, and names its class only in the detailed description:
 /// "This TUIPredictionViewCell is missing useful accessibility information." So it matches on that text, as one whole
@@ -57,6 +70,18 @@ func isKeyboardPredictionCell(detail: String) -> Bool {
 /// The ruled: closure of auditSkippingTabBar (the skipping: closure of auditNamingElements), over a real audit issue.
 @MainActor func skipKeyboardPredictionCells(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
     isKeyboardPredictionCell(detail: issue.detailedDescription)
+}
+
+/// The Dynamic Type skip on the running head's two texts, its title and its figure (owner, page item 160 a, 2026-12-04 22:22 CST;
+/// decision audit-skips-measured-flags). The head holds 46 pt and the audit reports Dynamic Type on its two texts. They carry no
+/// identifier, so the rule reads both the frame and the words: the element lies wholly inside the head's frame, is shorter than
+/// it, and its label is non-empty and part of the head's own label (the head combines its title and figure). A text that scrolls
+/// under the head, the head's own element, and every other type stay audited. `head` and `headLabel` are the frame and the label of
+/// the `running-head` element, nil when none is on screen.
+func isRunningHeadTypeFlag(_ type: XCUIAccessibilityAuditType, element: CGRect?, label: String?, head: CGRect?, headLabel: String?) -> Bool {
+    guard type == .dynamicType, let element, let head, let label, let headLabel, !element.isEmpty, !head.isEmpty,
+          !label.isEmpty, headLabel.range(of: label, options: .caseInsensitive) != nil else { return false }
+    return element.height < head.height - 1 && head.insetBy(dx: -0.5, dy: -0.5).contains(element)
 }
 
 /// The element is on screen and its frame is at least 44pt each way: the hit region of every control the owner taps.
@@ -89,30 +114,94 @@ extension XCUIApplication {
         max(windows.firstMatch.frame.minY, statusBars.firstMatch.exists ? statusBars.firstMatch.frame.maxY : 0)
     }
 
-    /// The one scroll helper of these tests. Plain: swipe up until the element exists and can be tapped, at most 5 swipes.
-    /// A lazy list mounts a row only near the screen, so an element not there yet is swiped toward, a second at a time.
+    /// The Find pill's frame, the container `find-pill` (FindPill.swift), or nil when no pill is drawn on this screen.
+    var findPillFrame: CGRect? {
+        let pill = descendants(matching: .any).matching(identifier: FindPillID.pill).firstMatch
+        return pill.exists && !pill.frame.isEmpty ? pill.frame : nil
+    }
+
+    /// The bottom of the band a list scrolls in: the top of the Find pill when one is drawn, else the top of the bar
+    /// the list ends on. That bar is the system tab bar, or on the open Duo the custom bar (DuoMetrics.pill sits above it).
+    /// The flat Duo hides the system bar (DuoSystemBar), so tabBars has no match there. The list ends above the pill, so a
+    /// drag that starts on the pill moves nothing (a measured fact of XCTest, not a ruling), and a row under the pill is not free to read (the contrast skip, owner ruling 95 b).
+    var listBottom: CGFloat {
+        let bar = tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minY
+            : duoBar.exists ? duoBar.frame.minY
+            : windows.firstMatch.frame.maxY
+        return findPillFrame.map { min(bar, $0.minY) } ?? bar
+    }
+
+    /// Whether a tap on `element` reaches it: it exists, it is hittable, no tab bar covers its middle, and no Find pill covers its frame. XCTest reports an
+    /// element under the pill as hittable, yet the pill takes the tap, so an overlap counts as not reachable. The pill's own
+    /// container, field and clear control are exempt, since a tap on them is the point. reveal and ScreenKit.tap read this.
+    func isReachable(_ element: XCUIElement) -> Bool {
+        guard element.exists && element.isHittable else { return false }
+        // XCTest also reports an element under the translucent tab bar as hittable, and the bar takes the tap and switches the
+        // tab. The bar's own buttons are exempt, since a tap on them is the point.
+        let bar = tabBars.firstMatch.exists ? tabBars.firstMatch : duoBar
+        if bar.exists, bar.frame.contains(CGPoint(x: element.frame.midX, y: element.frame.midY)),
+           !bar.buttons.allElementsBoundByIndex.contains(where: { $0.frame == element.frame }) {
+            return false
+        }
+        guard let pill = findPillFrame, ![FindPillID.pill, FindPillID.field, FindPillID.clear].contains(element.identifier) else {
+            return true
+        }
+        return pill.intersection(element.frame).isEmpty
+    }
+
+    /// Where reveal's drags start across: the strip left of the cards, inside the tab bar's width. A drag that starts on a
+    /// control can end as its tap (a chip is picked, with no tap made), and the window's middle is on the chip row. nil on the
+    /// Duo, which has no system tab bar, where the window's middle stays.
+    var dragX: CGFloat? { tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minX + 8 : nil }
+
+    /// One drag up a list, from `from` to `to` in screen points, at `x` (the window's middle by default). It holds before it
+    /// lifts, so it has no fling. It runs in the window's space: on the open Duo, app coordinates land on the outer display.
+    func dragUp(from: CGFloat, to: CGFloat, x: CGFloat? = nil) {
+        let w = windows.firstMatch
+        let dx = (x ?? w.frame.midX) - w.frame.minX
+        func at(_ y: CGFloat) -> XCUICoordinate {
+            w.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: dx, dy: y - w.frame.minY))
+        }
+        at(from).press(forDuration: 0.05, thenDragTo: at(to), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    /// The one scroll helper of these tests. Plain: scroll up until the element is reachable (isReachable), at most 5 times.
+    /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward, a second at a time.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
-    /// list and moves every frame, so the element must lie fully between the status bar and the tab bar first.
+    /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
     /// It drags the list by the measured gap (a drag that holds before it lifts has no fling, so it cannot
     /// overshoot), then waits until the element's frame stops changing. A drag can start on a control, so a
     /// caller reads its at-rest state after this call, never before.
     func reveal(_ element: XCUIElement, whole: Bool = false) {
         guard whole else {
+            // Plain: with no Find pill drawn, the scroll is swipeUp, as it was. With a pill, XCTest picks swipeUp's start, and a
+            // start on the pill moves nothing, so the drag starts 40 pt above listBottom. A covered element moves by its own gap,
+            // so it clears listBottom and the screen stays as near rest as it can. Any other element moves half a band.
             var swipes = 0
-            while !(element.exists && element.isHittable) && swipes < 5 {
-                swipeUp()
+            while !isReachable(element) && swipes < 5 {
+                if findPillFrame == nil {
+                    swipeUp()
+                } else {
+                    let top = listTop, bottom = listBottom
+                    if element.exists && element.frame.maxY > bottom {
+                        // 1 pt clear of the pill's top edge, so float noise cannot leave the element under it
+                        let gap = element.frame.maxY - bottom + 1
+                        dragUp(from: bottom - 40, to: bottom - 40 - min(gap, bottom - top - 80), x: dragX)
+                    } else {
+                        dragUp(from: bottom - 40, to: bottom - 40 - (bottom - top - 80) / 2, x: dragX)
+                    }
+                }
                 swipes += 1
                 _ = element.waitForExistence(timeout: 1)
             }
             return
         }
-        guard element.waitForExistence(timeout: 5), tabBars.firstMatch.exists else {
-            XCTFail("reveal: the element or the tab bar is missing")
+        guard element.waitForExistence(timeout: 5), tabBars.firstMatch.exists || duoBar.exists else {
+            XCTFail("reveal: the element or the bar is missing")
             return
         }
-        let screen = windows.firstMatch.frame
         let top = listTop
-        let bottom = tabBars.firstMatch.frame.minY
+        let bottom = listBottom
         func inView() -> Bool { element.frame.minY >= top && element.frame.maxY <= bottom }
         func settle() {
             var last = element.frame
@@ -128,10 +217,7 @@ extension XCUIApplication {
             let span = bottom - top - 80
             let from = gap > 0 ? bottom - 40 : top + 40
             let to = from - max(-span, min(span, gap))
-            let x = screen.midX
-            coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: from))
-                .press(forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: to)),
-                       withVelocity: .slow, thenHoldForDuration: 0.3)
+            dragUp(from: from, to: to, x: dragX)
             settle()
         }
         settle()
@@ -150,21 +236,29 @@ extension XCUIApplication {
     /// can read them.
     /// `ruled` is another skip the owner ruled on, such as skipMeasuredContrastFlags. An issue it accepts is left
     /// out and is not counted in `skipped`, which means "under the bar" only. It comes back in `ruled` instead.
+    /// `pill` replaces the Find pill's frame (findPillFrame), for the moves-away test. An issue the pill rule accepts
+    /// (isUnderFindPill) comes back in `pillSkipped`, never in `skipped`. The bar rule runs first.
     @discardableResult
-    func auditSkippingTabBar(bar override: CGRect? = nil, window windowOverride: CGRect? = nil, record: Bool = true,
-                             ruled: ((XCUIAccessibilityAuditIssue) -> Bool)? = nil) throws
-        -> (skipped: [String], failing: [String], ruled: [String])
+    func auditSkippingTabBar(bar override: CGRect? = nil, window windowOverride: CGRect? = nil, pill pillOverride: CGRect? = nil,
+                             record: Bool = true, ruled: ((XCUIAccessibilityAuditIssue) -> Bool)? = nil) throws
+        -> (skipped: [String], failing: [String], ruled: [String], pillSkipped: [String])
     {
         let tabBar = tabBars.firstMatch
         let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: 5) ? override ?? tabBar.frame : nil, "the tab bar is missing")
         let window = windowOverride ?? windows.firstMatch.frame
-        var skipped: [String] = [], failing: [String] = [], ruledText: [String] = []
+        let pill = pillOverride ?? findPillFrame
+        var skipped: [String] = [], failing: [String] = [], ruledText: [String] = [], pillText: [String] = []
         try auditContrastFirst { issue in
             let frame = issue.element?.frame
             let text = "\(issue.compactDescription) | id=\(issue.element?.identifier ?? "nil") label=\(issue.element?.label ?? "nil") | frame=\(frame.map(String.init(describing:)) ?? "nil") | bar=\(bar) | window=\(window)"
             if isUnderTabBar(frame, bar: bar, window: window) {
                 print("AUDIT-SKIP \(text)")
                 skipped.append(text)
+                return true
+            }
+            if isUnderFindPill(issue.auditType, identifier: issue.element?.identifier, element: frame, pill: pill) {
+                print("AUDIT-PILL \(text)")
+                pillText.append(text)
                 return true
             }
             if ruled?(issue) == true {
@@ -176,21 +270,21 @@ extension XCUIApplication {
             failing.append(text)
             return !record
         }
-        return (skipped, failing, ruledText)
+        return (skipped, failing, ruledText, pillText)
     }
 
     /// The whole audit with each failing issue named by its element: a bare performAccessibilityAudit() fails with
     /// "Contrast failed" and the result bundle does not say which element (palette-tokens-contrast-floor). It is
     /// auditSkippingTabBar with `skipping` as its `ruled:` skip, so the tab-bar skip and the AUDIT-* log lines have one
     /// home. An issue the handler accepts is never recorded by the audit itself, and the assertion below is the only
-    /// failure. It returns the text of every issue let through, under the bar or ruled, so a test can prove that no
-    /// skip covers an element (the Tally meta line). The default `skipping` adds none.
+    /// failure. It returns the text of every issue let through, under the bar, under the Find pill or ruled, so a test can
+    /// prove that no skip covers an element (the Tally meta line). The default `skipping` adds none.
     @discardableResult
     func auditNamingElements(skipping skip: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false },
                              file: StaticString = #filePath, line: UInt = #line) throws -> [String] {
         let result = try auditSkippingTabBar(record: false, ruled: skip)
         XCTAssertEqual(result.failing, [], "the audit flagged these elements", file: file, line: line)
-        return result.skipped + result.ruled
+        return result.skipped + result.pillSkipped + result.ruled
     }
 }
 
@@ -285,6 +379,34 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         XCTAssertFalse(skipped(CGRect(x: 20, y: 100, width: 100, height: 20), window: .null), "a null window")
     }
 
+    // MARK: the running head's type skip
+
+    /// The rule on its inputs (a real issue has no public init). Only the Dynamic Type finding on a text wholly inside the running
+    /// head, whose label is part of the head's, is skipped. The head's own element, a text under the head with another label, an empty
+    /// label, a text below it, and every other audit type on its texts still fail.
+    func testTheTypeSkipNamesOnlyTheRunningHeadTexts() {
+        let head = CGRect(x: 0, y: 60, width: 402, height: 46)
+        let words = "MANIFEST, 0/14 · $67.50"
+        let title = CGRect(x: 46, y: 75.7, width: 110, height: 18.7)
+        let figure = CGRect(x: 299.7, y: 78.5, width: 86.3, height: 13)
+        func skipped(_ type: XCUIAccessibilityAuditType = .dynamicType, _ element: CGRect? = nil, _ label: String? = "MANIFEST",
+                     head: CGRect? = head, headLabel: String? = words) -> Bool {
+            isRunningHeadTypeFlag(type, element: element ?? title, label: label, head: head, headLabel: headLabel)
+        }
+        XCTAssertTrue(skipped(), "Dynamic Type on the head's title")
+        XCTAssertTrue(skipped(.dynamicType, figure, "0/14 · $67.50"), "Dynamic Type on the head's figure")
+        XCTAssertFalse(skipped(.dynamicType, head, words), "Dynamic Type on the head itself")
+        XCTAssertFalse(skipped(.dynamicType, title, "3 stamped"), "Dynamic Type on a text under the head, with another label")
+        XCTAssertFalse(skipped(.dynamicType, title, ""), "an empty label")
+        XCTAssertFalse(skipped(.dynamicType, title, nil), "no label")
+        XCTAssertFalse(skipped(.dynamicType, CGRect(x: 28, y: 130, width: 82, height: 18), "MANIFEST"), "a text below the head")
+        XCTAssertFalse(skipped(head: nil), "no head on screen")
+        XCTAssertFalse(skipped(headLabel: nil), "a head with no label")
+        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: nil, label: "MANIFEST", head: head, headLabel: words), "no element")
+        XCTAssertFalse(skipped(.contrast), "contrast on the head's title")
+        XCTAssertFalse(skipped(.textClipped, figure, "0/14 · $67.50"), "clipped text on the head's figure")
+    }
+
     // MARK: the measured contrast skip, on identifiers
 
     /// A real issue has no public init, so the rule is checked on its two inputs. Contrast on the ruled elements is
@@ -352,6 +474,51 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         XCTAssertFalse(isKeyboardPredictionCell(detail: ""), "an issue with no text")
     }
 
+    // MARK: the Find pill skip, on frames
+    //
+    // The shared helper applies this rule to every Packages audit (owner ruling 95 b). Contrast is skipped on an element whose
+    // frame shares area with the pill's frame. The pill's own field and clear control stay audited, and so does every other
+    // audit type. No other audit type is skipped under the pill.
+
+    /// A Find pill on a phone window: its top edge 731 pt down, 51 pt tall, so its bottom edge is at 782.
+    static let pill = CGRect(x: 16, y: 731, width: 343, height: 51)
+
+    private func underPill(_ element: CGRect?, type: XCUIAccessibilityAuditType = .contrast, identifier: String? = "stamp-button:C1",
+                           pill: CGRect? = AuditSkippingTabBarUITests.pill) -> Bool {
+        isUnderFindPill(type, identifier: identifier, element: element, pill: pill)
+    }
+
+    func testTheFindPillSkipCoversContrastThatOverlapsThePill() {
+        XCTAssertTrue(underPill(CGRect(x: 20, y: 740, width: 100, height: 20)), "contrast inside the pill")
+        XCTAssertTrue(underPill(CGRect(x: 20, y: 700, width: 100, height: 40)), "contrast across the pill's top edge")
+        XCTAssertTrue(underPill(CGRect(x: 20, y: 770, width: 100, height: 40)), "contrast across the pill's bottom edge")
+        XCTAssertTrue(underPill(CGRect(x: 20, y: 700, width: 100, height: 200)), "contrast on an element that spans the whole pill")
+        XCTAssertTrue(underPill(CGRect(x: 20, y: 740, width: 100, height: 20), identifier: nil), "contrast on an element with no identifier")
+    }
+
+    func testTheFindPillSkipKeepsEveryOtherAuditType() {
+        for type in [XCUIAccessibilityAuditType.textClipped, .hitRegion, .dynamicType, .sufficientElementDescription] {
+            XCTAssertFalse(underPill(CGRect(x: 20, y: 740, width: 100, height: 20), type: type), "audit type \(type.rawValue) under the pill")
+        }
+    }
+
+    func testTheFindPillSkipKeepsAnElementThatOnlyTouchesThePill() {
+        XCTAssertFalse(underPill(CGRect(x: 20, y: 711, width: 100, height: 20)), "contrast that ends on the pill's top edge")
+        XCTAssertFalse(underPill(CGRect(x: 20, y: 782, width: 100, height: 20)), "contrast that starts on the pill's bottom edge")
+    }
+
+    func testTheFindPillSkipKeepsAFindingWithNoElementOrNoPill() {
+        XCTAssertFalse(underPill(nil, identifier: nil), "a finding with no element")
+        XCTAssertFalse(underPill(CGRect(x: 20, y: 740, width: 100, height: 20), pill: nil), "no pill is drawn")
+        XCTAssertFalse(underPill(CGRect(x: 20, y: 740, width: 100, height: 20), pill: .zero), "a pill frame that is empty")
+        XCTAssertFalse(underPill(CGRect(x: 20, y: 740, width: 100, height: 20), pill: .null), "a null pill frame")
+    }
+
+    func testTheFindPillSkipKeepsItsOwnFieldAndClearControl() {
+        XCTAssertFalse(underPill(CGRect(x: 20, y: 740, width: 300, height: 40), identifier: FindPillID.field), "contrast on the pill's field")
+        XCTAssertFalse(underPill(CGRect(x: 300, y: 740, width: 44, height: 44), identifier: FindPillID.clear), "contrast on the pill's clear control")
+    }
+
     // MARK: the same rule, on the device
 
     /// Moving the bar away and growing the window turn every skipped issue into a failure, so the rule hides nothing
@@ -364,10 +531,26 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         XCTAssertEqual(real.failing, [], "an issue outside the tab bar fails the Packages audit")
         try XCTSkipIf(real.skipped.isEmpty, "no audit issue sits under the tab bar, so the rule hides nothing")
 
-        let away = try app.auditSkippingTabBar(bar: Self.farAway, window: Self.tallWindow, record: false)
+        let away = try app.auditSkippingTabBar(bar: Self.farAway, window: Self.tallWindow, pill: Self.farAway, record: false)
         XCTAssertEqual(away.skipped, [], "a bar far from the screen and a tall window still skipped an issue")
-        XCTAssertEqual(away.failing.count, real.skipped.count + real.failing.count,
-                       "the skipped issues did not all fail once the bar moved away and the window grew")
+        XCTAssertEqual(away.pillSkipped, [], "a Find pill far from the screen still skipped an issue")
+        XCTAssertEqual(away.failing.count, real.skipped.count + real.pillSkipped.count + real.failing.count,
+                       "the skipped issues did not all fail once the bar and the Find pill moved away and the window grew")
+    }
+
+    /// Moving the Find pill away turns every issue the pill rule skipped into a failure, so the pill rule hides nothing the
+    /// screen would show. Skips when no issue sits under the pill, because the rule then hides nothing.
+    func testTheSameIssuesFailOnceTheFindPillMovesAway() throws {
+        let app = launchedPackages()
+
+        let real = try app.auditSkippingTabBar(record: false)
+        XCTAssertEqual(real.failing, [], "an issue outside the Find pill and the tab bar fails the Packages audit")
+        try XCTSkipIf(real.pillSkipped.isEmpty, "no audit issue sits under the Find pill, so the rule hides nothing")
+
+        let away = try app.auditSkippingTabBar(pill: Self.farAway, record: false)
+        XCTAssertEqual(away.pillSkipped, [], "a Find pill far from the screen still skipped an issue")
+        XCTAssertEqual(away.failing.count, real.failing.count + real.pillSkipped.count,
+                       "the pill-skipped issues did not all fail once the pill moved away")
     }
 
     /// Orphaned's composer, open. The audit raises issues on it by itself, and the Orphaned composer audit has to skip

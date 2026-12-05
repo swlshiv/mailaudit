@@ -16,7 +16,7 @@ UI_TEST ?= sim-test
 # The pro-ui workflow splits that second share in three: UI_TESTS_B1 (ui-b1), UI_TESTS_B2 (ui-b2, the Stamp class alone,
 # the slowest) and every other class (ui-b3). ui-b stays whole for the milestone workflow.
 # test/ci-wiring.test.mjs proves each class is in exactly one of A, B1, B2, the rest and Duo.
-DUO_UI_TESTS := DuoHandUITests DuoSpreadUITests DuoShellUITests
+DUO_UI_TESTS := DuoHandUITests DuoSpreadUITests DuoShellUITests DuoFindPillUITests
 UI_TESTS_A := AuditSkippingTabBarUITests LedgerSyncUITests MastheadBackupUITests MastheadPaintUITests OrphanedUITests
 UI_TESTS_B1 := PackageBulkUITests PackageCardUITests PackagesShellUITests
 UI_TESTS_B2 := PackageStampUITests
@@ -34,7 +34,7 @@ UI_KNOWN_RED := PackageStampUITests/testAccessibilityAuditStampRemoveArmed
 UI_SKIP_KNOWN_RED := $(if $(filter 1,$(KNOWN_RED)),$(addprefix -skip-testing:ManifestUITests/,$(UI_KNOWN_RED)))
 # The Duo test methods that call requirePose(.closed), as Class/method. They run in the closed pose; every other Duo test runs flat.
 # scripts/ci-sim.sh duo-counts proves each id names a method in the Swift sources.
-DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoSpreadUITests/testClosedTallyIsOnePage DuoSpreadUITests/testClosedOrphanedComposerSaveClearsTheKeys
+DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoSpreadUITests/testClosedTallyIsOnePage DuoSpreadUITests/testClosedOrphanedComposerSaveClearsTheKeys DuoFindPillUITests/testClosedDuoPackagesShowsThePill DuoFindPillUITests/testClosedDuoEmptyListClearSearchIsAboveTheKeyboard DuoFindPillUITests/testClosedDuoTypedSearchShowsItsFirstMatchAboveTheKeyboard
 UI_ONLY_DUO := $(addprefix -only-testing:ManifestUITests/,$(DUO_UI_TESTS))
 UI_SKIP_DUO_CLOSED := $(addprefix -skip-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))
 UI_ONLY_DUO_CLOSED := $(addprefix -only-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))

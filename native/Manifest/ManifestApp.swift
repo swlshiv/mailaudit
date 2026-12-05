@@ -27,6 +27,7 @@ struct ManifestApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
+                .environment(\.askLapse, .milliseconds(Self.askLapseMs ?? VersionsModel.defaultLapseMs))
                 .background { PressWatcher(gate: gate) }
                 .task { await boot() }
                 .onChange(of: scenePhase) { _, phase in
@@ -45,6 +46,14 @@ struct ManifestApp: App {
         let a = ProcessInfo.processInfo.arguments
         guard let i = a.firstIndex(of: "-ManifestUITestWidth"), i + 1 < a.count, let w = Double(a[i + 1]) else { return nil }
         return CGFloat(w)
+    }
+
+    /// -ManifestUITestAskLapseMs <ms>: how long an armed Reset, Restore, Clear, Remove or Discard waits before it lapses, for the UI tests that arm
+    /// one and are not about the lapse (the real 4000 ms outlasts nothing on a fast Mac and everything on a slow runner).
+    static var askLapseMs: Int? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-ManifestUITestAskLapseMs"), i + 1 < a.count else { return nil }
+        return Int(a[i + 1])
     }
 
     /// -ManifestUITestSyncStatus <http status>: the sync client runs on a stub that answers that status.
@@ -81,7 +90,7 @@ struct ManifestApp: App {
             let ledgerURL = try Self.ledgerURL()
             let store = LedgerStore(fileURL: ledgerURL, now: clock, rulesURL: rules, versions: vs)
             self.store = store  // before load: Backup and History must work on a ledger that will not open
-            versions = VersionsModel(store: store, versions: vs)
+            versions = VersionsModel(store: store, versions: vs, lapseMs: Self.askLapseMs ?? VersionsModel.defaultLapseMs)
             if ProcessInfo.processInfo.arguments.contains("-ManifestUITestCorruptVersion") {
                 _ = try? vs.put(Data(#"{"mailday":2,"items":[]}"#.utf8), label: "before import")
             }

@@ -64,6 +64,9 @@ final class MastheadBackupUITests: XCTestCase {
         if let width { args += ["-ManifestUITestWidth", String(width)] }
         if let saveState { args += ["-ManifestUITestSaveState", saveState] }
         if let syncStatus { args += ["-ManifestUITestSyncStatus", String(syncStatus)] }
+        // After the seed and its value: launch arguments are read as key-value pairs, and this pair between them would
+        // take the seed file's place.
+        args += ["-ManifestUITestAskLapseMs", "30000"]
         app.launchArguments = args
         app.launch()
         return app
@@ -459,12 +462,18 @@ final class MastheadBackupUITests: XCTestCase {
 
     /// Drags the list up by `dy` points (down when negative) with no fling, so the offset follows the finger and the pin
     /// point can be crossed by a known amount. It repeats the press-and-drag of XCUIApplication.reveal, which drags by an
-    /// element's gap and cannot drag a set distance. A drag down starts 40pt below the pinned head's foot, read from the
-    /// head: the head takes a touch that began on it, and the list would not move. So a drag down needs the head pinned.
+    /// element's gap and cannot drag a set distance. A drag up starts 40pt above listBottom, the Find pill's top while one is
+    /// drawn: a touch on the pill moves no list (measured in a run; owner ruling 95 b covers only the contrast skip). A drag down starts 40pt below the pinned head's foot,
+    /// read from the head: the head takes a touch that began on it, and the list would not move. So a drag down needs the
+    /// head pinned.
     func drag(_ app: XCUIApplication, up dy: CGFloat) {
-        let bottom = app.tabBars.firstMatch.frame.minY
+        if dy > 0 {
+            let from = app.listBottom - 40
+            app.dragUp(from: from, to: from - dy)
+            return
+        }
         let x = app.windows.firstMatch.frame.midX
-        let from = dy > 0 ? bottom - 40 : find(app, "running-head").frame.maxY + 40
+        let from = find(app, "running-head").frame.maxY + 40
         let origin = app.coordinate(withNormalizedOffset: .zero)
         origin.withOffset(CGVector(dx: x, dy: from)).press(
             forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: from - dy)), withVelocity: .slow, thenHoldForDuration: 0.3)
@@ -529,16 +538,25 @@ final class MastheadBackupUITests: XCTestCase {
         XCTAssertEqual(head.frame.minY, restTop, accuracy: 0.5, "the masthead is not back where it started")
     }
 
-    /// The screen with the head pinned, which the per-tab audits above never reach. The audit skips only an element that
-    /// overlaps the tab bar or lies below the window (auditSkippingTabBar), as the Packages audits do, so any other
-    /// finding fails, wherever the cards sit.
+    /// The screen with the head pinned, which the per-tab audits above never reach. The audit (auditSkippingTabBar) skips an
+    /// element that overlaps the tab bar, lies below the window, or is contrast under the Find pill while a pill is drawn
+    /// (owner ruling 95 b). As the Packages audits do, any other finding fails, wherever the cards sit.
     func testAccessibilityAuditWithTheRunningHeadPinned() throws {
         let app = launch(width: nil)
         show(app, "Packages")
         let head = try live(app, "masthead", tab: "Packages")
         drag(app, up: head.frame.height + 40)
         XCTAssertTrue(find(app, "running-head").waitForExistence(timeout: 5), "the running head did not pin, so the audit reads the unpinned screen")
-        try app.auditSkippingTabBar()
+        // The head fades and slides 3 pt in as it mounts. Let it come to rest, so the frame read below is the one the audit sees.
+        let running = find(app, "running-head")
+        settle(running)
+        // The head holds 46 pt and shrinks its two texts at the largest sizes, which the audit reports as Dynamic Type on them. The
+        // owner ruled that one finding skipped on those two texts only (item 160 a, 2026-12-04 22:22 CST; decision
+        // audit-skips-measured-flags). Every other element and finding stays audited.
+        let headFrame = running.frame, headLabel = running.label
+        try app.auditSkippingTabBar(ruled: {
+            isRunningHeadTypeFlag($0.auditType, element: $0.element?.frame, label: $0.element?.label, head: headFrame, headLabel: headLabel)
+        })
     }
 
     /// The running head's own text is not clipped at 375pt. The audit's text-clipped and dynamic-type checks must find nothing on
@@ -550,7 +568,10 @@ final class MastheadBackupUITests: XCTestCase {
         let app = launch(width: 375)
         show(app, "Packages")
         ScreenKit.tap(app, "stamp-button:A1::Alpha Cards")
-        XCTAssertTrue(find(app, "stamp-editor:A1::Alpha Cards").waitForExistence(timeout: 5), "the stamp editor did not open")
+        let editor = find(app, "stamp-editor:A1::Alpha Cards")
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "the stamp editor did not open")
+        // The Stamp tap scrolls only as far as the Find pill needs, so the editor is scrolled whole into reach here: that is what pins the head.
+        app.reveal(editor, whole: true)
         let running = find(app, "running-head")
         guard running.waitForExistence(timeout: 5) else {
             return XCTFail("the running head did not pin at 375pt, so its text was not read")

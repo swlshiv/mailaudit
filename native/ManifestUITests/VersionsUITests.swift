@@ -51,7 +51,7 @@ final class VersionsUITests: XCTestCase {
 
     func launch(corruptVersion: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ManifestUITestSeed"] + (corruptVersion ? ["-ManifestUITestCorruptVersion"] : [])
+        app.launchArguments = ["-ManifestUITestSeed"] + (corruptVersion ? ["-ManifestUITestCorruptVersion"] : []) + ["-ManifestUITestAskLapseMs", "30000"]
         app.launch()
         return app
     }
