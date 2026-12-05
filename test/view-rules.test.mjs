@@ -100,6 +100,9 @@
      refundedPill(items, received) -> "N left \u00B7 refunded" (U+00B7), N the copies a package still
                    owes (outstandingOf, an over-count clamps per line), or null when none is owed,
                    as packagePill does. It takes the same two arguments as packagePill.
+     stampKindFor(kind, note) -> the kind a Save stores (owner ruling 2026-12-03 23:27 CST): the picked
+                   chip when there is one; else "other" when the note has text once trimmed; else "" (nothing
+                   to save). The web Save and the native save both take it from here. Nothing here reads a clock.
 
    Step 7 pins the bulk rules of Mark all received and Clear check-ins (undo-removes-only-its-delta,
    recent-checks-can-be-undone). They move here from the inline setReceived calls in src/app.jsx bulkSet and
@@ -165,6 +168,7 @@ const hasStamp = fn("hasStamp");
 const isRefundStamp = fn("isRefundStamp");
 const nextStamp = fn("nextStamp");
 const stampBandText = fn("stampBandText");
+const stampKindFor = fn("stampKindFor");
 const refundedPill = fn("refundedPill");
 const bulkApply = fn("bulkApply");
 const bulkTakes = fn("bulkTakes");
@@ -1816,6 +1820,22 @@ eq(undoBulk([], { a: 1 }), { a: 1 }, "V39.16 no takes: the map is as it was");
 for (const start of [{}, { a: 1 }, { c: 1 }, { a: 1, b: 1, c: 1 }, { b: 1, zzz: 2 }]) {
   eq(undoBulk(bulkTakesOf(CARD, start), bulkApply(CARD, true, start)), start, `V39.18 undo of Mark all from ${JSON.stringify(start)} gives the start back`);
 }
+
+/* ── V40 stampKindFor: the kind a Save stores (owner ruling 2026-12-03 23:27 CST; one home in src/view-rules.mjs).
+   A picked chip wins. With no chip, a note with text stamps as Other, and a blank note stores nothing. The note's
+   words are never the kind. Mutants: the default kept as "" (no Other); a blank or whitespace note stamped Other;
+   a note that spells a kind returned as that kind; a picked chip overridden by Other when a note is typed. */
+eq(stampKindFor("claim", "case 123"), "claim", "V40.1a a picked chip wins over a note");
+eq(stampKindFor("refunded", ""), "refunded", "V40.1b a picked chip with no note is that chip");
+eq(stampKindFor("partial", "   "), "partial", "V40.1c a picked chip with a blank note is that chip");
+eq(stampKindFor("other", "case 123"), "other", "V40.1d a picked Other is Other, note or not");
+eq(stampKindFor("", "case 123"), "other", "V40.2a no chip and a note stamps Other");
+eq(stampKindFor("", "  case 123  "), "other", "V40.2b a padded note with text still stamps Other");
+eq(stampKindFor("", "claim"), "other", "V40.2c a note that spells a kind is still Other: the note is not the kind");
+eq(stampKindFor("", "   "), "", "V40.3a no chip and a whitespace note stores nothing");
+eq(stampKindFor("", ""), "", "V40.3b no chip and an empty note stores nothing");
+eq(stampKindFor("", "\n\t "), "", "V40.3c no chip and a note of only tabs and line breaks stores nothing");
+eq(stampKindFor("", undefined), "", "V40.3d no chip and no note at all stores nothing");
 
 /* ---------- report ---------- */
 
