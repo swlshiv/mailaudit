@@ -71,6 +71,16 @@ func isKeyboardPredictionCell(detail: String) -> Bool {
     isKeyboardPredictionCell(detail: issue.detailedDescription)
 }
 
+/// The Dynamic Type skip on the running head's two texts, its title and its figure (owner, page item 160 a, 2026-12-04 22:22 CST;
+/// decision audit-skips-measured-flags). The head holds 46 pt and shrinks its text at the largest sizes, which the audit reads as
+/// partial Dynamic Type support. The texts carry no identifier, so the rule reads the frame: a text wholly inside the head's frame
+/// and shorter than it. The head's own element, and every other type and element, stay audited. `head` is the frame of the
+/// `running-head` element, nil when none is on screen.
+func isRunningHeadTypeFlag(_ type: XCUIAccessibilityAuditType, element: CGRect?, head: CGRect?) -> Bool {
+    guard type == .dynamicType, let element, let head, !element.isEmpty, !head.isEmpty else { return false }
+    return element.height < head.height - 1 && head.insetBy(dx: -0.5, dy: -0.5).contains(element)
+}
+
 /// The element is on screen and its frame is at least 44pt each way: the hit region of every control the owner taps.
 /// A frame comes back with float noise (a minHeight 44 row reads 43.99999999999997), so the floor has a thousandth
 /// of a point of slack. A real miss is a third of a point or more short. OrphanedUITests and PackageStampUITests call it.
@@ -364,6 +374,25 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         XCTAssertFalse(skipped(CGRect(x: 20, y: 790, width: 100, height: 20), bar: .null), "a null bar")
         XCTAssertFalse(skipped(CGRect(x: 20, y: 100, width: 100, height: 20), window: .zero), "a window that did not resolve")
         XCTAssertFalse(skipped(CGRect(x: 20, y: 100, width: 100, height: 20), window: .null), "a null window")
+    }
+
+    // MARK: the running head's type skip
+
+    /// The rule on its two inputs (a real issue has no public init). Only the Dynamic Type finding on a text wholly inside the
+    /// running head is skipped. The head's own element, a text below it, and every other audit type on its texts still fail.
+    func testTheTypeSkipNamesOnlyTheRunningHeadTexts() {
+        let head = CGRect(x: 0, y: 60, width: 402, height: 46)
+        let title = CGRect(x: 46, y: 75.7, width: 110, height: 18.7)
+        let figure = CGRect(x: 299.7, y: 78.5, width: 86.3, height: 13)
+        XCTAssertTrue(isRunningHeadTypeFlag(.dynamicType, element: title, head: head), "Dynamic Type on the head's title")
+        XCTAssertTrue(isRunningHeadTypeFlag(.dynamicType, element: figure, head: head), "Dynamic Type on the head's figure")
+        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: head, head: head), "Dynamic Type on the head itself")
+        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: CGRect(x: 28, y: 130, width: 82, height: 18), head: head),
+                       "Dynamic Type on a card's text below the head")
+        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: title, head: nil), "no head on screen")
+        XCTAssertFalse(isRunningHeadTypeFlag(.dynamicType, element: nil, head: head), "an issue with no element")
+        XCTAssertFalse(isRunningHeadTypeFlag(.contrast, element: title, head: head), "contrast on the head's title")
+        XCTAssertFalse(isRunningHeadTypeFlag(.textClipped, element: figure, head: head), "clipped text on the head's figure")
     }
 
     // MARK: the measured contrast skip, on identifiers

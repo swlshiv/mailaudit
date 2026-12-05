@@ -547,10 +547,14 @@ final class MastheadBackupUITests: XCTestCase {
         let head = try live(app, "masthead", tab: "Packages")
         drag(app, up: head.frame.height + 40)
         XCTAssertTrue(find(app, "running-head").waitForExistence(timeout: 5), "the running head did not pin, so the audit reads the unpinned screen")
-        // The head fades and slides 3 pt in as it mounts. An audit that starts inside that move reads its text at two sizes and
-        // reports Dynamic Type on the head's title and figure, which hosted runs on a slow simulator did and a fast one did not.
-        settle(find(app, "running-head"))
-        try app.auditSkippingTabBar()
+        // The head fades and slides 3 pt in as it mounts. Let it come to rest, so the frame read below is the one the audit sees.
+        let running = find(app, "running-head")
+        settle(running)
+        // The head holds 46 pt and shrinks its two texts at the largest sizes, which the audit reports as Dynamic Type on them. The
+        // owner ruled that one finding skipped on those two texts only (item 160 a, 2026-12-04 22:22 CST; decision
+        // audit-skips-measured-flags). Every other element and finding stays audited.
+        let headFrame = running.frame
+        try app.auditSkippingTabBar(ruled: { isRunningHeadTypeFlag($0.auditType, element: $0.element?.frame, head: headFrame) })
     }
 
     /// The running head's own text is not clipped at 375pt. The audit's text-clipped and dynamic-type checks must find nothing on
