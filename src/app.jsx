@@ -1579,6 +1579,10 @@ const RESUME_RESET_MS = 60_000;
    option grid, see `.mdl-lrow` and the Ledger tab.) */
 const CTL_H = 34;
 
+/* the letterhead's animated parts: the selectors that rest them */
+const LETTERHEAD_PARTS =
+  ".mdl-head .mdl-seal, .mdl-head .mdl-seal .mdl-shine, .mdl-rule i, .mdl-title, .mdl-house, .mdl-tallies";
+
 /* preset → label, module-level so the collapsed control and the expanded chips
    cannot drift apart. The values are deliberately heterogeneous — "all", raw
    numbers, "days", "custom" — because the numeric ones are used arithmetically
@@ -1601,7 +1605,6 @@ const RANGES = [
    Rules are `line`, NOT `gold`: gold is masthead ornament and fails for
    anything carrying information (2.09:1). */
 const RULE = { height: 1, background: C.line };
-const RULE_THIN = { height: 1, background: C.line, opacity: 0.55 };
 
 const cellLab = {
   fontSize: 10,
@@ -1772,24 +1775,8 @@ const exactToggle = {
   cursor: "pointer",
   padding: 0,
 };
-const cancCell = (on) => ({
-  flexShrink: 0,
-  border: 0,
-  borderLeft: `1px solid ${C.line}`,
-  background: "transparent",
-  padding: "0 8px",
-  fontFamily: mono,
-  fontSize: 10,
-  color: on ? C.ink : C.inkSoft,
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 4,
-  whiteSpace: "nowrap",
-  cursor: "pointer",
-});
-
 /* An underlined text button, for secondary actions that shouldn't carry a
-   control's weight — same treatment as the "N canceled — view" link. */
+   control's weight. */
 const linkBtn = {
   fontFamily: mono,
   fontSize: 11,
@@ -1808,28 +1795,33 @@ const linkBtn = {
    on the value track for the reason headCell needs minWidth 0 — the photo
    target is 44 characters, wider than a 375px column minus the label, and it
    has to wrap inside its track rather than push the panel past the page. */
-/* One row of the Ledger tab: label and sub line left, mono value right. The
-   chevron is CSS, shown only on a row that opens something (aria-expanded), so
-   it never enters the row's text. */
-const LedgerRow = ({ label, sub, value, accent, expanded, pressed, onClick, disabled }) => (
-  <button
-    className="mdl-lrow"
-    onClick={onClick}
-    disabled={disabled}
-    aria-expanded={expanded}
-    aria-pressed={pressed}
-  >
-    <span className="l">
-      <span className="t">{label}</span>
-      {sub && <span className="s">{sub}</span>}
-    </span>
-    {value && (
-      <span className="v" style={accent ? { color: accent } : null}>
-        {value}
+/* One row of a ruled card, on the Ledger tab and in the Filters popover: label
+   and sub line left, mono value right. The chevron is CSS, shown on a row that
+   opens something (aria-expanded) or a `big` one, so it never enters the row's
+   text. `head` is a plain heading over an option grid that is always open, so it
+   is no button. `big` sets the value as a large count on a row that opens a page. */
+const LedgerRow = ({ label, sub, value, accent, expanded, pressed, onClick, disabled, head, big }) => {
+  const Row = head ? "div" : "button";
+  return (
+    <Row
+      className={`mdl-lrow${head ? " mdl-static" : ""}${big ? " mdl-big" : ""}`}
+      onClick={onClick}
+      disabled={disabled}
+      aria-expanded={expanded}
+      aria-pressed={pressed}
+    >
+      <span className="l">
+        <span className="t">{label}</span>
+        {sub && <span className="s">{sub}</span>}
       </span>
-    )}
-  </button>
-);
+      {value && (
+        <span className="v" style={accent ? { color: accent } : null}>
+          {value}
+        </span>
+      )}
+    </Row>
+  );
+};
 
 /* The Recent panel's rows, in a scroll of at most 360px. Every row has one fixed height. Only
    the 72px cell at its right edge is a control, and only on a live row; an end state is plain
@@ -3181,29 +3173,19 @@ export default function MailDayLedger() {
     `${n} entr${n === 1 ? "y" : "ies"} could not be read; the original is in History.`;
   const [saving, setSaving] = useState("idle"); // idle | saving | saved | error
   const [query, setQuery] = useState("");
-  /* the date range collapses to one control; this opens the chip set. Not
-     persisted — it's a disclosure, not a preference, and it should start shut
-     on every load so the toolbar is at its shortest when you open the app. */
-  const [rangeOpen, setRangeOpen] = useState(false);
-  const [sortOpen, setSortOpen] = useState(false);
+  /* The Filters popover by the Find pill. Not persisted: every load starts shut. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [exactOpen, setExactOpen] = useState(false);
+  const findRef = useRef(null);
+  const barRef = useRef(null);
   /* Defaults to on: the app is opened with mail in hand, and the question is
      always "what is still outstanding". Not persisted (it isn't in the saved
      shape) — this is the state every load starts from, and one tap on the
-     Showing cell brings the received rows back for the session. */
+     Showing row brings the received rows back for the session. */
   const [hideDone, setHideDone] = useState(true);
-  const [showCanceled, setShowCanceled] = useState(false);
   /* the stamped filter — a filter on top of the normal list, like Showing,
      and ephemeral like it: not in the saved shape, starts off on every load */
   const [showStamped, setShowStamped] = useState(false);
-  const canceledRef = useRef(null);
-  useEffect(() => {
-    if (showCanceled)
-      // wait a frame so the section exists before scrolling
-      requestAnimationFrame(() =>
-        canceledRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
-      );
-  }, [showCanceled]);
   const [sticky, setSticky] = useState(() => new Set()); // just-checked rows stay visible under hideDone
   /* Packages that ignore the filters and render their whole order. Search
      filters *inside* a package, so one matching line draws a card that looks
@@ -3293,11 +3275,17 @@ export default function MailDayLedger() {
   const [sortBy, setSortBy] = useState("newest");
   const [view, setView] = useState("packages"); // packages | items | mystery | ledger
   const listView = view === "packages" || view === "items";
-  /* The Ledger tab sorts the working view it came from, so it remembers the
-     last list view. Inferred from package-sort-swaps-with-view, not ruled. */
-  const lastList = useRef("packages");
-  if (listView) lastList.current = view;
-  const sortView = listView ? view : lastList.current;
+  /* The Canceled page, a page of the Ledger tab. Not persisted. */
+  const [canceledOpen, setCanceledOpen] = useState(false);
+  const onCanceled = view === "ledger" && canceledOpen;
+  /* The page takes the masthead off the screen. A masthead that mounts again
+     afterwards starts drawn: it composes once per load. */
+  const mastheadLeft = useRef(false);
+  if (onCanceled) mastheadLeft.current = true;
+  /* the page, and the tab it returns to, each start at their top */
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [canceledOpen]);
 
   /* Masthead collapse. The tall block is ordinary content that scrolls away;
      the slim bar below it is `position: sticky` with a FIXED height, so it is
@@ -3320,8 +3308,9 @@ export default function MailDayLedger() {
     /* `loaded` matters: the first commit renders the "Opening the ledger…"
        shell, so the sentinel isn't in the DOM yet and this would attach to
        nothing and never retry. Depending on it re-runs the effect once the
-       real masthead mounts. */
-  }, [opened]);
+       real masthead mounts. `onCanceled` for the same reason: the Canceled
+       page unmounts the sentinel. */
+  }, [opened, onCanceled]);
   const [itemSort, setItemSort] = useState("missing");
   /* orphaned mail: cards recorded off an unidentifiable envelope, parked until
      the user ties them to a package by hand */
@@ -4413,9 +4402,9 @@ export default function MailDayLedger() {
         )
           setComposing(t);
       }
-      /* the View panels belong to the Ledger tab: a visit starts them shut */
-      setSortOpen(false);
-      setRangeOpen(false);
+      /* a change of tab shuts the popover, and any tab leaves the Canceled page */
+      setFiltersOpen(false);
+      setCanceledOpen(false);
       setView(v);
     },
     [view, liveEnvelopes, composing]
@@ -5419,23 +5408,6 @@ export default function MailDayLedger() {
     });
   }, []);
 
-  const rangeLabel = useMemo(() => {
-    const p = dateFilter.preset;
-    if (p === "days")
-      return dateFilter.days ? `Last ${dateFilter.days}d` : "Last…";
-    if (p === "custom") {
-      if (monthKey) return monthLabel(monthKey);
-      return dateFilter.from || dateFilter.to ? "Custom" : "By month";
-    }
-    return (RANGES.find(([v]) => v === p) || RANGES[0])[1];
-  }, [dateFilter, monthKey, monthLabel]);
-
-  const sortLabel = useMemo(() => {
-    const [list, cur] =
-      sortView === "items" ? [ITEM_SORTS, itemSort] : [PKG_SORTS, sortBy];
-    return (list.find(([v]) => v === cur) || list[0])[1];
-  }, [sortView, itemSort, sortBy]);
-
   /* grouping + filtering */
   const packages = useMemo(() => groupPackages(rangedItems), [rangedItems]);
 
@@ -5457,6 +5429,40 @@ export default function MailDayLedger() {
     if (stampedCount === 0) setShowStamped(false);
   }, [stampedCount]);
   const orderSource = stampedMode ? stampedPackages : packages;
+
+  /* The filters off their load default, for the button's label and dot. Showing
+     and the sort never count. The stamped filter acts on Packages only. */
+  const filtersOn =
+    (dateFilter.preset !== "all" ? 1 : 0) + (view === "packages" && stampedMode ? 1 : 0);
+  const filtersUp = filtersOpen && listView && items.length > 0;
+  /* While the popover is up, a tap outside the find row and the bar shuts it and
+     goes no further, so it never checks a row in. Capture on the document runs
+     before React's own listeners, and the whole press is held back, not only its
+     click. The popover shuts on the click, so the listeners outlive the press. */
+  useEffect(() => {
+    if (!filtersUp) return;
+    const held = ["pointerdown", "mousedown", "pointerup", "mouseup", "click"];
+    const swallow = (e) => {
+      if (findRef.current?.contains(e.target) || barRef.current?.contains(e.target)) return;
+      e.stopPropagation();
+      if (e.type !== "click") return;
+      e.preventDefault();
+      setFiltersOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      const dialog = findRef.current?.querySelector('[role="dialog"]');
+      if (dialog?.contains(document.activeElement))
+        findRef.current.querySelector(".mdl-fbtn")?.focus();
+      setFiltersOpen(false);
+    };
+    for (const type of held) document.addEventListener(type, swallow, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      for (const type of held) document.removeEventListener(type, swallow, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filtersUp]);
 
   /* Envelope candidates deliberately ignore the date filter — a mystery
      envelope is just as likely to be an old order as a recent one. */
@@ -5742,16 +5748,55 @@ export default function MailDayLedger() {
         .mdl-bar button b { position: absolute; top: 4px; left: 50%;
                    margin-left: 12px; font-size: 10px; font-weight: 700;
                    color: ${C.red}; }
-        .mdl-pill { position: fixed; z-index: 50; left: 24px; right: 24px;
+        /* The find row: the Filters button and the Find pill, together as wide as
+           the bar and 8px above it. Both wear the bar's glass. */
+        .mdl-find { position: fixed; z-index: 50; left: 24px; right: 24px;
                    max-width: 480px; margin: 0 auto; height: 48px;
                    bottom: calc(12px + 64px + 8px + env(safe-area-inset-bottom));
-                   display: flex; align-items: center; gap: 8px;
-                   padding: 0 16px; box-sizing: border-box;
+                   display: flex; gap: 8px; }
+        .mdl-pill, .mdl-fbtn { box-sizing: border-box; height: 48px;
                    border: 1px solid ${C.line}; border-radius: 999px;
                    background: color-mix(in srgb, ${C.paper} 62%, transparent);
                    -webkit-backdrop-filter: blur(18px) saturate(1.8);
                    backdrop-filter: blur(18px) saturate(1.8);
                    box-shadow: 0 8px 24px ${C.shadow}, 0 1px 3px ${C.shadow}; }
+        .mdl-pill { flex: 1; min-width: 0; display: flex; align-items: center;
+                   gap: 8px; padding: 0 16px; }
+        .mdl-fbtn { position: relative; flex: none; width: 48px; padding: 0;
+                   display: grid; place-items: center; color: ${C.inkSoft};
+                   cursor: pointer; }
+        .mdl-fbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor;
+                   stroke-width: 1.8; stroke-linecap: round; }
+        .mdl-fbtn[aria-expanded="true"] { border-color: ${C.accent}; color: ${C.accent};
+                   background: color-mix(in srgb, ${C.card} 90%, transparent); }
+        .mdl-dot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px;
+                   border-radius: 50%; background: ${C.accent};
+                   box-shadow: 0 0 0 2px ${C.paper}; }
+        /* The Filters popover: 8px above the find row, its tail on the button, no
+           scrim. The catch layer sits under the find row and the bar and takes a
+           tap outside. Paper on paper needs the darker hairline. Taller than its
+           space, the card scrolls inside itself. */
+        .mdl-catch { position: fixed; inset: 0; z-index: 45; }
+        .mdl-pop, .mdl-tail { position: fixed; z-index: 60;
+                   --edge: color-mix(in srgb, ${C.inkSoft} 45%, ${C.line});
+                   background: ${C.paper}; }
+        .mdl-pop { left: max(24px, calc((100% - 480px) / 2));
+                   width: min(400px, calc(100% - 48px)); box-sizing: border-box;
+                   bottom: calc(140px + env(safe-area-inset-bottom));
+                   max-height: calc(100% - 164px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+                   overflow-y: auto; overscroll-behavior: contain;
+                   border: 1px solid var(--edge); border-radius: 16px;
+                   box-shadow: 0 12px 32px ${C.shadow}, 0 2px 6px ${C.shadow};
+                   animation: mdl-panel 220ms cubic-bezier(.16,1,.3,1) both; }
+        .mdl-pop h2 { margin: 0; height: 44px; display: flex; align-items: center;
+                   padding: 0 16px; font-size: 20px; font-weight: 400; }
+        .mdl-pop .mdl-lcard { margin: 0 8px 8px; }
+        .mdl-pop .mdl-panel { animation: none; }
+        .mdl-tail { z-index: 61; width: 14px; height: 14px;
+                   left: calc(max(24px, (100% - 480px) / 2) + 17px);
+                   bottom: calc(133px + env(safe-area-inset-bottom));
+                   border-right: 1px solid var(--edge); border-bottom: 1px solid var(--edge);
+                   transform: rotate(45deg); }
         .mdl-pill:focus-within { border-color: ${C.accent}; }
         .mdl-pill svg { flex: none; width: 20px; height: 20px; fill: none;
                    stroke: ${C.inkSoft}; stroke-width: 1.8;
@@ -5789,6 +5834,25 @@ export default function MailDayLedger() {
         .mdl-lrow:not([aria-expanded])::after { content: none; }
         .mdl-lrow[aria-expanded="true"]::after { transform: rotate(90deg); }
         .mdl-lrow:disabled { opacity: .6; cursor: default; }
+        .mdl-lrow.mdl-static { cursor: default; }
+        /* the Canceled card: a taller row, its count large, with the chevron */
+        .mdl-lrow.mdl-big { min-height: 88px; padding: 12px 16px; }
+        .mdl-lrow.mdl-big .v { font-family: ${cochin}; font-size: 44px; line-height: 1;
+                       color: ${C.ink}; font-variant-numeric: lining-nums tabular-nums; }
+        .mdl-lrow.mdl-big::after { content: "›"; }
+        /* The Canceled page: its bar stays at the top while the cards scroll. */
+        .mdl-cx-top { position: sticky; top: 0; z-index: 30; height: 52px;
+                       margin: 0 -16px 16px; padding: 0 8px; display: grid;
+                       grid-template-columns: 1fr auto 1fr; align-items: center;
+                       background: ${C.paper}; border-bottom: 1px solid ${C.line}; }
+        .mdl-back { justify-self: start; min-height: 44px; min-width: 44px; padding: 0 8px;
+                       display: inline-flex; align-items: center; gap: 4px; border: 0;
+                       background: transparent; font-size: 17px; color: ${C.accent};
+                       cursor: pointer; }
+        .mdl-back b { font-weight: 400; font-size: 24px; line-height: 1; margin-top: -2px; }
+        .mdl-cx-top h2 { margin: 0; display: flex; align-items: baseline; gap: 8px;
+                       font-size: 20px; font-weight: 400; }
+        .mdl-cx-top h2 span { font-family: ${mono}; font-size: 13px; color: ${C.inkSoft}; }
         /* The Recent panel: fixed 72px rows, 28px day headings, the list at most 360px
            and scrolling inside (mockup docs/design/recent-log). */
         .rp-list { max-height: 360px; overflow-y: auto; }
@@ -5992,15 +6056,6 @@ export default function MailDayLedger() {
            of flow, so the drawn box and the layout never change. */
         @media (pointer: coarse) {
           button:not(.mdl-lrow), a.mdl-tcg { position: relative; }
-          /* The ruled cells sit 40px above the sync line, so two 44px areas
-             would overlap. On touch the cell is the top 30px of its row and
-             draws its rule as ::before, so the text and the rule stay put.
-             padding-left 8 beside a transparent 3px left border keeps the text in place. */
-          .mdl-cell { align-self: flex-start !important; height: 30px;
-                      padding: 8px 8px 0 !important;
-                      border-left-color: transparent !important; }
-          .mdl-cell::before { content: ""; position: absolute; left: 0; top: 0;
-                              width: 1px; height: 40px; background: ${C.line}; }
           button:not(.mdl-lrow)::after, a.mdl-tcg::after { content: ""; position: absolute; left: 50%; top: 50%;
                           width: max(100%, 45px); height: max(100%, 45px);
                           transform: translate(-50%, -50%); z-index: 1; }
@@ -6037,25 +6092,29 @@ export default function MailDayLedger() {
                                    transform: translateX(-50%); }
         }
 
+        /* a masthead that comes back from the Canceled page starts drawn */
+        .mdl-settled :is(${LETTERHEAD_PARTS}) { animation: none; }
+
         @media (prefers-reduced-motion: reduce) {
           .mdl-sticky { transition: none; transform: none; }
             /* Each of these rests at its own final frame, so switching the
              animation off leaves the thing drawn and in place rather than
              stranded at opacity 0 — the seal is visible, the rules are full
              width, the tick is complete, the stamp sits at its inline angle. */
-          .mdl-head .mdl-seal, .mdl-head .mdl-seal .mdl-shine, .mdl-rule i,
-          .mdl-title, .mdl-house, .mdl-tallies,
-          .mdl-land, .mdl-nib, .mdl-panel, .mdl-reveal { animation: none; }
+          ${LETTERHEAD_PARTS},
+          .mdl-land, .mdl-nib, .mdl-panel, .mdl-reveal, .mdl-pop { animation: none; }
           .mdl-sheen, .mdl-gild { display: none; }
         }
       `}</style>
-      <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 16px calc(148px + env(safe-area-inset-bottom))" }}>
+      <div style={{ maxWidth: 760, margin: "0 auto", padding: `${onCanceled ? 0 : 24}px 16px calc(148px + env(safe-area-inset-bottom))` }}>
         {/* ── Masthead ───────────────────────────────────────────────────
             A letterhead: seal, title, house line, then the tallies folded in
             under a rule. One composed block, not three stacked boxes — the
             stats used to be their own bordered card and the two edges fought
             each other 20px apart. */}
-        <div className="mdl-head">
+        {!onCanceled && (
+          <>
+        <div className={mastheadLeft.current ? "mdl-head mdl-settled" : "mdl-head"}>
           <div className="mdl-rule">
             <i />
             <Seal id="head" size={52} className="mdl-seal" />
@@ -6186,6 +6245,8 @@ export default function MailDayLedger() {
             </span>
           )}
         </div>
+          </>
+        )}
 
         {/* envelopes can outlive the ledger, so the switch has to survive an
             empty item list or they'd be stranded with no way back to them.
@@ -6196,7 +6257,7 @@ export default function MailDayLedger() {
         {/* The bottom bar (phone-nav-is-bottom-bar). It shows on every
             ledger, empty included, so Re-import and Reset stay reachable and
             envelopes are never stranded. Four tabs, Ledger first. */}
-        <nav className="mdl-bar" aria-label="Views">
+        <nav className="mdl-bar" aria-label="Views" ref={barRef}>
           {[
             ["ledger", "Ledger", BAR_ICONS.ledger],
             ["mystery", "Orphaned", BAR_ICONS.mystery],
@@ -6221,336 +6282,431 @@ export default function MailDayLedger() {
           ))}
         </nav>
 
+        {/* The find row (phone-nav-is-bottom-bar): the Filters button and the Find
+            pill. The popover holds the options of the list under it; its two grids
+            stay open under plain headings. */}
         {listView && items.length > 0 && (
-          <div className="mdl-pill" role="search">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="M16 16l4.5 4.5" />
-            </svg>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find card, set, seller, order"
-              aria-label="Search cards, sets, sellers and order ids"
-              /* 16px or focusing it zooms the page on iOS */
-              style={{ fontSize: 16 }}
-            />
-          </div>
+          <>
+            {filtersUp && <div className="mdl-catch" aria-hidden="true" />}
+            <div className="mdl-find" ref={findRef}>
+              <button
+                type="button"
+                className="mdl-fbtn"
+                aria-label={filtersOn ? `Filters, ${filtersOn} on` : "Filters"}
+                aria-expanded={filtersUp}
+                onClick={() => setFiltersOpen((o) => !o)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M7 12h10M10 17h4" />
+                </svg>
+                {filtersOn > 0 && <span className="mdl-dot" aria-hidden="true" />}
+              </button>
+              {filtersUp && (
+                <>
+                  <div className="mdl-pop" role="dialog" aria-label="Filters">
+                    <h2>Filters</h2>
+                    <div className="mdl-lcard">
+                      <LedgerRow
+                        label="Showing"
+                        value={`${hideDone ? "●" : "○"} ${hideDone ? "Unreceived" : "Everything"}`}
+                        onClick={() => setHideDone((h) => !h)}
+                        pressed={hideDone}
+                      />
+                      <LedgerRow head label="Sorted by" />
+                      <div className="mdl-panel" style={panelWrap}>
+                        {/* two columns, not three: these labels are words, and
+                            the Tally set runs to "Biggest position" */}
+                        <div style={optGrid(2)}>
+                          {(view === "items" ? ITEM_SORTS : PKG_SORTS).map(
+                            ([val, label], i, arr) => {
+                              const cur = view === "items" ? itemSort : sortBy;
+                              return (
+                                <button
+                                  key={val}
+                                  onClick={() => {
+                                    if (view === "items") setItemSort(val);
+                                    else setSortBy(val);
+                                  }}
+                                  aria-pressed={cur === val}
+                                  style={{
+                                    ...optCell(cur === val),
+                                    ...(arr.length % 2 === 1 &&
+                                    i === arr.length - 1
+                                      ? { gridColumn: "1 / -1" }
+                                      : null),
+                                  }}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            }
+                          )}
+                        </div>
+                      </div>
+                      <LedgerRow
+                        head
+                        label="Orders from"
+                        sub={`${rangedItems.length} line${rangedItems.length === 1 ? "" : "s"}${
+                          hiddenCount > 0 ? ` · ${hiddenCount} outside` : ""
+                        }`}
+                      />
+                      <div className="mdl-panel" style={panelWrap}>
+                        <div style={optGrid(4)}>
+                          {RANGES.map(([val, label], i) => (
+                            <button
+                              key={String(val)}
+                              onClick={() =>
+                                setDateFilter((d) => ({ ...d, preset: val }))
+                              }
+                              aria-pressed={dateFilter.preset === val}
+                              style={{
+                                ...optCell(dateFilter.preset === val),
+                                ...(i === RANGES.length - 1
+                                  ? { gridColumn: "span 2" }
+                                  : null),
+                              }}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {dateFilter.preset === "days" && (
+                          <div style={subRow}>
+                            <span style={cellLab}>Last</span>
+                            <span style={well}>
+                              <button
+                                onClick={() => bumpDays(-1)}
+                                aria-label="Fewer days"
+                                style={dayStep}
+                              >
+                                −
+                              </button>
+                              <input
+                                type="number"
+                                min="1"
+                                inputMode="numeric"
+                                value={dateFilter.days ?? ""}
+                                onChange={(e) =>
+                                  setDateFilter((d) => ({
+                                    ...d,
+                                    days: e.target.value,
+                                  }))
+                                }
+                                placeholder="21"
+                                aria-label="Number of days"
+                                style={numBox}
+                              />
+                              <button
+                                onClick={() => bumpDays(1)}
+                                aria-label="More days"
+                                style={dayStep}
+                              >
+                                +
+                              </button>
+                            </span>
+                            <span style={cellLab}>days</span>
+                          </div>
+                        )}
+
+                        {dateFilter.preset === "custom" && (
+                          <>
+                            {/* Picked from the orders that exist rather than
+                                typed. iOS's numeric keypad has no hyphen key, so
+                                a masked YYYY-MM-DD field is uncompletable on the
+                                one device this ships to; months need no keyboard
+                                at all and cannot produce 2026-02-31. */}
+                            <div style={subHead}>
+                              <span style={cellLab}>Month</span>
+                              <span style={{ flex: 1, height: 1, background: C.line }} />
+                            </div>
+                            <div
+                              style={{ display: "flex", flexWrap: "wrap", gap: 4 }}
+                            >
+                              {months.map((k) => (
+                                <button
+                                  key={k}
+                                  onClick={() => pickMonth(k)}
+                                  aria-pressed={monthKey === k}
+                                  style={{
+                                    ...optCell(monthKey === k),
+                                    padding: "0 8px",
+                                    border: `1px solid ${
+                                      monthKey === k ? C.accent : C.line
+                                    }`,
+                                  }}
+                                >
+                                  {monthLabel(k)}
+                                </button>
+                              ))}
+                            </div>
+                            <button
+                              onClick={() => setExactOpen((o) => !o)}
+                              aria-expanded={exactOpen}
+                              style={exactToggle}
+                            >
+                              <span style={{ color: C.accent, width: 10 }}>
+                                {exactOpen ? "–" : "+"}
+                              </span>
+                              Exact dates
+                            </button>
+                            {exactOpen && (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                <input
+                                  type="date"
+                                  value={dateFilter.from}
+                                  onChange={(e) =>
+                                    setDateFilter((d) => ({
+                                      ...d,
+                                      from: e.target.value,
+                                    }))
+                                  }
+                                  style={dateInput}
+                                  aria-label="From date"
+                                />
+                                <span style={{ color: C.inkSoft }}>–</span>
+                                <input
+                                  type="date"
+                                  value={dateFilter.to}
+                                  onChange={(e) =>
+                                    setDateFilter((d) => ({
+                                      ...d,
+                                      to: e.target.value,
+                                    }))
+                                  }
+                                  style={dateInput}
+                                  aria-label="To date"
+                                />
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                      {/* a stamp belongs to a package, so Tally has no such row,
+                          and with none stamped there is nothing to filter */}
+                      {view === "packages" && stampedCount > 0 && (
+                        <LedgerRow
+                          label="Stamped"
+                          sub="Only stamped packages"
+                          value={`${showStamped ? "●" : "○"} ${stampedCount}`}
+                          accent={showStamped ? undefined : C.inkSoft}
+                          onClick={() => setShowStamped((s) => !s)}
+                          pressed={showStamped}
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <span className="mdl-tail" aria-hidden="true" />
+                </>
+              )}
+              <div className="mdl-pill" role="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="M16 16l4.5 4.5" />
+                </svg>
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Find card, set, seller, order"
+                  aria-label="Search cards, sets, sellers and order ids"
+                  /* 16px or focusing it zooms the page on iOS */
+                  style={{ fontSize: 16 }}
+                />
+              </div>
+            </div>
+          </>
         )}
 
-        {view !== "ledger" &&
-          ((listView &&
-            items.length > 0 &&
-            (canceledCount > 0 || (view === "packages" && stampedCount > 0))) ||
-            !!syncBroken) && (
+        {/* The one thing sync says on a working screen, and the way into the Sync
+            group on the Ledger tab. Advisory manila, never red: being unbacked-up
+            is a state to fix, not a loss that has happened. It shows only when
+            something is wrong (ledger-tab-holds-options). */}
+        {view !== "ledger" && !!syncBroken && (
           <section style={{ marginBottom: 16 }}>
-            {/* The working screens keep only the canceled and stamped
-                references and the sync advisory. Every option moved to the
-                Ledger tab (decision ledger-tab-holds-options). */}
             <div style={RULE} />
-            {listView && items.length > 0 && (
-              <>
-                  {/* Find moved to the floating pill above the bottom bar
-                      (phone-nav-is-bottom-bar). The canceled reference and the
-                      stamped filter keep their ruled row, and the row exists
-                      only while one of them has something to show. */}
-                  {(canceledCount > 0 ||
-                    (view === "packages" && stampedCount > 0)) && (
-                  <>
-                  <div
-                    style={{ display: "flex", alignItems: "stretch", height: 40, justifyContent: "flex-end" }}
-                  >
-                    {canceledCount > 0 && (
-                      <button
-                        onClick={() => setShowCanceled((s) => !s)}
-                        aria-expanded={showCanceled}
-                        className="mdl-cell"
-                        style={cancCell(showCanceled)}
-                      >
-                        {canceledCount} canceled
-                        <i style={{ fontSize: 10 }}>{showCanceled ? "▾" : "▸"}</i>
-                      </button>
-                    )}
-                    {/* a filter, not a disclosure — hence the Showing cell's
-                        ○/● and aria-pressed rather than the caret. Packages
-                        only: a stamp belongs to a package, and Tally has no
-                        package to filter. */}
-                    {view === "packages" && stampedCount > 0 && (
-                      <button
-                        onClick={() => setShowStamped((s) => !s)}
-                        aria-pressed={showStamped}
-                        className="mdl-cell"
-                        style={cancCell(showStamped)}
-                      >
-                        {stampedCount} stamped
-                        <i
-                          style={{
-                            fontSize: 10,
-                            color: showStamped ? C.accent : C.inkSoft,
-                          }}
-                        >
-                          {showStamped ? "●" : "○"}
-                        </i>
-                      </button>
-                    )}
-                  </div>
-
-                  <div style={RULE_THIN} />
-                  </>
-                  )}
-              </>
-            )}
-            {syncBroken && (
-                /* The one thing sync says on a working screen, and the way
-                   into the Sync group on the Ledger tab. Advisory manila,
-                   never red: being unbacked-up is a state to fix, not a loss
-                   that has happened. It shows only when something is wrong
-                   (ledger-tab-holds-options). */
-                <button
-                  className="mdl-adv"
-                  aria-expanded={syncOpen}
-                  onClick={() => {
-                    setHistoryOpen(false);
-                    setSyncOpen(true);
-                    leaveFor("ledger");
-                  }}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    textAlign: "left",
-                    fontFamily: cochin,
-                    fontSize: 13.5,
-                    lineHeight: 1.4,
-                    padding: "8px 8px 8px",
-                    border: 0,
-                    borderTop: `1px solid ${C.line}`,
-                    background: C.manila,
-                    color: C.manilaInk,
-                    cursor: "pointer",
-                  }}
-                >
-                  {syncSays}
-                </button>
-              )}
+            <button
+              className="mdl-adv"
+              aria-expanded={syncOpen}
+              onClick={() => {
+                setHistoryOpen(false);
+                setSyncOpen(true);
+                leaveFor("ledger");
+              }}
+              style={{
+                display: "block",
+                width: "100%",
+                textAlign: "left",
+                fontFamily: cochin,
+                fontSize: 13.5,
+                lineHeight: 1.4,
+                padding: "8px 8px 8px",
+                border: 0,
+                borderTop: `1px solid ${C.line}`,
+                background: C.manila,
+                color: C.manilaInk,
+                cursor: "pointer",
+              }}
+            >
+              {syncSays}
+            </button>
             <div style={RULE} />
           </section>
         )}
 
-        {view === "ledger" && (
+        {/* The Canceled page (canceled-orders-leave-the-list): a page of the
+            Ledger tab, with its own sticky bar in place of the masthead. */}
+        {onCanceled && (
+          <section aria-label="Canceled orders">
+            <div className="mdl-cx-top">
+              <button type="button" className="mdl-back" onClick={() => setCanceledOpen(false)}>
+                <b aria-hidden="true">‹</b>Ledger
+              </button>
+              <h2>
+                Canceled<span>{canceledCount}</span>
+              </h2>
+            </div>
+            {canceledCount === 0 ? (
+              <p
+                style={{
+                  margin: "24px auto 0",
+                  maxWidth: "34ch",
+                  textAlign: "center",
+                  fontSize: 17,
+                  color: C.inkSoft,
+                }}
+              >
+                No canceled orders. An order shows here when its import marks it canceled.
+              </p>
+            ) : (
+              <>
+                <div
+                  style={{
+                    fontFamily: mono,
+                    fontSize: 11,
+                    letterSpacing: "0.14em",
+                    textTransform: "uppercase",
+                    color: C.inkSoft,
+                    marginBottom: 12,
+                  }}
+                >
+                  {`${canceledCount} line${canceledCount === 1 ? "" : "s"} in ${canceledPackages.length} order${
+                    canceledPackages.length === 1 ? "" : "s"
+                  }, for cross-checking refunds`}
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {canceledPackages.map((p) => (
+                    <div
+                      key={p.gk}
+                      style={{
+                        border: `1px dashed ${C.inkSoft}`,
+                        borderRadius: 8,
+                        padding: "8px 12px",
+                        opacity: 0.85,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                          marginBottom: 4,
+                        }}
+                      >
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              fontSize: 14,
+                              color: C.inkSoft,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {p.seller}
+                          </div>
+                          <div
+                            style={{
+                              fontFamily: mono,
+                              fontSize: 10.5,
+                              color: C.inkSoft,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                            title={p.orderId}
+                          >
+                            {p.date && `${p.date} · `}
+                            {p.orderId}
+                          </div>
+                        </div>
+                        <span
+                          style={{
+                            fontFamily: mono,
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: "0.1em",
+                            color: C.red,
+                            border: `1.5px solid ${C.red}`,
+                            borderRadius: 4,
+                            padding: "0 8px",
+                            flexShrink: 0,
+                          }}
+                        >
+                          CANCELED
+                        </span>
+                      </div>
+                      {p.items.map((it) => (
+                        <div
+                          key={it.key}
+                          style={{
+                            display: "flex",
+                            gap: 8,
+                            alignItems: "baseline",
+                            fontSize: 12.5,
+                            color: C.inkSoft,
+                            padding: "4px 0",
+                          }}
+                        >
+                          <span style={{ flex: 1, minWidth: 0 }}>
+                            {it.qty > 1 ? `×${it.qty} ` : ""}
+                            {it.name}
+                          </span>
+                          <span
+                            style={{ fontFamily: mono, fontSize: 11.5, flexShrink: 0 }}
+                          >
+                            ${(it.price * it.qty).toFixed(2)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        )}
+
+        {view === "ledger" && !canceledOpen && (
           <section style={{ marginBottom: 16 }} aria-label="Ledger options">
             <h2 className="mdl-lh">Ledger</h2>
             {items.length > 0 && (
-              <>
-                <div className="mdl-lg">View</div>
-                <div className="mdl-lcard">
-                  <LedgerRow
-                    label="Showing"
-                    value={`${hideDone ? "●" : "○"} ${hideDone ? "Unreceived" : "Everything"}`}
-                    onClick={() => setHideDone((h) => !h)}
-                    pressed={hideDone}
-                  />
-                  <LedgerRow
-                    label="Sorted by"
-                    value={sortLabel}
-                    expanded={sortOpen}
-                    onClick={() => {
-                      setRangeOpen(false);
-                      setSortOpen((o) => !o);
-                    }}
-                  />
-                  {sortOpen && (
-                    <div className="mdl-panel" style={panelWrap}>
-                      {/* two columns, not three: these labels are words, and
-                          the Tally set runs to "Biggest position" */}
-                      <div style={optGrid(2)}>
-                        {(sortView === "items" ? ITEM_SORTS : PKG_SORTS).map(
-                          ([val, label], i, arr) => {
-                            const cur = sortView === "items" ? itemSort : sortBy;
-                            return (
-                              <button
-                                key={val}
-                                onClick={() => {
-                                  if (sortView === "items") setItemSort(val);
-                                  else setSortBy(val);
-                                  setSortOpen(false);
-                                }}
-                                aria-pressed={cur === val}
-                                style={{
-                                  ...optCell(cur === val),
-                                  ...(arr.length % 2 === 1 &&
-                                  i === arr.length - 1
-                                    ? { gridColumn: "1 / -1" }
-                                    : null),
-                                }}
-                              >
-                                {label}
-                              </button>
-                            );
-                          }
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  <LedgerRow
-                    label="Orders from"
-                    sub={`${rangedItems.length} line${rangedItems.length === 1 ? "" : "s"}${
-                      hiddenCount > 0 ? ` · ${hiddenCount} outside` : ""
-                    }`}
-                    value={rangeLabel}
-                    expanded={rangeOpen}
-                    onClick={() => {
-                      setSortOpen(false);
-                      setRangeOpen((o) => !o);
-                    }}
-                  />
-                  {rangeOpen && (
-                    <div className="mdl-panel" style={panelWrap}>
-                      {/* four columns, not three: seven options over three
-                          rows cost a row more than the chip set they replaced.
-                          Four fits 2 rows, and the last spans the two cells it
-                          would otherwise leave showing the grid's rule colour
-                          through as a solid slab. */}
-                      <div style={optGrid(4)}>
-                        {RANGES.map(([val, label], i) => (
-                          <button
-                            key={String(val)}
-                            onClick={() =>
-                              setDateFilter((d) => ({ ...d, preset: val }))
-                            }
-                            aria-pressed={dateFilter.preset === val}
-                            style={{
-                              ...optCell(dateFilter.preset === val),
-                              ...(i === RANGES.length - 1
-                                ? { gridColumn: "span 2" }
-                                : null),
-                            }}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {dateFilter.preset === "days" && (
-                        <div style={subRow}>
-                          <span style={cellLab}>Last</span>
-                          <span style={well}>
-                            <button
-                              onClick={() => bumpDays(-1)}
-                              aria-label="Fewer days"
-                              style={dayStep}
-                            >
-                              −
-                            </button>
-                            <input
-                              type="number"
-                              min="1"
-                              inputMode="numeric"
-                              value={dateFilter.days ?? ""}
-                              onChange={(e) =>
-                                setDateFilter((d) => ({
-                                  ...d,
-                                  days: e.target.value,
-                                }))
-                              }
-                              placeholder="21"
-                              aria-label="Number of days"
-                              style={numBox}
-                            />
-                            <button
-                              onClick={() => bumpDays(1)}
-                              aria-label="More days"
-                              style={dayStep}
-                            >
-                              +
-                            </button>
-                          </span>
-                          <span style={cellLab}>days</span>
-                        </div>
-                      )}
-
-                      {dateFilter.preset === "custom" && (
-                        <>
-                          {/* Picked from the orders that exist rather than
-                              typed. iOS's numeric keypad has no hyphen key, so
-                              a masked YYYY-MM-DD field is uncompletable on the
-                              one device this ships to; months need no keyboard
-                              at all and cannot produce 2026-02-31. */}
-                          <div style={subHead}>
-                            <span style={cellLab}>Month</span>
-                            <span style={{ flex: 1, height: 1, background: C.line }} />
-                          </div>
-                          <div
-                            style={{ display: "flex", flexWrap: "wrap", gap: 4 }}
-                          >
-                            {months.map((k) => (
-                              <button
-                                key={k}
-                                onClick={() => pickMonth(k)}
-                                aria-pressed={monthKey === k}
-                                style={{
-                                  ...optCell(monthKey === k),
-                                  padding: "0 8px",
-                                  border: `1px solid ${
-                                    monthKey === k ? C.accent : C.line
-                                  }`,
-                                }}
-                              >
-                                {monthLabel(k)}
-                              </button>
-                            ))}
-                          </div>
-                          <button
-                            onClick={() => setExactOpen((o) => !o)}
-                            aria-expanded={exactOpen}
-                            style={exactToggle}
-                          >
-                            <span style={{ color: C.accent, width: 10 }}>
-                              {exactOpen ? "–" : "+"}
-                            </span>
-                            Exact dates
-                          </button>
-                          {exactOpen && (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                flexWrap: "wrap",
-                              }}
-                            >
-                              <input
-                                type="date"
-                                value={dateFilter.from}
-                                onChange={(e) =>
-                                  setDateFilter((d) => ({
-                                    ...d,
-                                    from: e.target.value,
-                                  }))
-                                }
-                                style={dateInput}
-                                aria-label="From date"
-                              />
-                              <span style={{ color: C.inkSoft }}>–</span>
-                              <input
-                                type="date"
-                                value={dateFilter.to}
-                                onChange={(e) =>
-                                  setDateFilter((d) => ({
-                                    ...d,
-                                    to: e.target.value,
-                                  }))
-                                }
-                                style={dateInput}
-                                aria-label="To date"
-                              />
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </>
+              <div className="mdl-lcard" style={{ marginTop: 16 }}>
+                <LedgerRow
+                  label="Canceled"
+                  sub="Kept for cross-checking refunds"
+                  value={String(canceledCount)}
+                  big
+                  onClick={() => setCanceledOpen(true)}
+                />
+              </div>
             )}
 
             <div className="mdl-lg">Data</div>
@@ -7146,112 +7302,6 @@ export default function MailDayLedger() {
             </div>
           )}
         </div>
-        )}
-
-        {listView && showCanceled && canceledPackages.length > 0 && (
-          <div ref={canceledRef} style={{ marginTop: 28, scrollMarginTop: 12 }}>
-            <div
-              style={{
-                fontFamily: mono,
-                fontSize: 11,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: C.inkSoft,
-                marginBottom: 8,
-              }}
-            >
-              Canceled orders — for cross-checking refunds
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {canceledPackages.map((p) => (
-                <div
-                  key={p.gk}
-                  style={{
-                    border: `1px dashed ${C.inkSoft}`,
-                    borderRadius: 8,
-                    padding: "8px 12px",
-                    opacity: 0.85,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginBottom: 4,
-                    }}
-                  >
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: 14,
-                          color: C.inkSoft,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {p.seller}
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: mono,
-                          fontSize: 10.5,
-                          color: C.inkSoft,
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                        title={p.orderId}
-                      >
-                        {p.date && `${p.date} · `}
-                        {p.orderId}
-                      </div>
-                    </div>
-                    <span
-                      style={{
-                        fontFamily: mono,
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: "0.1em",
-                        color: C.red,
-                        border: `1.5px solid ${C.red}`,
-                        borderRadius: 4,
-                        padding: "0 8px",
-                        flexShrink: 0,
-                      }}
-                    >
-                      CANCELED
-                    </span>
-                  </div>
-                  {p.items.map((it) => (
-                    <div
-                      key={it.key}
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        alignItems: "baseline",
-                        fontSize: 12.5,
-                        color: C.inkSoft,
-                        padding: "4px 0",
-                      }}
-                    >
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        {it.qty > 1 ? `×${it.qty} ` : ""}
-                        {it.name}
-                      </span>
-                      <span
-                        style={{ fontFamily: mono, fontSize: 11.5, flexShrink: 0 }}
-                      >
-                        ${(it.price * it.qty).toFixed(2)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
         )}
       </div>
     </div>

@@ -10,6 +10,8 @@ Plan: docs/decisions/head-panels-carry-paper-fill.md#the-open-edge-question (web
 
 **Holds while:** `panelWrap` in `src/app.jsx` sets `background: C.paper` with the padding and top border, and no other fill.
 
+On the web, the Sorted by and Orders from grids sit open in the Filters popover (`ledger-tab-holds-options`), and each takes this fill.
+
 ## The open edge question
 
 The old no-fill rule kept panels free of square, full-bleed edges, because every other filled surface here is a rounded inset card. The default uses `paper`, not `card`. It does not answer the edge point. Whether the square edges show with `paper` is unmeasured. The owner should check it on a screen. The owner confirmed the paper fill for Sorted by and History (item 63 a, 2026-11-18 21:56 CST).
@@ -19,5 +21,5 @@ The option grids still read, because `optGrid` paints `line` and each `optCell` 
 ## See also
 
 - `ruled-head-masthead-vocabulary` — the region thesis this rule protects.
-- `ruled-head-range-picked` — a disclosure panel that the default now covers.
+- `ruled-head-range-picked` — the range panel that the default covers.
 - `motion-disclosure-panels-arrive` — the overlay ruling that makes the fill needed.

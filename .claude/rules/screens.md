@@ -65,7 +65,7 @@ House UX rules that govern the screens. Read these before changing a screen.
 - `spacing-on-4px-grid` — Spacing moves to a 4px grid with an 8px card radius.
 - `phone-nav-is-bottom-bar` — Phone navigation is a bottom glass bar (built).
 - `phone-forms-and-mockup-size` — Three phone forms; new mockups are folded-Duo only (the new-only reading is open to the owner).
-- `ledger-tab-holds-options` — The Ledger tab holds the options (built).
+- `ledger-tab-holds-options` — The options sit off the working screens: the Ledger tab and the Filters popover (built).
 
 ## The ruled head
 
