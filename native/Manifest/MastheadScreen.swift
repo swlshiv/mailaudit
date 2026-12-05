@@ -31,6 +31,10 @@ struct MastheadScreen<Content: View>: View {
     // The live content offset. A box, so a write each scroll frame does not redraw the content.
     @State private var offset = ScrollOffset()
 
+    /// Where `scrollToUpper` puts a view: the point a third of the way down it meets the point a third of the way down the scroll, so a
+    /// card of any height shows its top and lands clear of the keys and the pill below.
+    private static var upperAnchor: UnitPoint { UnitPoint(x: 0.5, y: 0.35) }
+
     /// The web's in-flow `.mdl-sticky`: the 46pt running head and its 1pt rule. A height, not a spacing.
     private static var slot: CGFloat { RunningHead.height + 1 }
 
@@ -66,6 +70,7 @@ struct MastheadScreen<Content: View>: View {
         // A tab's content asks for a view by id (a focused field, its Save) to be kept above the keyboard.
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { scrollHeight = $0 }
         .environment(\.scrollTo, { id in withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(id, anchor: keepAnchor) } })
+        .environment(\.scrollToUpper, { id in withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(id, anchor: Self.upperAnchor) } })
         // A tab's content asks to be moved by a distance: it knows where its view lies and where the keys start, which an id cannot say.
         .environment(\.scrollBy, offSpread ? scrollByReal : scrollByNone)
         // Pinned once the slot's top has passed the scroll view's top edge. A short tab never scrolls that far.
@@ -119,6 +124,9 @@ private extension MastheadTab {
 extension EnvironmentValues {
     /// Scrolls the enclosing MastheadScreen so the view with this id sits at the bottom of the space above the keyboard.
     @Entry var scrollTo: (String) -> Void = { _ in }
+    /// Scrolls the enclosing MastheadScreen so the view with this id stands in the upper part of the space above the keyboard, for a view
+    /// (a card) that must be seen from its top. Packages' typed search uses it for its first match.
+    @Entry var scrollToUpper: (String) -> Void = { _ in }
     /// Scrolls the enclosing MastheadScreen's content up by this many points (down when negative). Call it on the main actor.
     @Entry var scrollBy: @MainActor (CGFloat) -> Void = { _ in }
 }
