@@ -1,16 +1,16 @@
-# The options sit off the working screens
+# The options live in the Ledger tab and the Filters popover
 
 Kind: process
 
 Home: docs/decisions/sync-revamp-cloudflare.md
 
-The owner ruled on 2026-10-11: "E for sure". The bar in `phone-nav-is-bottom-bar` has a fourth tab, Ledger. The working screens hold no option rows. The Ledger tab holds the data actions and the way to the canceled orders.
+The owner ruled on 2026-10-11: "E for sure". The bar in `phone-nav-is-bottom-bar` has a fourth tab, Ledger, and the working screens hold no option rows. On the web, the owner ruled on 2026-12-03 at 23:29 and 23:32 CST, and on page items 153 to 158: the list's options sit in a popover behind a Filters button on Tally and Packages, and the Ledger tab holds the data actions and the way to the canceled orders.
 
 The owner ruled on 2026-10-12, on GitHub sync: "i thought we are eliminating push and pull". The GitHub controls leave the UI. This follows the 2026-10-11 ruling "Cloudflare does it all" (`sync-revamp-cloudflare`).
 
 **Status:** built in L11b, commit `12e8721`, on `web/l11-bottom-bar`, and carried by L11c, commit `b62aebd`. The look of the Ledger screen is not ruled.
 
-**Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options", with no View group. The working screens render no option rows: their options sit in a popover that is shut until the Filters button opens it. The advisory line stays on the working screens.
+**Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options", with no View group, and renders Showing, Sorted by and Orders from only inside the `dialog` labelled "Filters", which is shut until the Filters button opens it. The advisory line stays on the working screens.
 
 ## The Ledger tab
 
