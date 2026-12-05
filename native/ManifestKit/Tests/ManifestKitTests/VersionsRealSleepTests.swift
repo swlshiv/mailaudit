@@ -1,6 +1,6 @@
 // The real lapse timer of the native Reset and Restore asks (ruling armed-reset-takes-the-row, debt
-// native-task-sleep-abort-ci). VersionsAskLapseTests inject a fake sleep, so nothing else calls the real one: a
-// `realSleep` that never resumes would leave every armed ask armed in the app and no test would see it.
+// native-task-sleep-abort-ci). VersionsAskLapseTests inject a fake sleep, and no other test awaits the real one:
+// a `realSleep` that never resumes would leave every armed ask armed in the app and no test would see it.
 //
 // The timer and a deadline each try to end one wait, and the first wins. The timer runs in an unstructured task, so a
 // timer that never resumes is left behind and the test fails. A task group would wait for it and hang the run.

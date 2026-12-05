@@ -1,0 +1,1 @@
+- real-sleep-second-resume: `VersionsRealSleepTests` cannot see a second resume of its continuation: the deadline fires at 5 s, after a filtered run has exited, so a dropped `held = nil` passed. Seen: 2026-12-05 x1 Decision: armed-reset-takes-the-row.
