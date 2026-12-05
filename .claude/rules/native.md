@@ -32,7 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Find pill's frame skip is ruled, not yet built (page item 95, option b, 2026-11-21 19:54 CST). Any new skip inside an audit goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
+- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). The pinned-head audit skips Dynamic Type on the running head's two texts (page item 160 a, 2026-12-04 22:22 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts
 
@@ -56,7 +56,8 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ledger-tab-unbuilt` — The native Ledger tab lacks the View group.
 - `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
 - `native-ask-has-no-cancel-focus` — The native ask does not move first focus to Cancel.
-- `native-filters-tally-only` — The native client has no date filter, package sort or Packages search.
+- `native-filters-tally-only` — The native client has no date filter, package sort or Packages hide-received.
+- `find-pill-hides-row-contrast` — The Find pill's contrast skip never checks row text under the pill.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
 - `native-orphaned-colours-unbuilt` — The native Orphaned composer audits flag text with no element.
 - `orphaned-composer-contrast` — The ready Orphaned composer fails contrast on its card count and its Save.
@@ -75,7 +76,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-stamp-load-unmeasured` — The native Packages load with stamps is unmeasured.
 - `native-armed-audit-misses-ask` — The native armed stamp audit cannot see the ask.
 - `bulk-undo-survives-hand-check-in` — The Mark all Undo sometimes outlives a hand check-in.
-- `cancel-disarm-waits-pass-on-lapse` — Four "Cancel disarms" waits also pass when the ask lapses on its own.
 - `app-build-waits-xcode-27` — No `app-build` job exists; the milestone build has no green run.
 - `native-card-gestures-unpinned` — No UI test pins the native card header gestures.
 - `native-card-state-in-swift` — The native card copies the line and package done rules in Swift.
@@ -107,12 +107,16 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `hand-tap-label-unpinned` — No test pins the tapped name's sideways place.
 - `duo-left-page-dead-margin` — The Duo left page scrolls past its end by the bar's height, which no run has measured; low priority, after restyle's step 8.
 - `duo-hand-first-case-timeout` — A Duo UI wait times out in CI while its value is already right.
-- `duo-keys-minimize-pref` — A simulator keyboard preference fails the Duo keys-up tests.
+- `duo-keys-minimize-pref` — A simulator keyboard preference fails the keys-up tests.
 - `duo-checkin-error-under-bar` — A Packages check-in error can sit under the Duo bar.
 - `native-tally-ellipsis-unpinned` — Nothing pins the native Tally ellipsis.
 - `native-discard-panel-covers-head` — The native armed Discard panel covers the envelope header.
 - `native-axl-rows-break` — Three native rows break at accessibility text sizes.
 - `sim-test-diagnose-and-pin` — sim-test runs simctl diagnose and can pick the Duo.
+- `native-shots-at-test-width` — A screenshot can be taken at the tests' 375 pt width.
+- `duo-open-empty-search-on-fold` — The empty search sits across the fold on the open Duo.
+- `search-match-under-keys` — A typed search leaves its match under the keyboard.
+- `search-raise-slides-after-return` — The search raise runs every keystroke, so the list slides after Return and a quick check-in tap can miss.
 
 ## Measurements
 

@@ -3,13 +3,14 @@
 // that no other test class could call. They are free-standing now, so PackageStampUITests and PackageBulkUITests call
 // one copy. A test class keeps a one-line method of its own name where its cases already call that name.
 //
-// The tree is read in ONE snapshot, never a query per element: an armed ask lapses 4 seconds after its tap (the stamp
-// ask and the Clear ask both do, stamp-band-opens-the-editor), and a query per element took about 2 seconds, so the
-// last frames of a compare were read after the ask had gone. A scroll between two snapshots moves every frame alike,
+// The tree is read in ONE snapshot, never a query per element: an armed ask lapses after its length from the tap (4 s in
+// the app, longAskLapseMs under launch(), stamp-band-opens-the-editor), and a query per element took about 2 seconds, so
+// the last frames of a compare were read after the ask had gone. A scroll between two snapshots moves every frame alike,
 // so a compare reads each frame relative to the card's own top.
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 enum ScreenKit {
@@ -23,14 +24,22 @@ enum ScreenKit {
     /// The fixtures in shared/fixtures that a test seeds from by name. The bundled ledger.json is the default seed.
     static let twoOrdersSeed = "ledger-two-orders.json", oneOrderSeed = "ledger-one-order.json"
 
+    /// The armed-ask lapse the UI tests run under, in ms (-ManifestUITestAskLapseMs). The app's own lapse is 4 s, and a UI query
+    /// on the CI runner takes 1 to 3 s, so an ask armed in a test lapsed before the test read it. Only the cases whose point
+    /// is the lapse itself keep the app's 4 s (`realAskLapse`).
+    static let longAskLapseMs = 30_000
+
     /// The seeded app on a tab (Packages unless told), at the width the shell tests pass (-ManifestUITestWidth). A nil width
     /// passes no width, so the app runs at the device's own width. `seed` is a fixture name, passed right after
-    /// -ManifestUITestSeed (ManifestApp.seedResource reads it); nil seeds the bundled ledger.json.
-    @MainActor static func launch(width: Int? = 375, tab: String = "Packages", seed: String? = nil) -> XCUIApplication {
+    /// -ManifestUITestSeed (ManifestApp.seedResource reads it); nil seeds the bundled ledger.json. `realAskLapse` true keeps
+    /// the app's 4 s lapse; false (the default) passes longAskLapseMs.
+    @MainActor static func launch(width: Int? = 375, tab: String = "Packages", seed: String? = nil,
+                                  realAskLapse: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed"]
         if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
+        if !realAskLapse { args += ["-ManifestUITestAskLapseMs", String(longAskLapseMs)] }
         app.launchArguments = args
         app.launch()
         app.tabBars.buttons[tab].tap()
@@ -50,13 +59,31 @@ enum ScreenKit {
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)
     }
 
-    /// Waits for the element, scrolls it into reach when it is not hittable, taps it.
+    /// Waits for the element, scrolls it into reach when no tap would reach it (isReachable: not hittable, or under the Find
+    /// pill), taps it.
     @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
                                file: StaticString = #filePath, line: UInt = #line) {
         let e = el(app, id, type)
         XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
-        if !e.isHittable { app.reveal(e) }
+        if !app.isReachable(e) { app.reveal(e) }
         e.tap()
+    }
+
+    /// Room for an ask: the control that arms it is scrolled whole into reach, then up by the shortfall of `room` points below
+    /// it (the ask's height, unmeasured) above the Find pill. Run it before the arming tap, since the ask's window
+    /// starts at that tap and tapAsk then runs no query.
+    @MainActor static func clearRoomForAsk(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any, room: CGFloat = 130) {
+        let trigger = el(app, id, type)
+        app.reveal(trigger, whole: true)
+        let short = trigger.frame.maxY + room - app.listBottom
+        if app.findPillFrame != nil, short > 0 { app.dragUp(from: app.listBottom - 40, to: app.listBottom - 40 - short, x: app.dragX) }
+    }
+
+    /// Taps an ask's button inside the ask's window, which its arming tap starts. No wait and no query runs before the tap,
+    /// since each query takes up to 3 seconds on a slow runner. The caller clears
+    /// room first (clearRoomForAsk), so the ask's buttons lie above the Find pill and the tab bar.
+    @MainActor static func tapAsk(_ app: XCUIApplication, _ id: String) {
+        el(app, id, .button).tap()
     }
 
     /// Waits 2 seconds for the element, then scrolls toward it with reveal: the Packages list is lazy, so a card far down is not
@@ -169,7 +196,7 @@ enum ScreenKit {
     }
 
     /// Every frame in `before` (already relative to the card's top) that is still on screen sits where it did. `taken` is a
-    /// snapshot the caller read at the moment that matters (an armed ask is live for 4 seconds only); without it the frames
+    /// snapshot the caller read at the moment that matters (an armed ask is live for its lapse only); without it the frames
     /// are read now, from `prefixes`.
     @MainActor static func assertStill(_ before: [String: CGRect], _ app: XCUIApplication, anchor: String, _ what: String, prefixes: [String],
                                        taken: [String: CGRect]? = nil, minimum: Int = 8, file: StaticString = #filePath, line: UInt = #line) {
@@ -184,5 +211,19 @@ enum ScreenKit {
                 XCTAssertEqual(a, b, accuracy: 0.5, "\(id) moved when \(what): \(edge) \(b) to \(a)", file: file, line: line)
             }
         }
+    }
+
+    /// The system keys are up, whole inside the window: waits for them and returns their frame. A keyboard that is missing or
+    /// off the window proves nothing about the space above it, so each of those fails. With the simulator preference
+    /// AutomaticMinimizationEnabled true the keys come up minimized, off the window (debt duo-keys-minimize-pref).
+    /// Measured keyboard heights: 263 pt on the open Duo, 245 pt folded, 226 pt on the 18 Pro.
+    @MainActor static func requireKeysUp(_ app: XCUIApplication) -> CGRect {
+        let keys = app.keyboards.firstMatch
+        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the system keys are not up, so nothing here shows the space above them is clear; with a hardware keyboard attached the keys never draw (Simulator, I/O, Keyboard, Connect Hardware Keyboard off); with the simulator preference AutomaticMinimizationEnabled true they come up minimized (set it false: xcrun simctl spawn <udid> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false; debt duo-keys-minimize-pref)")
+        let k = keys.frame, win = app.window.frame
+        XCTAssertGreaterThan(k.height, 200, "the keyboard frame \(k) is too short to be the keys")
+        XCTAssertGreaterThanOrEqual(k.minY, win.minY, "the keyboard frame \(k) starts above the window \(win)")
+        XCTAssertLessThanOrEqual(k.maxY, win.maxY + DuoMetrics.tolerance, "the keyboard frame \(k) ends below the window \(win): the keys are not up")
+        return k
     }
 }

@@ -1,0 +1,1 @@
+- find-pill-large-text-tight: at the largest accessibility text size the caret in the Find field runs to about 1 pt from the pill's border, and the magnifier and clear icons do not grow with the text. Seen on the 18 Pro and the folded and open iPhone Duo. Seen: 2026-11-29 x1 Decision: audit-skips-measured-flags.

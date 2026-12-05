@@ -17,7 +17,7 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 Each client draws its own screen. The logic has one home, see `rules-run-in-javascriptcore`.
 
 - Packages, Tally and Orphaned, and the bottom bar that switches between them (`phone-nav-is-bottom-bar`).
-- Search, hide-received, the date filter, the six Tally sort keys and the package sort. Native Tally has search, hide-received and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Debt: `native-filters-tally-only`.
+- Search, hide-received, the date filter, the six Tally sort keys and the package sort. Native Tally has search, hide-received and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
@@ -50,7 +50,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 
 ## Parity audit
 
-The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
+The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
 
 Classes:
 
@@ -59,7 +59,7 @@ Classes:
 - **Open.** Native differs, and the question to the owner is open.
 - **Gap.** Native differs, and no ruling or record allows it. A bare builder or orchestrator default counts as a gap.
 - **Missing.** Native has no counterpart.
-- **In flight.** Another lane builds it. PR 421 holds the Packages search. A second lane holds "keep the keyboard open after a check-in". It also holds the Showing slice of PR 238: one Showing state for Packages and Tally with its control on the Ledger tab, a start on unreceived, the reset after 60 s away and the just-checked rows.
+- **In flight.** Another lane builds it. A lane holds "keep the keyboard open after a check-in". It also holds the Showing slice of PR 238: one Showing state for Packages and Tally with its control on the Ledger tab, a start on unreceived, the reset after 60 s away and the just-checked rows.
 
 "On 238" means draft PR 238 (restyle step 8, branch `step8-build`) holds a version that is not on main. The branch is behind main, and its merge readiness is unread.
 
@@ -115,9 +115,9 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
-| Search on Packages | Name, set, seller, order id, stamp. | None on main. On 238. | In flight | `native-filters-tally-only` |
-| "+N more lines" and the way back | A matched package can show all lines. | None. On 238. | In flight | `native-filters-tally-only` |
-| No-match message on Packages | "No cards match that search." with Clear search. | None. On 238. | In flight | `native-filters-tally-only` |
+| Search on Packages | Name, set, seller, order id, stamp. | The Find pill, through the same shared rule. | Same | `search-filters-inside-package` |
+| "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Same | `search-filters-inside-package` |
+| No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
 | Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
 | Keyboard after a check-in | Unmeasured. | Unmeasured. | In flight | — |

@@ -39,6 +39,12 @@ struct StampedRow: View {
     }
 }
 
+extension EnvironmentValues {
+    /// How long an armed ask waits before it lapses. The app root sets it from `-ManifestUITestAskLapseMs`, so a UI test that arms an
+    /// ask and is not about the lapse can launch with a long one and a slow runner's reads do not outlast the ask.
+    @Entry var askLapse: Duration = .milliseconds(VersionsModel.defaultLapseMs)
+}
+
 /// The two-tap ask of a destructive control (no-native-dialogs): Cancel, then the confirm button, in a panel. It is drawn as
 /// an overlay of the row it belongs to, hung below it by `hangingAsk`, so arming moves nothing. The stamp's Remove and the
 /// bulk Clear both draw it.
@@ -145,6 +151,7 @@ struct StampSection: View {
     /// gates Save only; save() asks again.
     @State private var effectiveKind = ""
     @State private var armed = false
+    @Environment(\.askLapse) private var askLapse
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scrollTo) private var scrollTo
@@ -170,7 +177,7 @@ struct StampSection: View {
             }
         }
         .zIndex(2)  // the armed ask hangs over the bulk row and the lines below
-        .task(id: armed) { if armed { try? await Task.sleep(for: .seconds(4)); armed = false } }
+        .task(id: armed) { if armed { try? await Task.sleep(for: askLapse); armed = false } }
         .onChange(of: armed) { _, a in overhang = a }
     }
 
