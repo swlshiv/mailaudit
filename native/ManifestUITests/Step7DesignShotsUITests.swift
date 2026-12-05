@@ -9,7 +9,7 @@
 //
 // A state is reached by the taps PackageBulkUITests makes, and each asserts that the elements it shows exist before its
 // shot. Nothing else is asserted: no frame, no colour, and a label only where a check-in must land. Clear shows only while
-// a copy is in, so the rest shots take one hand check-in first. An armed ask lapses 4 seconds after its tap, so its shot
+// a copy is in, so the rest shots take one hand check-in first. An armed ask stays up for its lapse (30 s under ScreenKit.launch), so its shot
 // follows the tap at once.
 //
 // The identifiers and seed keys are PackageBulkUITests' contract, and the steps are ScreenKit's. Every key here is fake.
@@ -80,8 +80,8 @@ final class Step7DesignShotsUITests: XCTestCase {
     }
 
     /// An armed two-tap ask, read as one state. The confirm is waited for first, typed as a Button (AskPanel, StampViews.swift);
-    /// then one snapshot reads it and its Cancel together. The ask lapses 4 seconds after its tap, so nothing else is queried
-    /// before the shot that follows.
+    /// then one snapshot reads it and its Cancel together. Nothing else is queried before the shot that follows: each query
+    /// takes 1 to 3 seconds on the CI runner.
     func assertArmedAsk(_ app: XCUIApplication, confirm: String, cancel: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(ScreenKit.el(app, confirm, .button).waitForExistence(timeout: 5),
                       "\(confirm) is missing from the state this shot shows", file: file, line: line)
@@ -103,7 +103,7 @@ final class Step7DesignShotsUITests: XCTestCase {
         app.terminate()
     }
 
-    /// Clear armed: one tap on Clear, and the ask is up. The shot follows the tap, inside the ask's 4 seconds.
+    /// Clear armed: one tap on Clear, and the ask is up. The shot follows the tap at once.
     func packagesClearArmed(_ width: Int?) {
         let app = packagesWithA1(width)
         ScreenKit.checkIn(app, PackageBulkUITests.bolt)
@@ -165,7 +165,7 @@ final class Step7DesignShotsUITests: XCTestCase {
         app.terminate()
     }
 
-    /// The same row, Clear tapped once: the ask is up. The shot follows the tap, inside the ask's 4 seconds.
+    /// The same row, Clear tapped once: the ask is up. The shot follows the tap at once.
     func tallyClearArmed(_ width: Int?) {
         let app = tallyWithCopyIn(width)
         ScreenKit.tap(app, "tally-bulk-clear:\(Self.row)")
