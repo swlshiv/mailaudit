@@ -64,6 +64,7 @@ final class DuoFindPillUITests: XCTestCase {
         XCTAssertLessThanOrEqual(clear.frame.maxY, app.element(FindPillID.pill).frame.minY,
                                  "the empty list's Clear search sits under the find pill on the folded Duo")
     }
+
     /// The folded Duo: a query that matches one package leaves that package's first line wholly above the pill and the keyboard
     /// (debt search-match-under-keys), as the phone case in FindPillUITests checks.
     func testClosedDuoTypedSearchShowsItsFirstMatchAboveTheKeyboard() throws {

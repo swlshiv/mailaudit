@@ -97,11 +97,11 @@ struct PackagesView: View {
 private struct RaiseFirstMatch: View {
     let token: Int
     let target: String
-    @Environment(\.scrollToUpper) private var scrollTo
+    @Environment(\.scrollToUpper) private var scrollToUpper
 
     var body: some View {
         Color.clear.frame(height: 0).accessibilityHidden(true)
-            .onChange(of: token) { scrollTo(target) }
+            .onChange(of: token) { scrollToUpper(target) }
     }
 }
 

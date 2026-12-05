@@ -32,7 +32,8 @@ struct MastheadScreen<Content: View>: View {
     @State private var offset = ScrollOffset()
 
     /// Where `scrollToUpper` puts a view: the point a third of the way down it meets the point a third of the way down the scroll, so a
-    /// card of any height shows its top and lands clear of the keys and the pill below.
+    /// card shorter than the space above the keys, less the pinned head, shows its top and lands clear of the keys and the pill below (a taller
+    /// card's top can stand under the head; no test covers that).
     private static var upperAnchor: UnitPoint { UnitPoint(x: 0.5, y: 0.35) }
 
     /// The web's in-flow `.mdl-sticky`: the 46pt running head and its 1pt rule. A height, not a spacing.
