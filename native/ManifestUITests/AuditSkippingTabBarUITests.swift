@@ -110,7 +110,7 @@ extension XCUIApplication {
     /// The bottom of the band a list scrolls in: the top of the Find pill when one is drawn, else the top of the bar
     /// the list ends on. That bar is the system tab bar, or on the open Duo the custom bar (DuoMetrics.pill sits above it).
     /// The flat Duo hides the system bar (DuoSystemBar), so tabBars has no match there. The list ends above the pill, so a
-    /// drag that starts on the pill moves nothing, and a row under the pill is not free to read (owner ruling 95 b).
+    /// drag that starts on the pill moves nothing (a measured fact of XCTest, not a ruling), and a row under the pill is not free to read (the contrast skip, owner ruling 95 b).
     var listBottom: CGFloat {
         let bar = tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minY
             : duoBar.exists ? duoBar.frame.minY
