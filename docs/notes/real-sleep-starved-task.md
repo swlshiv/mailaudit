@@ -1,0 +1,1 @@
+- real-sleep-starved-task: in `VersionsRealSleepTests` the 5 s deadline starts before the task that calls `realSleep` is scheduled, so a task starved past 5 s would fail the test with the timer intact. Unmeasured. Seen: 2026-12-05 x1 Decision: armed-reset-takes-the-row.
