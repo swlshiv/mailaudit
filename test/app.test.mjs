@@ -8529,6 +8529,11 @@ eq(
   ["Ledger", "Orphaned", "Tally", "Packages"],
   "62.9 the bar holds its four tabs on an empty ledger"
 );
+/* the find row (the Filters button and the Find pill) goes with the lines it filters */
+await click(tabEl("Packages"), "Packages tab, on the empty ledger");
+ok(!filterButton(), "62.9b and no Filters button on Packages with no lines to filter");
+await click(tabEl("Tally"), "Tally tab, on the empty ledger");
+ok(!filterButton(), "62.9c and no Filters button on Tally either");
 
 /* A pending envelope puts its count on the Orphaned tab. */
 await boot({ items: ITEMS, received: {} });
