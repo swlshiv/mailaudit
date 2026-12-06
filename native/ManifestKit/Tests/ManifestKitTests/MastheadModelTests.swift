@@ -286,6 +286,7 @@ final class MastheadModelTests: XCTestCase {
     /// Urza's Saga is checked in so Hide received has a row to drop, and the search then keeps one of eight.
     func testTheTallyLineIgnoresSearchAndHideReceived() async throws {
         let open = try await openAll(envelopes: [])
+        try await open.tally.setHideReceived(false)  // starts from Showing off, so the on-toggle below moves the rows
         try await open.tally.checkIn(key: OrphanedSandbox.d1Saga, count: 1)
         try await open.tally.setHideReceived(true)
         XCTAssertEqual(open.tally.rows.count, 7, "anchor: Hide received dropped the finished Saga row")

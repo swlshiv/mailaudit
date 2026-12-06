@@ -26,6 +26,7 @@ final class PackagesCatchUpUITests: XCTestCase {
 
     func testPackagesShowsATallyCheckInWhenItsTabComesBack() {
         let app = ScreenKit.launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the one-copy Bolt line once it is checked in
         XCTAssertTrue(ScreenKit.mount(app, "checkin:\(Self.bolt)"), "Packages shows no Lightning Bolt line")
         ScreenKit.wait("label == 'Check in Lightning Bolt'", for: ScreenKit.el(app, "checkin:\(Self.bolt)"),
                        "the Packages line did not start unchecked")

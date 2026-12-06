@@ -1,0 +1,1 @@
+- ended-undo-outlives-search: A new search keeps the ended Mark all Undo notices on Packages (`PackagesModel.setQuery` does not clear them), so one can stand among cards it never belonged to. A tab change, a restore, a Reset or its own dismiss removes it. Pull request #238 does the same, and the port keeps it. Seen: 2026-11-29 x1 Decision: native-bulk-check-in.

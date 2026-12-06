@@ -48,4 +48,14 @@ final class LedgerNoticeTests: XCTestCase {
         }
         XCTAssertFalse(line.contains("\n"), "the notice is one line")
     }
+
+    // MARK: The Undo notice line of a Mark all that drops a card
+
+    /// The notice names the copies and the seller, with the count's plural. The separator is a middle dot, U+00B7.
+    func testBulkNoticeLineNamesTheCountAndTheSeller() {
+        XCTAssertEqual(BulkNotice.line(count: 1, seller: "Seller E"), "Marked 1 card received \u{00B7} Seller E",
+                       "one copy gives the singular")
+        XCTAssertEqual(BulkNotice.line(count: 2, seller: "Seller A"), "Marked 2 cards received \u{00B7} Seller A",
+                       "two copies give the plural")
+    }
 }

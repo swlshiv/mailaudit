@@ -11,7 +11,7 @@ public struct LedgerItem: Codable, Equatable, Sendable {
 public struct Package: Decodable, Equatable, Sendable {
     public let gk, orderId, seller, date, tracking: String
     public let items: [LedgerItem]
-    /// The lines Find took out of this card, from the bundle's filterPackages. 0 on a package that lost none.
+    /// The lines Find and Showing took out of this card, from the bundle's filterPackages. 0 on a package that lost none.
     public let hiddenByFilters: Int
 
     private enum CodingKeys: String, CodingKey { case gk, orderId, seller, date, tracking, items, hiddenByFilters }
@@ -34,11 +34,13 @@ public struct Package: Decodable, Equatable, Sendable {
 public final class PackagesModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
-    /// The cards the list shows: the sorted packages, cut down by Find.
+    /// Showing and "Keep typing", shared with the Tally and the Ledger tab's View group.
+    @ObservationIgnored private let options: ViewOptions
+    /// The cards the list shows: the sorted packages, cut down by Find and Showing.
     public private(set) var rows: [Package] = []
     /// The Find query (src/app.jsx `query`). It is not saved (saved-state-shape).
     public private(set) var query = ""
-    /// The packages that draw their whole order whatever the query says (src/app.jsx `revealed`). A new query ends them.
+    /// The packages that draw their whole order whatever Find and Showing say (src/app.jsx `revealed`). A new query ends them.
     public private(set) var revealed: Set<String> = []
     /// Whether the ledger holds any item. The Find pill is drawn only then.
     public private(set) var hasItems = false
@@ -46,9 +48,18 @@ public final class PackagesModel {
     @ObservationIgnored private var source = "[]"
     /// The same packages, whole, for finding the package of a line or a card that Find has dropped.
     @ObservationIgnored private var sourceRows: [Package] = []
+    /// Lines checked in under this filter context: Showing keeps them listed (src/app.jsx `sticky`). A new query, a Showing
+    /// change, the stamped filter and viewOpened() end them. A load keeps them.
+    @ObservationIgnored private var sticky: Set<String> = []
     /// Moved by each refilter() and each load that lands. A listing that finds it moved after its awaits is out of date.
     @ObservationIgnored private var filterEpoch = 0
-    /// The figures of the cards Find cut down, per gk. `pills`, `bars`, `gots` and `refundPills` stay whole, as Card in
+    /// Moves by one after each saved press that adds copies while Find holds a query and "Keep typing" is on. The Find pill
+    /// takes focus on each move (find-refocus-after-check-in).
+    public private(set) var refocusRequest = 0
+    /// True while the Find pill holds the keys. The screen mirrors it in. A check-in refocuses only when it was true when the
+    /// press saves, so keys put away with Return stay away (find-refocus-after-check-in).
+    public var findHoldsKeys = false
+    /// The figures of the cards Find or Showing cut down, per gk. `pills`, `bars`, `gots` and `refundPills` stay whole, as Card in
     /// Hand reads them.
     private var narrowed: [String: CardFigures] = [:]
     /// Every live package, whatever the stamped filter: the groupPackages of LiveItems.of, so canceled and refunded
@@ -105,12 +116,70 @@ public final class PackagesModel {
     private var bulkUndoHeld = 0
     /// The check-ins the held Undo would take back now: the one source of the Undo hint's count. 0 when none is held.
     public var bulkUndoCount: Int { bulkUndoGk == nil ? 0 : bulkUndoHeld }
+
+    /// The Mark all Undo of a card that is no longer listed (Showing: Unreceived drops a package its Mark all completes). The
+    /// shared Undo notice takes the card's place, `index` in `rows`, so the Undo keeps a control (undo-removes-only-its-delta).
+    public struct VacatedUndo: Equatable, Sendable {
+        public let gk, seller: String
+        public let count, index: Int
+        public var line: String { BulkNotice.line(count: count, seller: seller) }
+    }
+    /// The held Undo's notice. nil while its card is listed.
+    public var vacatedUndo: VacatedUndo? {
+        guard let gk = bulkUndoGk, let pkg = (liveRows + sourceRows).first(where: { $0.gk == gk }) else { return nil }
+        return vacated(gk: gk, seller: pkg.seller, count: bulkUndoCount)
+    }
+    /// The notices whose Undo another write ended while the card was off the list. Each keeps its slot, drawn inert, so nothing
+    /// below it moves under the pointer (no-layout-shift-under-pointer). endBulkUndo() drops them all, dismissVacated its own.
+    /// They come in the cards' own order, not the order they ended in.
+    public var lapsedUndos: [VacatedUndo] {
+        lapsed.sorted { place(of: $0.gk) < place(of: $1.gk) }.compactMap { vacated(gk: $0.gk, seller: $0.seller, count: $0.count) }
+    }
+    private var lapsed: [(gk: String, seller: String, count: Int)] = []
+
+    /// Where the sorted source holds a package, or past its end: the order of the notices that share one index.
+    public func place(of gk: String) -> Int { sourceRows.firstIndex { $0.gk == gk } ?? sourceRows.count }
+
+    private func vacated(gk: String, seller: String, count: Int) -> VacatedUndo? {
+        guard !rows.contains(where: { $0.gk == gk }) else { return nil }
+        let before = Set(sourceRows.prefix(place(of: gk)).map(\.gk))
+        return VacatedUndo(gk: gk, seller: seller, count: count, index: rows.filter { before.contains($0.gk) }.count)
+    }
+
+    /// Ends the held Undo because another write has run. A held Undo whose card is off the list leaves its notice behind, inert.
+    private func lapseBulkUndo() {
+        if let v = vacatedUndo {
+            lapsed.removeAll { $0.gk == v.gk }
+            lapsed.append((v.gk, v.seller, v.count))
+        }
+        dropHeld()  // the takes and the held count go too, so a later Mark all never counts a lapsed Undo's stale takes
+    }
+
+    /// Drops the held Undo: its card, its takes, its check-in times and its held count. Every ending of the held Undo comes
+    /// through here, so each one moves undoEpoch.
+    private func dropHeld() {
+        undoEpoch += 1
+        bulkUndoGk = nil
+        bulkUndoTakes = []
+        bulkUndoChecked = .none
+        bulkUndoHeld = 0
+    }
     /// The store's postsSaved when checkInError was last set: only a Post after that is a good write that outdates the failure line.
     @ObservationIgnored private var errorPosts = 0
 
-    public init(engine: RulesEngine, store: LedgerStore) {
+    public init(engine: RulesEngine, store: LedgerStore, options: ViewOptions = ViewOptions()) {
         self.engine = engine
         self.store = store
+        self.options = options
+    }
+
+    /// Showing: true is Unreceived (src/app.jsx `hideDone`).
+    public var hideReceived: Bool { options.hideDone }
+
+    /// The empty list's sentence, as the web's (src/app.jsx). nil while a card shows, and on a ledger with no items.
+    public var emptyLine: String? {
+        guard rows.isEmpty, hasItems else { return nil }
+        return hideReceived && query.isEmpty ? "Everything here has been checked in." : "No cards match that search."
     }
 
     private func json(_ value: Any) throws -> String {
@@ -121,7 +190,7 @@ public final class PackagesModel {
     /// bundle's stampedPackagesOf on the canceled-free items, refunded packages included (stamped-filter-on-the-pipeline).
     /// Every value is built first, then rows and every map are set in one step after the last await, as
     /// MastheadModel.refresh does, so the view never draws a row without its maps. A failed call for one card's or
-    /// line's entry leaves that entry empty and is thrown after. A failed call that builds the list, Find's filter
+    /// line's entry leaves that entry empty and is thrown after. A failed call that builds the list, the filter
     /// included, throws before anything is set.
     public func load() async throws {
         let got = store.received()
@@ -151,7 +220,8 @@ public final class PackagesModel {
         let (texts, textFailure) = await stampTexts(stamped, held: held, refunds: refunds, received: got)
         updates += texts
         failure = failure ?? textFailure
-        // Find comes last: a query typed during any await above, or during this one, decides the rows set below. No await
+        if on != showStamped { sticky = [] }  // the last stamp left, so the filter turns itself off: a filter change
+        // The filter comes last: a query typed during any await above, or during this one, decides the rows set below. No await
         // may come between the last check and the sets.
         var seen: Int
         var shown: Listing
@@ -193,8 +263,8 @@ public final class PackagesModel {
         if let failure { throw failure }
     }
 
-    /// A card's pill, bar and copies in. A card Find cut down reads them over the lines it shows, as the web card does
-    /// (src/app.jsx PackageCard takes the filtered package), so the Clear ask counts only what Clear takes.
+    /// A card's pill, bar and copies in. A card the filter cut down reads them over the lines it shows, as the web card
+    /// does (src/app.jsx PackageCard takes the filtered package), so the Clear ask counts only what Clear takes.
     public struct CardFigures: Equatable, Sendable {
         public var pill, refundPill: String?
         public var bar: Double?
@@ -205,7 +275,7 @@ public final class PackagesModel {
         narrowed[gk] ?? CardFigures(pill: pills[gk], refundPill: refundPills[gk], bar: bars[gk], got: gots[gk] ?? 0)
     }
 
-    /// What Find leaves of a list: the cards, the figures of each card it cut down, and the first failed figure's error.
+    /// What the filter leaves of a list: the cards, the figures of each card it cut down, and the first failed figure's error.
     private struct Listing {
         let rows: [Package]
         let narrowed: [String: CardFigures]
@@ -213,12 +283,12 @@ public final class PackagesModel {
     }
 
     /// The bundle's filterPackages over `source`, input order kept. The stamps cross as data, so Find reads a stamp's label
-    /// and note. Native has no Showing yet (debt native-filters-tally-only), so hideDone is off and nothing is sticky.
+    /// and note.
     private func listing(_ source: String, stamps: [String: [String: Any]], refunds: Set<String>,
                          received: [String: Int]) async throws -> Listing {
         let opts: [String: Any] = [
-            "query": query, "hideDone": false, "received": received, "stamps": stamps,
-            "sticky": ["$set": [String]()], "revealed": ["$set": Array(revealed)],
+            "query": query, "hideDone": hideReceived, "received": received, "stamps": stamps,
+            "sticky": ["$set": Array(sticky)], "revealed": ["$set": Array(revealed)],
         ]
         let out = try await engine.call("filterPackages", "[\(source),\(try json(opts))]")
         let shown = try JSONDecoder().decode([Package].self, from: Data(out.utf8))
@@ -239,8 +309,8 @@ public final class PackagesModel {
         return Listing(rows: shown, narrowed: figures, failure: totalsFailure ?? textFailure)
     }
 
-    /// Reads the cards again for the query and the reveals as they are now. A result that a later refilter or a load's
-    /// landing has passed is dropped.
+    /// Reads the cards again for the query, Showing, the sticky lines and the reveals as they are now. A result that a later
+    /// refilter or a load's landing has passed is dropped.
     private func refilter() async throws {
         filterEpoch += 1
         let mine = filterEpoch
@@ -251,23 +321,39 @@ public final class PackagesModel {
         if let failure = shown.failure { throw failure }
     }
 
-    /// A new query is a new question: the reveals end (src/app.jsx, the effect on query), and the cards are read again.
+    /// A new query is a new question: the reveals and the sticky lines end (src/app.jsx, the effects on query), and the
+    /// cards are read again.
     public func setQuery(_ text: String) async throws {
-        if text != query { revealed = [] }
+        if text != query {
+            revealed = []
+            sticky = []
+        }
         query = text
         try await refilter()
     }
 
-    /// Shows the whole order of a card Find cut down, or goes back to the matches. A failed read lands in checkInError.
+    /// Showing. A change ends the sticky lines.
+    public func setHideReceived(_ on: Bool) async throws {
+        if on != hideReceived { sticky = [] }
+        options.hideDone = on
+        try await refilter()
+    }
+
+    /// The tab came on screen, or Showing changed on another tab: the sticky lines end, as on a web view change.
+    public func viewOpened() async throws {
+        sticky = []
+        try await refilter()
+    }
+
+    /// Shows the whole order of a card the filter cut down, or goes back to the matches. A failed read lands in checkInError.
     public func toggleReveal(_ gk: String) async {
         if revealed.remove(gk) == nil { revealed.insert(gk) }
         do { try await refilter() } catch { fail("Could not read the list. \(error.localizedDescription)") }
     }
 
-    /// After a write of counts, a card Find cut down reads its figures again. With no query no card is cut down. A failure
-    /// lands in checkInError and is thrown.
+    /// After a write of counts, the list is read again: under Showing a package now in drops, and a card the filter cut
+    /// down reads its figures again. A failure lands in checkInError and is thrown.
     private func relist() async throws {
-        guard !query.isEmpty else { return }
         do { try await refilter() } catch {
             fail("Saved, but the list could not refresh. \(error.localizedDescription)")
             throw error
@@ -439,13 +525,16 @@ public final class PackagesModel {
     }
 
     public func checkIn(key: String, count: Int) async throws {
+        let before = store.received()[key] ?? 0
         do { try store.commitReceived(key, count: count) } catch {
             fail("Could not save the check-in. \(error.localizedDescription)")
             throw error
         }
         checkInError = nil
-        endBulkUndo()
+        lapseBulkUndo()
         received = store.received()
+        if count > 0 { sticky.insert(key) }  // as the web's setCount: the line stays listed until the filters change
+        if count > before { requestRefocus() }
         if let pkg = package(holding: key), let item = pkg.items.first(where: { $0.key == key }) {
             try await reread(pkg, items: [item])
         }
@@ -488,9 +577,13 @@ public final class PackagesModel {
         checkInError = nil
         let stamped = store.checkedInAt()
         received = store.received()
+        if !takes.isEmpty { requestRefocus() }  // takes are the copies a Mark all added; a Clear has none
         // A Mark all that adds nothing has nothing to undo, so the held Undo stays. A Clear, or a Mark all that adds, ends it.
         // A new Undo sets its gk only after its count is known, so the hint never shows a count from before the press.
-        if !on || !takes.isEmpty { endBulkUndo() }
+        if !on || !takes.isEmpty {
+            lapseBulkUndo()
+            if on { lapsed.removeAll { $0.gk == gk } }  // the card is held again, so one notice per card
+        }
         let epoch = undoEpoch
         let counted = takes.isEmpty ? bulkUndoTakes : takes
         if on && !counted.isEmpty {
@@ -518,7 +611,7 @@ public final class PackagesModel {
         guard let gk = bulkUndoGk else { return }
         let takes = bulkUndoTakes
         let checked = bulkUndoChecked
-        endBulkUndo()
+        dropHeld()  // not endBulkUndo(): the lapsed notices keep their slots (no-layout-shift-under-pointer)
         do {
             let counts = try await BulkRules.undone(takes, received: store.received(), engine: engine)
             try store.commitReceived(counts, checkIn: false, checkedInBack: checked)
@@ -533,13 +626,17 @@ public final class PackagesModel {
         try await relist()
     }
 
-    /// A tab change, a restore or a Reset: the held Undo is gone.
+    /// A tab change, a restore or a Reset: the held Undo is gone, and so are the notices left by earlier ones.
     public func endBulkUndo() {
-        undoEpoch += 1
-        bulkUndoGk = nil
-        bulkUndoTakes = []
-        bulkUndoChecked = .none
-        bulkUndoHeld = 0
+        dropHeld()
+        lapsed = []
+    }
+
+    /// Dismisses one vacated notice. It ends the held Undo only when the notice is the held one's, and every other notice
+    /// keeps its slot (no-layout-shift-under-pointer).
+    public func dismissVacated(gk: String) {
+        if bulkUndoGk == gk { dropHeld() }
+        lapsed.removeAll { $0.gk == gk }
     }
 
     /// The kind a Save would store for the picked chip and the note (the bundle's stampKindFor): "" when there is nothing
@@ -563,12 +660,19 @@ public final class PackagesModel {
     /// A failed read lands in checkInError and is thrown.
     public func toggleStamped() async throws {
         showStamped.toggle()
+        sticky = []
         do { try await load() } catch {
             showStamped.toggle()  // the rows on screen are still the old filter's, so the cell says that filter
             fail("Could not read the list. \(error.localizedDescription)")
             throw error
         }
         checkInError = nil
+    }
+
+    /// Called after a saved press that added copies.
+    private func requestRefocus() {
+        guard options.refocusAfterCheckIn, findHoldsKeys, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        refocusRequest += 1
     }
 
     private func fail(_ message: String) {
@@ -581,7 +685,7 @@ public final class PackagesModel {
             fail("\(failure) \(error.localizedDescription)")
             throw error
         }
-        endBulkUndo()
+        lapseBulkUndo()
         do { try await load() } catch {
             fail("Saved, but the list could not refresh. \(error.localizedDescription)")
             throw error

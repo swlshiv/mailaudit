@@ -1,0 +1,1 @@
+- keep-typing-sub-overstates: The Keep typing sub line (`native/Manifest/LedgerTab.swift`) says the keyboard stays up after a check-in while the search has text, but only a saved press that adds copies raises it. An un-check, a Clear or an Undo does not. Seen: 2026-11-29 x1 Decision: find-refocus-after-check-in.

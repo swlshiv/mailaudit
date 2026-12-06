@@ -135,6 +135,7 @@ final class PackagesQueryTests: XCTestCase {
     func testCardFiguresCoverTheShownLinesOnly() async throws {
         let (model, _, _) = try makeModel("packages-query-figures")
         try await model.load()
+        try await model.setHideReceived(false)  // Showing off: the whole card is listed before Find cuts it
         try await model.checkIn(key: "A1|0|pLightningBolt", count: 1)
         let whole = model.figures("A1::Alpha Cards")
         XCTAssertEqual(whole.bar, 0.25, "the setup is real: one of the card's four copies is in, so the whole card is a quarter done")
@@ -151,6 +152,7 @@ final class PackagesQueryTests: XCTestCase {
     func testClearNeverClearsALineFindHides() async throws {
         let (model, _, store) = try makeModel("packages-query-clear")
         try await model.load()
+        try await model.setHideReceived(false)  // Showing off: Clear's card keeps its checked-in lines listed
         try await model.checkIn(key: "A1|0|pLightningBolt", count: 1)
         try await model.checkIn(key: "A1|1|pCounterspell", count: 1)
         try await model.setQuery("Lightning")
