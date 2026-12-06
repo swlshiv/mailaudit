@@ -230,6 +230,9 @@ extension XCUIApplication {
         XCTAssertTrue(inView(), "reveal: the element ends at \(element.frame), outside the free band \(top) to \(bottom)")
     }
 
+    /// True when the run turned audits on (TEST_RUNNER_MANIFEST_UI_AUDIT=1).
+    static var auditsOn: Bool { ProcessInfo.processInfo.environment["MANIFEST_UI_AUDIT"] == "1" }
+
     /// The audit, one call per entry of auditPasses, each with the same handler.
     func auditContrastFirst(for types: XCUIAccessibilityAuditType = .all,
                             _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool) throws {
@@ -306,6 +309,20 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         app.tabBars.buttons["Packages"].tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "masthead").firstMatch.waitForExistence(timeout: 5), "masthead is missing")
         return app
+    }
+
+    // MARK: the audits are off unless the run turns them on (decision audit-skips-measured-flags)
+
+    /// No audit runs by default: the shared entry, auditContrastFirst, skips the test before it calls performAccessibilityAudit,
+    /// so no handler sees an issue. The run turns audits on with TEST_RUNNER_MANIFEST_UI_AUDIT=1, and this case then does not apply.
+    func testNoAuditRunsUnlessTheRunTurnsAuditsOn() throws {
+        try XCTSkipIf(XCUIApplication.auditsOn, "the run turned audits on")
+        let app = launchedPackages()
+        var sawIssue = false
+        XCTAssertThrowsError(try app.auditContrastFirst { _ in sawIssue = true; return true }, "the audit ran with audits off") {
+            XCTAssertTrue($0 is XCTSkip, "the audit stopped with \($0), not a skip")
+        }
+        XCTAssertFalse(sawIssue, "an audit issue reached its handler with audits off")
     }
 
     // MARK: the calls of one audit (measurements/audit-contrast-sampling)
