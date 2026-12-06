@@ -1,6 +1,6 @@
 # duo-poses-blind-2: notes
 
-Designer kind: blind. Mockup: `docs/design/duo-poses-blind-2.html`. It opens from disk, with no server
+Designer kind: blind. Mockup: `docs/design/design-churn/mockups/duo-poses-blind-2.html`. It opens from disk, with no server
 and no network.
 
 The brief gives the job, the users and the data shapes: a list of orders, a count, money owed and an

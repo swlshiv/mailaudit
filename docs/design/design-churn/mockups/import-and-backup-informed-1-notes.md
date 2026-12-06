@@ -1,6 +1,6 @@
 # Import and Backup: informed designer 1
 
-Mockup: `docs/design/import-and-backup-informed-1.html`. Designer kind: informed. Light theme only: the web app and the native client are held to light (`design-parchment-ledger`).
+Mockup: `docs/design/design-churn/mockups/import-and-backup-informed-1.html`. Designer kind: informed. Light theme only: the web app and the native client are held to light (`design-parchment-ledger`).
 
 Deep links: `#c=receipt` or `#c=proof`; `s=zone`, `receipt`, `proof`, `posted`, `newlines`, `stamp`, `range`, `backup`, `restore`, `error`; `a=1` arms the undo or the restore; `d=all`, `folded`, `open`, `ax5`, `phone`; `hide=receipt,proof,sizes,months,jsonsplit`. Example: `#c=receipt&s=receipt&a=1&d=folded`.
 

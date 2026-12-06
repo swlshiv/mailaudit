@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: calendar-first: pick on a calendar, see the effect live.
 
-Mockup: `docs/design/date-and-stamp-editing-directed-1.html`. Open it from disk. Deep links set the job and the state for every frame: `#j=received|range|stamp&s=<state>`. States: `rest`, `open`, `picked`, `why` (received), `empty` (range), `refund` and `armed` (stamp), `saved`, `undone`. `hide=sheet` or `hide=ledger` hides a concept; `tags=off` hides the Today and New tags. Focus ids: `#opt-sheet` and `#opt-ledger`.
+Mockup: `docs/design/design-churn/mockups/date-and-stamp-editing-directed-1.html`. Open it from disk. Deep links set the job and the state for every frame: `#j=received|range|stamp&s=<state>`. States: `rest`, `open`, `picked`, `why` (received), `empty` (range), `refund` and `armed` (stamp), `saved`, `undone`. `hide=sheet` or `hide=ledger` hides a concept; `tags=off` hides the Today and New tags. Focus ids: `#opt-sheet` and `#opt-ledger`.
 
 Frames, in order: iPhone Duo folded (466 x 678 pt, from the brief and measurement `duo-fold-and-keyboard`), iPhone Duo open (951 x 669 pt, fold strip x 455.5 to 495.5, nothing crosses it), large phone (no size written anywhere: drawn at 420 x 880 pt, my pick), and the folded Duo at the largest accessibility size. One theme: the web app and the native client ship light only (`design-parchment-ledger`).
 

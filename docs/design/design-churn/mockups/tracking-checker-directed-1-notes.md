@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: status-chip: one verdict chip per order, nothing else.
 
-Mockup: `docs/design/tracking-checker-directed-1.html`. Screen: the tracking checker (debt
+Mockup: `docs/design/design-churn/mockups/tracking-checker-directed-1.html`. Screen: the tracking checker (debt
 `tracking-checker-unbuilt`, owner idea 2026-10-27). Every figure on the page is a sample. Light
 theme only: the app and the native client are held to light (`design-parchment-ledger`).
 

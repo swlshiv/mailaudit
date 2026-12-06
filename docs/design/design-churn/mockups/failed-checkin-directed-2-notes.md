@@ -1,7 +1,7 @@
 # Failed check-in ribbon: notes (directed designer 2)
 
 Designer kind: directed. Direction: one ribbon, a single persistent strip with a count and retry all.
-Mockup: `docs/design/failed-checkin-directed-2.html`. Deep links: `#s=<state>` and `#c=foot|head`.
+Mockup: `docs/design/design-churn/mockups/failed-checkin-directed-2.html`. Deep links: `#s=<state>` and `#c=foot|head`.
 States: `today`, `rest`, `fail`, `many`, `list`, `retrying`, `saved`, `still`, `carry`, `hand`, `ax5`.
 Every frame is live: tap a line's box, flip "Saving fails", press Retry all.
 

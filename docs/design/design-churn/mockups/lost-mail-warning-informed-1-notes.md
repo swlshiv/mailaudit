@@ -1,6 +1,6 @@
 # Lost-mail warning: design notes (informed 1)
 
-Designer kind: informed. Mockup: `docs/design/lost-mail-warning-informed-1.html`. Nothing here is built.
+Designer kind: informed. Mockup: `docs/design/design-churn/mockups/lost-mail-warning-informed-1.html`. Nothing here is built.
 
 **The pain.** On the folded Duo and the phone, the native app never says that mail is late. The card paints the date alone (debt `native-card-lost-flags-unbuilt`). A Tally copy has no flag (debt `native-tally-copy-no-flags`). The masthead says nothing. The past-transit page opens only inside Card in Hand on the open Duo (`HandScreen.swift`, `transitBox` and `PastTransitPage`). So the owner must hunt, or finds out on day 31.
 

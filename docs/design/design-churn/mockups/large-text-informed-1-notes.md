@@ -1,6 +1,6 @@
 # Large text: notes for large-text-informed-1
 
-Designer kind: informed. Mockup: `docs/design/large-text-informed-1.html`. Sample figures only.
+Designer kind: informed. Mockup: `docs/design/design-churn/mockups/large-text-informed-1.html`. Sample figures only.
 
 **The pain.** At accessibility text sizes, and at xxxLarge on a narrow screen, the three facts break.
 The running head reads "MANIF… 1,2…" and loses the money (`RunningHead` in

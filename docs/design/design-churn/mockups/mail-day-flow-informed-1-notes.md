@@ -1,6 +1,6 @@
 # Mail day flow, informed designer 1: notes
 
-Mockup: `docs/design/mail-day-flow-informed-1.html`. Open it from disk. Designer kind: informed. Blind designers in this run: 2.
+Mockup: `docs/design/design-churn/mockups/mail-day-flow-informed-1.html`. Open it from disk. Designer kind: informed. Blind designers in this run: 2.
 
 Deep links (each opens one concept in one state; add `&k=1` for the keys up):
 

@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: search-first. One box finds an order by any word. The results are ranked, and nothing else is on the screen.
 
-Mockup: `docs/design/find-package-directed-1.html`. It is a mockup only. Nothing is built, and no undecided item ships.
+Mockup: `docs/design/design-churn/mockups/find-package-directed-1.html`. It is a mockup only. Nothing is built, and no undecided item ships.
 
 ## Frame
 

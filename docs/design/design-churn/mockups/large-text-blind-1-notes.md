@@ -2,7 +2,7 @@
 
 Designer kind: blind. I read no current screen, spec, token file or other mockup. Colours, type and spacing come from `~/.claude/docs/design/tokens.md` (4 px step, 8 px radius, colour by role, system font) and my own choices where it gives no value. Every figure, card and seller in the mockup is a sample.
 
-Mockup: `docs/design/large-text-blind-1.html`. Deep links: `#c=dock`, `#c=tabs`, `#c=ask`; states `#s=picking`, `#s=empty`, `#s=error`, `#s=done`, `#s=max` (biggest figures); `#t=dark`, `#t=light`; text size `#z=xxxl`, `#z=ax3`, `#z=ax5`; `#a=off` hides the dashed labels; `#hide=tabs,ask` hides concepts. Keys combine, such as `#c=ask&s=max&z=ax5&t=dark`. Focus ids for the owner's pick: `focus-dock`, `focus-tabs`, `focus-ask` (each concept's folded AX5 frame).
+Mockup: `docs/design/design-churn/mockups/large-text-blind-1.html`. Deep links: `#c=dock`, `#c=tabs`, `#c=ask`; states `#s=picking`, `#s=empty`, `#s=error`, `#s=done`, `#s=max` (biggest figures); `#t=dark`, `#t=light`; text size `#z=xxxl`, `#z=ax3`, `#z=ax5`; `#a=off` hides the dashed labels; `#hide=tabs,ask` hides concepts. Keys combine, such as `#c=ask&s=max&z=ax5&t=dark`. Focus ids for the owner's pick: `focus-dock`, `focus-tabs`, `focus-ask` (each concept's folded AX5 frame).
 
 Each concept draws four frames: Duo folded at the chosen text size, Duo folded at AX5, Duo open, large phone. Every frame of a concept shares one state, so a tap in one shows in all.
 

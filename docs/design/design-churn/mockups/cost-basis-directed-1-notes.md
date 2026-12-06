@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: one-number. A single honest number up front, detail one tap down.
 
-Mockup: `docs/design/cost-basis-directed-1.html`. Two concepts, named Sum line and One scale. Each has a
+Mockup: `docs/design/design-churn/mockups/cost-basis-directed-1.html`. Two concepts, named Sum line and One scale. Each has a
 hide control on the page. The waiting page can focus `#sum-line-figure` and `#one-scale-figure`, the
 figure block in each concept's folded frame.
 

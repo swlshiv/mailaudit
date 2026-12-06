@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: guided first card: walk through one real card, then step away.
 
-Mockup: `docs/design/first-run-directed-2.html`. It opens from disk. Each state has a deep link:
+Mockup: `docs/design/design-churn/mockups/first-run-directed-2.html`. It opens from disk. Each state has a deep link:
 `#c=<margin|hand>&r=<code|file>&s=<state>`. The states are `empty`, `bring`, `route`, `arriving`, `failed`,
 `summary`, then `m1`, `m2`, `m3` (Margin note) or `h1`, `h2`, `tie`, `none`, `h3` (Envelope in hand), then
 `away`, `ledger` and `day`. Each state draws four frames at once: Duo folded, Duo open, the large phone,

@@ -1,6 +1,6 @@
 # Find the package: notes (find-package-informed-1)
 
-Mockup: `docs/design/find-package-informed-1.html`. Open it from disk. Designer kind: informed.
+Mockup: `docs/design/design-churn/mockups/find-package-informed-1.html`. Open it from disk. Designer kind: informed.
 
 Deep links, one state each: `#s=today`, `#s=today-typed`; Clue Words `#s=words-rest`, `#s=words-seller`, `#s=words-two`, `#s=words-three`, `#s=words-none`, `#s=words-keys`, `#s=words-ax`; Line-up `#s=lineup-rest`, `#s=lineup-seller`, `#s=lineup-picked`, `#s=lineup-two`, `#s=lineup-three`, `#s=lineup-order`, `#s=lineup-none`, `#s=lineup-keys`, `#s=lineup-ax`. No hash shows every state. Every frame works: type in the pill, tap a box, tap an order, Show All, Clear.
 

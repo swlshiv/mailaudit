@@ -1,6 +1,6 @@
 # Duo book mode: notes
 
-Mockup: `docs/design/duo-poses-directed-2.html`. Designer kind: directed. Direction: book mode, a tall spread with two independent pages. Debt `duo-stacked-poses-unbuilt` (the Duo has no stacked poses); ruling item 28 a of `duo-card-in-hand` (answer page on top, system tab bar at the bottom).
+Mockup: `docs/design/design-churn/mockups/duo-poses-directed-2.html`. Designer kind: directed. Direction: book mode, a tall spread with two independent pages. Debt `duo-stacked-poses-unbuilt` (the Duo has no stacked poses); ruling item 28 a of `duo-card-in-hand` (answer page on top, system tab bar at the bottom).
 
 Open it from disk. Deep links take `c` (concept), `p` (pose), `s` (state) and `ax`, joined with `&`:
 

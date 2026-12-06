@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: triage list: a dedicated worklist ordered by days left, each row ends in a claim action.
 
-Mockup: `docs/design/lost-mail-warning-directed-2.html`. Every figure on it is sample data. It draws the native app only, in light, because the app is held to light (`UIUserInterfaceStyle: Light`, decision `design-parchment-ledger`).
+Mockup: `docs/design/design-churn/mockups/lost-mail-warning-directed-2.html`. Every figure on it is sample data. It draws the native app only, in light, because the app is held to light (`UIUserInterfaceStyle: Light`, decision `design-parchment-ledger`).
 
 Ruled and kept, not reopened: amber from day 14 and red from day 30, both from the order date (`lost-mail-flags-use-order-date`); tracked packages are skipped (`lostMail` in `src/view-rules.mjs`); a stamp hides the warning (`stamped-package-hides-lost-flag`); no Lost stamp kind (`duo-card-in-hand`, item 25 deferred).
 

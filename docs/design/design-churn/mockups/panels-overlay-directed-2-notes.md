@@ -1,7 +1,7 @@
 # Panels overlay: directed designer 2, notes
 
 Designer kind: directed. Direction: popover: anchored to its button, never moves the list.
-Mockup: `docs/design/panels-overlay-directed-2.html`. Sample figures only. Nothing is built.
+Mockup: `docs/design/design-churn/mockups/panels-overlay-directed-2.html`. Sample figures only. Nothing is built.
 
 Rulings this follows: `motion-disclosure-panels-arrive` (overlay, ruled 2026-10-11, debt
 `panels-overlay-unbuilt`), `head-panels-carry-paper-fill` (paper fill, item 63 a, debt

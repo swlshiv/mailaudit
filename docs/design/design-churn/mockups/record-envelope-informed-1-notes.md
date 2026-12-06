@@ -1,6 +1,6 @@
 # Record an envelope: notes for record-envelope-informed-1
 
-Designer kind: informed. Mockup: `docs/design/record-envelope-informed-1.html`. Sample figures only.
+Designer kind: informed. Mockup: `docs/design/design-churn/mockups/record-envelope-informed-1.html`. Sample figures only.
 
 The pain, in the owner's words: "I keep losing the envelope I'm in." Four causes on main today:
 

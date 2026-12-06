@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: statement: a ledger-style statement you can export and print.
 
-Mockup: `docs/design/cost-basis-directed-2.html`. Deep links take `c` (concept), `s` (state), `d` (device), `m` (masthead cell), `pp` (printed page), `rw` (line figures), `mm` (memo), `pm` (period control) and `t=light`, for example `#c=intally&s=open&d=folded&m=value&pp=plain&rw=money&mm=on&pm=menu&t=light`. A key left out takes its first value. Each option has a Hide button on the page.
+Mockup: `docs/design/design-churn/mockups/cost-basis-directed-2.html`. Deep links take `c` (concept), `s` (state), `d` (device), `m` (masthead cell), `pp` (printed page), `rw` (line figures), `mm` (memo), `pm` (period control) and `t=light`, for example `#c=intally&s=open&d=folded&m=value&pp=plain&rw=money&mm=on&pm=menu&t=light`. A key left out takes its first value. Each option has a Hide button on the page.
 
 The job, in the owner's words: "What did I actually pay for what I actually got?" Both concepts answer it with one sum: basis, less what is still missing, equals what was received. Every figure on the page comes from today's rules: `tallyGroups` (pool on the exact name), `outstandingOf` (the missing value) and the masthead's `totals.val - totals.missingVal` (received), all in `src/view-rules.mjs` and `src/app.jsx`. So the statement, the masthead and the PDF can never disagree.
 

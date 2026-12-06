@@ -1,6 +1,6 @@
 # Cost basis, informed designer 1: notes
 
-Mockup: `docs/design/cost-basis-informed-1.html`. Designer kind: informed. Sample figures only.
+Mockup: `docs/design/design-churn/mockups/cost-basis-informed-1.html`. Designer kind: informed. Sample figures only.
 
 ## The pain
 

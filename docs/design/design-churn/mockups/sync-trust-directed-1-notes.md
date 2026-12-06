@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: quiet confidence: a single always-visible trust mark; detail only on demand.
 
-Mockup: `docs/design/sync-trust-directed-1.html`. It covers the native sync result, the merge notice, the kept copy, the stale masthead and Packages after a Tally check-in. Debts it answers: `native-merge-notice-unbuilt`, `native-kept-copy-has-no-route`, `native-masthead-stale-after-tabs`. Every figure on the page is a sample.
+Mockup: `docs/design/design-churn/mockups/sync-trust-directed-1.html`. It covers the native sync result, the merge notice, the kept copy, the stale masthead and Packages after a Tally check-in. Debts it answers: `native-merge-notice-unbuilt`, `native-kept-copy-has-no-route`, `native-masthead-stale-after-tabs`. Every figure on the page is a sample.
 
 Deep links use the hash: `c` is the concept (`seal`, `countersign`, `today`), `s` is the state, and `o` is the open view (`sheet`, `list`, `history`, `keptpage`). `tab`, `fix` and `tc` drive the Tally then Packages flow. `seen=1` marks the merge as read. `h` hides options, as a comma list. `tags=0` hides the Today and New tags.
 

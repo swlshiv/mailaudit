@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: glance-only: one line in the top band, tap to expand; never a separate screen.
 
-Mockup: `docs/design/lost-mail-warning-directed-1.html`. Sample data only. Light theme only: the native app is held to light (`design-parchment-ledger`).
+Mockup: `docs/design/design-churn/mockups/lost-mail-warning-directed-1.html`. Sample data only. Light theme only: the native app is held to light (`design-parchment-ledger`).
 
 ## Deep links
 

@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: one-handed thumb zone: every action sits in thumb reach, header always visible.
 
-Mockup: `docs/design/record-envelope-directed-1.html`. Sample figures only. Every frame is live: type on the drawn keys, tap a match, step a count, drag the list to hide the keys, arm and confirm a throw-away, then record again.
+Mockup: `docs/design/design-churn/mockups/record-envelope-directed-1.html`. Sample figures only. Every frame is live: type on the drawn keys, tap a match, step a count, drag the list to hide the keys, arm and confirm a throw-away, then record again.
 
 The screen: the Orphaned composer (`ComposerView` in `native/Manifest/OrphanedView.swift`, `EnvelopeComposer` in `src/app.jsx`) and the saved envelope's Discard (`EnvelopeCard` in both). The job: "I keep losing the envelope I'm in." The four debts behind it: `composer-keys-cover-tab-bar`, `native-discard-panel-covers-head`, `discard-keeps-draft` and `orphaned-composer-contrast`.
 

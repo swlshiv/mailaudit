@@ -1,6 +1,6 @@
 # Mail day as one conveyor: notes
 
-Mockup: `docs/design/mail-day-flow-directed-1.html`. Open it from disk.
+Mockup: `docs/design/design-churn/mockups/mail-day-flow-directed-1.html`. Open it from disk.
 
 Designer kind: directed. Direction: conveyor, a single linear path, one step at a time.
 

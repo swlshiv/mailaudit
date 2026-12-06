@@ -1,6 +1,6 @@
 # Tracking checker: notes for tracking-checker-informed-1
 
-Designer kind: informed. Mockup: `docs/design/tracking-checker-informed-1.html`. Debt: `tracking-checker-unbuilt`.
+Designer kind: informed. Mockup: `docs/design/design-churn/mockups/tracking-checker-informed-1.html`. Debt: `tracking-checker-unbuilt`.
 
 **The pain.** The owner has tracking on some orders, but the app shows only "● tracked". To see where a package is, he leaves the app. A package the carrier calls delivered, but that never came, goes unseen until the claim window is nearly shut. In his words: "If it says delivered and it isn't here, I want to know today." The lost-mail flags skip tracked packages by ruling (`duo-card-in-hand`, Tracked late packages, 15:34 CDT, option a; `lostMail` in `src/view-rules.mjs`). So today nothing warns about a tracked package at all.
 

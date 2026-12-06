@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: preview-first: nothing changes until you confirm a clear before/after.
 
-Mockup: `docs/design/import-and-backup-directed-1.html`. Deep links take `#c=<concept>&s=<state>&d=<device>`.
+Mockup: `docs/design/design-churn/mockups/import-and-backup-directed-1.html`. Deep links take `#c=<concept>&s=<state>&d=<device>`.
 Concepts: `carbon` (Carbon copy), `tray` (Held tray). Devices: `folded`, `open`, `phone`, `ax5`, `all`.
 States: `ledger`, `pick`, `import-preview`, `import-none`, `import-error`, `import-done`, `restore-preview`,
 `restore-armed`, `restore-done`, `backup`, `backup-done`, `packages`, `stamp`, `stamp-done`, `range`.

@@ -1,6 +1,6 @@
 # Mail day workbench: notes
 
-Mockup: `docs/design/mail-day-flow-directed-2.html`. Open it from disk.
+Mockup: `docs/design/design-churn/mockups/mail-day-flow-directed-2.html`. Open it from disk.
 
 Designer kind: directed. Direction: workbench: everything visible at once, no steps.
 

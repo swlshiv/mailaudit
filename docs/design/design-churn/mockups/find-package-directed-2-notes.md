@@ -1,6 +1,6 @@
 # Find the package, directed designer 2: notes
 
-Mockup: `docs/design/find-package-directed-2.html`. Open it from disk. It needs no server and no network.
+Mockup: `docs/design/design-churn/mockups/find-package-directed-2.html`. Open it from disk. It needs no server and no network.
 
 Designer kind: directed. Direction: grouped scanning. No typing. Group and filter by seller, state and date, so the eye finds the package.
 

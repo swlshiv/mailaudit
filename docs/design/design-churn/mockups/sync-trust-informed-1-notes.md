@@ -1,6 +1,6 @@
 # Sync trust: notes (informed designer 1)
 
-Mockup: `docs/design/sync-trust-informed-1.html`. Designer kind: informed. Two options, Slip and Postmark, plus Today for comparison. Every frame is live: tabs, rows, the slip, the postmark, History, Restore and Share all respond to taps. Every figure is sample data.
+Mockup: `docs/design/design-churn/mockups/sync-trust-informed-1.html`. Designer kind: informed. Two options, Slip and Postmark, plus Today for comparison. Every frame is live: tabs, rows, the slip, the postmark, History, Restore and Share all respond to taps. Every figure is sample data.
 
 ## The pain
 

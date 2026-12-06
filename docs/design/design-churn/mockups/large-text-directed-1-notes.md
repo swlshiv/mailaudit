@@ -2,7 +2,7 @@
 
 Designer kind: directed. Direction: reflow: let the layout stack and scroll; nothing truncates, ever.
 
-Mockup: `docs/design/large-text-directed-1.html`. Sample figures only. Light theme only: the native app is held to light (`UIUserInterfaceStyle`, decision `design-parchment-ledger`).
+Mockup: `docs/design/design-churn/mockups/large-text-directed-1.html`. Sample figures only. Light theme only: the native app is held to light (`UIUserInterfaceStyle`, decision `design-parchment-ledger`).
 
 Debts this answers: `native-masthead-axl-clips`, `native-count-line-clips`, `native-axl-rows-break`, `hand-open-under-bar-at-l`.
 
