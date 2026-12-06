@@ -32,7 +32,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `one-simulator-per-mac` — Simulator boots and load follow the global machine rules.
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). The pinned-head audit skips Dynamic Type on the running head's two texts (page item 160 a, 2026-12-04 22:22 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
+- `audit-skips-measured-flags` — The native audits are off unless the run sets `TEST_RUNNER_MANIFEST_UI_AUDIT=1` (owner, 2026-12-05 23:30 CST). When on, they skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). The pinned-head audit skips Dynamic Type on the running head's two texts (page item 160 a, 2026-12-04 22:22 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts
 
