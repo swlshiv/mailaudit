@@ -236,6 +236,8 @@ extension XCUIApplication {
     /// The audit, one call per entry of auditPasses, each with the same handler.
     func auditContrastFirst(for types: XCUIAccessibilityAuditType = .all,
                             _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool) throws {
+        // Off by default (decision audit-skips-measured-flags): the test reads as skipped, and no audit call is made.
+        try XCTSkipUnless(Self.auditsOn, "audits are off; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1 to turn them on")
         for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }
     }
 
