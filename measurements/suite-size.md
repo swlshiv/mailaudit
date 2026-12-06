@@ -1,8 +1,8 @@
 # Test suite assertion count and run time
 
-**Status:** measured 2026-12-05 at merge commit `a7e69591`, the web Filters popover branch, by `npm test` on this Mac in America/Chicago: 1898 (1897 passed, 1 failed, case 23.17). The `America/New_York` run and the part split are unmeasured. UTC: unmeasured (one fewer by the 38.9 rule). The rise from 1828 is 70, the cases for the Filters popover and the Canceled page. The recent-rules cases run in their own script and are not in this count. Earlier figures are in git.
+**Status:** measured 2026-12-05 on the web Filters popover branch, at merge commit `78c1e979` plus the popover fix pass, by `npm test` on this Mac in America/Chicago: 1899, all green. The `America/New_York` run and the part split are unmeasured. UTC: unmeasured (one fewer by the 38.9 rule). The rise from 1828 is 71, the cases for the Filters popover and the Canceled page. The recent-rules cases run in their own script and are not in this count. Earlier figures are in git.
 
-This record holds the assertion count and the run time for `npm test`. The suite runs 1898 assertions under a zone where 38.9 runs, and one fewer under UTC. Test 38.9 skips itself in UTC, so the UTC count is one lower. Re-measure whenever a test group is added or removed, or the suite's real-timer waits change.
+This record holds the assertion count and the run time for `npm test`. The suite runs 1899 assertions under a zone where 38.9 runs, and one fewer under UTC. Test 38.9 skips itself in UTC, so the UTC count is one lower. Re-measure whenever a test group is added or removed, or the suite's real-timer waits change.
 
 The count depends on the clock's zone, so the zone is pinned to `America/New_York`. In CI, the three part steps set `TZ`, and the `docs` job names their three logs in `CHECK_DOCS_SUITE_LOG`. The part split is unmeasured since 2026-11-16 (it was 296, 530 and 893 on 2026-11-15, summing to 1719); only the total is current. `check:docs` grades the figure in this sentence. Locally, `npm run check:docs` runs the suite itself and waits for it to end.
 

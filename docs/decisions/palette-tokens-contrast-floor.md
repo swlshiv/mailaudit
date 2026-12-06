@@ -11,6 +11,7 @@ The app defines one fixed set of color tokens, each with a named role. Every tok
 | `ink` | `#332E3F` | primary text | 10.88:1 on paper |
 | `inkSoft` | `#6E6379` | secondary text | 5.24:1 on card |
 | `line` | `#DCCDB6` | rules, borders | — |
+| `edge` | `#AB9D9B` | the edge of a card that floats with no scrim (the Filters popover and its tail) | — |
 | `accent` | `#6F5CA6` | active controls, progress | 5.19:1 on card |
 | `green` | `#2B7358` | received | 4.72:1 on paper, 4.54 on greenSoft, 5.28 on card |
 | `greenSoft` | `#E6E7D7` | checked-row wash (gold-warmed) | ink on it 10.46:1 |
