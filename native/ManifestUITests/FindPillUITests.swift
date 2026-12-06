@@ -105,6 +105,83 @@ final class FindPillUITests: XCTestCase {
         }
     }
 
+    // MARK: Keep typing (the Ledger setting, saved on this device)
+    //
+    // The cases check in one line of A1 (three lines) under the query "Lightning". A1 stays listed: its other two lines are
+    // unreceived. A one-line card would drop off the list on its own check-in under Unreceived, and these cases measure the
+    // keyboard, not the list.
+
+    /// Mounts A1 and types "Lightning" with the keys up. The Find pill holds the keys from here until they are put away.
+    func typeLightning(_ app: XCUIApplication) {
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Lightning")
+        _ = ScreenKit.requireKeysUp(app)
+    }
+
+    /// Mounts A1, types "Lightning", then puts the keys away with Return. The keys-away case starts here, so the check-in alone
+    /// decides whether the keys come back.
+    func typeLightningThenPutKeysAway(_ app: XCUIApplication) {
+        typeLightning(app)
+        let field = ScreenKit.el(app, FindPillID.field)
+        field.typeText(XCUIKeyboardKey.return.rawValue)
+        ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away before the check-in")
+        XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "Lightning", "anchor: Return left the query in the field")
+    }
+
+    /// Keep typing is on: a seeded launch clears the saved value, so it starts on. The keys are up at the check-in, so the Find
+    /// pill holds them at the press. After it the query is selected, so one letter typed next replaces it.
+    func testKeepTypingOnSelectsTheQueryAfterACheckIn() throws {
+        let app = ScreenKit.launch(width: 375)
+        typeLightning(app)
+        _ = ScreenKit.requireKeysUp(app)  // scope: the keys are up when the check-in is pressed
+
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
+
+        XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
+                      "scope: A1 left the list on the check-in of one line; its other two are unreceived")
+        _ = ScreenKit.requireKeysUp(app)  // scope: the keys are still up before the letter is typed
+        app.typeText("B")
+        XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "B",
+                       "the query was not selected: one letter typed after the check-in did not replace it")
+    }
+
+    /// Keep typing is off (turned off on Ledger). The keys are up at the check-in, so the Find pill holds them at the press, and
+    /// the setting alone must stop the refocus. A refocus would select the query, so one letter typed next would replace it.
+    /// The query stays unselected, so the letter is added to it.
+    func testKeepTypingOffLeavesTheQueryUnselectedAfterACheckIn() throws {
+        let app = ScreenKit.launch(width: 375)
+        app.tabBars.buttons["Ledger"].tap()
+        ScreenKit.tap(app, "ledger-keep-typing")
+        app.tabBars.buttons["Packages"].tap()
+        typeLightning(app)
+
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
+
+        XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
+                      "scope: A1 left the list on the check-in of one line; its other two are unreceived")
+        _ = ScreenKit.requireKeysUp(app)  // scope: the keys are still up before the letter is typed
+        app.typeText("B")
+        XCTAssertEqual(ScreenKit.el(app, FindPillID.field).value as? String, "LightningB",
+                       "the query was selected after a check-in with Keep typing off: the letter replaced it")
+    }
+
+    /// Keep typing is on, and Return put the keys away before the check-in. The Find pill held no keys at the press, so the
+    /// check-in must leave the keyboard away.
+    func testKeepTypingOnLeavesTheKeyboardAwayAfterReturnAndACheckIn() throws {
+        let app = ScreenKit.launch(width: 375)
+        typeLightningThenPutKeysAway(app)
+
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
+
+        XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
+                      "scope: A1 left the list on the check-in of one line; its other two are unreceived")
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2),
+                       "the keys came back after a check-in made with them put away by Return")
+    }
+
     // MARK: centring: the typed text against the icons (owner report, 2026-11-28 23:48 CST)
     //
     // The field is a text view at least 44 pt tall, with its text in the middle (FindPill.swift). A frame measure reads the
@@ -254,5 +331,67 @@ final class FindPillUITests: XCTestCase {
         // The pill is drawn over the list (findPill), so its own field's keys must lift it: a pill left under them hides the field.
         XCTAssertLessThanOrEqual(ScreenKit.el(app, FindPillID.pill).frame.maxY, keyboard.frame.minY,
                                  "the keyboard covers the find pill while its own field holds the keys")
+    }
+
+    // MARK: a check-in a few points under the pill (debt test-scroll-steps-tap-under-slop)
+
+    /// After Return the second package's check-in rests a few points under the Find pill. ScreenKit.checkIn must scroll it
+    /// clear and check it in. A drag under the scroll view's slop is a tap, so it would toggle the line instead of scrolling.
+    func testACheckInAFewPointsUnderThePillLandsAfterReturn() throws {
+        let app = ScreenKit.launch(width: 375)
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Lightning")
+        _ = ScreenKit.requireKeysUp(app)
+        field.typeText(XCUIKeyboardKey.return.rawValue)
+        ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away")
+        let button = ScreenKit.el(app, "checkin:" + PackageBulkUITests.bolt)
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "scope: A1's check-in is missing")
+        Thread.sleep(forTimeInterval: 2)  // the keys' own slide ends before the frames are read
+        let pill = ScreenKit.el(app, FindPillID.pill)
+        let overlap = button.frame.maxY - pill.frame.minY
+        XCTAssertTrue(overlap > 0 && overlap < 10, "scope: the check-in \(button.frame) does not rest a few points under the pill \(pill.frame)")
+
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
+    }
+
+    // MARK: the scroll steps move the list by a few points (debt test-scroll-steps-tap-under-slop)
+    //
+    // A drag under the scroll view's slop is a tap on whatever lies at its start. Each case below needs the three scroll steps of
+    // the test helpers (reveal's plain path, reveal(whole:) and ScreenKit.clearRoomForAsk) to move the list when they ask for a
+    // few points. All three reach the list through dragUp, the one place that sets the least drag.
+
+    /// The topmost check-in line on the Packages list: in view at launch, and a tap at the list's foot never moves it.
+    private func topCheckInLine(_ app: XCUIApplication) -> XCUIElement {
+        let line = app.descendants(matching: .button).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: no check-in line is on the Packages list")
+        return line
+    }
+
+    /// dragUp, which reveal(whole:)'s two directions and the other two steps use, scrolls the list when asked for 3 points.
+    func testADragUpOfAFewPointsScrollsTheList() throws {
+        let app = ScreenKit.launch(width: 375)
+        let line = topCheckInLine(app)
+        Thread.sleep(forTimeInterval: 2)  // the launch's own motion ends before the frame is read
+        let before = line.frame.minY
+        app.dragUp(from: app.listBottom - 40, to: app.listBottom - 43, x: app.dragX)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertLessThan(line.frame.minY, before - 1, "a drag up of 3 pt left the list where it was: \(before) to \(line.frame.minY)")
+    }
+
+    /// clearRoomForAsk with a shortfall of 4 pt: the control ends with its `room` clear above the Find pill.
+    func testClearRoomForAnAskWithAFewPointsShortMovesTheList() throws {
+        let app = ScreenKit.launch(width: 375)
+        let line = topCheckInLine(app)
+        Thread.sleep(forTimeInterval: 2)  // the launch's own motion ends before the frames are read
+        let id = line.identifier
+        XCTAssertGreaterThan(app.listBottom, line.frame.maxY + 8, "scope: the line is not wholly in view above the pill")
+        let room = app.listBottom - line.frame.maxY + 4
+        ScreenKit.clearRoomForAsk(app, id, .button, room: room)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertLessThanOrEqual(line.frame.maxY + room, app.listBottom,
+                                 "the control ends at \(line.frame.maxY) with \(room) pt wanted below it, and the pill starts at \(app.listBottom)")
     }
 }

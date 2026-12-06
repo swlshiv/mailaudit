@@ -401,6 +401,17 @@ export function sortPackages(pkgs, key, received) {
 const lineHit = (it, q) =>
   [it.name, it.set, it.seller, it.orderId].join(" ").toLowerCase().includes(q);
 
+/* How long the app has to be in the background before coming back counts as
+   "reopening it" rather than "glancing away" (ruled-head-resume-is-reopening).
+   iOS keeps a home-screen web app's page alive when you switch away, so without
+   this the only thing that resets Showing is the system evicting the page —
+   which can be days. A short hop out to read a tracking number and straight
+   back is not a new session, and flipping the list under someone mid-check-in
+   is the mis-tap invariant no-layout-shift-under-pointer exists to prevent. A
+   minute is comfortably longer than that hop and far shorter than any real
+   "I'll come back to this later". Both clients read it from here. */
+export const RESUME_RESET_MS = 60_000;
+
 /* opts {query, hideDone, received, sticky, revealed, stampText(gk) | stamps}; input order kept.
    A caller that cannot pass a function (the native client) passes `stamps`, the stamps map. */
 export function filterPackages(pkgs, opts) {

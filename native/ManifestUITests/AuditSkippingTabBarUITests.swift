@@ -154,29 +154,35 @@ extension XCUIApplication {
     /// Duo, which has no system tab bar, where the window's middle stays.
     var dragX: CGFloat? { tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minX + 8 : nil }
 
+    /// The least a drag travels. A drag under the scroll view's slop (about 10 pt) is a tap on whatever lies at its start, so a
+    /// step that asks for a few points would press a line instead of moving the list. 24 pt moved the list 14 pt (measured).
+    static let leastDrag: CGFloat = 24
+
     /// One drag up a list, from `from` to `to` in screen points, at `x` (the window's middle by default). It holds before it
     /// lifts, so it has no fling. It runs in the window's space: on the open Duo, app coordinates land on the outer display.
+    /// A drag of less than `leastDrag` travels that far, in the direction asked (up when `to` is `from`).
     func dragUp(from: CGFloat, to: CGFloat, x: CGFloat? = nil) {
         let w = windows.firstMatch
         let dx = (x ?? w.frame.midX) - w.frame.minX
         func at(_ y: CGFloat) -> XCUICoordinate {
             w.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: dx, dy: y - w.frame.minY))
         }
-        at(from).press(forDuration: 0.05, thenDragTo: at(to), withVelocity: .slow, thenHoldForDuration: 0.3)
+        let travel = max(abs(from - to), Self.leastDrag)
+        at(from).press(forDuration: 0.05, thenDragTo: at(to > from ? from + travel : from - travel), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
     /// The one scroll helper of these tests. Plain: scroll up until the element is reachable (isReachable), at most 5 times.
     /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward, a second at a time.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
     /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
-    /// It drags the list by the measured gap (a drag that holds before it lifts has no fling, so it cannot
-    /// overshoot), then waits until the element's frame stops changing. A drag can start on a control, so a
+    /// It drags the list by the measured gap, at least `leastDrag` (a drag that holds before it lifts has no fling, so it
+    /// overshoots by no more than that floor), then waits until the element's frame stops changing. A drag can start on a control, so a
     /// caller reads its at-rest state after this call, never before.
     func reveal(_ element: XCUIElement, whole: Bool = false) {
         guard whole else {
             // Plain: with no Find pill drawn, the scroll is swipeUp, as it was. With a pill, XCTest picks swipeUp's start, and a
             // start on the pill moves nothing, so the drag starts 40 pt above listBottom. A covered element moves by its own gap,
-            // so it clears listBottom and the screen stays as near rest as it can. Any other element moves half a band.
+            // or the least drag when that is more, so it clears listBottom and the screen stays as near rest as it can. Any other element moves half a band.
             var swipes = 0
             while !isReachable(element) && swipes < 5 {
                 if findPillFrame == nil {
@@ -224,9 +230,14 @@ extension XCUIApplication {
         XCTAssertTrue(inView(), "reveal: the element ends at \(element.frame), outside the free band \(top) to \(bottom)")
     }
 
+    /// True when the run turned audits on (TEST_RUNNER_MANIFEST_UI_AUDIT=1).
+    static var auditsOn: Bool { ProcessInfo.processInfo.environment["MANIFEST_UI_AUDIT"] == "1" }
+
     /// The audit, one call per entry of auditPasses, each with the same handler.
     func auditContrastFirst(for types: XCUIAccessibilityAuditType = .all,
                             _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool) throws {
+        // Off by default (decision audit-skips-measured-flags): no audit call is made, and the test goes on with its other checks.
+        guard Self.auditsOn else { return }
         for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }
     }
 
@@ -243,6 +254,7 @@ extension XCUIApplication {
                              record: Bool = true, ruled: ((XCUIAccessibilityAuditIssue) -> Bool)? = nil) throws
         -> (skipped: [String], failing: [String], ruled: [String], pillSkipped: [String])
     {
+        guard Self.auditsOn else { return ([], [], [], []) }
         let tabBar = tabBars.firstMatch
         let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: 5) ? override ?? tabBar.frame : nil, "the tab bar is missing")
         let window = windowOverride ?? windows.firstMatch.frame
@@ -300,6 +312,19 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         app.tabBars.buttons["Packages"].tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "masthead").firstMatch.waitForExistence(timeout: 5), "masthead is missing")
         return app
+    }
+
+    // MARK: the audits are off unless the run turns them on (decision audit-skips-measured-flags)
+
+    /// No audit runs by default: the shared entry, auditContrastFirst, returns before it calls performAccessibilityAudit, so no
+    /// handler sees an issue and the test goes on with its other checks. The run turns audits on with
+    /// TEST_RUNNER_MANIFEST_UI_AUDIT=1, and this case then does not apply.
+    func testNoAuditRunsUnlessTheRunTurnsAuditsOn() throws {
+        try XCTSkipIf(XCUIApplication.auditsOn, "the run turned audits on")
+        let app = launchedPackages()
+        var sawIssue = false
+        XCTAssertNoThrow(try app.auditContrastFirst { _ in sawIssue = true; return true })
+        XCTAssertFalse(sawIssue, "an audit issue reached its handler with audits off")
     }
 
     // MARK: the calls of one audit (measurements/audit-contrast-sampling)
@@ -577,6 +602,7 @@ final class AuditSkippingTabBarUITests: XCTestCase {
     /// records nothing, as it does if the handler returns true for such an issue. It also goes red if the composer
     /// ever audits clean: the finding to plant is then another known one, not a looser check.
     func testAnIssueOutsideTheBarIsRecorded() throws {
+        try XCTSkipUnless(XCUIApplication.auditsOn, "this case needs the audit to run; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1")
         let app = launchedOrphanedComposer()
         try XCTExpectFailure("an issue outside the tab bar fails the audit", strict: true) {
             try app.auditSkippingTabBar(bar: Self.farAway, window: Self.tallWindow, record: true)

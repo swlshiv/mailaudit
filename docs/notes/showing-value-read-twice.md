@@ -1,0 +1,1 @@
+- showing-value-read-twice: The Ledger tab's Showing row (`LedgerRow` in `native/Manifest/LedgerTab.swift`) draws its value as an element of its own and also gives it as the row button's value, so VoiceOver reads the value twice. Unverified: no VoiceOver run has heard it. Seen: 2026-11-29 x1 Decision: ledger-tab-holds-options.

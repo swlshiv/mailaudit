@@ -17,7 +17,7 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 Each client draws its own screen. The logic has one home, see `rules-run-in-javascriptcore`.
 
 - Packages, Tally and Orphaned, and the bottom bar that switches between them (`phone-nav-is-bottom-bar`).
-- Search, hide-received, the date filter, the six Tally sort keys and the package sort. Native Tally has search, hide-received and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
+- Search, Showing, the date filter, the six Tally sort keys and the package sort. Native has one Showing for Packages and Tally, on the Ledger tab, in the place of the Tally's own hide-received toggle; `PackagesShowingTests`, `PackagesShowingAPITests` and `TallyModelTests` test it. Native Tally has search and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
@@ -47,10 +47,11 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 | scenePhase resume and the camera usage string | native-only | They are platform plumbing. The usage string is in Info.plist. |
 | Photo blobs as files in the `photos` folder | native-only | The web app keeps them in IndexedDB. Native keeps one file per blob beside the ledger, see `native-files-are-frozen`. |
 | Duo two-page view: Card in Hand, the tab bar and the fold layout | native-only | The two pages read the Duo fold through a native API. See `duo-card-in-hand`. |
+| Refocus on Find after a check-in, and its Keep typing setting | native-only | The owner asked for it on the phone. The web refocuses nothing. See `find-refocus-after-check-in`. |
 
 ## Parity audit
 
-The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
+The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
 
 Classes:
 
@@ -59,7 +60,6 @@ Classes:
 - **Open.** Native differs, and the question to the owner is open.
 - **Gap.** Native differs, and no ruling or record allows it. A bare builder or orchestrator default counts as a gap.
 - **Missing.** Native has no counterpart.
-- **In flight.** Another lane builds it. A lane holds "keep the keyboard open after a check-in". It also holds the Showing slice of PR 238: one Showing state for Packages and Tally with its control on the Ledger tab, a start on unreceived, the reset after 60 s away and the just-checked rows.
 
 "On 238" means draft PR 238 (restyle step 8, branch `step8-build`) holds a version that is not on main. The branch is behind main, and its merge readiness is unread.
 
@@ -108,7 +108,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Refunded package leaves the lists | Yes. | Yes. | Same | `a-refund-leaves-every-count` |
 | Canceled count and list | A Ledger card that opens a Canceled page. | None. On 238. | Missing | `native-filter-popover-unbuilt` |
 | Failed check-in message | The save slot says it. | Save slot and a bar in the system font. | Gap | `checkin-error-bar-is-sans` |
-| Everything-received message | "Everything here has been checked in." | Blank. On 238. | In flight | `native-filters-tally-only` |
+| Everything-received message | "Everything here has been checked in." | Same, from `PackagesModel.emptyLine`. | Same | `ruled-head-showing-unreceived` |
 | Card motion | Drawn tick, ordered card opening, gold sweep, landing stamps. | None. | Missing | `native-motion-unbuilt` |
 
 ### Search, filters and sort
@@ -120,10 +120,10 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
 | Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
-| Keyboard after a check-in | Unmeasured. | Unmeasured. | In flight | — |
-| Hide received | Packages and Tally share one state. Starts on unreceived. | Tally only. Starts off. On 238. | In flight | `ruled-head-showing-unreceived`, `native-filters-tally-only` |
-| Showing resets after 60 s away | Yes, with the just-checked rows. | No. On 238. | In flight | `native-filters-tally-only` |
-| Just-checked rows stay | Until the query, filter or view changes. | Tally only. On 238 for Packages. | In flight | `native-filters-tally-only` |
+| Keyboard after a check-in | No focus call. | Find takes the keys and selects the query, if the pill held the keys when the press saved. Keep typing turns it off. | Purpose | `find-refocus-after-check-in` |
+| Hide received | Packages and Tally share one state. Starts on unreceived. | Same. | Same | `ruled-head-showing-unreceived` |
+| Showing resets after 60 s away | Yes, with the just-checked rows. | Same. | Same | `ruled-head-resume-is-reopening` |
+| Just-checked rows stay | Until the query, filter or view changes. | Same on Packages and Tally. A Tally bulk press has its own row below. | Same | `ruled-head-showing-unreceived` |
 | Orders from (date filter) | Seven ranges, months and exact dates. | None. On 238. | Missing | `native-filters-tally-only` |
 | Package sort | Five keys, saved, swaps with the view. | Fixed on newest. On 238. | Missing | `native-filters-tally-only` |
 | Tally sort keys | Six keys. | Six keys from a menu, not saved. On 238. | Gap | `tally-sort-keys-are-six`, `native-filters-tally-only` |
@@ -199,7 +199,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Groups, History and Sync close each other | Yes. | Yes. | Same | `ledger-tab-holds-options` |
-| Showing, Sorted by, Orders from | In the Filters popover by the Find pill. | Not built. Showing is in flight. | Missing | `native-filter-popover-unbuilt` |
+| Showing, Sorted by, Orders from | In the Filters popover by the Find pill. | Showing on the Ledger tab, with Keep typing under it. No Sorted by or Orders from, and no popover. | Missing | `native-filter-popover-unbuilt` |
 | CSV import and upload zone | Yes. | None. New orders arrive by sync. | Purpose | `csv-import-stays-web` |
 | Backup export | A file download. | The share sheet, same file. | Same | `native-backup-ui-unpinned`, `native-backup-web-restore-unrun` |
 | Restore from a file | Yes. | None. | Purpose | `native-parity-table` |
@@ -236,7 +236,6 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Order link label | Says it opens in a new tab. | No such words. |
 | Search label | "Search cards, sets, sellers and order ids" | "Search" |
 | Tally no match | "No items match that search." | "No product matches this search." |
-| Showing control | "Showing", "Unreceived", "Everything" | "Hide received" |
 | Dropped entries | "the original is in History" | "the original is kept on this device" |
 | Ledger will not open | Names History and Backup. | "The ledger could not be opened." and the raw error |
 | Versions unreadable | "Saved versions can't be read on this device right now." | "The versions on this device could not be read." |

@@ -267,6 +267,7 @@ final class TallyUITests: XCTestCase {
     /// The control for the audit above: at a very narrow width the existing screens clip text, and the audit must say so.
     /// If this goes red, .textClipped cannot see truncation here and the sort-label case proves less than it claims.
     func testTextClippedAuditCanFail() throws {
+        try XCTSkipUnless(XCUIApplication.auditsOn, "this control needs the audit to run; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1")
         var found: [String] = []
         for width in [60, 90, 120] {
             let app = launch(width: width)
@@ -348,5 +349,19 @@ final class TallyUITests: XCTestCase {
         clear.firstMatch.tap()
         XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5), "Clear search did not bring the rows back")
         XCTAssertEqual(clearControls(app).count, 0, "a Clear control remains with the search empty")
+    }
+
+    /// Tally has no "Hide received" switch: Showing is the one choice on Ledger's View group, for Packages and Tally alike. The
+    /// scope is read first: the Tally tab must be the one on screen, or the absence would pass on any tab.
+    func testTallyHasNoHideReceivedSwitch() throws {
+        let app = launch()
+        app.tabBars.buttons["Tally"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Tally"].isSelected, "scope: the Tally tab is not on screen")
+        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5), "scope: the Tally rows are not listed")
+        XCTAssertFalse(app.switches["Hide received"].exists, "Tally has a Hide received switch; Showing is the Ledger row")
+        XCTAssertFalse(app.buttons["Hide received"].exists, "Tally has a Hide received button; Showing is the Ledger row")
+        XCTAssertEqual(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Hide received")).count, 0,
+            "Tally names a Hide received control somewhere in its tree")
     }
 }

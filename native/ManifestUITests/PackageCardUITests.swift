@@ -115,6 +115,7 @@ final class PackageCardUITests: XCTestCase {
     /// after that scroll, so they also prove the scroll checked nothing in.
     func testCheckInsMoveNothingWhileTheBarComesAndGoes() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once its last line is checked in
         let gk = Self.package
         let clear = element(app, "bulk-clear:\(gk)"), pill = element(app, "card-pill:\(gk)")
         let row = element(app, "package-row:\(gk)")
@@ -189,9 +190,11 @@ final class PackageCardUITests: XCTestCase {
     static let longSellerLine = "L1|0|pTestCard"
 
     /// A seller name far wider than the card. Its label stays one line inside the card, and the pill slot
-    /// keeps its frame when the package's only copy is checked in.
+    /// keeps its frame when the package's only copy is checked in. Showing is Everything, so the card stays listed through that
+    /// check-in; under Unreceived it would drop, and the slot with it (Showing: Unreceived drops a completed card).
     func testLongSellerStaysOneLineInsideTheCardAndTheSlotKeepsItsFrame() throws {
         let app = launch(seed: Self.longSellerSeed)
+        ScreenKit.showEverything(app)
         let row = element(app, "package-row:\(Self.longSellerPackage)")
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the long-seller row is missing: the seed did not load \(Self.longSellerSeed)")
         guard row.exists else { return }
@@ -280,6 +283,7 @@ final class PackageCardUITests: XCTestCase {
     /// A VoiceOver reader hears the status the card shows.
     func testOrderStatusSlotValueIsThePillTextThenReceived() throws {
         let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once its last line is checked in
         let gk = Self.package
         let slot = element(app, "card-slot:\(gk)")
         let pill = element(app, "card-pill:\(gk)")
