@@ -154,15 +154,21 @@ extension XCUIApplication {
     /// Duo, which has no system tab bar, where the window's middle stays.
     var dragX: CGFloat? { tabBars.firstMatch.exists ? tabBars.firstMatch.frame.minX + 8 : nil }
 
+    /// The least a drag travels. A drag under the scroll view's slop (about 10 pt) is a tap on whatever lies at its start, so a
+    /// step that asks for a few points would press a line instead of moving the list. 24 pt moved the list 14 pt (measured).
+    static let leastDrag: CGFloat = 24
+
     /// One drag up a list, from `from` to `to` in screen points, at `x` (the window's middle by default). It holds before it
     /// lifts, so it has no fling. It runs in the window's space: on the open Duo, app coordinates land on the outer display.
+    /// A drag of less than `leastDrag` travels that far, in the direction asked (up when `to` is `from`).
     func dragUp(from: CGFloat, to: CGFloat, x: CGFloat? = nil) {
         let w = windows.firstMatch
         let dx = (x ?? w.frame.midX) - w.frame.minX
         func at(_ y: CGFloat) -> XCUICoordinate {
             w.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: dx, dy: y - w.frame.minY))
         }
-        at(from).press(forDuration: 0.05, thenDragTo: at(to), withVelocity: .slow, thenHoldForDuration: 0.3)
+        let travel = max(abs(from - to), Self.leastDrag)
+        at(from).press(forDuration: 0.05, thenDragTo: at(to > from ? from + travel : from - travel), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
     /// The one scroll helper of these tests. Plain: scroll up until the element is reachable (isReachable), at most 5 times.
