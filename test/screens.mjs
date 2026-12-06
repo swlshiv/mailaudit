@@ -7,7 +7,7 @@
 
      1. No sideways overflow, in every view, at 402, 440 and 466px, and in the
         lost-photo tile state (LOST_STATE). The Filters popover on Packages and Tally, open
-        with its Sorted by grid open and set to the longest label, must hold no overflow (build spec;
+        with its Sorted by grid open and set to the longest label, must hold no overflow (decision ledger-tab-holds-options;
         the popover took the sort row the ruled head's three cells held;
         measurements/ruled-head-heights.md).
      2. Every check-in moves no other row in its card (invariant
@@ -27,7 +27,7 @@
         capped at 480px, centred, 12px above the bottom edge and clear of a
         34px home indicator, the search pill 8px above it, the Filters button a
         48px circle left of the pill with the two together keeping the pill's old
-        box (build spec), and the last row of Tally and Packages clear of both when
+        box (page item 153 b), and the last row of Tally and Packages clear of both when
         scrolled to the bottom.
      6. The Ledger tab (decision ledger-tab-holds-options) at 402, 440 and 466px:
         each option is a 44px target, Reset is red, the gap above its title is
@@ -52,10 +52,8 @@
         of such targets. Its drawn box and its overlap probe still count.
     10. Drawn boxes (L6): in every state of SCREEN_STATES, each element's painted
         box at each form matches test/a11y-base-boxes.json, keyed by width. Each
-        state's base at each form is recorded at the commit that last set its base at
-        375px (in git history): Ledger, Tally and Sync panel open at caff16a8;
-        Orphaned and Envelope composer open at f97e423e; Tally card open at f426c120;
-        Packages and Stamp editor open at 5b55968b; Lost photo tile at df00b697. So
+        state's base at each form is in the git history of that file, at the commit
+        that last set it at 375px (`git log -- test/a11y-base-boxes.json`). So
         each form is measured against the same drift record as the 375px base was. Record with
         `A11Y_RECORD=1 node test/screens.mjs` (record mode runs the touch check only),
         and A11Y_RECORD_ONLY="<state>" re-records one state. A grown hit area never
@@ -114,7 +112,7 @@
         buttons) opens TCGplayer. The taps are Chromium touches with a 1px and a
         12px radius, on a 1px grid within 32px of the id link's area (8px beyond), so
         Chromium's touch adjustment is in play. Header whitespace is not swept.
-    18. Recent log (decision recent-checks-can-be-undone; mockup note 5) at 402, 440 and 466px,
+    18. Recent log (decision recent-checks-can-be-undone) at 402, 440 and 466px,
         on a seeded ledger with one checked card in the Recent log. In RECENT_STATES
         ("Recent row", "Recent panel open", "Recent row after UNDO"): the cell shows on the
         Ledger tab, the closed row holds no Undo control, the open panel holds one, and after
@@ -132,12 +130,15 @@
         the panel, the overlay's geometry, and the Orders from, Sync and Recent panels, which
         carry the fill as a default the owner did not confirm.
         `SCREENS_ONLY=19 node test/screens.mjs` runs this claim alone.
-    20. Filters popover and Canceled page (build spec, Contract) at 402, 440, 466 and 375x667: the
+    20. Filters popover and Canceled page (decisions ledger-tab-holds-options and
+        canceled-orders-leave-the-list) at 402, 440, 466 and 375x667: the
         popover ends 8px above the Find pill, starts on screen, scrolls inside itself when it is
         taller than its space, and adds no sideways overflow. The Canceled page's back bar is
-        sticky at the top. Not pinned: the popover's tail on the button, its lit state, the
-        dot's colour, and the page's colour. The dot's presence is pinned in test/app.test.mjs
-        group 63b.
+        sticky at the top. At 375x667, with Exact dates open and the popover scrolled to its
+        bottom, the Filters heading is still on screen. At each form, with a range picked, the
+        .mdl-dot is visible in forced colors. Not pinned: the popover's tail on the button, its
+        lit state, the dot's colour, and the page's colour. The dot's presence is pinned in
+        test/app.test.mjs group 63b.
 
    Reduced motion is on, so animation does not skew the numbers. Exit 0 when all
    checks pass; exit 1 with one `FAIL` line per failure and one summary line. */
@@ -528,7 +529,7 @@ const recentLedger = () => {
   };
 };
 /* The cell is the button named Recent. The Undo control is the button that holds the text UNDO
-   on its own (mockup note 5). The build makes the whole row that button, so this finds it too. */
+   on its own (decision recent-checks-can-be-undone). The build makes the whole row that button, so this finds it too. */
 const recentCell = (page) => page.getByRole("button", { name: /^Recent/ }).first();
 const undoControl = (page) =>
   page.locator("button").filter({ has: page.getByText("UNDO", { exact: true }) }).first();
@@ -677,7 +678,7 @@ async function recentUndoCheck(browser, width) {
     checks++;
     if (await undoControl(page).count())
       fail(undone, "the row still shows its Undo control after the tap");
-    /* the value freezes while the panel is open, and re-reads when it closes (mockup note 11) */
+    /* the value freezes while the panel is open, and re-reads when it closes (decision recent-checks-can-be-undone) */
     checks++;
     if (!(await page.getByText("Undo a tap").count()))
       fail(undone, "with the panel still open, the cell does not read Undo a tap after the last undo");
@@ -782,8 +783,8 @@ async function loadedOk(page) {
   }
 }
 
-/* The Filters popover on Packages or Tally (build spec, Contract). It opens with its Sorted by
-   grid already open (choice 5: no tap opens a grid), and the grid is measured. Then the grid's
+/* The Filters popover on Packages or Tally (decision ledger-tab-holds-options). It opens with its
+   Sorted by grid already open (page item 153 b: no tap opens a grid), and the grid is measured. Then the grid's
    longest label is picked and the popover, showing it, is measured again. The popover is shut at
    the end. Returns { ok, why, sw, iw }: ok is false when the popover cannot be reached, and the
    caller reports that as its own failure. */
@@ -1162,7 +1163,7 @@ const BAR_BOTTOM_PX = 12;
 const BAR_INSET_PX = 24;
 const BAR_MAX_PX = 480;
 const PILL_GAP_PX = 8;
-const FILTER_PX = 48; // the Filters button, a circle beside the pill (build spec, Contract)
+const FILTER_PX = 48; // the Filters button, a circle beside the pill (page item 153 b)
 const TAB_MIN_PX = 44;
 const HOME_INDICATOR_PX = 34;
 
@@ -1253,7 +1254,7 @@ async function barCheck(browser, width) {
       if (Math.abs(pillGap - PILL_GAP_PX) > 1)
         fail(name, `pill sits ${pillGap.toFixed(1)}px above the bar, want ${PILL_GAP_PX}px`);
       /* the Filters button is a 48px circle left of the pill, and the two together keep the
-         pill's old box: the bar's width, from the bar's left edge to the pill's right (build spec) */
+         pill's old box: the bar's width, from the bar's left edge to the pill's right (page item 153 b) */
       if (!s.filters) {
         fail(name, "no Filters button by the search pill on Packages");
       } else {
@@ -1306,8 +1307,8 @@ async function barCheck(browser, width) {
 /* The Ledger tab (decision ledger-tab-holds-options), at 402, 440 and 466px. The
    options sit on the tab, each a target of at least 44px: the Canceled card under
    the heading, then Sync, History and the Data cells, with Reset the red control. The View group is
-   gone; Showing, Sorted by and Orders from moved to the Filters popover (build
-   spec). Reset ends above the bar stack at the bottom of the scroll. Clearance
+   gone; Showing, Sorted by and Orders from moved to the Filters popover (decision
+   ledger-tab-holds-options). Reset ends above the bar stack at the bottom of the scroll. Clearance
    is checked whether or not the tab scrolls: a tab that fits on screen cannot
    hide Reset under the bar, so it is never a failure to fit. */
 const LEDGER_OPTIONS = [
@@ -1428,8 +1429,8 @@ async function syncPanelCheck(browser, width) {
    The ruling sets the fill: an overlay panel takes `paper`, an opaque fill, so the rows under it do not
    show. Pinned for the two panels the owner confirmed (item 63 a, 2026-11-18 21:56 CST). The edge, the
    rule and the geometry are left out, since the ruling leaves them open. Sorted by is a plain head of
-   the Filters popover on Packages, and its option grid is open on load (choice 5), so no tap opens
-   it. History is a row of the Ledger tab, which a tap opens (build spec, Contract). */
+   the Filters popover on Packages, and its option grid is open on load (page item 153 b), so no tap opens
+   it. History is a row of the Ledger tab, which a tap opens. */
 const PAPER_PANELS = [
   { label: "Sorted by", on: "Filters" },
   { label: "History", row: /^History/, on: "Ledger" },
@@ -1464,7 +1465,7 @@ async function panelFillCheck(browser, width, { label, row: rowRe, on }) {
         fail(name, "no Filters button on Packages");
         return;
       }
-      /* the Sorted by grid is open on load (choice 5): its option panel is checked with no tap */
+      /* the Sorted by grid is open on load (page item 153 b): its option panel is checked with no tap */
       await page.locator('[role="dialog"][aria-label="Filters"] .mdl-lrow.mdl-static').first().waitFor({ timeout: 4000 }).catch(() => {});
       const got = await page.evaluate(() => {
         const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
@@ -1515,10 +1516,10 @@ async function panelFillCheck(browser, width, { label, row: rowRe, on }) {
   }
 }
 
-/* ---------- claim 20: the Filters popover and the Canceled page (build spec, Contract) ----------
+/* ---------- claim 20: the Filters popover and the Canceled page (decisions ledger-tab-holds-options and canceled-orders-leave-the-list) ----------
    The popover is an 8px gap above the Find pill. It stays on screen, and where it cannot fit above the
    pill it scrolls inside itself. With it open no sideways overflow appears. Measured at 402, 440, 466
-   and 375x667, the last the fit the Contract names. The Canceled page keeps its back bar stuck to the
+   and 375x667, the last a fit check, not one of the three owner forms (decision phone-forms-and-mockup-size). The Canceled page keeps its back bar stuck to the
    top. The tail on the button, the lit state, the dot's colour and the page's colour
    are not pinned here. */
 const POPOVER_FORMS = [...FORMS, { width: 375, height: 667 }];
@@ -1574,6 +1575,51 @@ async function filterPopoverCheck(browser, { width, height }) {
         fail(name, `the popover is taller than its space and does not scroll inside itself (overflow-y ${g.overflowY})`);
     }
     if (o.sw > o.iw) fail(name, `with the popover open the document is ${o.sw}px wide in a ${o.iw}px viewport`);
+    /* at 375x667 with Exact dates open, the popover is taller than its space: scrolled to its bottom,
+       the Filters heading must stay on screen (decision ledger-tab-holds-options) */
+    if (width === 375 && height === 667) {
+      await page.getByRole("button", { name: /Exact dates/ }).click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(150);
+      const heading = await page.evaluate(() => {
+        const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
+        const h = d?.querySelector("h2");
+        if (!d || !h) return null;
+        const scrollable = d.scrollHeight > d.clientHeight + 1;
+        d.scrollTop = d.scrollHeight;
+        const r = h.getBoundingClientRect();
+        const top = d.getBoundingClientRect().top + d.clientTop;
+        const bottom = top + d.clientHeight;
+        return { scrollable, visible: r.top >= top - 0.5 && r.bottom <= bottom + 0.5 };
+      });
+      if (!heading) fail(name, 'no "Filters" heading inside the popover');
+      else if (!heading.scrollable)
+        fail(name, "the popover does not scroll with Exact dates open, so its heading is not tested");
+      else if (!heading.visible)
+        fail(name, "the Filters heading scrolls out of view when the popover is scrolled to its bottom with Exact dates open");
+    }
+    /* the dot is visible in forced colors, where a background colour is dropped, so it needs its own edge
+       (decision ledger-tab-holds-options). A range is picked first, so the dot is on the button. */
+    await page.getByRole("button", { name: "45 days", exact: true }).click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(150);
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.waitForTimeout(150);
+    const dot = await page.evaluate(() => {
+      const b = [...document.querySelectorAll("button")].find((x) => /^Filters/.test(x.getAttribute("aria-label") ?? ""));
+      const el = b?.querySelector(".mdl-dot");
+      if (!el) return { present: false };
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      const drawn = (style, w) => style !== "none" && parseFloat(w) > 0;
+      return {
+        present: true,
+        sized: r.width > 0 && r.height > 0,
+        edged: drawn(s.borderTopStyle, s.borderTopWidth) || drawn(s.outlineStyle, s.outlineWidth),
+      };
+    });
+    if (!dot.present) fail(name, "no .mdl-dot on the Filters button with a range picked");
+    else if (!dot.sized) fail(name, "the .mdl-dot has no box in forced colors");
+    else if (!dot.edged)
+      fail(name, "the .mdl-dot has no border or outline in forced colors, so its background is its only edge and forced colors drops it");
     for (const e of pageErrors) fail(name, `page error: ${e}`);
   } finally {
     await ctx.close();
@@ -2242,9 +2288,9 @@ async function stampChipCheck(browser, width) {
 
 /* Claim 13 (L6, Sorted by top rule): in the Filters popover on Packages at each form touch,
    each point on the painted 1px top rule of the "Sorted by" head lands on that head. The head is a
-   plain row, not a button (choice 5). Sampled every 0.25px down the rule and every 4px across the
-   head, inset 2px from each end. The row moved from the Ledger tab into the popover (build spec,
-   Contract). */
+   plain row, not a button (page item 153 b). Sampled every 0.25px down the rule and every 4px across the
+   head, inset 2px from each end. The row moved from the Ledger tab into the popover (decision
+   ledger-tab-holds-options). */
 async function sortedByRuleCheck(browser, width) {
   const name = `sorted by rule ${width}px`;
   checks++;

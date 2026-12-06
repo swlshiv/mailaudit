@@ -1034,7 +1034,7 @@ export const reachFor = async (re) => {
    button, which sits by the Find pill. Packages also holds Stamped. The popover
    is a dialog labelled Filters. Showing and Stamped are buttons. Sorted by and
    Orders from are plain heads (div.mdl-lrow.mdl-static), each followed by its
-   option panel, and both panels are open on load (build spec, choice 5). A helper
+   option panel, and both panels are open on load (page item 153 b). A helper
    here opens the popover when it needs a row and shuts it again when it was the
    one that opened it, so a caller's own state is kept. */
 export const filterButton = () =>
@@ -1142,7 +1142,7 @@ export async function backgroundFor(awayMs) {
 }
 
 /* The Sorted by and Orders from grids are both open in the popover, with no
-   disclosure (build spec: choice 5, the popover). No tap opens either grid, so
+   disclosure (page item 153 b). No tap opens either grid, so
    these helpers only open the popover. The Orders from head must be on screen. */
 export const openRange = async () => {
   await onFilterView();

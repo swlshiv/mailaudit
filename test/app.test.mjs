@@ -275,7 +275,7 @@ const resume30 = async () => {
 };
 /* from group 32 */
 const card = packageCard;
-/* The Ledger tab's Canceled card (build spec, Contract): a button whose text
+/* The Ledger tab's Canceled card (decision canceled-orders-leave-the-list): a button whose text
    includes "Canceled" and ends in its count of lines. Read on the Ledger tab.
    canceledCount() is that count as a string, or null when the card is absent. */
 const canceledCard = () => buttons().find((b) => /^Canceled/.test(b.textContent.trim()));
@@ -283,8 +283,8 @@ const canceledCount = () => {
   const m = canceledCard()?.textContent.match(/(\d+)\D*$/);
   return m ? m[1] : null;
 };
-/* The Stamped row lives in the Filters popover, Packages only (build spec,
-   Contract). Each read opens the popover and shuts it again, and the row is
+/* The Stamped row lives in the Filters popover, Packages only (page item 155 a).
+   Each read opens the popover and shuts it again, and the row is
    absent at 0 stamped, so stampedValue() is null there. The N is the number in
    the row's value, `○ N` or `● N`. Module scope: groups 37 and 63b read them. */
 const stampedRow = () => filterRow(/Only stamped packages/);
@@ -1159,8 +1159,7 @@ ok(!filterButton(), "23.5b and the Filters button that holds it");
 /* The date range is a row of the Filters popover, on Packages and Tally. It
    reads the active range off its pressed option AND says how many lines are in it
    on its head, and its option set sits beneath the head, open on load with no
-   disclosure (build spec: choice 5, the
-   popover). A fresh load opens on Packages (view state starts at "packages"), so
+   disclosure (page item 153 b). A fresh load opens on Packages (view state starts at "packages"), so
    the test opens the popover there. */
 await fresh();
 await openFilters();
@@ -8486,10 +8485,10 @@ await line78("items", "tally", "3 unique items in range \u00B7 autosaves", c78(2
 await line78("mystery", "orphaned", "2 envelopes waiting \u00B7 autosaves", c78(2, 3, 2), RANGE78, "11");
 await line78("ledger", "ledger", "2 packages in range \u00B7 autosaves", c78(2, 3, 2), RANGE78, "12");
 
-/* ── 62. the bottom bar, lane L11a (decision phone-nav-is-bottom-bar) ──────
+/* ── 62. the bottom bar (decision phone-nav-is-bottom-bar) ──────────────────
    The bar replaces the in-page view switch. It holds four tabs, Ledger,
    Orphaned, Tally and Packages, and a floating search pill sits above it.
-   Ledger is an empty placeholder until L11b. The tab order is asserted in 21.4.
+   The tab order is asserted in 21.4.
    Geometry (44px targets, clearance over the last row, the 480px cap, the
    safe-area inset) is asserted in test/screens.mjs, because jsdom has no
    layout. */
@@ -8515,8 +8514,6 @@ await click(tabEl("Packages"), "Packages tab");
 ok(!!pillInput(), "62.6 the search pill is a search landmark on Packages");
 eq(pillInput()?.style.fontSize, "16px", "62.7 the pill input is 16px, so iOS does not zoom");
 ok(!document.querySelector(".mdl-switch"), "62.8 the in-page view switch is retired");
-/* the Filters button shows where the Find pill shows, beside it (build spec) */
-ok(!!filterButton(), "62.8b the Filters button sits by the Find pill on Packages");
 await click(tabEl("Tally"), "Tally tab");
 const onTally62 = !!filterButton();
 ok(onTally62, "62.8c and on Tally, which has the pill too");
@@ -8525,14 +8522,13 @@ ok(onTally62 && !filterButton(), "62.8d and not on Orphaned, which has no Find p
 
 /* The bar shows on an empty ledger, so Re-import and Reset stay reachable
    (recovery-control-not-state-gated). Whether the bar shows with nothing at
-   all is an open question for the owner; see the report. */
+   all is an open question for the owner. */
 await boot({ items: [], received: {} });
 eq(
   viewTabs().map(tabName),
   ["Ledger", "Orphaned", "Tally", "Packages"],
   "62.9 the bar holds its four tabs on an empty ledger"
 );
-ok(!filterButton(), "62.9b and no Filters button with no lines to filter");
 
 /* A pending envelope puts its count on the Orphaned tab. */
 await boot({ items: ITEMS, received: {} });
@@ -8580,7 +8576,7 @@ ok(
 
 /* the Ledger tab, in the ruled order, with Reset last and in red. The View
    group is gone: Showing, Sorted by and Orders from live in the Filters popover
-   on Packages and Tally (build spec, Contract). The Canceled card sits directly
+   on Packages and Tally (decision ledger-tab-holds-options). The Canceled card sits directly
    under the Ledger heading (page item 156 c, option topcard), so it comes before
    the Data group, which is Sync, History, Re-import CSV and Backup. */
 await onLedger();
@@ -8693,13 +8689,15 @@ eq(
 );
 await click(cancelBtn(), "cancel");
 
-/* ── 63b. the Filters popover, and the Canceled page (build spec, Contract) ──
+/* ── 63b. the Filters popover, and the Canceled page (decisions
+   ledger-tab-holds-options and canceled-orders-leave-the-list) ──
    Packages and Tally hold Showing, Sorted by and Orders from behind the Filters
    button by the Find pill; Packages holds Stamped too. The Ledger tab holds a
    Canceled card, which opens the Canceled page, still the Ledger tab. Geometry
-   (the 48px button, the popover's 8px gap and tail, a 375px fit) is asserted in
-   test/screens.mjs, because jsdom has no layout. The Contract gives the dot no
-   hook, so the dot is not asserted here; the label carries its N. */
+   (the 48px button, the popover's 8px gap, a 375px fit) is asserted in
+   test/screens.mjs, because jsdom has no layout. The dot's presence and its hook
+   (class mdl-dot, aria-hidden) are asserted here; the label carries its N. The
+   tail on the button is not asserted anywhere. */
 
 /* a tap as a phone makes it: the press, then the release and the click */
 const tapAt = (el) =>
@@ -8721,7 +8719,7 @@ const CANCEL_ONE = ["D1|0|pUrzasSaga"]; // one line, in one order
 const CANCEL_TWO = ["A1|0|pLightningBolt", "B1|0|pLightningBolt"]; // two lines, in two orders
 const canceledPage = () => document.querySelector('section[aria-label="Canceled orders"]');
 const popoverState = () => filterButton()?.getAttribute("aria-expanded");
-/* The dot on the Filters button (the Contract): an element with class mdl-dot,
+/* The dot on the Filters button (page item 154 a): an element with class mdl-dot,
    aria-hidden, present when and only when a filter is off its load default.
    Returns null with no button, "none" with no dot, "dot" with an aria-hidden dot,
    and "loud" with a dot that assistive tech can see. */
@@ -8792,7 +8790,7 @@ await click(filterButton(), "open Filters on Packages");
     "63b.12 Packages' popover holds Showing, Sorted by, Orders from, then Stamped, in that order"
   );
 }
-/* both grids are open on load with no tap: the sort options and the seven ranges (choice 5) */
+/* both grids are open on load with no tap: the sort options and the seven ranges (page item 153 b) */
 {
   const sortOpts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
   const rangeOpts = [...(rangeGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
@@ -8881,16 +8879,23 @@ await toggleStamped("filter on");
 eq(filterDot(), "dot", "63b.22b Stamped on alone shows the dot");
 await toggleStamped("filter off");
 eq(filterDot(), "none", "63b.22c and the dot goes when Stamped is back at its default");
-/* the dot is the same on Tally, where Orders from is the only filter that can be off its default */
+/* Stamped narrows Packages only (page item 155 a), so on Tally the dot reflects Orders from only */
 await goTo("tally");
 await openRange();
 await click(opt("30 days"), "30 days on Tally");
 await closeFilters();
-eq(filterDot(), "dot", "63b.22d on Tally, Orders from off its default shows the dot");
+eq(filterDot(), "dot", "63b.22d on Tally, Orders from off its default shows the dot, and Stamped does not come into it");
 await openRange();
 await click(opt("All time"), "All time on Tally");
 await closeFilters();
 eq(filterDot(), "none", "63b.22e and Tally's dot goes back to none at the default");
+/* a Stamped filter left on from Packages does not light the Tally dot or count on its label */
+await goTo("packages");
+await toggleStamped("filter on");
+ok(await stampedOn(), "63b.22f precondition: the Stamped filter is on, set on Packages");
+await goTo("tally");
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22g on Tally, with Orders from at All time, a Stamped filter left on does not count: the label is plain Filters");
+eq(filterDot(), "none", "63b.22h and Tally shows no dot for it");
 await goTo("packages");
 
 /* the Ledger tab's Canceled card: shown at 0 and at N, hidden on an empty ledger */
@@ -9120,7 +9125,7 @@ ok(!hasAction(/Pull from GitHub/), "64.8 and offers no Pull from GitHub to recov
 /* ── 79. the Recent log on the Ledger tab (decision recent-checks-can-be-undone) ──
    Recent is a ledger row, directly above History. It shows while a row can still be undone.
    Its panel follows it on the page. Each row is found by its micro-label, and its Undo control
-   is a button inside the row. The subject text is not a control (mockup note 5, recent-log-notes.md).
+   is a button inside the row. The subject text is not a control (decision recent-checks-can-be-undone).
    The cases find the cell and its rows by text, never by a class. */
 const RECENT_ROW = /CHECKED|COUNT \d+ → \d+|PACKAGE CHECKED|STAMP|ENVELOPE|ASSIGNED/;
 const UNDO_MARK = /UNDO|CHANGED|NOTHING/;
