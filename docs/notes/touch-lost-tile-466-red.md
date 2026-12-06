@@ -1,0 +1,1 @@
+- touch-lost-tile-466-red: `check:screens` touch "Lost photo tile" at 466px failed once in CI (7 of 11 targets under 44px) on a tree that passed it locally; the cause is unread. Seen: 2026-12-05 x1 Decision: pull-warns-on-what-it-drops.
