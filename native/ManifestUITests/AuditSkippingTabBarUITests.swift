@@ -236,8 +236,8 @@ extension XCUIApplication {
     /// The audit, one call per entry of auditPasses, each with the same handler.
     func auditContrastFirst(for types: XCUIAccessibilityAuditType = .all,
                             _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool) throws {
-        // Off by default (decision audit-skips-measured-flags): the test reads as skipped, and no audit call is made.
-        try XCTSkipUnless(Self.auditsOn, "audits are off; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1 to turn them on")
+        // Off by default (decision audit-skips-measured-flags): no audit call is made, and the test goes on with its other checks.
+        guard Self.auditsOn else { return }
         for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }
     }
 
@@ -254,6 +254,7 @@ extension XCUIApplication {
                              record: Bool = true, ruled: ((XCUIAccessibilityAuditIssue) -> Bool)? = nil) throws
         -> (skipped: [String], failing: [String], ruled: [String], pillSkipped: [String])
     {
+        guard Self.auditsOn else { return ([], [], [], []) }
         let tabBar = tabBars.firstMatch
         let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: 5) ? override ?? tabBar.frame : nil, "the tab bar is missing")
         let window = windowOverride ?? windows.firstMatch.frame
@@ -315,15 +316,14 @@ final class AuditSkippingTabBarUITests: XCTestCase {
 
     // MARK: the audits are off unless the run turns them on (decision audit-skips-measured-flags)
 
-    /// No audit runs by default: the shared entry, auditContrastFirst, skips the test before it calls performAccessibilityAudit,
-    /// so no handler sees an issue. The run turns audits on with TEST_RUNNER_MANIFEST_UI_AUDIT=1, and this case then does not apply.
+    /// No audit runs by default: the shared entry, auditContrastFirst, returns before it calls performAccessibilityAudit, so no
+    /// handler sees an issue and the test goes on with its other checks. The run turns audits on with
+    /// TEST_RUNNER_MANIFEST_UI_AUDIT=1, and this case then does not apply.
     func testNoAuditRunsUnlessTheRunTurnsAuditsOn() throws {
         try XCTSkipIf(XCUIApplication.auditsOn, "the run turned audits on")
         let app = launchedPackages()
         var sawIssue = false
-        XCTAssertThrowsError(try app.auditContrastFirst { _ in sawIssue = true; return true }, "the audit ran with audits off") {
-            XCTAssertTrue($0 is XCTSkip, "the audit stopped with \($0), not a skip")
-        }
+        XCTAssertNoThrow(try app.auditContrastFirst { _ in sawIssue = true; return true })
         XCTAssertFalse(sawIssue, "an audit issue reached its handler with audits off")
     }
 
@@ -602,6 +602,7 @@ final class AuditSkippingTabBarUITests: XCTestCase {
     /// records nothing, as it does if the handler returns true for such an issue. It also goes red if the composer
     /// ever audits clean: the finding to plant is then another known one, not a looser check.
     func testAnIssueOutsideTheBarIsRecorded() throws {
+        try XCTSkipUnless(XCUIApplication.auditsOn, "this case needs the audit to run; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1")
         let app = launchedOrphanedComposer()
         try XCTExpectFailure("an issue outside the tab bar fails the audit", strict: true) {
             try app.auditSkippingTabBar(bar: Self.farAway, window: Self.tallWindow, record: true)
