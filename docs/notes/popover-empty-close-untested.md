@@ -1,0 +1,1 @@
+- popover-empty-ledger-close-untested: no named case covers the effect that shuts the Filters popover when the ledger empties. Seen: 2026-12-05 x1 Decision: ledger-tab-holds-options.
