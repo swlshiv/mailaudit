@@ -117,7 +117,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-shots-at-test-width` — A screenshot can be taken at the tests' 375 pt width.
 - `duo-open-empty-search-on-fold` — The empty search sits across the fold on the open Duo.
 - `search-match-under-keys` — A typed search leaves its match under the keyboard.
-- `search-raise-slides-after-return` — The search raise runs every keystroke, so the list slides after Return and a quick check-in tap can miss.
+- `test-scroll-steps-tap-under-slop` — A test scroll step of a few points taps a line instead of scrolling.
 
 ## Measurements
 

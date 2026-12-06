@@ -1,16 +1,9 @@
-# A search raise slides the list after Return
+# A test scroll step of a few points taps instead of scrolling
 
-**What.** The raise that puts a typed search's first match above the keys runs on every keystroke. PR 446 (search match above the keys, merged as commit 4638c1ac) added it. In `native/Manifest/PackagesView.swift`, `find()` ends with `raise += 1` whenever a query is set and rows exist. `RaiseFirstMatch` then calls `scrollToUpper(firstRow)`, anchored at 0.35 (`upperAnchor` in `MastheadScreen.swift`). Typing "Lightning" raises nine times. After Return puts the keys away, the short list clamps back and slides, so a quick check-in tap on a check box can miss. The web does not scroll on find. `src/app.jsx` sets the query on change (`onChange={setQuery}`) and does nothing else. PR 446 added this raise for `search-match-under-keys`.
+**What.** A drag shorter than the scroll view's slop (about 10 pt) is not a scroll: it is a tap on whatever lies at its start. The test helpers ask for such drags. `reveal` (plain path) drags by the element's overlap with the Find pill plus 1 pt, `reveal(whole:)` by the element's offset from the band's middle, and `ScreenKit.clearRoomForAsk` by the shortfall of its `room`. Each goes through `dragUp` in `native/ManifestUITests/AuditSkippingTabBarUITests.swift`. The drags start at `dragX` (21.7 pt, left of the cards), where a card's line takes the tap.
 
-**Evidence.**
-- Local: `FindPillUITests.testKeepTypingOnLeavesTheKeyboardAwayAfterReturnAndACheckIn` (added with PR 426) fails at `FindPillUITests.swift:177` on the merged head, commit 92dd9bbe. It passes on commit 9556bd08, before PR 446.
-- Hosted: it fails 2 of 2 on job `pro-ui-d` of CI run 47483404414. A duplicate run, 47483373881, on the same head passes.
+**Evidence.** PR 426's `FindPillUITests.testKeepTypingOnLeavesTheKeyboardAwayAfterReturnAndACheckIn` failed at line 177 (run 47497555067, `pro-ui-d`). After Return, A1's check-in line rested 4.7 pt under the Find pill (box bottom 739.7, pill top 735.0). `reveal` made five drags of 5.7 pt; each tapped the line, which toggled its check-in on, off, on, off, on. `checkIn` then tapped once more, turned it off, and waited in vain for "Undo check in". Measured on an iPhone 18 Pro on 2026-12-05, with a screen recording of the toggling. The list did not slide after Return, and a tap at rest on that box lands. The first reading of this failure, a search raise that slides the list after Return (PR 446), was wrong. PR 446 only changed where the list rests, so the overlap became 4.7 pt.
 
-**Status:** open, as of 2026-12-05 01:02 CST. No fix lane starts before the weekly usage reset, Wed 2026-12-09 13:00 CST, per the coordinator.
-
-**Fix path.** Test first, then fix.
-- Raise once per query, or skip the raise once `finding` is false.
-- The test waits for the list to hold still before it taps, or it asserts that the list does not slide after Return.
-- The existing test is red on the merged head. The fix must turn it green.
+**Status:** open until the fix merges. Owner rulings: page item 161 (`pr426-search-race-test`), 2026-12-05 17:47 CST, "Fix the race now", and page item 163 (`pr426-test-helper`), 2026-12-05 21:38 CST, "Fix all three scroll steps first, then land 426". The fix puts the least drag, 24 pt, in `dragUp`, the one place all three steps use. A 24 pt drag moved the list 14 pt in the measure. Three cases prove it, each red on the old helper and green on the fix.
 
 **Decision:** `search-filters-inside-package`.
