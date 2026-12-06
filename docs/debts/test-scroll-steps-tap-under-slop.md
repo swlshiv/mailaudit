@@ -1,0 +1,9 @@
+# A test scroll step of a few points taps instead of scrolling
+
+**What.** A drag shorter than the scroll view's slop (about 10 pt) is not a scroll: it is a tap on whatever lies at its start. The test helpers ask for such drags. `reveal` (plain path) drags by the element's overlap with the Find pill plus 1 pt, `reveal(whole:)` by the element's offset from the band's middle, and `ScreenKit.clearRoomForAsk` by the shortfall of its `room`. Each goes through `dragUp` in `native/ManifestUITests/AuditSkippingTabBarUITests.swift`. The drags start at `dragX` (21.7 pt, left of the cards), where a card's line takes the tap.
+
+**Evidence.** PR 426's `FindPillUITests.testKeepTypingOnLeavesTheKeyboardAwayAfterReturnAndACheckIn` failed at line 177 (run 47497555067, `pro-ui-d`). After Return, A1's check-in line rested 4.7 pt under the Find pill (box bottom 739.7, pill top 735.0). `reveal` made five drags of 5.7 pt; each tapped the line, which toggled its check-in on, off, on, off, on. `checkIn` then tapped once more, turned it off, and waited in vain for "Undo check in". Measured on an iPhone 18 Pro on 2026-12-05, with a screen recording of the toggling. The list did not slide after Return, and a tap at rest on that box lands. The first reading of this failure, a search raise that slides the list after Return (PR 446), was wrong. PR 446 only changed where the list rests, so the overlap became 4.7 pt.
+
+**Status:** open until the fix merges. Owner rulings: page item 161 (`pr426-search-race-test`), 2026-12-05 17:47 CST, "Fix the race now", and page item 163 (`pr426-test-helper`), 2026-12-05 21:38 CST, "Fix all three scroll steps first, then land 426". The fix puts the least drag, 24 pt, in `dragUp`, the one place all three steps use. A 24 pt drag moved the list 14 pt in the measure. Three cases prove it, each red on the old helper and green on the fix.
+
+**Decision:** `search-filters-inside-package`.

@@ -1078,7 +1078,7 @@ function repoCiFiles() {
 // place that may call performAccessibilityAudit.
 const AUDIT_TOKEN = /\bperformAccessibilityAudit\b/g;
 // The helper's whole body, pinned: a looser match lets a filter or a condition drop the contrast call.
-const AUDIT_BODY = "for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }";
+const AUDIT_BODY = 'guard Self.auditsOn else { return } for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }';
 // Its default is pinned too: a call that names no type must get them all.
 const AUDIT_DEFAULT = /\bfunc auditContrastFirst\(for types: \w+ = \.all,/;
 const auditCallsIn = (code) => (code.match(AUDIT_TOKEN) ?? []).length;
@@ -2348,6 +2348,7 @@ for (const [name, src, want] of SWIFT_CASES) {
 const AUD_HELPER = [
   "extension XCUIApplication {",
   "  func auditContrastFirst(for types: T = .all, _ handler: @escaping (I) throws -> Bool) throws {",
+  "    guard Self.auditsOn else { return }",
   "    for pass in auditPasses(types) { try performAccessibilityAudit(for: pass, handler) }",
   "  }",
   "}",
@@ -2374,6 +2375,7 @@ const AUD_CASES = [
   ["a call named in a raw multi-line string is not a call", [`${AUD_HELPER}let j = #"""\nperformAccessibilityAudit()\n"""#\n`], []],
   ["a bare call after a raw string that holds one quote fails", [`${AUD_HELPER}let q = #"""#\n${AUD_BARE}`], ["aud1"]],
   ["a bare call after a hash opener in a string fails", [`${AUD_HELPER}let u = "#\\" x"; ${AUD_BARE}`], ["aud1"]],
+  ["a helper without the audits-off gate fails", [AUD_HELPER.replace("    guard Self.auditsOn else { return }\n", "")], ["aud2"]],
   ["a condition around the helper's call fails", [auditBody("for pass in auditPasses(types) { if pass != .contrast { try performAccessibilityAudit(for: pass, handler) } }")], ["aud2"]],
   ["a filter on the helper's loop fails", [auditBody("for pass in auditPasses(types) where pass != .contrast { try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
   ["a shortened pass list fails", [auditBody("for pass in auditPasses(types).prefix(1) { try performAccessibilityAudit(for: pass, handler) }")], ["aud2"]],
