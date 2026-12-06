@@ -8889,7 +8889,7 @@ await goTo("tally");
 await openRange();
 await click(opt("30 days"), "30 days on Tally");
 await closeFilters();
-eq(filterDot(), "dot", "63b.22d on Tally, Orders from off its default shows the dot, and Stamped does not come into it");
+eq(filterDot(), "dot", "63b.22d on Tally, with Stamped off, Orders from off its default shows the dot");
 await openRange();
 await click(opt("All time"), "All time on Tally");
 await closeFilters();
