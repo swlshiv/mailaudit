@@ -5788,15 +5788,16 @@ export default function MailDayLedger() {
                    width: min(400px, calc(100% - 48px)); box-sizing: border-box;
                    bottom: calc(140px + env(safe-area-inset-bottom));
                    max-height: calc(100% - 164px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
-                   display: flex; flex-direction: column; overflow: hidden;
+                   overflow-y: auto; overscroll-behavior: contain;
+                   scroll-padding-top: 44px;
                    border: 1px solid ${C.edge}; border-radius: 16px;
                    box-shadow: 0 12px 32px ${C.shadow}, 0 2px 6px ${C.shadow};
                    animation: mdl-panel 220ms cubic-bezier(.16,1,.3,1) both; }
-        .mdl-pop h2 { flex: none; margin: 0; height: 44px; display: flex;
-                   align-items: center; padding: 0 16px; font-size: 20px;
-                   font-weight: 400; }
-        .mdl-pop-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-                   padding: 0 8px 8px; }
+        /* above the options' touch hit areas, which sit at z-index 1 */
+        .mdl-pop h2 { position: sticky; top: 0; z-index: 2; background: ${C.paper};
+                   margin: 0; height: 44px; display: flex; align-items: center;
+                   padding: 0 16px; font-size: 20px; font-weight: 400; }
+        .mdl-pop .mdl-lcard { margin: 0 8px 8px; }
         .mdl-pop .mdl-panel { animation: none; }
         .mdl-tail { z-index: 61; width: 14px; height: 14px;
                    left: calc(max(24px, (100% - 480px) / 2) + 17px);
@@ -6313,204 +6314,202 @@ export default function MailDayLedger() {
                 <>
                   <div className="mdl-pop" role="dialog" aria-label="Filters">
                     <h2>Filters</h2>
-                    <div className="mdl-pop-body">
-                      <div className="mdl-lcard">
-                        <LedgerRow
-                          label="Showing"
-                          value={`${hideDone ? "●" : "○"} ${hideDone ? "Unreceived" : "Everything"}`}
-                          onClick={() => setHideDone((h) => !h)}
-                          pressed={hideDone}
-                        />
-                        <LedgerRow head label="Sorted by" />
-                        <div className="mdl-panel" style={panelWrap}>
-                          {/* two columns, not three: these labels are words, and
-                              the Tally set runs to "Biggest position" */}
-                          <div style={optGrid(2)}>
-                            {(view === "items" ? ITEM_SORTS : PKG_SORTS).map(
-                              ([val, label], i, arr) => {
-                                const cur = view === "items" ? itemSort : sortBy;
-                                return (
-                                  <button
-                                    key={val}
-                                    onClick={() => {
-                                      if (view === "items") setItemSort(val);
-                                      else setSortBy(val);
-                                    }}
-                                    aria-pressed={cur === val}
-                                    style={{
-                                      ...optCell(cur === val),
-                                      ...(arr.length % 2 === 1 &&
-                                      i === arr.length - 1
-                                        ? { gridColumn: "1 / -1" }
-                                        : null),
-                                    }}
-                                  >
-                                    {label}
-                                  </button>
-                                );
-                              }
-                            )}
-                          </div>
+                    <div className="mdl-lcard">
+                      <LedgerRow
+                        label="Showing"
+                        value={`${hideDone ? "●" : "○"} ${hideDone ? "Unreceived" : "Everything"}`}
+                        onClick={() => setHideDone((h) => !h)}
+                        pressed={hideDone}
+                      />
+                      <LedgerRow head label="Sorted by" />
+                      <div className="mdl-panel" style={panelWrap}>
+                        {/* two columns, not three: these labels are words, and
+                            the Tally set runs to "Biggest position" */}
+                        <div style={optGrid(2)}>
+                          {(view === "items" ? ITEM_SORTS : PKG_SORTS).map(
+                            ([val, label], i, arr) => {
+                              const cur = view === "items" ? itemSort : sortBy;
+                              return (
+                                <button
+                                  key={val}
+                                  onClick={() => {
+                                    if (view === "items") setItemSort(val);
+                                    else setSortBy(val);
+                                  }}
+                                  aria-pressed={cur === val}
+                                  style={{
+                                    ...optCell(cur === val),
+                                    ...(arr.length % 2 === 1 &&
+                                    i === arr.length - 1
+                                      ? { gridColumn: "1 / -1" }
+                                      : null),
+                                  }}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            }
+                          )}
                         </div>
-                        <LedgerRow
-                          head
-                          label="Orders from"
-                          sub={`${rangedItems.length} line${rangedItems.length === 1 ? "" : "s"}${
-                            hiddenCount > 0 ? ` · ${hiddenCount} outside` : ""
-                          }`}
-                        />
-                        <div className="mdl-panel" style={panelWrap}>
-                          <div style={optGrid(4)}>
-                            {RANGES.map(([val, label], i) => (
+                      </div>
+                      <LedgerRow
+                        head
+                        label="Orders from"
+                        sub={`${rangedItems.length} line${rangedItems.length === 1 ? "" : "s"}${
+                          hiddenCount > 0 ? ` · ${hiddenCount} outside` : ""
+                        }`}
+                      />
+                      <div className="mdl-panel" style={panelWrap}>
+                        <div style={optGrid(4)}>
+                          {RANGES.map(([val, label], i) => (
+                            <button
+                              key={String(val)}
+                              onClick={() =>
+                                setDateFilter((d) => ({ ...d, preset: val }))
+                              }
+                              aria-pressed={dateFilter.preset === val}
+                              style={{
+                                ...optCell(dateFilter.preset === val),
+                                ...(i === RANGES.length - 1
+                                  ? { gridColumn: "span 2" }
+                                  : null),
+                              }}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {dateFilter.preset === "days" && (
+                          <div style={subRow}>
+                            <span style={cellLab}>Last</span>
+                            <span style={well}>
                               <button
-                                key={String(val)}
-                                onClick={() =>
-                                  setDateFilter((d) => ({ ...d, preset: val }))
+                                onClick={() => bumpDays(-1)}
+                                aria-label="Fewer days"
+                                style={dayStep}
+                              >
+                                −
+                              </button>
+                              <input
+                                type="number"
+                                min="1"
+                                inputMode="numeric"
+                                value={dateFilter.days ?? ""}
+                                onChange={(e) =>
+                                  setDateFilter((d) => ({
+                                    ...d,
+                                    days: e.target.value,
+                                  }))
                                 }
-                                aria-pressed={dateFilter.preset === val}
+                                placeholder="21"
+                                aria-label="Number of days"
+                                style={numBox}
+                              />
+                              <button
+                                onClick={() => bumpDays(1)}
+                                aria-label="More days"
+                                style={dayStep}
+                              >
+                                +
+                              </button>
+                            </span>
+                            <span style={cellLab}>days</span>
+                          </div>
+                        )}
+
+                        {dateFilter.preset === "custom" && (
+                          <>
+                            {/* Picked from the orders that exist rather than
+                                typed. iOS's numeric keypad has no hyphen key, so
+                                a masked YYYY-MM-DD field is uncompletable on the
+                                one device this ships to; months need no keyboard
+                                at all and cannot produce 2026-02-31. */}
+                            <div style={subHead}>
+                              <span style={cellLab}>Month</span>
+                              <span style={{ flex: 1, height: 1, background: C.line }} />
+                            </div>
+                            <div
+                              style={{ display: "flex", flexWrap: "wrap", gap: 4 }}
+                            >
+                              {months.map((k) => (
+                                <button
+                                  key={k}
+                                  onClick={() => pickMonth(k)}
+                                  aria-pressed={monthKey === k}
+                                  style={{
+                                    ...optCell(monthKey === k),
+                                    padding: "0 8px",
+                                    border: `1px solid ${
+                                      monthKey === k ? C.accent : C.line
+                                    }`,
+                                  }}
+                                >
+                                  {monthLabel(k)}
+                                </button>
+                              ))}
+                            </div>
+                            <button
+                              onClick={() => setExactOpen((o) => !o)}
+                              aria-expanded={exactOpen}
+                              style={exactToggle}
+                            >
+                              <span style={{ color: C.accent, width: 10 }}>
+                                {exactOpen ? "–" : "+"}
+                              </span>
+                              Exact dates
+                            </button>
+                            {exactOpen && (
+                              <div
                                 style={{
-                                  ...optCell(dateFilter.preset === val),
-                                  ...(i === RANGES.length - 1
-                                    ? { gridColumn: "span 2" }
-                                    : null),
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 8,
+                                  flexWrap: "wrap",
                                 }}
                               >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-
-                          {dateFilter.preset === "days" && (
-                            <div style={subRow}>
-                              <span style={cellLab}>Last</span>
-                              <span style={well}>
-                                <button
-                                  onClick={() => bumpDays(-1)}
-                                  aria-label="Fewer days"
-                                  style={dayStep}
-                                >
-                                  −
-                                </button>
                                 <input
-                                  type="number"
-                                  min="1"
-                                  inputMode="numeric"
-                                  value={dateFilter.days ?? ""}
+                                  type="date"
+                                  value={dateFilter.from}
                                   onChange={(e) =>
                                     setDateFilter((d) => ({
                                       ...d,
-                                      days: e.target.value,
+                                      from: e.target.value,
                                     }))
                                   }
-                                  placeholder="21"
-                                  aria-label="Number of days"
-                                  style={numBox}
+                                  style={dateInput}
+                                  aria-label="From date"
                                 />
-                                <button
-                                  onClick={() => bumpDays(1)}
-                                  aria-label="More days"
-                                  style={dayStep}
-                                >
-                                  +
-                                </button>
-                              </span>
-                              <span style={cellLab}>days</span>
-                            </div>
-                          )}
-
-                          {dateFilter.preset === "custom" && (
-                            <>
-                              {/* Picked from the orders that exist rather than
-                                  typed. iOS's numeric keypad has no hyphen key, so
-                                  a masked YYYY-MM-DD field is uncompletable on the
-                                  one device this ships to; months need no keyboard
-                                  at all and cannot produce 2026-02-31. */}
-                              <div style={subHead}>
-                                <span style={cellLab}>Month</span>
-                                <span style={{ flex: 1, height: 1, background: C.line }} />
+                                <span style={{ color: C.inkSoft }}>–</span>
+                                <input
+                                  type="date"
+                                  value={dateFilter.to}
+                                  onChange={(e) =>
+                                    setDateFilter((d) => ({
+                                      ...d,
+                                      to: e.target.value,
+                                    }))
+                                  }
+                                  style={dateInput}
+                                  aria-label="To date"
+                                />
                               </div>
-                              <div
-                                style={{ display: "flex", flexWrap: "wrap", gap: 4 }}
-                              >
-                                {months.map((k) => (
-                                  <button
-                                    key={k}
-                                    onClick={() => pickMonth(k)}
-                                    aria-pressed={monthKey === k}
-                                    style={{
-                                      ...optCell(monthKey === k),
-                                      padding: "0 8px",
-                                      border: `1px solid ${
-                                        monthKey === k ? C.accent : C.line
-                                      }`,
-                                    }}
-                                  >
-                                    {monthLabel(k)}
-                                  </button>
-                                ))}
-                              </div>
-                              <button
-                                onClick={() => setExactOpen((o) => !o)}
-                                aria-expanded={exactOpen}
-                                style={exactToggle}
-                              >
-                                <span style={{ color: C.accent, width: 10 }}>
-                                  {exactOpen ? "–" : "+"}
-                                </span>
-                                Exact dates
-                              </button>
-                              {exactOpen && (
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 8,
-                                    flexWrap: "wrap",
-                                  }}
-                                >
-                                  <input
-                                    type="date"
-                                    value={dateFilter.from}
-                                    onChange={(e) =>
-                                      setDateFilter((d) => ({
-                                        ...d,
-                                        from: e.target.value,
-                                      }))
-                                    }
-                                    style={dateInput}
-                                    aria-label="From date"
-                                  />
-                                  <span style={{ color: C.inkSoft }}>–</span>
-                                  <input
-                                    type="date"
-                                    value={dateFilter.to}
-                                    onChange={(e) =>
-                                      setDateFilter((d) => ({
-                                        ...d,
-                                        to: e.target.value,
-                                      }))
-                                    }
-                                    style={dateInput}
-                                    aria-label="To date"
-                                  />
-                                </div>
-                              )}
-                            </>
-                          )}
-                        </div>
-                        {/* a stamp belongs to a package, so Tally has no such row,
-                            and with none stamped there is nothing to filter */}
-                        {view === "packages" && stampedCount > 0 && (
-                          <LedgerRow
-                            label="Stamped"
-                            sub="Only stamped packages"
-                            value={`${showStamped ? "●" : "○"} ${stampedCount}`}
-                            accent={showStamped ? undefined : C.inkSoft}
-                            onClick={() => setShowStamped((s) => !s)}
-                            pressed={showStamped}
-                          />
+                            )}
+                          </>
                         )}
                       </div>
+                      {/* a stamp belongs to a package, so Tally has no such row,
+                          and with none stamped there is nothing to filter */}
+                      {view === "packages" && stampedCount > 0 && (
+                        <LedgerRow
+                          label="Stamped"
+                          sub="Only stamped packages"
+                          value={`${showStamped ? "●" : "○"} ${stampedCount}`}
+                          accent={showStamped ? undefined : C.inkSoft}
+                          onClick={() => setShowStamped((s) => !s)}
+                          pressed={showStamped}
+                        />
+                      )}
                     </div>
                   </div>
                   <span className="mdl-tail" aria-hidden="true" />
