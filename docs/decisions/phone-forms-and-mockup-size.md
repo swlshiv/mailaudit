@@ -8,7 +8,7 @@ Home: docs/decisions/phone-forms-and-mockup-size.md
 
 The app is designed for three phone forms: iPhone 18, iPhone Max and iPhone Duo. The owner's words: "just need to worry about iphone 18, iphone max, and iphone duo form factors frankly" (page item 109, 2026-11-21 19:57 CST). No measurement in this repo gives a width for iPhone 18 or iPhone Max.
 
-New mockups are folded-Duo only: the iPhone Duo at its folded size, 466 by 678 pt, the outer screen with the fold closed (measurement `duo-fold-and-keyboard`). Mockups made before this ruling are history. This is the coordinator's reading of item 109's "every mockup": new mockups only, open to the owner. On main, `docs/design-churn` (measured 2026-11-22 00:55 CST at origin/main `2cad5f81`) holds 140 HTML files. 133 of them carry `iphone-duo-unfolded`. 37 name 402 by 874, 440 by 956, 430 by 900 or 375 by 812 points, and 20 more name 390 by 844 or 430 by 932 points. No file is in both groups. They stay there for review and culling.
+New mockups are folded-Duo only: the iPhone Duo at its folded size, 466 by 678 pt, the outer screen with the fold closed (measurement `duo-fold-and-keyboard`). Mockups made before this ruling are history. This is the coordinator's reading of item 109's "every mockup": new mockups only, open to the owner. On main, `docs/design/design-churn` (measured 2026-12-05 21:48 CST at origin/main `06fd02f8`, before the move) holds 140 HTML files. 133 of them carry `iphone-duo-unfolded`. 37 name 402 by 874, 440 by 956, 430 by 900 or 375 by 812 points, and 20 more name 390 by 844 or 430 by 932 points. No file is in both groups. They stay there for review and culling.
 
 Counting rule: a file counts for a pair when the two whole numbers are joined by `x`, `×`, `by` or the HTML entity for × (`&times;`, `&#215;`, `&#x00d7;`), with zero or one space on each side, and no digit touches either number. Run these in the repo root; each prints its count after the hash.
 
@@ -16,10 +16,10 @@ Counting rule: a file counts for a pair when the two whole numbers are joined by
 X='(x|×|by|&times;|&#215;|&#x00d7;)'
 FOUR="(?<![0-9])(402 ?$X ?874|440 ?$X ?956|430 ?$X ?900|375 ?$X ?812)(?![0-9])"
 TWO="(?<![0-9])(390 ?$X ?844|430 ?$X ?932)(?![0-9])"
-git ls-tree -r --name-only origin/main -- docs/design-churn | grep -c '\.html$'      # 140
-git grep -l iphone-duo-unfolded origin/main -- 'docs/design-churn/*.html' | wc -l    # 133
-git grep -l -P "$FOUR" origin/main -- 'docs/design-churn/*.html' | wc -l             # 37
-git grep -l -P "$TWO" origin/main -- 'docs/design-churn/*.html' | wc -l              # 20
+git ls-tree -r --name-only origin/main -- docs/design/design-churn | grep -c '\.html$'      # 140
+git grep -l iphone-duo-unfolded origin/main -- 'docs/design/design-churn/*.html' | wc -l    # 133
+git grep -l -P "$FOUR" origin/main -- 'docs/design/design-churn/*.html' | wc -l             # 37
+git grep -l -P "$TWO" origin/main -- 'docs/design/design-churn/*.html' | wc -l              # 20
 ```
 
 **Holds while:** `duo-fold-and-keyboard` gives the folded outer screen as 466 by 678 pt, and the ruling above stands.

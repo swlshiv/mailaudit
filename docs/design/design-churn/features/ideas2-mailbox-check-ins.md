@@ -1,0 +1,28 @@
+# ideas2-mailbox-check-ins: Should each trip to the mailbox be recorded, empty days included, so that lateness counts mail days?
+
+**Set:** ideas2-mailbox-check-ins | **Change size:** large | **Where:** native
+**Mockups:** docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html
+**Already ruled or built:**
+- `lost-mail-flags-use-order-date`: lost-mail flags count days from the order date, at 14 and 30 days. F7 changes that count to mail days, so it needs a ruling.
+- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. The mockup puts each trip in Recent checks, where undo lives, so F10 uses that log.
+- `saved-state-shape` (invariant): the saved state keeps a fixed shape, so the trip and empty-day records need a ruling before they are stored.
+
+**Question:** Should each trip to the mailbox be recorded, empty days included, so that lateness counts mail days?
+
+## Features
+Each feature is one yes/no for the owner.
+- **F1 Record a trip with cards tapped as they come out** (tag: mail-day): If yes, a tap on "Mail came" opens a trip, and each card tapped as it comes out raises the count in the bar. Done closes the trip. Cost or catch: a new trip record that the app does not hold today. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (step 2, mail came, trip at 14:10).
+- **F2 One closing sentence per trip** (tag: recap): If yes, Done swaps the bar for one calm sentence at the same height, and the trip becomes one line in Recent checks. The sentence never names money. Cost or catch: the sentence needs the trip's marks and the times around them. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (step 3, closing sentence, long sentence).
+- **F3 Record empty days after a learned cutoff** (tag: mail-day): If yes, a "Nothing yet" tap after the usual mail time records an empty day, and the cutoff is learned from the owner's past trips. Before the cutoff, nothing is recorded. Cost or catch: needs a new `mailChecks` field, and the cutoff is learned from history. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (recorded as an empty day, before the cutoff, cutoff learned from 46 trips).
+- **F4 Close an open trip after two hours** (tag: mail-day): If yes, a trip left open with no marks closes itself after two hours, and its sentence shows the next time the app opens. Cost or catch: the close time is a fixed two hours in the mockup. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (step 6, closed itself).
+- **F5 Count marks with no trip open** (tag: mail-day): If yes, cards marked with no trip open still count. Marks less than 30 minutes apart form one implied trip, read from the check-in times. Cost or catch: the 30-minute gap is the mockup's own number. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (step 5, implied trip, marked with no check open).
+- **F6 A later check can turn an empty day into a mail day** (tag: mail-day): If yes, a second check on one day is allowed, and a mail check later the same day replaces an earlier empty one. Cost or catch: the later check wins when two devices disagree. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (step 7, mail came at 18:30; other device, latest kind wins).
+- **F7 Lateness counts mail days, after 30 trips** (tag: mail-day): If yes, lateness counts mail days, not calendar days, once the owner has 30 recorded trips. Cost or catch: this changes how late-mail flags count, which is set by `lost-mail-flags-use-order-date`. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (lateness switches to mail days at 30 recorded trips, 12 so far).
+- **F8 Sundays and entered holidays are not mail days** (tag: mail-day): If yes, Sundays and the holidays the owner enters do not count as mail days. Cost or catch: needs a list of holidays the owner types in. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (Sunday or holiday, holidays you entered).
+- **F9 Two-week strip of mail days** (tag: mail-day): If yes, a strip shows which of the last two weeks were mail days, and which were empty or unknown. Cost or catch: one more strip on the list screen. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (mail days, last two weeks; mail-day strip).
+- **F10 Undo a trip from Recent checks** (ruled, unbuilt: recent-checks-can-be-undone) (tag: undo-log): If yes, a trip or empty-day mark can be undone from Recent checks, and the day goes back to unknown, which still counts as a mail day. Cost or catch: the undo must also reverse the day's count. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (undone, Friday unknown again).
+- **F11 Empty days leave the lateness clocks still** (tag: mail-day): If yes, an empty day records "No mail today" and the lateness clocks do not move. A day with no delivery shows "Clocks paused". Cost or catch: lateness pauses on every empty day, so a late order gets no credit for those days. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html (empty day, clocks did not move, no delivery today, clocks paused).
+
+## Also drawn
+- **Trips after midnight count for the day before** (tag: mail-day): If yes, a trip logged after midnight counts for the day before, until 04:00. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html.
+- **Closing sentence names late sellers** (tag: recap): If yes, the closing sentence names how many orders are late and which sellers, and never names money. Seen in: docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html.
