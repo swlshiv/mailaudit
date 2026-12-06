@@ -255,4 +255,63 @@ final class FindPillUITests: XCTestCase {
         XCTAssertLessThanOrEqual(ScreenKit.el(app, FindPillID.pill).frame.maxY, keyboard.frame.minY,
                                  "the keyboard covers the find pill while its own field holds the keys")
     }
+
+    // MARK: a check-in a few points under the pill (debt search-raise-slides-after-return)
+
+    /// After Return the second package's check-in rests a few points under the Find pill. ScreenKit.checkIn must scroll it
+    /// clear and check it in. A drag under the scroll view's slop is a tap, so it would toggle the line instead of scrolling.
+    func testACheckInAFewPointsUnderThePillLandsAfterReturn() throws {
+        let app = ScreenKit.launch(width: 375)
+        XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
+        let field = ScreenKit.el(app, FindPillID.field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        field.tap()
+        field.typeText("Lightning")
+        _ = ScreenKit.requireKeysUp(app)
+        field.typeText(XCUIKeyboardKey.return.rawValue)
+        ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away")
+        let button = ScreenKit.el(app, "checkin:" + PackageBulkUITests.bolt)
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "scope: A1's check-in is missing")
+        Thread.sleep(forTimeInterval: 2)  // the keys' own slide ends before the frames are read
+        let pill = ScreenKit.el(app, FindPillID.pill)
+        XCTAssertGreaterThan(button.frame.maxY, pill.frame.minY, "scope: the check-in \(button.frame) is clear of the pill \(pill.frame)")
+
+        ScreenKit.checkIn(app, PackageBulkUITests.bolt)
+    }
+
+    // MARK: the scroll steps move the list by a few points (debt search-raise-slides-after-return)
+    //
+    // A drag under the scroll view's slop is a tap on whatever lies at its start. Each case below needs the three scroll steps of
+    // the test helpers (reveal's plain path, reveal(whole:) and ScreenKit.clearRoomForAsk) to move the list when they ask for a
+    // few points. All three reach the list through dragUp, the one place that sets the least drag.
+
+    /// The topmost check-in line on the Packages list: in view at launch, and a tap at the list's foot never moves it.
+    private func topCheckInLine(_ app: XCUIApplication) -> XCUIElement {
+        let line = app.descendants(matching: .button).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: no check-in line is on the Packages list")
+        return line
+    }
+
+    /// dragUp, which reveal(whole:)'s two directions and the other two steps use, scrolls the list when asked for 3 points.
+    func testADragUpOfAFewPointsScrollsTheList() throws {
+        let app = ScreenKit.launch(width: 375)
+        let line = topCheckInLine(app)
+        let before = line.frame.minY
+        app.dragUp(from: app.listBottom - 40, to: app.listBottom - 43, x: app.dragX)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertLessThan(line.frame.minY, before - 1, "a drag up of 3 pt left the list where it was: \(before) to \(line.frame.minY)")
+    }
+
+    /// clearRoomForAsk with a shortfall of 4 pt: the control ends with its `room` clear above the Find pill.
+    func testClearRoomForAnAskWithAFewPointsShortMovesTheList() throws {
+        let app = ScreenKit.launch(width: 375)
+        let line = topCheckInLine(app)
+        let id = line.identifier
+        XCTAssertGreaterThan(app.listBottom, line.frame.maxY + 8, "scope: the line is not wholly in view above the pill")
+        let room = app.listBottom - line.frame.maxY + 4
+        ScreenKit.clearRoomForAsk(app, id, .button, room: room)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertLessThanOrEqual(line.frame.maxY + room, app.listBottom,
+                                 "the control ends at \(line.frame.maxY) with \(room) pt wanted below it, and the pill starts at \(app.listBottom)")
+    }
 }
