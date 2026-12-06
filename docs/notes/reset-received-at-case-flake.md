@@ -1,0 +1,1 @@
+- reset-received-at-case-flake: case 49.C4 of `npm test` failed once in three runs (a stale `receivedAt` after Reset); it waits a fixed 800 ms on a 500 ms save debounce. Seen: 2026-12-05 x1 Decision: armed-reset-takes-the-row.

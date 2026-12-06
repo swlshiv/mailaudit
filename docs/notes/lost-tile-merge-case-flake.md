@@ -1,0 +1,1 @@
+- lost-tile-merge-case-flake: case 30.25 of `npm test` ("a merge shows no lost tile") failed in one run of this tree and passed in three; the cause is unread. Seen: 2026-12-05 x1 Decision: pull-warns-on-what-it-drops.

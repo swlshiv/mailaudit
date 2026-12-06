@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter button and panel</title>
+<style>
+/* Tokens: shared/tokens.json (design-parchment-ledger). The web ships one theme, light, so this page has one. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --gold:#C9A961;
+  --accent:#6F5CA6; --green:#2B7358; --red:#A8443C; --redSoft:#F4E4D9; --manila:#EADBBA; --manilaInk:#695832;
+  --wax:#A8443C; --waxLit:#C86A5F; --waxDeep:#66231D; --shadow:rgba(28,43,36,0.06);
+  --cochin: Cochin, "Cochin", Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--cochin); font-size:16px; line-height:1.45; }
+main { max-width:1640px; margin:0 auto; padding:16px; }
+button { font-family:inherit; }
+
+/* ── Page chrome (same frame as panel-paper-fill) ── */
+.banner { background:var(--manila); color:var(--manilaInk); border-radius:8px; padding:8px 12px; font-family:var(--mono); font-size:13px; }
+h1 { font-size:26px; font-weight:400; letter-spacing:.06em; margin:16px 0 4px; }
+.kind { font:13px/1.4 var(--mono); color:var(--ink); margin:0 0 8px; }
+.sub { color:var(--inkSoft); margin:0 0 12px; max-width:78ch; }
+nav.pg { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+nav.pg .lab { font:12px/1.4 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--inkSoft); min-width:64px; }
+nav.pg a, nav.pg button { font:13px/1.4 var(--mono); min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav.pg a[aria-current="true"] { border-color:var(--accent); color:var(--accent); font-weight:700; }
+nav.pg button[aria-pressed="true"] { color:var(--inkSoft); text-decoration:line-through; }
+nav.pg a:focus-visible, nav.pg button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+section.grp { margin:28px 0 0; }
+section.grp > h2 { font-size:20px; font-weight:400; margin:0 0 4px; }
+section.grp > p { color:var(--inkSoft); margin:0 0 12px; max-width:90ch; font-size:15px; }
+.row { display:grid; gap:24px; grid-template-columns:repeat(auto-fill, minmax(var(--fw), max-content)); align-items:start; }
+body[data-w="375"] { --fw:375px; } body[data-w="760"] { --fw:760px; }
+figure { margin:0; display:flex; flex-direction:column; gap:6px; width:var(--fw); }
+figure[hidden] { display:none; }
+.cap { font-size:19px; margin:0; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.cap small { font:12px/1.4 var(--mono); color:var(--inkSoft); }
+/* Tag text is ink: green and red on paper fall under 4.5:1 at this size, so the colour rides on the dashed border. */
+.tags { display:flex; flex-wrap:wrap; gap:4px; }
+.tag { display:inline-block; font:12px/1.4 var(--mono); color:var(--ink); border:1px dashed var(--inkSoft); border-radius:4px; padding:2px 6px; }
+.tag.today { border-color:var(--red); } .tag.new { border-color:var(--green); }
+figcaption { font-size:15px; max-width:62ch; }
+.read { font:12px/1.5 var(--mono); color:var(--inkSoft); white-space:pre-line; }
+.read b { color:var(--ink); font-weight:700; }
+.hr { border:0; border-top:1px solid var(--line); margin:28px 0 16px; }
+.src h2 { font-size:20px; font-weight:400; margin:0 0 8px; }
+.src ul { margin:0; padding-left:20px; max-width:90ch; font-size:15px; }
+code { font:13px/1.4 var(--mono); }
+
+/* ── The phone frame: one viewport, 812 tall (test/screens.mjs). Fixed parts are absolute in it. ── */
+.ph { position:relative; width:var(--fw); height:812px; overflow:hidden; background:var(--paper);
+      border:1px solid var(--line); border-radius:8px; isolation:isolate; }
+.col { max-width:760px; margin:0 auto; padding:24px 16px 148px; }
+
+/* Masthead (mdl-head). Sizes are the clamp() ends at 375 and 760. */
+.mh { text-align:center; padding:12px 8px 0; }
+.mh-rule { display:flex; align-items:center; justify-content:center; gap:12px; max-width:270px; margin:0 auto 12px; }
+.mh-rule i { flex:1; height:1px; background:var(--gold); opacity:.75; }
+.seal { width:36px; height:36px; border-radius:50%; flex:none;
+        background:radial-gradient(circle at 38% 34%, var(--waxLit), var(--wax) 55%, var(--waxDeep)); }
+.ph[data-w="760"] .seal { width:52px; height:52px; }
+.mh-title { margin:0; font-weight:400; text-transform:uppercase; font-size:31px; letter-spacing:.22em; text-indent:.22em; line-height:1.06; }
+.ph[data-w="760"] .mh-title { font-size:38px; }
+.mh-house { font-family:var(--mono); letter-spacing:.26em; font-size:10px; text-transform:uppercase; color:var(--inkSoft); margin-top:8px; }
+.tallies { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; text-align:left; }
+.thirds { display:flex; text-align:center; margin-bottom:8px; }
+.thirds > div { flex:1; min-width:0; padding:0 4px; }
+.thirds .wide { flex:1.7; }
+.thirds .mid { border-left:1px solid var(--line); border-right:1px solid var(--line); }
+.k { font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--inkSoft); }
+.fig { font-family:var(--mono); font-size:13px; margin-top:4px; white-space:nowrap; }
+.fig b { color:var(--accent); } .fig span { color:var(--inkSoft); }
+.prog { height:8px; border-radius:999px; background:var(--line); overflow:hidden; }
+.prog i { display:block; height:100%; width:46%; background:var(--accent); }
+.foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 12px; margin-top:8px; font-family:var(--mono); font-size:10.5px; color:var(--inkSoft); }
+.foot .miss { font-weight:700; color:var(--red); }
+.sticky-gap { height:46px; }
+.anchor { position:relative; height:0; }
+
+/* The ruled row that keeps the canceled reference (stamped leaves it in this mockup). */
+.ruled { border-top:1px solid var(--line); border-bottom:1px solid var(--line); height:41px; display:flex; justify-content:flex-end; margin-bottom:16px; }
+.ruled span { font-family:var(--mono); font-size:12px; color:var(--inkSoft); display:flex; align-items:center; gap:6px; padding:0 12px; border-left:1px solid var(--line); }
+
+/* Package cards, drawn from the built page (headless shot of index.html with the fixture). */
+.cards { display:flex; flex-direction:column; gap:16px; }
+.pk { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.pk-h { display:grid; grid-template-columns:20px 1fr auto; gap:4px 12px; padding:16px 16px 12px; align-items:start; }
+.pk-h .car { font-size:10px; color:var(--inkSoft); padding-top:4px; }
+.pk-h .sel { font-size:16px; font-weight:700; line-height:1.2; }
+.pk-h .meta { font-family:var(--mono); font-size:11px; color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pk-h .meta.warn { color:var(--red); font-weight:700; }
+.pk-h .left { background:var(--redSoft); color:var(--red); border-radius:999px; padding:2px 8px; font-size:13px; white-space:nowrap; }
+.pk-h .oid { grid-column:2; font-family:var(--mono); font-size:11px; text-decoration:underline; margin-top:12px; }
+.pk-act { display:flex; justify-content:space-between; padding:0 12px 12px 12px; }
+.pk-act span { height:44px; display:inline-flex; align-items:center; padding:0 12px; border:1px solid var(--line); border-radius:4px; font-family:var(--mono); font-size:12px; }
+.it { display:flex; gap:12px; align-items:flex-start; border-top:1px solid var(--line); padding:12px 16px; }
+.it .box { width:28px; height:28px; border:2px solid var(--inkSoft); border-radius:6px; flex:none; }
+.it .l { flex:1; min-width:0; }
+.it .n { font-size:15px; font-weight:700; line-height:1.2; }
+.it .s { font-size:12px; color:var(--inkSoft); }
+.it .p { font-family:var(--mono); font-size:13px; color:var(--inkSoft); }
+/* Tally cards: drawn from the code's vocabulary, not from a shot (see notes). */
+.tl .pk-h { grid-template-columns:1fr auto; padding:14px 16px; }
+.tl .pk-h .oid { grid-column:1; margin-top:4px; text-decoration:none; color:var(--inkSoft); }
+
+/* The bottom bar (mdl-bar) and the find row. */
+.bar { position:absolute; z-index:50; left:24px; right:24px; max-width:480px; margin:0 auto; height:64px; bottom:12px;
+       display:flex; padding:4px; border:1px solid var(--line); border-radius:999px;
+       background:color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8);
+       box-shadow:0 8px 24px var(--shadow), 0 1px 3px var(--shadow); }
+.bar span { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:999px;
+            font-family:var(--mono); font-size:10px; letter-spacing:.09em; text-transform:uppercase; }
+.bar span.on { background:color-mix(in srgb, var(--card) 90%, transparent); color:var(--accent); box-shadow:inset 0 0 0 1px var(--line); }
+.bar svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+/* New: the find row. The button and the narrowed pill share the pill's old box: inset 24, capped at 480, 8px above the bar. */
+.find { position:absolute; z-index:50; left:24px; right:24px; max-width:480px; margin:0 auto; height:48px; bottom:84px; display:flex; gap:8px; }
+.glass { border:1px solid var(--line); background:color-mix(in srgb, var(--paper) 62%, transparent);
+         -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8);
+         box-shadow:0 8px 24px var(--shadow), 0 1px 3px var(--shadow); }
+.fbtn { position:relative; flex:none; width:48px; height:48px; border-radius:999px; display:grid; place-items:center; padding:0; color:var(--inkSoft); cursor:pointer; }
+.fbtn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.fbtn[aria-expanded="true"] { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--card) 90%, transparent); }
+.fbtn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.fbtn .dot { position:absolute; top:6px; right:6px; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2px var(--paper); }
+.fbtn .cnt { position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:var(--accent); color:var(--card);
+             font:700 11px/18px var(--mono); text-align:center; box-shadow:0 0 0 2px var(--paper); }
+.pill { flex:1; min-width:0; border-radius:999px; display:flex; align-items:center; gap:8px; padding:0 16px; }
+.pill svg { flex:none; width:20px; height:20px; fill:none; stroke:var(--inkSoft); stroke-width:1.8; stroke-linecap:round; }
+.pill span { font-size:16px; color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ── The panel's contents: one builder, the same in every form ── */
+.fp { background:var(--paper); display:flex; flex-direction:column; }
+.fp-h { height:44px; display:flex; align-items:center; padding:0 16px; flex:none; }
+.fp-t { font-size:20px; line-height:1.15; }
+.fp-body { padding:0 8px 8px; overflow-y:auto; overscroll-behavior:contain; min-height:0; }
+.lcard { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.lrow { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 16px; border:0; border-top:1px solid var(--line);
+        background:transparent; text-align:left; color:var(--ink); font-family:var(--cochin); }
+.lcard > :first-child { border-top:0; }
+.lrow > .l { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.lrow .t { font-size:20px; line-height:1.15; }
+.lrow .s { font-size:13.5px; line-height:1.3; color:var(--inkSoft); }
+.lrow .v { font-family:var(--mono); font-size:14px; color:var(--accent); text-align:right; white-space:nowrap; }
+.lrow .v.off { color:var(--inkSoft); }
+button.lrow { cursor:pointer; }
+.pw { padding:4px 8px 12px; border-top:1px solid var(--line); background:var(--paper); }
+.og { display:grid; grid-template-columns:repeat(var(--c), minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:8px; }
+.oc { height:34px; border:0; background:var(--card); color:var(--ink); font-family:var(--mono); font-size:11.5px; display:flex; align-items:center; justify-content:center; white-space:nowrap; }
+.oc[aria-pressed="true"] { background:var(--accent); color:var(--card); }
+
+/* ── Form: Bottom sheet ── */
+.scrim { position:absolute; inset:0; z-index:45; background:color-mix(in srgb, var(--ink) 16%, transparent); }
+.sheet { position:absolute; z-index:60; left:24px; right:24px; max-width:480px; margin:0 auto; bottom:84px; max-height:calc(100% - 84px - 24px);
+         border:1px solid var(--line); border-radius:24px; overflow:hidden; box-shadow:0 12px 32px var(--shadow), 0 2px 6px var(--shadow); }
+.sheet .grab { width:36px; height:4px; border-radius:2px; background:var(--line); margin:8px auto 0; flex:none; }
+/* Done takes the find row's exact box: the thumb that opened the sheet closes it in the same place. */
+.done { flex:none; height:48px; border:0; border-top:1px solid var(--line); background:var(--card); color:var(--accent);
+        font-family:var(--mono); font-size:14px; letter-spacing:.06em; cursor:pointer; }
+/* ── Form: Popover ── */
+.catch { position:absolute; inset:0; z-index:45; }
+.pop { position:absolute; z-index:60; left:24px; bottom:140px; width:calc(100% - 48px); max-height:calc(100% - 140px - 24px);
+       border:1px solid var(--edge); border-radius:16px; box-shadow:0 12px 32px var(--shadow), 0 2px 6px var(--shadow); }
+/* Paper on paper loses the card's edge with no scrim behind it, so the popover and its tail take a darker hairline: inkSoft mixed into line. */
+.ph { --edge:color-mix(in srgb, var(--inkSoft) 45%, var(--line)); }
+.ph[data-w="760"] .pop { left:calc((100% - 480px) / 2); width:400px; }
+.pop .fp-body { border-radius:0 0 16px 16px; }
+/* The tail: a 14 px diamond centred on the popover's foot, over the button's centre line. Its tip stops at the find row. */
+.tail { position:absolute; z-index:61; bottom:133px; left:41px; width:14px; height:14px; background:var(--paper);
+        border-right:1px solid var(--edge); border-bottom:1px solid var(--edge); transform:rotate(45deg);
+        box-shadow:3px 3px 6px var(--shadow); }
+.ph[data-w="760"] .tail { left:calc((100% - 480px) / 2 + 17px); }
+/* ── Form: Drop-down panel ── */
+.drop { position:absolute; z-index:40; left:0; right:0; top:8px; max-height:var(--dropmax, 440px);
+        border:1px solid var(--line); border-top:2px solid var(--accent); border-radius:0 0 8px 8px; box-shadow:0 12px 32px var(--shadow), 0 2px 6px var(--shadow); }
+</style>
+</head>
+<body data-w="375">
+<main>
+<div class="banner" role="note">Sample. No figure on this page is real: the ledger in every frame is invented sample data (412 lines, 96 packages, 30 stamped), drawn by hand in HTML. It is not the 12-line test fixture, whose 4 packages could not hold 30 stamped.</div>
+<h1>Filter button and panel</h1>
+<p class="kind">Designer kind: informed · filter-informed-1</p>
+<p class="sub">One variable is under review: the form of the open filter panel. A round filter button sits left of the search pill, which narrows to make room. The button opens Showing, Sorted by, Orders from and Stamped over the list, so the Packages screen never changes. Everything but the panel's form is the same in each option: the closed row, the panel's contents and wording, the sample data, the masthead and the bar.</p>
+
+<nav class="pg" aria-label="Width">
+  <span class="lab">Width</span>
+  <a href="#w=375" data-k="w" data-v="375">375 px phone</a>
+  <a href="#w=760" data-k="w" data-v="760">760 px tablet</a>
+</nav>
+<nav class="pg" aria-label="Theme">
+  <span class="lab">Theme</span>
+  <a href="#t=light" data-k="t" data-v="light" aria-current="true">Light, the only theme</a>
+</nav>
+<nav class="pg" aria-label="Show one">
+  <span class="lab">Show</span>
+  <a href="#o=all" data-k="o" data-v="all">All</a>
+  <a href="#o=closed" data-k="o" data-v="closed">Closed</a>
+  <a href="#o=sheet" data-k="o" data-v="sheet">Bottom sheet</a>
+  <a href="#o=popover" data-k="o" data-v="popover">Popover</a>
+  <a href="#o=dropdown" data-k="o" data-v="dropdown">Drop-down panel</a>
+  <a href="#o=mark-dot" data-k="o" data-v="mark-dot">Dot</a>
+  <a href="#o=mark-count" data-k="o" data-v="mark-count">Count</a>
+  <a href="#o=mark-none" data-k="o" data-v="mark-none">No mark</a>
+  <a href="#o=tally" data-k="o" data-v="tally">Tally panel</a>
+</nav>
+<nav class="pg" aria-label="Hide an option">
+  <span class="lab">Hide</span>
+  <button type="button" data-hide="sheet" aria-pressed="false">Bottom sheet</button>
+  <button type="button" data-hide="popover" aria-pressed="false">Popover</button>
+  <button type="button" data-hide="dropdown" aria-pressed="false">Drop-down panel</button>
+  <button type="button" data-hide="mark-dot" aria-pressed="false">Dot</button>
+  <button type="button" data-hide="mark-count" aria-pressed="false">Count</button>
+  <button type="button" data-hide="mark-none" aria-pressed="false">No mark</button>
+</nav>
+
+<section class="grp" aria-labelledby="h-closed">
+  <h2 id="h-closed">Closed</h2>
+  <p>Drawn once per width. Every option opens from this row and closes back to it.</p>
+  <div class="row">
+    <figure data-o="closed" data-mode="closed">
+      <p class="cap">Filter button, narrowed pill <small>held fixed</small></p>
+      <div class="tags"><span class="tag today">Today: search pill, full width</span><span class="tag new">New: filter button, 48 px circle</span><span class="tag new">New: pill narrows by 56 px</span></div>
+      <div class="frame"></div>
+      <figcaption>The button copies the pill's glass: same 48 px height, hairline, translucent paper, blur and shadow. It takes 48 px plus the 8 px gap from the pill's left end, so the pill keeps its right edge and its placeholder still fits at 375.</figcaption>
+      <div class="read"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="grp" aria-labelledby="h-form">
+  <h2 id="h-form">The variable: the open panel's form</h2>
+  <p>Three options. The contents are built by one function, so they cannot drift between them.</p>
+  <div class="row">
+    <figure id="opt-sheet" data-o="sheet" data-mode="sheet" data-focus="focus-sheet">
+      <p class="cap">Bottom sheet</p>
+      <div class="tags"><span class="tag new">New: sheet over the find row, Done where the pill was</span></div>
+      <div class="frame"></div>
+      <figcaption>The sheet rises from the bar's top edge and covers the find row. Done fills the find row's exact box, so the button's spot now reads Done: a second tap in the same place closes it. A light scrim marks the list as out of reach; the bar stays live.</figcaption>
+      <div class="read"></div>
+    </figure>
+    <figure id="opt-popover" data-o="popover" data-mode="popover" data-focus="focus-popover">
+      <p class="cap">Popover</p>
+      <div class="tags"><span class="tag new">New: card anchored above the button, tail on the button</span></div>
+      <div class="frame"></div>
+      <figcaption>A card floats 8 px above the find row, its tail on the button. The button stays visible and lit, and toggles it shut. A tap outside closes it and does nothing else: an invisible catch layer takes that tap, so it never checks a row in.</figcaption>
+      <div class="read"></div>
+    </figure>
+    <figure id="opt-dropdown" data-o="dropdown" data-mode="dropdown" data-focus="focus-dropdown">
+      <p class="cap">Drop-down panel</p>
+      <div class="tags"><span class="tag new">New: panel hung under the masthead, over the list top</span></div>
+      <div class="frame"></div>
+      <figcaption>The panel hangs from the masthead's foot and covers the top of the list. Nothing is pushed. The button at the bottom lights and toggles it. Under the full masthead the panel meets the find row, so its last row scrolls inside it. After a scroll it would hang from the 46 px running head instead (not drawn).</figcaption>
+      <div class="read"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="grp" aria-labelledby="h-mark">
+  <h2 id="h-mark">Held to Bottom sheet: the active-filter mark</h2>
+  <p>Closed, with two filters off their load default: Orders from 30 days and Stamped on. Showing, back on Unreceived after every load, and the sort are not counted.</p>
+  <div class="row">
+    <figure id="opt-mark-dot" data-o="mark-dot" data-mode="mark-dot" data-focus="focus-mark-dot">
+      <p class="cap">Dot</p>
+      <div class="tags"><span class="tag new">New: 10 px accent dot on the button</span></div>
+      <div class="frame"></div>
+      <figcaption>Says "a filter is on" and nothing more. Inside the circle, so it never reaches the bar or the pill.</figcaption>
+      <div class="read"></div>
+    </figure>
+    <figure id="opt-mark-count" data-o="mark-count" data-mode="mark-count" data-focus="focus-mark-count">
+      <p class="cap">Count</p>
+      <div class="tags"><span class="tag new">New: accent count badge on the button</span></div>
+      <div class="frame"></div>
+      <figcaption>Says how many filters are on. The badge overhangs the circle by 4 px, like a tab badge. It reads at a glance whether one or both of Orders from and Stamped are set.</figcaption>
+      <div class="read"></div>
+    </figure>
+    <figure id="opt-mark-none" data-o="mark-none" data-mode="mark-none" data-focus="focus-mark-none">
+      <p class="cap">No mark</p>
+      <div class="tags"><span class="tag today">Today: no mark (the Ledger tab shows the values)</span></div>
+      <div class="frame"></div>
+      <figcaption>The button looks the same with or without a filter. A list cut to 30 days or to stamped packages then looks like a list with missing mail.</figcaption>
+      <div class="read"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="grp" aria-labelledby="h-tally">
+  <h2 id="h-tally">Held to Bottom sheet: Tally's panel</h2>
+  <p>Tally has no package, so its panel has no Stamped row. Sorted by lists Tally's own sorts.</p>
+  <div class="row">
+    <figure id="opt-tally" data-o="tally" data-mode="tally" data-focus="focus-tally">
+      <p class="cap">Tally panel</p>
+      <div class="tags"><span class="tag new">New: Tally's sheet, three groups</span><span class="tag today">Today: Tally card look approximate</span></div>
+      <div class="frame"></div>
+      <figcaption>Same sheet, same order, one row shorter. Six sorts fill three rows of two, so no cell spans.</figcaption>
+      <div class="read"></div>
+    </figure>
+  </div>
+</section>
+
+<hr class="hr">
+<section class="src" aria-label="Sizes and sources">
+  <h2>Sizes and sources</h2>
+  <ul>
+    <li>Widths 375 and 760 px, height 812: <code>WIDTHS</code> and <code>openSeeded</code> in test/screens.mjs. One theme, light: shared/tokens.json holds one app palette.</li>
+    <li>Find row: <code>.mdl-pill</code> in src/app.jsx (48 px, inset 24, max 480, 8 px above the 64 px <code>.mdl-bar</code>). The button and narrowed pill share that box.</li>
+    <li>Panel contents: <code>LedgerRow</code> and <code>.mdl-lcard</code>, with <code>panelWrap</code>, <code>optGrid</code> and <code>optCell</code> for the option grids. Sorts: <code>PKG_SORTS</code> (Packages) and <code>ITEM_SORTS</code> (Tally). Ranges: <code>RANGES</code>.</li>
+    <li>Selected values are the load defaults: <code>hideDone</code> true, <code>sortBy</code> "newest", <code>itemSort</code> "missing", <code>dateFilter.preset</code> "all", <code>showStamped</code> false.</li>
+    <li>Panel fill: paper, per head-panels-carry-paper-fill. Panels overlay and push nothing, per motion-disclosure-panels-arrive.</li>
+    <li>The readout under each frame is measured on this page: the filter button's box, compared with the closed frame at the same width.</li>
+  </ul>
+</section>
+</main>
+
+<script>
+const PKG_SORTS = [["newest","Newest"],["oldest","Oldest"],["value","$ remaining"],["rate","Unit rate"],["seller","Seller A–Z"]];
+const ITEM_SORTS = [["missing","Most missing"],["basis","Cost basis"],["ordered","Most ordered"],["value","$ remaining"],["rate","Unit rate"],["name","Name A–Z"]];
+const RANGES = [["all","All time"],["30","30 days"],["45","45 days"],["60","60 days"],["90","90 days"],["days","Last…"],["custom","By month"]];
+
+const ICON = {
+  filter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
+  find: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  ledger: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8l1.6 2.4 2.8-.7.7 2.8 2.4 1.6-1.3 2.6 1.3 2.6-2.4 1.6-.7 2.8-2.8-.7L12 21.2l-1.6-2.4-2.8.7-.7-2.8-2.4-1.6L5.8 12 4.5 9.4l2.4-1.6.7-2.8 2.8.7z"/></svg>',
+  mystery: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
+  items: '<svg viewBox="0 0 24 24"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 15l16-6"/></svg>',
+  packages: '<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>',
+};
+
+/* Sample data, invented. The same in every frame. */
+const MAST = { cards:[188,412], pkgs:[41,96], val:["1.2k","2.9k"], countLine:"96 packages · autosaves", missing:"224 still missing · $1,664.10" };
+const PKGS = [
+  { seller:"Beta Games", meta:"⚠ 128d — refund window closing", warn:true, left:"4 left · $4.00", oid:"7F04-B1", items:[["Brainstorm","×2 · Test Set · Near Mint","$0.50"],["Counterspell","Test Set · Near Mint","$2.00"]] },
+  { seller:"Gamma Cards", meta:"2026-06-01 · ● tracked", left:"5 left · $9.50", oid:"7F05-C1", items:[["Lightning Bolt","Test Set · Near Mint","$1.00"],["Path to Exile","Test Set · Near Mint","$3.00"],["Ponder","Test Set · Near Mint","$0.75"],["Preordain","Test Set · Near Mint","$0.75"]] },
+  { seller:"Alpha Cards", meta:"2026-07-01 · untracked", left:"3 left · $3.50", oid:"7F02-A1", items:[["Lightning Bolt","Test Set · Near Mint","$1.00"],["Counterspell","Test Set · Near Mint","$2.00"]] },
+];
+const TALLY = [
+  ["Lightning Bolt","4 sellers · 2 of 4 in","$4.00"],["Counterspell","3 sellers · 1 of 3 in","$6.00"],["Brainstorm","2 sellers · 0 of 4 in","$2.00"],
+  ["Path to Exile","1 seller · 0 of 1 in","$3.00"],["Ponder","1 seller · 0 of 1 in","$0.75"],["Swords to Plowshares","1 seller · 0 of 1 in","$4.00"],
+];
+
+const masthead = () => `
+<div class="mh">
+  <div class="mh-rule"><i></i><span class="seal" aria-hidden="true"></span><i></i></div>
+  <h3 class="mh-title">Manifest</h3>
+  <div class="mh-house">C.H Postal Company</div>
+  <div class="tallies">
+    <div class="thirds">
+      <div><div class="k">cards</div><div class="fig"><b>${MAST.cards[0]}</b><span>/${MAST.cards[1]}</span></div></div>
+      <div class="mid"><div class="k">packages</div><div class="fig"><b>${MAST.pkgs[0]}</b><span>/${MAST.pkgs[1]}</span></div></div>
+      <div class="wide"><div class="k">value</div><div class="fig"><b>$${MAST.val[0]}</b><span>/$${MAST.val[1]}</span></div></div>
+    </div>
+    <div class="prog"><i></i></div>
+    <div class="foot"><span>${MAST.countLine}</span><span class="miss">${MAST.missing}</span><span style="min-width:13ch">&nbsp;</span></div>
+  </div>
+</div>`;
+
+const pkgCard = (p) => `
+<article class="pk">
+  <div class="pk-h"><span class="car">▾</span><span><div class="sel">${p.seller}</div><div class="meta${p.warn ? " warn" : ""}">${p.meta}</div></span><span class="left">${p.left}</span><span class="oid">${p.oid}</span></div>
+  <div class="pk-act"><span>Stamp</span><span>Mark all received</span></div>
+  ${p.items.map(([n, s, pr]) => `<div class="it"><span class="box"></span><span class="l"><div class="n">${n}</div><div class="s">${s}</div></span><span class="p">${pr}</span></div>`).join("")}
+</article>`;
+
+const tallyCard = ([n, s, pr]) => `
+<article class="pk tl"><div class="pk-h"><span><div class="sel">${n}</div></span><span class="left">${pr}</span><span class="oid">${s}</span></div></article>`;
+
+const lrow = (label, sub, value, opts = {}) => {
+  const tag = opts.head ? "div" : "button";
+  const pressed = opts.pressed === undefined ? "" : ` aria-pressed="${opts.pressed}"`;
+  return `<${tag} class="lrow"${pressed}${tag === "button" ? ' type="button"' : ""}><span class="l"><span class="t">${label}</span>${sub ? `<span class="s">${sub}</span>` : ""}</span>${value ? `<span class="v${opts.off ? " off" : ""}">${value}</span>` : ""}</${tag}>`;
+};
+const grid = (list, cur, cols, spanLast) => `<div class="pw"><div class="og" style="--c:${cols}">${list.map(([v, l], i) => {
+  const span = i === list.length - 1 ? (spanLast === "row" && list.length % 2 === 1 ? "grid-column:1 / -1" : spanLast === 2 ? "grid-column:span 2" : "") : "";
+  return `<button type="button" class="oc" aria-pressed="${v === cur}"${span ? ` style="${span}"` : ""}>${l}</button>`;
+}).join("")}</div></div>`;
+
+/* THE panel contents. Every form calls this one function: the variable is the wrapper, never the contents. */
+function panelBody(view) {
+  const tally = view === "items";
+  return `<div class="fp-h"><h4 class="fp-t" style="margin:0;font-weight:400">Filters</h4></div>
+<div class="fp-body"><div class="lcard">
+  ${lrow("Showing", null, "● Unreceived", { pressed: true })}
+  ${lrow("Sorted by", null, null, { head: true })}
+  ${grid(tally ? ITEM_SORTS : PKG_SORTS, tally ? "missing" : "newest", 2, "row")}
+  ${lrow("Orders from", "412 lines", null, { head: true })}
+  ${grid(RANGES, "all", 4, 2)}
+  ${tally ? "" : lrow("Stamped", "Only stamped packages", "○ 30", { pressed: false, off: true })}
+</div></div>`;
+}
+
+/* THE closed find row and bar. */
+function findRow(mark, expanded) {
+  const m = mark === "dot" ? '<span class="dot" aria-hidden="true"></span>' : mark === "count" ? '<span class="cnt" aria-hidden="true">2</span>' : "";
+  const lab = mark === "dot" || mark === "count" ? "Filters, 2 on" : "Filters";
+  return `<div class="find"><button type="button" class="fbtn glass" aria-label="${lab}" aria-expanded="${expanded}"${mark ? ` id="focus-mark-${mark}"` : ""}>${ICON.filter}${m}</button>
+<div class="pill glass" role="search">${ICON.find}<span>Find card, set, seller, order</span></div></div>`;
+}
+const bar = (on) => `<nav class="bar" aria-label="Views">${[["ledger","Ledger"],["mystery","Orphaned"],["items","Tally"],["packages","Packages"]]
+  .map(([v, l]) => `<span class="${v === on ? "on" : ""}">${ICON[v]}${l}</span>`).join("")}</nav>`;
+
+function frame(mode, w) {
+  const tally = mode === "tally";
+  const list = tally ? TALLY.map(tallyCard).join("") : PKGS.map(pkgCard).join("");
+  const drop = mode === "dropdown" ? `<div class="fp drop" id="focus-dropdown">${panelBody("packages")}</div>` : "";
+  const mark = mode.startsWith("mark-") ? mode.slice(5) : null;
+  let over = "";
+  if (mode === "sheet" || tally)
+    over = `<div class="scrim" aria-hidden="true"></div><div class="fp sheet" role="dialog" aria-label="Filters" id="${tally ? "focus-tally" : "focus-sheet"}"><div class="grab" aria-hidden="true"></div>${panelBody(tally ? "items" : "packages")}<button type="button" class="done">Done</button></div>`;
+  if (mode === "popover")
+    over = `<div class="catch" aria-hidden="true"></div><div class="fp pop" role="dialog" aria-label="Filters" id="focus-popover">${panelBody("packages")}</div><span class="tail" aria-hidden="true"></span>`;
+  const expanded = mode === "popover" || mode === "dropdown" || mode === "sheet" || tally;
+  return `<div class="ph" data-w="${w}">
+<div class="col">${masthead()}<div class="anchor">${drop}</div><div class="sticky-gap"></div>
+${tally ? "" : '<div class="ruled"><span>3 canceled <i style="font-size:10px">▸</i></span></div>'}
+<div class="cards">${list}</div></div>
+${findRow(mark, expanded)}${bar(tally ? "items" : "packages")}${over}</div>`;
+}
+
+const hidden = new Set();
+function state() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  return { w: h.get("w") === "760" ? "760" : "375", t: "light", o: h.get("o") || "all" };
+}
+function measure(f, w) {
+  const ph = f.querySelector(".ph"), b = ph.querySelector(".fbtn");
+  const pr = ph.getBoundingClientRect(), r = b.getBoundingClientRect();
+  const box = { x: Math.round(r.left - pr.left), y: Math.round(r.top - pr.top), w: Math.round(r.width), h: Math.round(r.height) };
+  /* Geometric hit test: elementFromPoint misses frames below the fold. Done and the sheet sit above the button (z 60). */
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const inside = (el) => { if (!el) return false; const q = el.getBoundingClientRect(); return cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom; };
+  const hit = inside(ph.querySelector(".done")) ? "Done" : inside(ph.querySelector(".sheet, .pop")) ? "the panel" : "the button";
+  return { box, hit };
+}
+function render() {
+  const s = state();
+  document.body.dataset.w = s.w;
+  for (const a of document.querySelectorAll("nav a[data-k]")) {
+    a.setAttribute("aria-current", String(s[a.dataset.k] === a.dataset.v));
+    const q = { w: s.w, t: s.t, o: s.o, [a.dataset.k]: a.dataset.v };
+    a.href = "#" + new URLSearchParams(q).toString();
+  }
+  for (const f of document.querySelectorAll("figure[data-mode]")) {
+    f.querySelector(".frame").innerHTML = frame(f.dataset.mode, s.w);
+    f.hidden = hidden.has(f.dataset.o) || (s.o !== "all" && s.o !== f.dataset.o);
+  }
+  for (const sec of document.querySelectorAll("section.grp")) sec.hidden = false;
+  /* The drop-down stops 8 px above the find row; what does not fit scrolls inside it. */
+  for (const d of document.querySelectorAll(".drop")) {
+    const ph = d.closest(".ph"), top = d.getBoundingClientRect().top - ph.getBoundingClientRect().top;
+    d.style.setProperty("--dropmax", `${Math.round(812 - top - 140)}px`);
+  }
+  for (const sec of document.querySelectorAll("section.grp"))
+    sec.hidden = ![...sec.querySelectorAll("figure")].some((f) => !f.hidden);
+  const closedFig = document.querySelector('figure[data-mode="closed"]');
+  const wasHidden = closedFig.hidden, wasSec = closedFig.closest("section").hidden;
+  closedFig.hidden = false; closedFig.closest("section").hidden = false;
+  const base = measure(closedFig, s.w);
+  closedFig.hidden = wasHidden; closedFig.closest("section").hidden = wasSec;
+  for (const f of document.querySelectorAll("figure[data-mode]")) {
+    if (f.hidden) continue;
+    const m = measure(f, s.w), b = m.box;
+    const dx = b.x - base.box.x, dy = b.y - base.box.y;
+    let txt = `${s.w} × 812, light. Filter button at x ${b.x}, y ${b.y}, ${b.w} × ${b.h}.`;
+    if (f.dataset.mode !== "closed") txt += `\n<b>Button moved ${Math.abs(dx) + Math.abs(dy) === 0 ? "0 px" : `${dx} px across, ${dy} px down`} against Closed.</b> A tap on its centre lands on ${m.hit}.`;
+    else { const pill = f.querySelector(".pill").getBoundingClientRect(); txt += ` Pill ${Math.round(pill.width)} px wide.`; }
+    f.querySelector(".read").innerHTML = txt;
+  }
+}
+for (const b of document.querySelectorAll("button[data-hide]"))
+  b.addEventListener("click", () => {
+    const o = b.dataset.hide; hidden.has(o) ? hidden.delete(o) : hidden.add(o);
+    b.setAttribute("aria-pressed", String(hidden.has(o))); render();
+  });
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+- empty-ledger-pill-absence-unasserted: cases 62.9b and 62.9c assert no Filters button on an empty ledger, not the Find pill; both sit under one gate, so a gate split off for the pill would pass. Seen: 2026-12-05 x1 Decision: phone-nav-is-bottom-bar.

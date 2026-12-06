@@ -37,6 +37,18 @@ import {
   reachFor,
   showingText,
   onLedger,
+  onFilterView,
+  filterButton,
+  filterOpen,
+  filterPanel,
+  filterRow,
+  filterHead,
+  sortGrid,
+  rangeGrid,
+  pressedIn,
+  openFilters,
+  closeFilters,
+  withFilters,
   backTo,
   pushes,
   peeks,
@@ -263,6 +275,27 @@ const resume30 = async () => {
 };
 /* from group 32 */
 const card = packageCard;
+/* The Ledger tab's Canceled card (decision canceled-orders-leave-the-list): a button whose text
+   includes "Canceled" and ends in its count of lines. Read on the Ledger tab.
+   canceledCount() is that count as a string, or null when the card is absent. */
+const canceledCard = () => buttons().find((b) => /^Canceled/.test(b.textContent.trim()));
+const canceledCount = () => {
+  const m = canceledCard()?.textContent.match(/(\d+)\D*$/);
+  return m ? m[1] : null;
+};
+/* The Stamped row lives in the Filters popover, Packages only (page item 155 a).
+   Each read opens the popover and shuts it again, and the row is
+   absent at 0 stamped, so stampedValue() is null there. The N is the number in
+   the row's value, `○ N` or `● N`. Module scope: groups 37 and 63b read them. */
+const stampedRow = () => filterRow(/Only stamped packages/);
+const stampedValue = () =>
+  withFilters(() => {
+    const m = stampedRow()?.textContent.match(/[○●]\s*(\d+)/);
+    return m ? m[1] : null;
+  });
+const stampedOn = () =>
+  withFilters(() => stampedRow()?.getAttribute("aria-pressed") === "true");
+const toggleStamped = (label) => withFilters(() => click(stampedRow(), label));
 /* from group 32 */
 /* the jump scrolls on a frame, and the frame lands outside the click's act() */
 const settle = () => act(async () => await sleep(0));
@@ -1121,26 +1154,33 @@ ok(
   "23.4 search stays hidden with no items"
 );
 ok(!cell(/^Sorted by/), "23.5 so does sort");
+ok(!filterButton(), "23.5b and the Filters button that holds it");
 
-/* The date range is one of three ruled cells now. It reports the active range
-   AND how many lines are in it, and opens the full option set beneath the head
-   rather than as a wrapping chip row. The cells live on the Ledger tab, and a
-   fresh load opens on Packages (view state starts at "packages"), so the test
-   visits the Ledger tab first (ledger-tab-holds-options). */
+/* The date range is a row of the Filters popover, on Packages and Tally. It
+   reads the active range off its pressed option AND says how many lines are in it
+   on its head, and its option set sits beneath the head, open on load with no
+   disclosure (page item 153 b). A fresh load opens on Packages (view state starts at "packages"), so
+   the test opens the popover there. */
 await fresh();
-await onLedger();
+await openFilters();
 
-const rangeCell = () =>
-  cell(/^Orders from/) || { textContent: "", getAttribute: () => null };
+const rangeHead = () => filterHead(/^Orders from/) || { textContent: "", getAttribute: () => null };
 
-eq(opts().length, 0, "23.6 the option set is collapsed on load");
-ok(/All time/.test(rangeCell().textContent), "23.7 the cell reports the active range");
-ok(/12 lines/.test(rangeCell().textContent), "23.8 and how many lines are in it");
-eq(rangeCell().getAttribute("aria-expanded"), "false", "23.9 shut on load");
-
-await openRange();
-eq(opts().length, 7, "23.10 opening reveals every range, including the free one");
-eq(rangeCell().getAttribute("aria-expanded"), "true", "23.11 and reports it open");
+eq(opts().length, 7, "23.6 the range grid is open on load: all seven ranges show, with no tap");
+eq(pressedIn(rangeGrid()), "All time", "23.7 the pressed range option reads back the active range");
+ok(/12 lines/.test(rangeHead().textContent), "23.8 the Orders from head still says how many lines are in it");
+ok(
+  !!filterHead(/^Orders from/) && rangeHead().getAttribute("aria-expanded") === null,
+  "23.9 the Orders from head is on screen and is not a disclosure: no aria-expanded"
+);
+ok(
+  !!filterHead(/^Orders from/) && filterHead(/^Orders from/).tagName !== "BUTTON",
+  "23.10 and the head is a plain row, not a button"
+);
+ok(
+  [...(sortGrid()?.querySelectorAll("button") ?? [])].some((b) => b.textContent.trim() === "Newest"),
+  "23.11 and the sort grid is open beside it, with no tap"
+);
 
 /* state conveyed by colour alone is invisible to a screen reader; the view
    switch already sets aria-pressed, so these match it */
@@ -1156,7 +1196,7 @@ eq(
 );
 
 await click(opt("30 days"), "pick 30 days");
-ok(/30 days/.test(rangeCell().textContent), "23.14 picking a range updates the cell");
+eq(pressedIn(rangeGrid()), "30 days", "23.14 picking a range moves the pressed option to it");
 
 /* The custom range is picked from the months the ledger actually contains —
    no typing, because iOS's numeric keypad has no hyphen key, and no way to
@@ -1169,11 +1209,14 @@ ok(
   "23.16 and only months the ledger actually has"
 );
 await click(monthChips()[0], "pick the newest month");
-ok(/Jul/.test(rangeCell().textContent), "23.17 which reads back as that month, not 'Custom'");
+/* the pressed By month cell comes first in the grid, so the read-back is the pressed month chip */
+const pressedChip = monthChips().find((b) => b.getAttribute("aria-pressed") === "true");
+ok(/Jul/.test(pressedChip?.textContent ?? ""), "23.17 which reads back as that month on the pressed chip, not 'Custom'");
 ok(
   !document.querySelector('input[type="date"]'),
   "23.18 and needs no native date field to do it"
 );
+await closeFilters();
 
 /* ── 24. Packages sort by unit rate ────────────────────────────────────── */
 
@@ -3434,6 +3477,7 @@ eq(
   "span 2",
   "36.5 an odd last cell in the option grid spans the row"
 );
+await closeFilters();
 await openHistory();
 await boot(withPhoto(["pho-g"]), [["pho-g", jpeg()]]);
 await openHistory();
@@ -3467,12 +3511,11 @@ eq(
 
 const GK_C = "C1::Gamma Cards";
 const GK_D = "D1::Delta Cards";
-const stampedCell = () => cell(/stamped/);
 const sortedEntries = (o) => Object.keys(o).sort().map((k) => [k, o[k]]);
 
 await fresh();
 ok(!!inCard(card(/Alpha Cards/), /^Stamp$/), "37.1 an unstamped package offers a Stamp button");
-ok(!stampedCell(), "37.2 and with nothing stamped there is no stamped cell");
+eq(await stampedValue(), null, "37.2 and with nothing stamped the Stamped row is absent");
 await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
 {
   const c = card(/Alpha Cards/);
@@ -3483,17 +3526,17 @@ await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
     6,
     "37.3 the editor offers the six stamps, Other included"
   );
-  ok(inCard(c, /^Save$/).disabled, "37.4 and Save waits for a kind to be picked");
+  ok(inCard(c, /^Save$/)?.disabled, "37.4 and Save waits for a kind to be picked");
   ok(!inCard(c, /Remove stamp/), "37.5 with nothing to remove yet");
   await click(inCard(c, /^Claim filed$/), "pick Claim filed");
   await type(noteInput(c), "case 123, they said ten days");
   await click(inCard(c, /^Save$/), "save");
 }
 ok(
-  /CLAIM FILED · \d\d-\d\d/.test(card(/Alpha Cards/).textContent),
+  /CLAIM FILED · \d\d-\d\d/.test((card(/Alpha Cards/)?.textContent ?? "")),
   "37.6 the band shows the stamp, dated the day it was set"
 );
-ok(/case 123/.test(card(/Alpha Cards/).textContent), "37.7 and the note beside it");
+ok(/case 123/.test((card(/Alpha Cards/)?.textContent ?? "")), "37.7 and the note beside it");
 ok(
   !inCard(card(/Alpha Cards/), /^Stamp$/) && !!bandOf(card(/Alpha Cards/)),
   "37.8 the Stamp button is gone — the band itself is now the control"
@@ -3513,17 +3556,17 @@ ok(
   "37.10 a claim changes no count — the cards are still out there"
 );
 ok(
-  !/refund window closing|may be lost/.test(card(/Alpha Cards/).textContent),
+  !!card(/Alpha Cards/) && !/refund window closing|may be lost/.test((card(/Alpha Cards/)?.textContent ?? "")),
   "37.11 the lost-mail warning is gone on a stamped order — it is being handled"
 );
 ok(
-  /refund window closing|may be lost/.test(card(/Beta Games/).textContent),
+  /refund window closing|may be lost/.test((card(/Beta Games/)?.textContent ?? "")),
   "37.12 and still there on one that isn't"
 );
 await stampPkg(/Alpha Cards/, "Other", "package split — one box short");
 ok(
-  /OTHER · \d\d-\d\d/.test(card(/Alpha Cards/).textContent) &&
-    /package split/.test(card(/Alpha Cards/).textContent),
+  /OTHER · \d\d-\d\d/.test((card(/Alpha Cards/)?.textContent ?? "")) &&
+    /package split/.test((card(/Alpha Cards/)?.textContent ?? "")),
   "37.12b Other is a stamp like any other — labelled, dated, notable"
 );
 ok(
@@ -3537,11 +3580,12 @@ ok(
     /⚠/.test(orderBtn("B1").parentElement.textContent),
   "37.13 the Tally source row agrees: no warning on the stamped order's copy, warning on the other"
 );
-ok(!stampedCell(), "37.14 no stamped cell under Tally — a stamp belongs to a package");
+eq(await stampedValue(), null, "37.14 no Stamped row under Tally — a stamp belongs to a package");
 await goTo("packages");
-ok(
-  !!stampedCell() && /1 stamped/.test((stampedCell()?.textContent ?? "")),
-  "37.15 back in Packages the cell counts it"
+eq(
+  await stampedValue(),
+  "1",
+  "37.15 back in Packages the Stamped row counts it"
 );
 
 /* a refund is the stamp that changes the numbers */
@@ -3552,21 +3596,32 @@ ok(
   /0\/10/.test(text()) && /3 packages/.test(text()),
   "37.17 and the counts — the money is back, so nothing is outstanding"
 );
-ok(!cell(/canceled/), "37.18 without being mistaken for a canceled order");
-ok(
-  /1 stamped/.test((stampedCell()?.textContent ?? "")),
-  "37.19 the stamped cell still counts it, which is the way back to it"
+ok(!cell(/canceled/), "37.18 without being mistaken for a canceled order: no ruled canceled cell on Packages");
+eq(
+  await (async () => {
+    await onLedger();
+    const n = canceledCount();
+    await goTo("packages");
+    return n;
+  })(),
+  "0",
+  "37.18b and the Ledger's Canceled card still reads 0 after the refund"
 );
-await click(stampedCell(), "filter to stamped");
+eq(
+  await stampedValue(),
+  "1",
+  "37.19 the Stamped row still counts it, which is the way back to it"
+);
+await toggleStamped("filter to stamped");
 ok(
   !!card(/Alpha Cards/) &&
-    /REFUNDED ·/.test(card(/Alpha Cards/).textContent) &&
-    !/CLAIM FILED/.test(card(/Alpha Cards/).textContent),
+    /REFUNDED ·/.test((card(/Alpha Cards/)?.textContent ?? "")) &&
+    !/CLAIM FILED/.test((card(/Alpha Cards/)?.textContent ?? "")),
   "37.20 under the filter it is there, the new stamp in place of the old — one stamp per order"
 );
 ok(
-  /4 left · refunded/.test(card(/Alpha Cards/).textContent) &&
-    !/\$4\.00/.test(card(/Alpha Cards/).textContent),
+  /4 left · refunded/.test((card(/Alpha Cards/)?.textContent ?? "")) &&
+    !/\$4\.00/.test((card(/Alpha Cards/)?.textContent ?? "")),
   "37.21 wearing a manila 'refunded' pill rather than a red figure"
 );
 ok(
@@ -3579,7 +3634,7 @@ ok(
   (saved().stamps?.[GK_A]?.updatedAt ?? 0) > firstUpdated,
   "37.24 replacing the stamp re-stamps updatedAt, so the merge knows which copy is newer"
 );
-await click(stampedCell(), "filter off");
+await toggleStamped("filter off");
 ok(!card(/Alpha Cards/) && !!card(/Beta Games/), "37.25 the filter comes off the same way");
 
 /* 37.4a to 37.4g: the default kind (owner ruling 2026-12-03 23:27 CST). With no chip picked, a note with text stamps as
@@ -3588,15 +3643,15 @@ await fresh();
 {
   await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor with nothing picked");
   ok(
-    /Pick a stamp or type a note first\./.test(card(/Alpha Cards/).textContent),
+    /Pick a stamp or type a note first\./.test((card(/Alpha Cards/)?.textContent ?? "")),
     "37.4f with nothing picked, the hint names both ways to go on"
   );
   await type(noteInput(card(/Alpha Cards/)), "   ");
-  ok(inCard(card(/Alpha Cards/), /^Save$/).disabled, "37.4a a blank note with no chip keeps Save disabled");
+  ok(inCard(card(/Alpha Cards/), /^Save$/)?.disabled, "37.4a a blank note with no chip keeps Save disabled");
   await type(noteInput(card(/Alpha Cards/)), "case 555, no chip");
-  ok(!inCard(card(/Alpha Cards/), /^Save$/).disabled, "37.4b typing a note with no chip enables Save");
+  ok(!inCard(card(/Alpha Cards/), /^Save$/)?.disabled, "37.4b typing a note with no chip enables Save");
   await type(noteInput(card(/Alpha Cards/)), "");
-  ok(inCard(card(/Alpha Cards/), /^Save$/).disabled, "37.4e clearing the note back to blank disables Save again");
+  ok(inCard(card(/Alpha Cards/), /^Save$/)?.disabled, "37.4e clearing the note back to blank disables Save again");
 }
 await fresh();
 {
@@ -3605,7 +3660,7 @@ await fresh();
   await click(inCard(card(/Alpha Cards/), /^Save$/), "save the note with no chip");
   await sleep(SAVE_WAIT);
   ok(
-    /OTHER · \d\d-\d\d/.test(card(/Alpha Cards/).textContent) && /case 555, no chip/.test(card(/Alpha Cards/).textContent),
+    /OTHER · \d\d-\d\d/.test((card(/Alpha Cards/)?.textContent ?? "")) && /case 555, no chip/.test((card(/Alpha Cards/)?.textContent ?? "")),
     "37.4c a note with no chip saves as Other: the band reads OTHER and the date, and keeps the note"
   );
   eq(saved().stamps?.[GK_A]?.kind, "other", "37.4d the saved kind is other");
@@ -3619,7 +3674,7 @@ await fresh();
   await click(inCard(card(/Alpha Cards/), /^Save$/), "save the chip with its note");
   await sleep(SAVE_WAIT);
   ok(
-    /SELLER CONTACTED · \d\d-\d\d/.test(card(/Alpha Cards/).textContent),
+    /SELLER CONTACTED · \d\d-\d\d/.test((card(/Alpha Cards/)?.textContent ?? "")),
     "37.4g a picked chip with a note stamps the picked kind, not Other"
   );
   eq(saved().stamps?.[GK_A]?.kind, "contacted", "37.4g2 and the saved kind is the one picked");
@@ -3630,26 +3685,26 @@ await fresh();
 await stampPkg(/Beta Games/, "Seller contacted", "asked for tracking");
 await click(inCard(card(/Beta Games/), /^Mark all received$/), "receive all of Beta");
 ok(!card(/Beta Games/), "37.26 a fully received package hides under Unreceived, stamped or not");
-ok(/1 stamped/.test((stampedCell()?.textContent ?? "")), "37.27 the cell still counts it");
-await click(stampedCell(), "filter on");
+eq(await stampedValue(), "1", "37.27 the Stamped row still counts it");
+await toggleStamped("filter on");
 ok(
   !card(/Beta Games/),
   "37.28 the filter does not bring a received package back — Showing still applies"
 );
 await toggleShowing();
 ok(
-  !!card(/Beta Games/) && /SELLER CONTACTED/.test(card(/Beta Games/).textContent),
+  !!card(/Beta Games/) && /SELLER CONTACTED/.test((card(/Beta Games/)?.textContent ?? "")),
   "37.29 Everything does"
 );
 
 /* and on top of Find, which now reads the stamp too */
 await fresh();
 await stampPkg(/Alpha Cards/, "Claim filed", "usps 9400");
-await click(stampedCell(), "filter on");
+await toggleStamped("filter on");
 await type(search(), "Gamma");
 ok(!card(/Alpha Cards/), "37.30 Find still narrows the stamped list");
 await type(search(), "");
-await click(stampedCell(), "filter off");
+await toggleStamped("filter off");
 await type(search(), "9400");
 {
   const c = card(/Alpha Cards/);
@@ -3672,25 +3727,26 @@ await type(search(), "");
 
 /* and on top of the date range, count and list alike */
 await stampPkg(/Gamma Cards/, "Reshipped", "");
-ok(/2 stamped/.test((stampedCell()?.textContent ?? "")), "37.36 two stamped orders");
+eq(await stampedValue(), "2", "37.36 two stamped orders");
 await openRange();
 await click(opt("By month"), "by month");
 await click(monthChips().find((b) => /Jul/.test(b.textContent)), "pick July");
-/* Re-pointed route: the date range is picked on the Ledger tab, and it filters
-   the Packages view too (date-filter-spans-ledger-views). The stamped cell and
-   the cards are read back on Packages. */
-await goTo("packages");
-ok(
-  /1 stamped/.test((stampedCell()?.textContent ?? "")),
+/* The date range is picked in the Filters popover, and it filters the Packages
+   view too (date-filter-spans-ledger-views). The Stamped row and the cards are
+   read back on Packages, so the popover is shut first. */
+await closeFilters();
+eq(
+  await stampedValue(),
+  "1",
   "37.37 the count follows the date range — Gamma is a June order"
 );
-await click(stampedCell(), "filter on");
+await toggleStamped("filter on");
 ok(!!card(/Alpha Cards/) && !card(/Gamma Cards/), "37.38 and so does the list");
 await openRange();
 await click(opt("All time"), "all time");
-await goTo("packages");
+await closeFilters();
 ok(
-  /2 stamped/.test((stampedCell()?.textContent ?? "")) && !!card(/Gamma Cards/),
+  (await stampedValue()) === "2" && !!card(/Gamma Cards/),
   "37.39 widen the range and both are back"
 );
 await stampPkg(/Alpha Cards/, "Refunded");
@@ -3713,23 +3769,23 @@ await sleep(SAVE_WAIT);
 eq(saved().stamps?.[GK_A]?.kind, "refunded", "37.42 and one tap changes nothing");
 await click(inCard(card(/Alpha Cards/), /Tap again to remove/), "remove, second tap");
 ok(!card(/Alpha Cards/), "37.43 un-stamped, Alpha drops out of the stamped list");
-ok(/1 stamped/.test((stampedCell()?.textContent ?? "")), "37.44 and the cell counts one fewer");
+eq(await stampedValue(), "1", "37.44 and the row counts one fewer");
 await sleep(SAVE_WAIT);
 ok(
   GK_A in (saved().stamps || {}) && saved().stamps[GK_A].kind === "",
   "37.45 the removal is a tombstone in the blob, not a missing key — so it can travel to the other device"
 );
-await click(stampedCell(), "filter off");
+await toggleStamped("filter off");
 ok(
   !!card(/Alpha Cards/) && !!inCard(card(/Alpha Cards/), /^Stamp$/) && /0\/14/.test(text()),
   "37.46 Alpha is back in the normal list, un-refunded, offering a fresh Stamp"
 );
-await click(stampedCell(), "filter on again");
+await toggleStamped("filter on again");
 await click(bandOf(card(/Gamma Cards/)), "open Gamma's stamp");
 await click(inCard(card(/Gamma Cards/), /^Remove stamp$/), "first tap");
 await click(inCard(card(/Gamma Cards/), /Tap again to remove/), "second tap");
 ok(
-  !stampedCell() &&
+  (await stampedValue()) === null &&
     [/Alpha Cards/, /Beta Games/, /Gamma Cards/, /Delta Cards/].every((re) => !!card(re)),
   "37.47 removing the last stamp drops the filter rather than stranding an empty list"
 );
@@ -3740,7 +3796,7 @@ await stampPkg(/Alpha Cards/, "Claim filed", "reload me");
 await sleep(SAVE_WAIT);
 await boot(saved());
 ok(
-  /CLAIM FILED/.test(card(/Alpha Cards/).textContent) && /reload me/.test(text()),
+  /CLAIM FILED/.test((card(/Alpha Cards/)?.textContent ?? "")) && /reload me/.test(text()),
   "37.48 stamps survive a reload"
 );
 ok(
@@ -3756,7 +3812,7 @@ await boot({
   itemSort: "missing",
 });
 ok(
-  !/undefined/.test(text()) && !stampedCell() && !!inCard(card(/Alpha Cards/), /^Stamp$/),
+  !/undefined/.test(text()) && (await stampedValue()) === null && !!inCard(card(/Alpha Cards/), /^Stamp$/),
   "37.49 a blob written before stamps shipped loads clean, with nothing stamped"
 );
 await stampPkg(/Alpha Cards/, "Claim filed", "");
@@ -3822,7 +3878,7 @@ await boot(
   { remote: REMOTE_STAMPED }
 );
 ok(
-  /CLAIM FILED · 08-20/.test(card(/Alpha Cards/).textContent),
+  /CLAIM FILED · 08-20/.test((card(/Alpha Cards/)?.textContent ?? "")),
   "37.52 (setup) the local stamp renders straight from the blob, dated as stored"
 );
 /* 37.53 retired: it drove "Pull from GitHub" and its confirm, both removed
@@ -4724,10 +4780,10 @@ await goTo("packages");
    Everything keeps it there. */
 await toggleShowing();
 const alpha = card(/Alpha Cards/);
-ok(!alpha.querySelector(".mdl-land"), "43.3 nothing has landed yet");
+ok(!!alpha && !alpha.querySelector(".mdl-land"), "43.3 nothing has landed yet");
 await click(inCard(alpha, /^Mark all received$/), "complete Alpha");
 ok(
-  !!card(/Alpha Cards/).querySelector(".mdl-land"),
+  !!card(/Alpha Cards/)?.querySelector(".mdl-land"),
   "43.4 completing a package lands its stamp"
 );
 
@@ -4737,9 +4793,9 @@ ok(
 await goTo("tally");
 await goTo("packages");
 const alphaAgain = card(/Alpha Cards/);
-ok(/RECEIVED/.test(alphaAgain.textContent), "43.5 the stamp survives the round trip");
+ok(/RECEIVED/.test(alphaAgain?.textContent ?? ""), "43.5 the stamp survives the round trip");
 ok(
-  !alphaAgain.querySelector(".mdl-land"),
+  !!alphaAgain && !alphaAgain.querySelector(".mdl-land"),
   "43.6 but a re-render does not restamp four hundred finished orders"
 );
 
@@ -4780,28 +4836,28 @@ await toggleShowing(); /* Everything, so a completed package stays on the page *
    `%` — so that "is it out of flow" stays a real claim about it rather than
    the thing we used to find it */
 const bar = (c) =>
-  [...c.children].find(
+  c && [...c.children].find(
     (k) =>
       k.tagName === "DIV" &&
       /%$/.test(k.firstElementChild?.firstElementChild?.style.width || "")
   );
 const bulkRow = (c) =>
-  [...c.children].find((k) =>
+  c && [...c.children].find((k) =>
     /Mark all received|Clear check-ins/.test(k.textContent)
   );
 
 const alphaCard = () => card(/Alpha Cards/);
-ok(!bar(alphaCard()), "44.1 an untouched package has no progress bar");
+ok(!!alphaCard() && !bar(alphaCard()), "44.1 an untouched package has no progress bar");
 eq(
-  alphaCard().style.position,
+  alphaCard()?.style.position,
   "relative",
   "44.2 and the card is the containing block the bar will need"
 );
-const restRow = bulkRow(alphaCard()).style.minHeight;
+const restRow = bulkRow(alphaCard())?.style.minHeight;
 ok(!!restRow, "44.3 its action row reserves a height rather than taking its own");
 
 await click(
-  alphaCard().querySelector('button[aria-label="Mark as received"]'),
+  alphaCard()?.querySelector('button[aria-label="Mark as received"]'),
   "check one card in"
 );
 const partBar = bar(alphaCard());
@@ -4817,7 +4873,7 @@ eq(
   "44.4b and it cannot eat the header tap it now lies across"
 );
 eq(
-  bulkRow(alphaCard()).style.minHeight,
+  bulkRow(alphaCard())?.style.minHeight,
   restRow,
   "44.4c the row's reservation does not move when Clear check-ins joins it"
 );
@@ -4826,15 +4882,15 @@ eq(
    reserving it a slot */
 await click(inCard(alphaCard(), /^Mark all received$/), "complete Alpha");
 ok(
-  !bar(alphaCard()),
+  !!alphaCard() && !bar(alphaCard()),
   "44.5 completing the package unmounts the bar, so it never renders at 100%"
 );
 ok(
-  !!alphaCard().querySelector(".mdl-land"),
+  !!alphaCard()?.querySelector(".mdl-land"),
   "44.5a and the stamp is still what marks the completion"
 );
 eq(
-  bulkRow(alphaCard()).style.minHeight,
+  bulkRow(alphaCard())?.style.minHeight,
   restRow,
   "44.6 the reservation holds through the completing tap too, where the row shrinks"
 );
@@ -4845,7 +4901,7 @@ eq(
 await goTo("tally");
 const bolt = () => card(/Lightning Bolt/);
 eq(
-  bolt().style.position,
+  bolt()?.style.position,
   "relative",
   "44.7 the Tally card is a containing block too"
 );
@@ -8122,12 +8178,12 @@ eq((pileL1?.textContent.match(/[.!?](?=\s|$)/g) || []).length, 1, "61.26 and it 
    is 12 characters and shows whole; "Biggest po..." was cut after 10. */
 await fresh();
 await goTo("tally");
-/* the sort row lives on the Ledger tab and offers the view's own sorts (63.8) */
-await onLedger();
-await click(cell(/^Sorted by/), "open the Tally sort");
-const sortLabelsL1 = [...document.querySelectorAll(".mdl-panel button")].map((b) => b.textContent.trim());
+/* the sort grid is open in the popover with no tap, and offers the view's own sorts (63.8) */
+await openFilters();
+const sortLabelsL1 = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
 eq(sortLabelsL1.length, 6, "61.27 the Tally sort panel lists its six keys (tally-sort-keys-are-six)");
 eq(sortLabelsL1.filter((l) => l.length > 12), [], "61.28 every Tally sort label is 12 characters or fewer");
+await closeFilters();
 
 /* the 10px label floor (typography-cochin-and-mono), on the views a person reads */
 await fresh();
@@ -8429,10 +8485,10 @@ await line78("items", "tally", "3 unique items in range \u00B7 autosaves", c78(2
 await line78("mystery", "orphaned", "2 envelopes waiting \u00B7 autosaves", c78(2, 3, 2), RANGE78, "11");
 await line78("ledger", "ledger", "2 packages in range \u00B7 autosaves", c78(2, 3, 2), RANGE78, "12");
 
-/* ── 62. the bottom bar, lane L11a (decision phone-nav-is-bottom-bar) ──────
+/* ── 62. the bottom bar (decision phone-nav-is-bottom-bar) ──────────────────
    The bar replaces the in-page view switch. It holds four tabs, Ledger,
    Orphaned, Tally and Packages, and a floating search pill sits above it.
-   Ledger is an empty placeholder until L11b. The tab order is asserted in 21.4.
+   The tab order is asserted in 21.4.
    Geometry (44px targets, clearance over the last row, the 480px cap, the
    safe-area inset) is asserted in test/screens.mjs, because jsdom has no
    layout. */
@@ -8452,21 +8508,32 @@ ok(
   !document.querySelector('input[aria-label^="Search cards"]'),
   "62.5 the search pill is not on the Ledger tab"
 );
+ok(!filterButton(), "62.5b and the Filters button is not on the Ledger tab either");
 
 await click(tabEl("Packages"), "Packages tab");
 ok(!!pillInput(), "62.6 the search pill is a search landmark on Packages");
 eq(pillInput()?.style.fontSize, "16px", "62.7 the pill input is 16px, so iOS does not zoom");
 ok(!document.querySelector(".mdl-switch"), "62.8 the in-page view switch is retired");
+await click(tabEl("Tally"), "Tally tab");
+const onTally62 = !!filterButton();
+ok(onTally62, "62.8c and on Tally, which has the pill too");
+await click(tabEl("Orphaned"), "Orphaned tab");
+ok(onTally62 && !filterButton(), "62.8d and not on Orphaned, which has no Find pill");
 
 /* The bar shows on an empty ledger, so Re-import and Reset stay reachable
    (recovery-control-not-state-gated). Whether the bar shows with nothing at
-   all is an open question for the owner; see the report. */
+   all is an open question for the owner. */
 await boot({ items: [], received: {} });
 eq(
   viewTabs().map(tabName),
   ["Ledger", "Orphaned", "Tally", "Packages"],
   "62.9 the bar holds its four tabs on an empty ledger"
 );
+/* the find row (the Filters button and the Find pill) goes with the lines it filters */
+await click(tabEl("Packages"), "Packages tab, on the empty ledger");
+ok(!filterButton(), "62.9b and no Filters button on Packages with no lines to filter");
+await click(tabEl("Tally"), "Tally tab, on the empty ledger");
+ok(!filterButton(), "62.9c and no Filters button on Tally either");
 
 /* A pending envelope puts its count on the Orphaned tab. */
 await boot({ items: ITEMS, received: {} });
@@ -8505,19 +8572,21 @@ await fresh();
 ok(!!headBar(), "63.1 the masthead stays on the working screen");
 ok(
   !cell(/^Showing/) && !cell(/^Sorted by/) && !cell(/^Orders from/),
-  "63.2 Packages holds no View cell"
+  "63.2 Packages holds no View cell: its Showing, sort and range rows are in the Filters popover"
 );
 ok(
   !cell(/^Sync/) && !cell(/^History/) && !btn(/^Re-import CSV/) && !btn(/^Backup$/) && !btn(/^Reset$/),
   "63.3 nor Sync, History, the Data cells or Reset"
 );
 
-/* the Ledger tab, in the ruled order, with Reset last and in red */
+/* the Ledger tab, in the ruled order, with Reset last and in red. The View
+   group is gone: Showing, Sorted by and Orders from live in the Filters popover
+   on Packages and Tally (decision ledger-tab-holds-options). The Canceled card sits directly
+   under the Ledger heading (page item 156 c, option topcard), so it comes before
+   the Data group, which is Sync, History, Re-import CSV and Backup. */
 await onLedger();
 const seq = [
-  /^Showing/,
-  /^Sorted by/,
-  /^Orders from/,
+  /^Canceled/,
   /^Sync/,
   /^History/,
   /^Re-import CSV/,
@@ -8528,7 +8597,17 @@ const at = (re) => namesOnLedger().findIndex((n) => re.test(n));
 const idx = seq.map(at);
 ok(
   idx.every((i) => i >= 0) && idx.every((v, i) => i === 0 || v > idx[i - 1]),
-  "63.4 the Ledger tab holds the options in the ruled order"
+  "63.4 the Ledger tab holds the Canceled card under its heading, then Sync, History, Re-import CSV, Backup and Reset, in that order"
+);
+ok(
+  !cell(/^Showing/) && !cell(/^Sorted by/) && !cell(/^Orders from/),
+  "63.4b the Ledger tab holds no View cell"
+);
+ok(
+  ![...document.querySelectorAll("div")].some(
+    (d) => d.childElementCount === 0 && d.textContent.trim() === "View"
+  ),
+  "63.4c and no View group label (owner ruling, decision ledger-tab-holds-options: the group was dropped)"
 );
 ok(
   /^Reset$/.test(namesOnLedger().at(-1) ?? ""),
@@ -8540,25 +8619,27 @@ ok(/danger/.test(btn(/^Reset$/)?.className ?? ""), "63.6 and it is the red, dang
    after a visit (decision phone-nav-is-bottom-bar) */
 eq(currentTab(), ["Ledger"], "63.7 the Ledger tab is current after the visit");
 
-/* Sorted by offers the options of the working view it came from. This is an
+/* Sorted by offers the options of the working view it is opened on. This is an
    inference from ruled sort behaviour (package-sort-swaps-with-view), not an
-   owner ruling. */
+   owner ruling. The sort grid is open in the popover on Packages and Tally, with no tap. */
 await fresh();
 await goTo("tally");
-await onLedger();
-await click(cell(/^Sorted by/), "open sort from Ledger");
-ok(
-  buttons().some((b) => b.textContent.trim() === "Name A–Z") &&
-    !buttons().some((b) => b.textContent.trim() === "Seller A–Z"),
-  "63.8 Sorted by on the Ledger tab offers the Tally sorts after Tally"
-);
+await openFilters();
+{
+  const tallySorts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  ok(
+    tallySorts.includes("Name A–Z") && !tallySorts.includes("Seller A–Z"),
+    "63.8 Sorted by in the Filters popover on Tally offers the Tally sorts"
+  );
+}
+await closeFilters();
 await goTo("packages");
-await onLedger();
-await click(cell(/^Sorted by/), "open sort from Ledger");
-ok(
-  buttons().some((b) => b.textContent.trim() === "Seller A–Z"),
-  "63.9 and offers the Packages sorts after Packages"
-);
+await openFilters();
+{
+  const packageSorts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  ok(packageSorts.includes("Seller A–Z"), "63.9 and on Packages offers the Packages sorts");
+}
+await closeFilters();
 
 /* Sync and History open inside the Ledger tab, and close each other */
 await boot({ items: ITEMS, received: {} }, null, { syncAdapter: true });
@@ -8601,7 +8682,7 @@ ok(
 ok(focusIsCancel(), "63.23 Cancel takes first focus");
 await click(cancelBtn(), "cancel the reset");
 ok(!btn(/Tap again to clear/) && !!btn(/^Reset$/), "63.24 Cancel disarms, and nothing is cleared");
-ok(!!cell(/^Showing/) && /Unreceived/.test(cell(/^Showing/).textContent), "63.25 the Showing cell is unchanged");
+ok(/Unreceived/.test(await showingText()), "63.25 the Showing row, read in the popover, is still Unreceived");
 
 /* History stays open under an armed Reset (history-sync-close-each-other) */
 await openHistory();
@@ -8612,6 +8693,294 @@ eq(
   "63.26 an armed Reset leaves History open"
 );
 await click(cancelBtn(), "cancel");
+
+/* ── 63b. the Filters popover, and the Canceled page (decisions
+   ledger-tab-holds-options and canceled-orders-leave-the-list) ──
+   Packages and Tally hold Showing, Sorted by and Orders from behind the Filters
+   button by the Find pill; Packages holds Stamped too. The Ledger tab holds a
+   Canceled card, which opens the Canceled page, still the Ledger tab. Geometry
+   (the 48px button, the popover's 8px gap, a 375px fit) is asserted in
+   test/screens.mjs, because jsdom has no layout. The dot's presence and its hook
+   (class mdl-dot, aria-hidden) are asserted here; the label carries its N. The
+   tail on the button is not asserted anywhere. */
+
+/* a tap as a phone makes it: the press, then the release and the click */
+const tapAt = (el) =>
+  el
+    ? act(async () => {
+        for (const kind of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"])
+          el.dispatchEvent(new win.MouseEvent(kind, { bubbles: true, cancelable: true }));
+      })
+    : undefined;
+const pressEscape = (el) =>
+  act(async () => {
+    (el ?? document.body).dispatchEvent(
+      new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+    );
+  });
+const withCanceled = (keys) =>
+  ITEMS.map((it) => (keys.includes(it.key) ? { ...it, tracking: "Canceled" } : it));
+const CANCEL_ONE = ["D1|0|pUrzasSaga"]; // one line, in one order
+const CANCEL_TWO = ["A1|0|pLightningBolt", "B1|0|pLightningBolt"]; // two lines, in two orders
+const canceledPage = () => document.querySelector('section[aria-label="Canceled orders"]');
+const popoverState = () => filterButton()?.getAttribute("aria-expanded");
+/* The dot on the Filters button (page item 154 a): an element with class mdl-dot,
+   aria-hidden, present when and only when a filter is off its load default.
+   Returns null with no button, "none" with no dot, "dot" with an aria-hidden dot,
+   and "loud" with a dot that assistive tech can see. */
+const filterDot = () => {
+  const b = filterButton();
+  if (!b) return null;
+  const dot = b.querySelector(".mdl-dot");
+  if (!dot) return "none";
+  return dot.getAttribute("aria-hidden") === "true" ? "dot" : "loud";
+};
+
+/* the popover opens from its button, and its button shuts it again */
+await fresh();
+ok(!!filterButton(), "63b.1 the Filters button is on Packages");
+eq(popoverState(), "false", "63b.2 the popover is shut on load");
+ok(!!filterButton() && !filterPanel(), "63b.3 the Filters button is there, and no popover is on screen");
+await click(filterButton(), "open Filters");
+eq(popoverState(), "true", "63b.4 the button's tap opens the popover");
+ok(!!filterPanel(), "63b.5 the popover is a dialog labelled Filters");
+await click(filterButton(), "close Filters");
+eq(popoverState(), "false", "63b.6 the button, lit, shuts it when tapped again");
+
+/* Escape shuts it (the button holds focus, so the key goes to the popover) */
+await click(filterButton(), "open Filters");
+await pressEscape(filterPanel()?.querySelector("button") ?? filterButton());
+eq(popoverState(), "false", "63b.7 Escape shuts the popover");
+
+/* a change of tab shuts it: the popover is not kept across views */
+await click(filterButton(), "open Filters");
+await click(tabEl("Tally"), "Tally tab");
+eq(popoverState(), "false", "63b.8 a change of tab shuts it: Tally's button starts shut");
+ok(!filterPanel(), "63b.8b and no popover is left on screen");
+
+/* a tap outside shuts it, and the tap never reaches the row under it: the line
+   the tap lands on stays unchecked */
+await goTo("packages");
+const lightning = () => lineRow(/Alpha Cards/, "Lightning Bolt");
+const lightningBefore = lightning()?.getAttribute("aria-label");
+ok(!!lightningBefore, "63b.9a the Lightning Bolt line is on screen to be tapped");
+await click(filterButton(), "open Filters");
+await tapAt(lightning());
+eq(popoverState(), "false", "63b.9 a tap on a row outside the popover shuts it");
+eq(
+  lightning()?.getAttribute("aria-label"),
+  lightningBefore,
+  "63b.10 and the same tap does not reach the row: the line is not checked in"
+);
+await click(filterButton(), "open Filters");
+await tapAt(document.body);
+eq(popoverState(), "false", "63b.11 a tap on the page background shuts it too");
+
+/* rows per tab: Packages holds Showing, Sorted by, Orders from, then Stamped
+   once a package is stamped; Tally holds the first three and never Stamped */
+await stampPkg(/Alpha Cards/, "Claim filed");
+await click(filterButton(), "open Filters on Packages");
+{
+  /* Showing and Stamped are buttons; Sorted by and Orders from are plain heads */
+  const names = [...(filterPanel()?.querySelectorAll("button, .mdl-lrow.mdl-static") ?? [])].map((b) =>
+    b.textContent.trim()
+  );
+  const at = (re) => names.findIndex((n) => re.test(n));
+  ok(
+    at(/^Showing/) >= 0 &&
+      at(/^Showing/) < at(/^Sorted by/) &&
+      at(/^Sorted by/) < at(/^Orders from/) &&
+      at(/^Orders from/) < at(/Only stamped packages/) &&
+      at(/Only stamped packages/) >= 0,
+    "63b.12 Packages' popover holds Showing, Sorted by, Orders from, then Stamped, in that order"
+  );
+}
+/* both grids are open on load with no tap: the sort options and the seven ranges (page item 153 b) */
+{
+  const sortOpts = [...(sortGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  const rangeOpts = [...(rangeGrid()?.querySelectorAll("button") ?? [])].map((b) => b.textContent.trim());
+  ok(
+    sortOpts.includes("Seller A–Z") && sortOpts.includes("Newest"),
+    "63b.12a the sort grid is open on load, with no tap: Seller A–Z and Newest are in it"
+  );
+  ok(
+    rangeOpts.length === 7 && rangeOpts.includes("All time") && rangeOpts.includes("By month"),
+    "63b.12b and the range grid is open beside it: all seven ranges, with no tap"
+  );
+}
+eq(
+  filterRow(/Only stamped packages/)?.getAttribute("aria-pressed"),
+  "false",
+  "63b.13 the Stamped row is shut, its aria-pressed false"
+);
+ok(
+  /○ 1\b/.test(filterRow(/Only stamped packages/)?.textContent ?? ""),
+  "63b.14 and its value is the count, ○ 1, with one package stamped"
+);
+
+/* a pick inside the popover keeps it open: the Stamped row both ways, the Showing
+   row, a range and a sort. Each pick is made with the popover open, and the
+   popover is still open after it. */
+await click(filterRow(/Only stamped packages/), "Stamped on, inside the popover");
+eq(popoverState(), "true", "63b.14a a pick on the Stamped row keeps the popover open");
+await click(filterRow(/Only stamped packages/), "Stamped off, inside the popover");
+eq(popoverState(), "true", "63b.14b and the pick back keeps it open");
+await click(filterRow(/^Showing/), "Showing, inside the popover");
+eq(popoverState(), "true", "63b.14c a pick on the Showing row keeps it open");
+await click(filterRow(/^Showing/), "Showing back, inside the popover");
+await click(opt("30 days"), "30 days, inside the popover");
+eq(popoverState(), "true", "63b.14d a range pick keeps it open");
+await click(opt("All time"), "All time, inside the popover");
+await click(
+  [...(sortGrid()?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Seller A–Z"),
+  "Seller A–Z, inside the popover"
+);
+eq(popoverState(), "true", "63b.14e a sort pick keeps it open");
+eq(pressedIn(sortGrid()), "Seller A–Z", "63b.14f and the pressed sort option reads back Seller A–Z");
+await closeFilters();
+await goTo("tally");
+await click(filterButton(), "open Filters on Tally");
+ok(
+  !!filterRow(/^Showing/) && !!filterHead(/^Sorted by/) && !!filterHead(/^Orders from/),
+  "63b.15 Tally's popover holds Showing, Sorted by and Orders from"
+);
+ok(
+  !filterRow(/Only stamped packages/),
+  "63b.16 and no Stamped row, though a package is stamped: a stamp belongs to a package"
+);
+await closeFilters();
+
+/* the label carries N only for a filter off its load default. Showing and the
+   sort never count; Orders from not All time counts, and Stamped on counts */
+await goTo("packages");
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.17 the label is plain Filters at the load defaults");
+eq(filterDot(), "none", "63b.17a and no dot at the load defaults");
+await toggleShowing();
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.18 Showing set to Everything does not count");
+eq(filterDot(), "none", "63b.18a and Showing off its default shows no dot");
+await pickSort("Seller A–Z");
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.19 nor does a sort that is not the default");
+eq(filterDot(), "none", "63b.19a and a sort off its default shows no dot");
+/* July holds Alpha's stamped package (2026-07-01 in shared/fixtures/ledger.json). A 30-day
+   range from today holds no fixture line and would hide the Stamped row, which 63b.21 and
+   63b.21b need. The month is fixed in the fixture, so the pick does not move with the date. */
+await openRange();
+await click(opt("By month"), "by month");
+await click(monthChips().find((b) => /Jul/.test(b.textContent)), "pick July");
+await closeFilters();
+eq(filterButton()?.getAttribute("aria-label"), "Filters, 1 on", "63b.20 Orders from off All time counts as one: Filters, 1 on");
+eq(filterDot(), "dot", "63b.20a and that filter shows the dot, hidden from assistive tech");
+await toggleStamped("filter on");
+eq(filterButton()?.getAttribute("aria-label"), "Filters, 2 on", "63b.21 and Stamped on makes two: Filters, 2 on");
+eq(filterDot(), "dot", "63b.21a and the dot stays with both off their defaults");
+await toggleStamped("filter off");
+eq(filterDot(), "dot", "63b.21b and the dot stays while Orders from alone is off its default");
+await openRange();
+await click(opt("All time"), "all time");
+await closeFilters();
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22 back at the defaults the label is plain again");
+eq(filterDot(), "none", "63b.22a and the dot goes with it");
+await toggleStamped("filter on");
+eq(filterDot(), "dot", "63b.22b Stamped on alone shows the dot");
+await toggleStamped("filter off");
+eq(filterDot(), "none", "63b.22c and the dot goes when Stamped is back at its default");
+/* Stamped narrows Packages only (page item 155 a), so on Tally the dot reflects Orders from only */
+await goTo("tally");
+await openRange();
+await click(opt("30 days"), "30 days on Tally");
+await closeFilters();
+eq(filterDot(), "dot", "63b.22d on Tally, with Stamped off, Orders from off its default shows the dot");
+await openRange();
+await click(opt("All time"), "All time on Tally");
+await closeFilters();
+eq(filterDot(), "none", "63b.22e and Tally's dot goes back to none at the default");
+/* a Stamped filter left on from Packages does not light the Tally dot or count on its label */
+await goTo("packages");
+await toggleStamped("filter on");
+ok(await stampedOn(), "63b.22f precondition: the Stamped filter is on, set on Packages");
+await goTo("tally");
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22g on Tally, with Orders from at All time, a Stamped filter left on does not count: the label is plain Filters");
+eq(filterDot(), "none", "63b.22h and Tally shows no dot for it");
+await goTo("packages");
+
+/* the Ledger tab's Canceled card: shown at 0 and at N, hidden on an empty ledger */
+await fresh();
+await onLedger();
+eq(canceledCount(), "0", "63b.23 the Canceled card shows on a ledger with items, at 0");
+ok(
+  /Kept for cross-checking refunds/.test(canceledCard()?.textContent ?? ""),
+  "63b.24 and carries its sub line"
+);
+await boot({ items: withCanceled(CANCEL_TWO), received: {} });
+await onLedger();
+eq(canceledCount(), "2", "63b.25 and counts its lines: two, in two orders");
+await boot({ items: [], received: {} });
+await onLedger();
+ok(!canceledCard(), "63b.26 the card is hidden on an empty ledger, as the View group was");
+
+/* the Canceled page: a section with a sticky bar, its caption, and back */
+await boot({ items: withCanceled(CANCEL_TWO), received: {} });
+await onLedger();
+await click(canceledCard(), "open the Canceled page");
+ok(!!canceledPage(), "63b.27 the Canceled page is a section labelled Canceled orders");
+ok(JSON.stringify(currentTab()) === '["Ledger"]' && !!canceledPage(), "63b.28 and it is still the Ledger tab that is current");
+ok(!/C\.H Postal Company/.test(text()) && !!canceledPage(), "63b.29 with no masthead on the page");
+ok(!!canceledPage() && !pillInput() && !filterButton(), "63b.30 and no Find pill, no Filters button");
+ok(
+  /Canceled/.test(canceledPage()?.textContent ?? "") &&
+    /2 lines in 2 orders, for cross-checking refunds/.test(canceledPage()?.textContent ?? ""),
+  "63b.31 its caption names the lines and the orders, with the count in the bar"
+);
+ok(
+  /Alpha Cards/.test(canceledPage()?.textContent ?? "") && /Beta Games/.test(canceledPage()?.textContent ?? ""),
+  "63b.32 the page lists the canceled cards, one per seller"
+);
+/* the leaving cases pair the page's presence before the tap with its absence
+   after, so each one needs the page to exist first */
+const onPageBack = !!canceledPage();
+await click(btn(/‹\s*Ledger/), "back to Ledger");
+ok(onPageBack && !canceledPage(), "63b.33 the ‹ Ledger button leaves the Canceled page");
+ok(onPageBack && JSON.stringify(currentTab()) === '["Ledger"]', "63b.34 and the Ledger tab is current");
+await click(canceledCard(), "open the Canceled page again");
+const onPageTab = !!canceledPage();
+await click(tabEl("Ledger"), "Ledger tab");
+ok(onPageTab && !canceledPage(), "63b.35 tapping the Ledger tab also leaves the Canceled page");
+
+/* a single canceled line reads singular; at 0 the page says why it is empty */
+await boot({ items: withCanceled(CANCEL_ONE), received: {} });
+await onLedger();
+await click(canceledCard(), "open the Canceled page with one line");
+ok(
+  /1 line in 1 order, for cross-checking refunds/.test(canceledPage()?.textContent ?? ""),
+  "63b.36 the caption is singular at one line"
+);
+await boot({ items: ITEMS, received: {} });
+await onLedger();
+await click(canceledCard(), "open the Canceled page at 0");
+ok(
+  /No canceled orders\. An order shows here when its import marks it canceled\./.test(
+    canceledPage()?.textContent ?? ""
+  ),
+  "63b.37 at 0 the page says why it is empty"
+);
+
+/* not persisted: a fresh load opens on Packages with the popover shut and no page */
+await boot({ items: withCanceled(CANCEL_TWO), received: {} });
+await onLedger();
+await click(canceledCard(), "open the Canceled page before a reload");
+const onPageReload = !!canceledPage();
+await boot({ items: withCanceled(CANCEL_TWO), received: {} });
+ok(onPageReload && JSON.stringify(currentTab()) === '["Packages"]', "63b.38 a fresh load opens on Packages, not on the Canceled page");
+ok(onPageReload && !canceledPage(), "63b.39 and no Canceled page is left");
+eq(popoverState(), "false", "63b.40 and the popover is shut");
+
+/* no ruled row on Packages or Tally: the canceled and stamped counts moved */
+await boot({ items: withCanceled(CANCEL_TWO), received: {} });
+await stampPkg(/Gamma Cards/, "Claim filed");
+const ruledRow = () => buttons().some((b) => /\d+ (canceled|stamped)\b/.test(b.textContent.trim()));
+ok(!ruledRow(), "63b.41 Packages has no ruled canceled or stamped row");
+await goTo("tally");
+ok(!ruledRow(), "63b.42 and Tally has none");
 
 /* ── 64. GitHub leaves the UI; the Sync group keeps the server (owner ruling 2026-10-12) ──
    "i thought we are eliminating push and pull" (2026-10-12), after "Cloudflare
@@ -8761,7 +9130,7 @@ ok(!hasAction(/Pull from GitHub/), "64.8 and offers no Pull from GitHub to recov
 /* ── 79. the Recent log on the Ledger tab (decision recent-checks-can-be-undone) ──
    Recent is a ledger row, directly above History. It shows while a row can still be undone.
    Its panel follows it on the page. Each row is found by its micro-label, and its Undo control
-   is a button inside the row. The subject text is not a control (mockup note 5, recent-log-notes.md).
+   is a button inside the row. The subject text is not a control (decision recent-checks-can-be-undone).
    The cases find the cell and its rows by text, never by a class. */
 const RECENT_ROW = /CHECKED|COUNT \d+ → \d+|PACKAGE CHECKED|STAMP|ENVELOPE|ASSIGNED/;
 const UNDO_MARK = /UNDO|CHANGED|NOTHING/;
