@@ -256,7 +256,7 @@ final class FindPillUITests: XCTestCase {
                                  "the keyboard covers the find pill while its own field holds the keys")
     }
 
-    // MARK: a check-in a few points under the pill (debt search-raise-slides-after-return)
+    // MARK: a check-in a few points under the pill (debt test-scroll-steps-tap-under-slop)
 
     /// After Return the second package's check-in rests a few points under the Find pill. ScreenKit.checkIn must scroll it
     /// clear and check it in. A drag under the scroll view's slop is a tap, so it would toggle the line instead of scrolling.
@@ -274,12 +274,13 @@ final class FindPillUITests: XCTestCase {
         XCTAssertTrue(button.waitForExistence(timeout: 5), "scope: A1's check-in is missing")
         Thread.sleep(forTimeInterval: 2)  // the keys' own slide ends before the frames are read
         let pill = ScreenKit.el(app, FindPillID.pill)
-        XCTAssertGreaterThan(button.frame.maxY, pill.frame.minY, "scope: the check-in \(button.frame) is clear of the pill \(pill.frame)")
+        let overlap = button.frame.maxY - pill.frame.minY
+        XCTAssertTrue(overlap > 0 && overlap < 10, "scope: the check-in \(button.frame) does not rest a few points under the pill \(pill.frame)")
 
         ScreenKit.checkIn(app, PackageBulkUITests.bolt)
     }
 
-    // MARK: the scroll steps move the list by a few points (debt search-raise-slides-after-return)
+    // MARK: the scroll steps move the list by a few points (debt test-scroll-steps-tap-under-slop)
     //
     // A drag under the scroll view's slop is a tap on whatever lies at its start. Each case below needs the three scroll steps of
     // the test helpers (reveal's plain path, reveal(whole:) and ScreenKit.clearRoomForAsk) to move the list when they ask for a
@@ -296,6 +297,7 @@ final class FindPillUITests: XCTestCase {
     func testADragUpOfAFewPointsScrollsTheList() throws {
         let app = ScreenKit.launch(width: 375)
         let line = topCheckInLine(app)
+        Thread.sleep(forTimeInterval: 2)  // the launch's own motion ends before the frame is read
         let before = line.frame.minY
         app.dragUp(from: app.listBottom - 40, to: app.listBottom - 43, x: app.dragX)
         Thread.sleep(forTimeInterval: 2)
@@ -306,6 +308,7 @@ final class FindPillUITests: XCTestCase {
     func testClearRoomForAnAskWithAFewPointsShortMovesTheList() throws {
         let app = ScreenKit.launch(width: 375)
         let line = topCheckInLine(app)
+        Thread.sleep(forTimeInterval: 2)  // the launch's own motion ends before the frames are read
         let id = line.identifier
         XCTAssertGreaterThan(app.listBottom, line.frame.maxY + 8, "scope: the line is not wholly in view above the pill")
         let room = app.listBottom - line.frame.maxY + 4

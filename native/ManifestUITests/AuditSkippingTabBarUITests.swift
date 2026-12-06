@@ -175,14 +175,14 @@ extension XCUIApplication {
     /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward, a second at a time.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
     /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
-    /// It drags the list by the measured gap (a drag that holds before it lifts has no fling, so it cannot
-    /// overshoot), then waits until the element's frame stops changing. A drag can start on a control, so a
+    /// It drags the list by the measured gap, at least `leastDrag` (a drag that holds before it lifts has no fling, so it
+    /// overshoots by no more than that floor), then waits until the element's frame stops changing. A drag can start on a control, so a
     /// caller reads its at-rest state after this call, never before.
     func reveal(_ element: XCUIElement, whole: Bool = false) {
         guard whole else {
             // Plain: with no Find pill drawn, the scroll is swipeUp, as it was. With a pill, XCTest picks swipeUp's start, and a
             // start on the pill moves nothing, so the drag starts 40 pt above listBottom. A covered element moves by its own gap,
-            // so it clears listBottom and the screen stays as near rest as it can. Any other element moves half a band.
+            // or the least drag when that is more, so it clears listBottom and the screen stays as near rest as it can. Any other element moves half a band.
             var swipes = 0
             while !isReachable(element) && swipes < 5 {
                 if findPillFrame == nil {
