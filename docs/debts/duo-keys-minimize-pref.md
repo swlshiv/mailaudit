@@ -6,6 +6,6 @@
 
 **Seen again 2026-12-04.** On the iPhone 18 Pro, `ScreenKit.requireKeysUp` failed on unmutated code in the PR 426 lane ("keys are not up", hardware keyboard seen), measured 01:17 CST. The Pro's `AutomaticMinimizationEnabled`, set false on 2026-12-03, had reverted to true. After it was set false again and the simulator's Connect Hardware Keyboard setting turned off, the rerun at 01:18 to 01:30 CST had the keys up (mutant red, restored green). So the Pro carries this gap too, and the preference does not stay set. The claude-settings step `sim-keys-up-pref-check` is queued to check and set both preferences before a keys-up test, and its plan finds what resets the preference.
 
-**Status:** open. The hint at `requireKeysUp` now names the preference (2026-11-08); nothing sets it yet.
+**Status:** closed 2026-12-05. claude-settings PR 4276 (merged 2026-12-04 05:36 CST, adec6a4355) makes `bin/sim-test` write the preference false before every run, and the install on this Mac holds it (stable 3579ce802d). Local runs after that install passed DuoHandUITests flat on iPhone Duo 3553660D and FindPillUITests (10 of 10) on iPhone 18 Pro 86F9268A. Kept until a pull request that deletes this file cites a passing run as `Retire-run:`; the hint at `requireKeysUp` and two other debts still cite it.
 
 **Decision:** `duo-card-in-hand`.

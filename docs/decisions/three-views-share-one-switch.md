@@ -4,7 +4,7 @@ The bottom bar replaces the top view switch at every width (`phone-nav-is-bottom
 
 **Holds while:** `src/app.jsx` renders the bar with its three working tabs, Orphaned, Tally and Packages, after the Ledger tab. Test 62.8 pins that no in-page switch remains.
 
-Orphaned hides the shared controls, because they apply to nothing there. That covers the date filter, the list, the canceled reference and the search pill. The bar survives an empty ledger, so pending envelopes cannot be stranded. The Orphaned tab carries a count badge while envelopes wait.
+Orphaned hides the shared controls, because they apply to nothing there. That covers the date filter, the list, the Filters button and the search pill. The bar survives an empty ledger, so pending envelopes cannot be stranded. The Orphaned tab carries a count badge while envelopes wait.
 
 Re-import, Backup and Reset must stay reachable from Orphaned. No test pins that. Debt: `orphaned-reach-unpinned`.
 

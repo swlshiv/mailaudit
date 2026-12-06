@@ -2,7 +2,7 @@
 
 The Showing row replaces the old "Hide received" button. It shows state, not an instruction: `● Unreceived` or `○ Everything`. **It starts on `● Unreceived` on every load.**
 
-In L11b the Showing row moved out of the ruled head. It is the first row of the View group on the Ledger tab (`ledger-tab-holds-options`). One tap on the row toggles the value.
+On the web, the Showing row is the first row of the Filters popover on Tally and Packages (`ledger-tab-holds-options`, page item 158 a). One tap on the row toggles the value.
 
 **Holds while:** `hideDone` starts as `true` in `src/app.jsx`, and the `snapshot()` payload has no `hideDone` key. The Showing row is a `LedgerRow` that sets `aria-pressed` from `hideDone`.
 
@@ -14,7 +14,7 @@ Like the range disclosure, Showing is not persisted. It does not belong in the s
 
 ## See also
 
-- `ledger-tab-holds-options` — the Ledger tab that holds the Showing row.
+- `ledger-tab-holds-options` — the Filters popover that holds the Showing row.
 - `ruled-head-resume-is-reopening` — the other trigger that resets this state.
 - `no-layout-shift-under-pointer` — the invariant this state avoids breaking.
 

@@ -12,5 +12,5 @@ All **seven** RANGES options ship. They are laid out four to a row, so they cost
 
 ## See also
 
-- `ruled-head-masthead-vocabulary` — the region this control lives in.
-- `head-panels-carry-paper-fill` — the disclosure style this control shares.
+- `ruled-head-masthead-vocabulary` — the vocabulary this control keeps.
+- `head-panels-carry-paper-fill` — the panel fill this control shares.

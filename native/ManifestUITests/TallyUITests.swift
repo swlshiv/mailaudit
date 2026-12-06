@@ -267,6 +267,7 @@ final class TallyUITests: XCTestCase {
     /// The control for the audit above: at a very narrow width the existing screens clip text, and the audit must say so.
     /// If this goes red, .textClipped cannot see truncation here and the sort-label case proves less than it claims.
     func testTextClippedAuditCanFail() throws {
+        try XCTSkipUnless(XCUIApplication.auditsOn, "this control needs the audit to run; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1")
         var found: [String] = []
         for width in [60, 90, 120] {
             let app = launch(width: width)

@@ -70,7 +70,7 @@ enum ScreenKit {
     }
 
     /// Room for an ask: the control that arms it is scrolled whole into reach, then up by the shortfall of `room` points below
-    /// it (the ask's height, unmeasured) above the Find pill. Run it before the arming tap, since the ask's window
+    /// it (at least `leastDrag`) (the ask's height, unmeasured) above the Find pill. Run it before the arming tap, since the ask's window
     /// starts at that tap and tapAsk then runs no query.
     @MainActor static func clearRoomForAsk(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any, room: CGFloat = 130) {
         let trigger = el(app, id, type)

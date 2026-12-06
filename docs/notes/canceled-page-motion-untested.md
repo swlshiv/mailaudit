@@ -1,0 +1,1 @@
+- canceled-page-motion-untested: no test checks that the masthead comes back from the web Canceled page already drawn, or that opening and leaving that page scrolls to the top. Seen: 2026-12-05 x1 Decision: canceled-orders-leave-the-list.

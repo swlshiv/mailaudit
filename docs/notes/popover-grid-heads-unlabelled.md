@@ -1,0 +1,1 @@
+- popover-grid-heads-unlabelled: in the web Filters popover, "Sorted by" and "Orders from" are plain `div` rows over their option grids. Neither is a heading or labels its grid as a group, so a screen reader hears the options with no group name. Seen: 2026-12-05 x1 Decision: ledger-tab-holds-options.

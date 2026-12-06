@@ -12,7 +12,7 @@ Plan: docs/decisions/recovery-control-not-state-gated.md#gates-in-the-current-bu
 
 - Backup shows on every ledger. A user with hand-typed orphaned envelopes and an empty item list keeps a Backup button. That data exists nowhere else. Test 23.1.
 - Re-import CSV and Reset show on every ledger. On an empty ledger, Re-import opens the upload zone. Reset sits in its own box, last.
-- The View group (Showing, Sorted by, Orders from) shows only for a ledger with items. The filters describe a list that is not there, so they keep the narrower gate.
+- The Canceled card and the find row, with its Filters button, show only for a ledger with items. They describe a list that is not there, so they keep the narrower gate.
 - The Sync row shows for a device with a remote or a Worker. On an empty ledger it shows alone, with the device key box inside it.
 - The History row shows for a device with the versions adapter or the remote. It holds the control that undoes a Reset. Gating it on `items.length` would hide it just after a Reset.
 - The bar shows on an empty ledger, so the Ledger tab is one tap away. Orchestrator default, 2026-10-12 (`phone-nav-is-bottom-bar`).

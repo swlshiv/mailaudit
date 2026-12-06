@@ -104,9 +104,9 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Stamp button, band, editor | Six kinds and a note. | Same. The note holds two lines. | Purpose | `stamp-band-opens-the-editor` |
 | Remove stamp | Two taps, in place, Cancel takes focus. | Two taps in a panel below. A reason is recorded, with no owner ruling. | Gap | `stamp-band-opens-the-editor` |
 | First focus on Cancel | Every armed ask. | None. | Gap | `native-ask-has-no-cancel-focus` |
-| Stamped cell | Shows only while a stamp exists. | Always drawn, off at 0. | Purpose | `stamp-band-opens-the-editor`, `stamped-filter-on-the-pipeline` |
+| Stamped filter | A row of the Filters popover, only while a stamp exists. | Always drawn, off at 0. | Purpose | `stamp-band-opens-the-editor`, `stamped-filter-on-the-pipeline` |
 | Refunded package leaves the lists | Yes. | Yes. | Same | `a-refund-leaves-every-count` |
-| Canceled count and list | Count cell that opens a list. | None. On 238. | Missing | — |
+| Canceled count and list | A Ledger card that opens a Canceled page. | None. On 238. | Missing | `native-filter-popover-unbuilt` |
 | Failed check-in message | The save slot says it. | Save slot and a bar in the system font. | Gap | `checkin-error-bar-is-sans` |
 | Everything-received message | "Everything here has been checked in." | Same, from `PackagesModel.emptyLine`. | Same | `ruled-head-showing-unreceived` |
 | Card motion | Drawn tick, ordered card opening, gold sweep, landing stamps. | None. | Missing | `native-motion-unbuilt` |
@@ -199,7 +199,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Groups, History and Sync close each other | Yes. | Yes. | Same | `ledger-tab-holds-options` |
-| View group (Showing, Sorted by, Orders from) | On the Ledger tab. | Showing, with Keep typing under it. No Sorted by or Orders from. | Missing | `native-ledger-tab-unbuilt` |
+| Showing, Sorted by, Orders from | In the Filters popover by the Find pill. | Showing on the Ledger tab, with Keep typing under it. No Sorted by or Orders from, and no popover. | Missing | `native-filter-popover-unbuilt` |
 | CSV import and upload zone | Yes. | None. New orders arrive by sync. | Purpose | `csv-import-stays-web` |
 | Backup export | A file download. | The share sheet, same file. | Same | `native-backup-ui-unpinned`, `native-backup-web-restore-unrun` |
 | Restore from a file | Yes. | None. | Purpose | `native-parity-table` |

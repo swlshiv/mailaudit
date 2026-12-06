@@ -1,0 +1,1 @@
+- canceled-page-repeats-word: the web Canceled page says "canceled" in its title and again in each card's red mark, against house rule `ux-label-once`. Kept as main and the mockup draw it. Seen: 2026-12-05 x1 Decision: canceled-orders-leave-the-list.

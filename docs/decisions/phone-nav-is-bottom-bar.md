@@ -36,15 +36,17 @@ Orchestrator default, 2026-10-12, N5: the native app is iPhone-only (`TARGETED_D
 
 ## The Ledger tab
 
-The first tab is Ledger. It holds the options, in a View group and a Data group, with Reset last. It shows no package. See `ledger-tab-holds-options`.
+The first tab is Ledger. It holds the Canceled card and a Data group, with Reset last. It shows no package. See `ledger-tab-holds-options`. The native tab keeps its own rows.
 
 ## Find
 
-A floating search pill sits above the bar, 8px above it. It is inset 24px from each side, capped at 480px, and about 48px tall. It has a magnifier icon and a 16px input, so iOS does not zoom. Its border turns accent while it has focus.
+A find row sits above the bar, 8px above it. It is inset 24px from each side, capped at 480px, and 48px tall. On the web it holds two controls with 8px between them: the Filters button, a 48px circle, and the search pill, which takes the rest (owner, chat, 2026-12-03 23:32 CST). The button wears the pill's glass. See `ledger-tab-holds-options` for the popover it opens.
 
-The pill replaces the in-page Find field. It filters the same way. It shows only on Tally and Packages, and only when the ledger holds items. It is absent on Ledger, on Orphaned, and on an empty ledger.
+The pill has a magnifier icon and a 16px input, so iOS does not zoom. Its border turns accent while it has focus.
 
-The canceled-orders reference and the stamped filter keep their own ruled row. That row shows only while one of them has something to show.
+The pill replaces the in-page Find field. It filters the same way. The find row shows only on Tally and Packages, and only when the ledger holds items. It is absent on Ledger, on Orphaned, and on an empty ledger.
+
+On the web, neither list view has a ruled row. The stamped filter is in the Filters popover (`stamped-filter-on-the-pipeline`), and canceled orders are a page of the Ledger tab (`canceled-orders-leave-the-list`).
 
 ## Defaults and invariants
 
@@ -54,7 +56,7 @@ The canceled-orders reference and the stamped filter keep their own ruled row. T
 - The Ledger icon is a gear, as in mockup G. `BAR_ICONS.ledger` in `src/app.jsx` draws a gear outline around a centre circle. It replaced the circle with eight rays. Orchestrator default, 2026-10-12. Unpinned: no test reads the icon.
 - The bar shows on an empty ledger, so Re-import CSV and Reset stay one tap away. Orchestrator default, 2026-10-12. It follows `recovery-control-not-state-gated`. Pinned by 62.9 (the four tabs on an empty ledger) and 63.16 to 63.20 (the Ledger tab reaches Sync, History, Re-import CSV, Backup and Reset on an empty ledger).
 
-**Pinned by:** 21.4 (tab order, Ledger first), 62.1 to 62.10 (the nav landmark, the current tab, the Ledger tab without a package, the pill, the retired switch, four tabs on an empty ledger, the Orphaned count), 63.4 to 63.7 (the Ledger tab's options and its current tab), 63.16 to 63.20 (the Ledger tab is reachable on an empty ledger), 43.1 and 43.2 (the current tab follows the view), and `npm run check:screens` (claim 5, the bar's geometry at 402px, 440px and 466px).
+**Pinned by:** 21.4 (tab order, Ledger first), 62.1 to 62.10 (the nav landmark, the current tab, the Ledger tab without a package, the pill, the retired switch, four tabs on an empty ledger, the Orphaned count), 63.4 to 63.7 (the Ledger tab's options and its current tab), 63.16 to 63.20 (the Ledger tab is reachable on an empty ledger), 43.1 and 43.2 (the current tab follows the view), and `npm run check:screens` (claim 5, the geometry of the bar and the find row at 402px, 440px and 466px).
 
 ## See also
 

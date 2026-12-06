@@ -33,7 +33,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ships-via-testflight` — The iOS app ships Mac first, TestFlight as the fallback.
 - `duo-card-in-hand` — On the iPhone Duo, Card in Hand checks cards in by name. The owner ruled "held" the one word for a held card (page items 113 and 97, 2026-11-21 19:54 and 19:58 CST).
 - `find-refocus-after-check-in` — On native, a check-in under a search, while the Find pill holds the keys, selects the query again. Keys put away stay away. The Keep typing setting turns it off.
-- `audit-skips-measured-flags` — The native audits skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). The pinned-head audit skips Dynamic Type on the running head's two texts (page item 160 a, 2026-12-04 22:22 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
+- `audit-skips-measured-flags` — The native audits are off unless the run sets `TEST_RUNNER_MANIFEST_UI_AUDIT=1` (owner, 2026-12-05 23:30 CST). When on, they skip only named, owner-ruled findings. The Packages audits skip contrast under the Find pill's frame (page item 95, option b, 2026-11-21 19:54 CST). The pinned-head audit skips Dynamic Type on the running head's two texts (page item 160 a, 2026-12-04 22:22 CST). Any new skip goes in the shared skip area. The checks the pull request run leaves out are in the Makefile list `UI_KNOWN_RED`.
 
 ## Native debts
 
@@ -54,7 +54,8 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-kept-copy-has-no-route` — The native app has no route to the kept copy.
 - `native-dialog-ban-unpinned` — Nothing pins the ban on native dialogs.
 - `native-restore-pill-tap-unpinned` — No test taps the leading part of the native Restore pill.
-- `native-ledger-tab-unbuilt` — The native Ledger tab lacks Sorted by and Orders from.
+- `native-ledger-tab-unbuilt` — The native Ledger tab lacks Sorted by and Orders from; Showing and Keep typing are built.
+- `native-filter-popover-unbuilt` — The native app lacks the Filters popover and the Canceled page.
 - `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
 - `native-ask-has-no-cancel-focus` — The native ask does not move first focus to Cancel.
 - `native-filters-tally-only` — The native client has no date filter or package sort.
@@ -117,7 +118,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-shots-at-test-width` — A screenshot can be taken at the tests' 375 pt width.
 - `duo-open-empty-search-on-fold` — The empty search sits across the fold on the open Duo.
 - `search-match-under-keys` — A typed search leaves its match under the keyboard.
-- `search-raise-slides-after-return` — The search raise runs every keystroke, so the list slides after Return and a quick check-in tap can miss.
+- `test-scroll-steps-tap-under-slop` — A test scroll step of a few points taps a line instead of scrolling.
 
 ## Measurements
 

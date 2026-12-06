@@ -6,13 +6,11 @@ The date filter applies to the Tally view and the Packages view. Orphaned hides 
 
 The options are All time, 30 days, 45 days, 60 days and 90 days. "Last…" takes a free day count. "By month" sets a custom range from the months in the ledger. The native from–to pair sits behind an "Exact dates" disclosure. Search and Showing also apply to both ledger views.
 
-The range sits behind one control. That control shows the active range. Tapping it opens the chip set, the "Last…" day box and the month picker. The panel starts shut on every load. It is not saved.
-
-Before the collapse, seven chips wrapped to two rows. The custom pair claimed a third row. The collapse saved ~22px at 375px. The native `<input type="date">` has a ~140px minimum width.
+On the web, the range is the Orders from grid of the Filters popover (`ledger-tab-holds-options`). The grid is open whenever the popover is. The chosen option is the one that shows the active range. The "Last…" day box and the month picker open under the grid. Native has no date filter.
 
 ## See also
 
 - `ruled-head-range-picked` — how the custom range is chosen.
-- `head-panels-carry-paper-fill` — the style the range panel follows.
-- `ruled-head-masthead-vocabulary` — the head cell that shows the range.
+- `head-panels-carry-paper-fill` — the fill under the range grid.
+- `ruled-head-masthead-vocabulary` — the wording of the Orders from heading.
 - `search-filters-inside-package` — the search the date filter shares.
