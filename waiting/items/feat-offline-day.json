@@ -1,0 +1,478 @@
+{
+  "added": "2026-12-06T19:07:23Z",
+  "context": "Goal: you decide which features of the offline-day idea get built and which get deleted.\nProblem (goal): only you can decide which of the 15 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): when two devices differ, the later change wins, and a wrong device clock is an accepted risk (merge-later-change-wins).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no offline-day feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"]",
+      "label": "F1 List home with tabs and a status line",
+      "option": "a",
+      "size": {
+        "h": 725,
+        "w": 484
+      },
+      "slug": "offline-day-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-stamped",
+      "label": "F1 List home with tabs and a status line",
+      "option": "a",
+      "size": {
+        "h": 694,
+        "w": 482
+      },
+      "slug": "offline-day-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"] .screen",
+      "label": "F2 Receipt tape",
+      "option": "b",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "offline-day-blind-1-s-offline-c-tape"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-copies",
+      "label": "F3 Two copies side by side",
+      "option": "c",
+      "size": {
+        "h": 694,
+        "w": 482
+      },
+      "slug": "offline-day-blind-2-s-offline-c-copies"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-stamped .legend",
+      "label": "F4 Marks show their state by shape",
+      "option": "d",
+      "size": {
+        "h": 72,
+        "w": 434
+      },
+      "slug": "offline-day-blind-2-s-synced-c-stamped-v-changes"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-copies .sheet",
+      "label": "F5 Ask when the two phones disagree",
+      "option": "e",
+      "size": {
+        "h": 414,
+        "w": 466
+      },
+      "slug": "offline-day-blind-2-s-decide-c-copies"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"] ol.tape",
+      "label": "F5 Ask when the two phones disagree",
+      "option": "e",
+      "size": {
+        "h": 296,
+        "w": 434
+      },
+      "slug": "offline-day-blind-1-s-conflict-c-tape"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-stamped .list .change:nth-child(3)",
+      "label": "F6 Same mark from two phones counts once",
+      "option": "f",
+      "size": {
+        "h": 108,
+        "w": 434
+      },
+      "slug": "offline-day-blind-2-s-sent-c-stamped-v-changes"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "#choice-pocket",
+      "label": "F7 Show when the other phone was last heard",
+      "option": "g",
+      "size": {
+        "h": 88,
+        "w": 434
+      },
+      "slug": "offline-day-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-copies .colhead",
+      "label": "F7 Show when the other phone was last heard",
+      "option": "g",
+      "size": {
+        "h": 65,
+        "w": 434
+      },
+      "slug": "offline-day-blind-2-s-offline-c-copies"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-stamped .scroll",
+      "label": "F8 A failed or unanswered send keeps the mark",
+      "option": "h",
+      "size": {
+        "h": 588,
+        "w": 466
+      },
+      "slug": "offline-day-blind-2-s-noreply-c-stamped"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"] div.strip",
+      "label": "F8 A failed or unanswered send keeps the mark",
+      "option": "h",
+      "size": {
+        "h": 92,
+        "w": 434
+      },
+      "slug": "offline-day-blind-1-s-failed-c-pocket"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-stamped .list .row1:nth-of-type(3)",
+      "label": "F9 Tap again to undo a mark",
+      "option": "i",
+      "size": {
+        "h": 93,
+        "w": 434
+      },
+      "slug": "offline-day-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"]",
+      "label": "F10 Drop the bottom tab bar on the offline screen",
+      "option": "j",
+      "size": {
+        "h": 725,
+        "w": 484
+      },
+      "slug": "offline-day-blind-1-c-tape-s-offline"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-copies",
+      "label": "F10 Drop the bottom tab bar on the offline screen",
+      "option": "j",
+      "size": {
+        "h": 694,
+        "w": 482
+      },
+      "slug": "offline-day-blind-2-c-copies-s-offline"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-2.html",
+      "focus": "#opt-stamped section.truth",
+      "label": "F11 \"Saved\" only once the shared record confirms",
+      "option": "k",
+      "size": {
+        "h": 96,
+        "w": 434
+      },
+      "slug": "offline-day-blind-2-s-sent-c-stamped"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"] .frame",
+      "label": "F12 Stop on a send",
+      "option": "l",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "offline-day-blind-1-c-pocket-s-sending"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"] .frame",
+      "label": "F14 No copy yet state",
+      "option": "n",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "offline-day-blind-1-c-pocket-s-unknown"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/offline-day-blind-1.html",
+      "focus": "figure[data-device=\"iphone-duo-folded\"] section.tray",
+      "label": "F15 Search the expected tray",
+      "option": "o",
+      "size": {
+        "h": 290,
+        "w": 466
+      },
+      "slug": "offline-day-blind-1-c-tape-s-offline"
+    }
+  ],
+  "home": "docs/design/design-churn/features/offline-day.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-offline-day",
+  "kind": "decision",
+  "multi": true,
+  "n": 148,
+  "options": [
+    {
+      "design": "offline-day-blind-1",
+      "gain": "The home is a list of expected mail with a mark button on each row, a status line under the title that says what is true now, and tabs for the list and for the changes (Mail and Sync, or Expected, Arrived and Changes).",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (concept Pocket list), docs/design/design-churn/mockups/offline-day-blind-2.html (concept Stamped list). Alternative to F2 and F3. The same idea is drawn in other sets.",
+      "id": "f1-list-home-with-tabs-and-a-stat",
+      "key": "a",
+      "label": "F1 List home with tabs and a status line",
+      "lose": "the history of what happened sits behind a tab, so \"did my offline marks land?\" takes a second look on the folded Duo."
+    },
+    {
+      "design": "offline-day-blind-1-s-offline-c-tape",
+      "gain": "The screen is one surface with no tabs: a tape of every act, newest last, a dashed tear line between what was sent and what is kept on this phone only, and a \"Still expected\" tray below it.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (concept Receipt tape). Alternative to F1 and F3. Goes with F10. The same idea is drawn in other sets.",
+      "id": "f2-receipt-tape",
+      "key": "b",
+      "label": "F2 Receipt tape",
+      "lose": "it is a new shape that some people will not read as a log, and only part of the tray shows on the folded Duo."
+    },
+    {
+      "design": "offline-day-blind-2-s-offline-c-copies",
+      "gain": "Every row shows two cells: this phone's copy, and the shared copy as it was when this phone last saw it, with that time at the head, and a difference bar filters to the rows that differ.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-2.html (concept Two copies). Alternative to F1 and F2. Goes with F10. The same idea is drawn in other sets.",
+      "id": "f3-two-copies-side-by-side",
+      "key": "c",
+      "label": "F3 Two copies side by side",
+      "lose": "twice the marks to read, and the layout is new to people."
+    },
+    {
+      "design": "offline-day-blind-2-s-synced-c-stamped-v-changes",
+      "gain": "Each mark's shape says where it lives: a dashed ring with a tick is kept on this phone, a solid disc is sent, two discs mean both phones agree, a diamond needs a choice, and a crossed square means reported lost, so the words appear once.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 1), docs/design/design-churn/mockups/offline-day-blind-2.html (item 3). The same idea is drawn in other sets.",
+      "id": "f4-marks-show-their-state-by-shap",
+      "key": "d",
+      "label": "F4 Marks show their state by shape",
+      "lose": "about six shapes to learn, each with an accessible name."
+    },
+    {
+      "design": "offline-day-blind-2-s-decide-c-copies",
+      "gain": "When the other phone marked the same piece differently, the app keeps both answers and asks once, instead of letting the later change win.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 2, ask each time), docs/design/design-churn/mockups/offline-day-blind-2.html (item 7, the sheet asks once). Overlaps: the same idea is feature 7 of the masthead-at-a-glance set, the card about what the top of the screen shows at a glance. The same idea is drawn in other sets.",
+      "id": "f5-ask-when-the-two-phones-disagr",
+      "key": "e",
+      "label": "F5 Ask when the two phones disagree",
+      "lose": "one more tap after a long dead spot, and it departs from `merge-later-change-wins`, which is built."
+    },
+    {
+      "design": "offline-day-blind-2-s-sent-c-stamped-v-changes",
+      "gain": "When both phones mark the same piece, the list shows one record, marked as counted once, and the count does not double.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 3), docs/design/design-churn/mockups/offline-day-blind-2.html (item 8). The same idea is drawn in other sets.",
+      "id": "f6-same-mark-from-two-phones-coun",
+      "key": "f",
+      "label": "F6 Same mark from two phones counts once",
+      "lose": "each mark needs a stable id that the server can use to count a resend once."
+    },
+    {
+      "design": "offline-day-blind-1",
+      "gain": "While offline the screen shows when the other phone was last heard, such as \"Your other phone: last heard 11:02 AM\", or the age of the shared copy, such as \"As of 7:52 AM\".",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 4), docs/design/design-churn/mockups/offline-day-blind-2.html (item 6). Overlaps: the same idea is feature 4 of the masthead-at-a-glance set, the card about what the top of the screen shows at a glance. The same idea is drawn in other sets.",
+      "id": "f7-show-when-the-other-phone-was",
+      "key": "g",
+      "label": "F7 Show when the other phone was last heard",
+      "lose": "one more line in the status strip."
+    },
+    {
+      "design": "offline-day-blind-2-s-noreply-c-stamped",
+      "gain": "A failed send, or a send that gets no answer, keeps every mark on this phone and offers \"Try again\" or \"Check again\", and the mark is never shown as saved or as failed.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 6), docs/design/design-churn/mockups/offline-day-blind-2.html (items 4 and 10). The same idea is drawn in other sets.",
+      "id": "f8-a-failed-or-unanswered-send-ke",
+      "key": "h",
+      "label": "F8 A failed or unanswered send keeps the mark",
+      "lose": "one more state, and the resend needs a stable id per mark."
+    },
+    {
+      "design": "offline-day-blind-2",
+      "gain": "A second tap on a mark kept on this phone takes it back, with \"Undone. Nothing was sent.\" beside the row, and a mark already sent sends a take-back instead.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 11), docs/design/design-churn/mockups/offline-day-blind-2.html (item 9). The same idea is drawn in other sets.",
+      "id": "f9-tap-again-to-undo-a-mark",
+      "key": "i",
+      "label": "F9 Tap again to undo a mark",
+      "lose": "undoing a sent mark is a new write to the shared record."
+    },
+    {
+      "design": "offline-day-blind-1-c-tape-s-offline",
+      "gain": "The offline screen has no bottom tab bar, and the tear line or the two copies carry the sense of where things are.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (choice 10, Receipt tape), docs/design/design-churn/mockups/offline-day-blind-2.html (concept Two copies). Goes with F2 and F3. The same idea is drawn in other sets.",
+      "id": "f10-drop-the-bottom-tab-bar-on-the",
+      "key": "j",
+      "label": "F10 Drop the bottom tab bar on the offline screen",
+      "lose": "it departs from the built bar in `phone-nav-is-bottom-bar` and from the house rule for phone navigation.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "offline-day-blind-2-s-sent-c-stamped",
+      "gain": "A mark reads as saved only after the shared record confirms it, never as \"on all your devices\", and until then it stays marked as kept on this phone.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-2.html (item 5, with item 4). The same idea is drawn in other sets.",
+      "id": "f11-saved-only-once-the-shared-rec",
+      "key": "k",
+      "label": "F11 \"Saved\" only once the shared record confirms",
+      "lose": "a marked row shows as kept for longer than the person may expect."
+    },
+    {
+      "design": "offline-day-blind-1-c-pocket-s-sending",
+      "gain": "A send in progress has a Stop, which keeps every unsent mark and offers Send now.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (item 7). The same idea is drawn in other sets.",
+      "id": "stop-on-a-send",
+      "key": "l",
+      "label": "F12 Stop on a send",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every mark is stored on the phone before it shows, so held marks survive a close and reopen.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (item 9). The same idea is drawn in other sets.",
+      "id": "marks-kept-after-reopen",
+      "key": "m",
+      "label": "F13 Marks kept after close and reopen",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "offline-day-blind-1-c-pocket-s-unknown",
+      "gain": "A phone that has never loaded the list says so, with Try again, and never shows an empty list.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (item 5), docs/design/design-churn/mockups/offline-day-blind-2.html (item 10). The same idea is drawn in other sets.",
+      "id": "no-copy-yet-state",
+      "key": "n",
+      "label": "F14 No copy yet state",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "offline-day-blind-1-c-tape-s-offline",
+      "gain": "The Still expected tray has a search field, and tapping a match tears it onto the tape.",
+      "how": "Seen in: docs/design/design-churn/mockups/offline-day-blind-1.html (concept Receipt tape). The same idea is drawn in other sets.",
+      "id": "search-expected-tray",
+      "key": "o",
+      "label": "F15 Search the expected tray",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "p",
+      "label": "Delete every feature in this set that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "h",
+    "m",
+    "n"
+  ],
+  "ref": "docs/design/design-churn/features/offline-day.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "offline-day",
+  "shown": [
+    {
+      "id": "f1-list-home-with-tabs-and-a-stat",
+      "key": "a",
+      "label": "F1 List home with tabs and a status line"
+    },
+    {
+      "id": "f2-receipt-tape",
+      "key": "b",
+      "label": "F2 Receipt tape"
+    },
+    {
+      "id": "f3-two-copies-side-by-side",
+      "key": "c",
+      "label": "F3 Two copies side by side"
+    },
+    {
+      "id": "f4-marks-show-their-state-by-shap",
+      "key": "d",
+      "label": "F4 Marks show their state by shape"
+    },
+    {
+      "id": "f5-ask-when-the-two-phones-disagr",
+      "key": "e",
+      "label": "F5 Ask when the two phones disagree"
+    },
+    {
+      "id": "f6-same-mark-from-two-phones-coun",
+      "key": "f",
+      "label": "F6 Same mark from two phones counts once"
+    },
+    {
+      "id": "f7-show-when-the-other-phone-was",
+      "key": "g",
+      "label": "F7 Show when the other phone was last heard"
+    },
+    {
+      "id": "f8-a-failed-or-unanswered-send-ke",
+      "key": "h",
+      "label": "F8 A failed or unanswered send keeps the mark"
+    },
+    {
+      "id": "f9-tap-again-to-undo-a-mark",
+      "key": "i",
+      "label": "F9 Tap again to undo a mark"
+    },
+    {
+      "id": "f10-drop-the-bottom-tab-bar-on-the",
+      "key": "j",
+      "label": "F10 Drop the bottom tab bar on the offline screen"
+    },
+    {
+      "id": "f11-saved-only-once-the-shared-rec",
+      "key": "k",
+      "label": "F11 \"Saved\" only once the shared record confirms"
+    },
+    {
+      "id": "stop-on-a-send",
+      "key": "l",
+      "label": "F12 Stop on a send"
+    },
+    {
+      "id": "marks-kept-after-reopen",
+      "key": "m",
+      "label": "F13 Marks kept after close and reopen"
+    },
+    {
+      "id": "no-copy-yet-state",
+      "key": "n",
+      "label": "F14 No copy yet state"
+    },
+    {
+      "id": "search-expected-tray",
+      "key": "o",
+      "label": "F15 Search the expected tray"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "p",
+      "label": "Delete every feature in this set that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "How should the app show marks made with no signal, and what should it say about the other phone?, tick the features to build",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: protects check-ins with no signal."
+}

@@ -1,0 +1,527 @@
+{
+  "added": "2026-12-06T19:09:03Z",
+  "context": "Goal: you decide which features of the quiet-alerts idea get built and which get deleted.\nProblem (goal): only you can decide which of the 16 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): an order with no tracking is flagged as maybe lost 14 days after the order date, and as refund window closing at 30 days (lost-mail-flags-use-order-date).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no quiet-alerts feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-folded] .group",
+      "label": "F1 Three kinds of alert",
+      "option": "a",
+      "size": {
+        "h": 328,
+        "w": 434
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#concept-letter [data-frame=open] .pg[data-pg=R]",
+      "label": "F2 Three fates for each kind",
+      "option": "b",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-rehearsal .device[data-device=iphone-duo-folded] .ladder",
+      "label": "F2 Three fates for each kind",
+      "option": "b",
+      "size": {
+        "h": 253,
+        "w": 466
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-rehearsal .device[data-device=iphone-duo-folded]",
+      "label": "F3 Ten-day rehearsal week",
+      "option": "c",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#focus-line",
+      "label": "F4 Quiet line with three bands",
+      "option": "d",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#concept-line [data-frame=open] .device",
+      "label": "F4 Quiet line with three bands",
+      "option": "d",
+      "size": {
+        "h": 673,
+        "w": 955
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#focus-letter",
+      "label": "F5 One morning note a day",
+      "option": "e",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#concept-letter [data-frame=open] .pg[data-pg=L]",
+      "label": "F5 One morning note a day",
+      "option": "e",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-rehearsal .device[data-device=iphone-duo-folded] .nowrule + .week",
+      "label": "F6 Quiet hours, lost mail may break through",
+      "option": "f",
+      "size": {
+        "h": 308,
+        "w": 466
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-rehearsal .device[data-device=iphone-duo-folded] .legend",
+      "label": "F6 Quiet hours, lost mail may break through",
+      "option": "f",
+      "size": {
+        "h": 42,
+        "w": 466
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-folded]",
+      "label": "F7 Tune from the alert",
+      "option": "g",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "quiet-alerts-blind-1-d-folded-q-detail"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-rehearsal .device[data-device=iphone-duo-folded]",
+      "label": "F7 Tune from the alert",
+      "option": "g",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "quiet-alerts-blind-1-d-folded-r-sheet-sel-f1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#concept-line [data-frame=open] .pg[data-pg=R]",
+      "label": "F8 Kept quiet stays findable, with its reason",
+      "option": "h",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-folded] .quiet-line",
+      "label": "F8 Kept quiet stays findable, with its reason",
+      "option": "h",
+      "size": {
+        "h": 68,
+        "w": 466
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-folded]",
+      "label": "F9 Consequence line per setting",
+      "option": "i",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "quiet-alerts-blind-1-d-folded-q-rules"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#concept-sentences [data-frame=open] .pg[data-pg=R]",
+      "label": "F10 Plain sentence behind each alert, with editable words",
+      "option": "j",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-folded]",
+      "label": "F11 \"Not sure\" when sync has gone quiet",
+      "option": "k",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "quiet-alerts-blind-1-d-folded-s-unknown"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-folded] .tabbar",
+      "label": "F12 Badge on the Alerts tab for lost mail only",
+      "option": "l",
+      "size": {
+        "h": 56,
+        "w": 434
+      },
+      "slug": "quiet-alerts-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#focus-line .quiet-band",
+      "label": "F13 Bell on each row",
+      "option": "m",
+      "size": {
+        "h": 320,
+        "w": 430
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-2.html",
+      "focus": "#focus-line .screen",
+      "label": "F14 Alerts screen with no tab bar",
+      "option": "n",
+      "size": {
+        "h": 674,
+        "w": 462
+      },
+      "slug": "quiet-alerts-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-rehearsal .device[data-device=iphone-duo-folded]",
+      "label": "F15 Timing sheet",
+      "option": "o",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "quiet-alerts-blind-1-d-folded-r-timing"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/quiet-alerts-blind-1.html",
+      "focus": "#concept-quiet-line .device[data-device=iphone-duo-unfolded]",
+      "label": "F16 Two pages on the open Duo",
+      "option": "p",
+      "size": {
+        "h": 689,
+        "w": 971
+      },
+      "slug": "quiet-alerts-blind-1-d-open"
+    }
+  ],
+  "home": "docs/design/design-churn/features/quiet-alerts.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-quiet-alerts",
+  "kind": "decision",
+  "multi": true,
+  "n": 145,
+  "options": [
+    {
+      "design": "quiet-alerts-blind-1",
+      "gain": "The app speaks about likely lost mail, a sync that disagrees, and an overdue order, each with its reason and time.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html, docs/design/design-churn/mockups/quiet-alerts-blind-2.html. Overlaps: the same alert is also offered on the orders card, and building it once covers both. The same idea is drawn in other sets.",
+      "id": "f1-three-kinds-of-alert",
+      "key": "a",
+      "label": "F1 Three kinds of alert",
+      "lose": "the lost-mail kind reuses the existing flag; the other two need new checks and history."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "Each kind goes right away, into the morning note, or never.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html, docs/design/design-churn/mockups/quiet-alerts-blind-2.html. Overlaps: F4 shows these as bands. The same idea is drawn in other sets.",
+      "id": "f2-three-fates-for-each-kind",
+      "key": "b",
+      "label": "F2 Three fates for each kind",
+      "lose": "a settings screen per kind, and the sample defaults (14 days lost, 3 days overdue, 1 hour sync) need the owner's numbers."
+    },
+    {
+      "design": "quiet-alerts-blind-1",
+      "gain": "The first screen is a ten-day clock, three days heard, a \"Now\" rule, then seven days ahead, with each alert a mark on it.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. Overlaps: alternative to F4. The same idea is drawn in other sets.",
+      "id": "f3-ten-day-rehearsal-week",
+      "key": "c",
+      "label": "F3 Ten-day rehearsal week",
+      "lose": "a bold new screen with no settings list, and a picture to learn."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "One screen lists this week's alerts in three bands: right away, at the round-up, and kept quiet below a heavy line.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html, docs/design/design-churn/mockups/quiet-alerts-blind-2.html. Overlaps: alternative to F3. The same idea is drawn in other sets.",
+      "id": "f4-quiet-line-with-three-bands",
+      "key": "d",
+      "label": "F4 Quiet line with three bands",
+      "lose": "the bands are the settings, so each change is a move between bands."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "Everything not due at once goes into one note a day, at 8:00, or a short morning letter that pages back by day.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html, docs/design/design-churn/mockups/quiet-alerts-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f5-one-morning-note-a-day",
+      "key": "e",
+      "label": "F5 One morning note a day",
+      "lose": "a daily timer or scheduled notice, whose cost must be stated in its record; an overdue order learned at 8:05 waits a day."
+    },
+    {
+      "design": "quiet-alerts-blind-1",
+      "gain": "Nothing sounds from 21:00 to 07:00, except likely lost mail, which may break through on a switch.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. The same idea is drawn in other sets.",
+      "id": "f6-quiet-hours-lost-mail-may-brea",
+      "key": "f",
+      "label": "F6 Quiet hours, lost mail may break through",
+      "lose": "held alerts wait until the hours end, and the hours need a stored setting."
+    },
+    {
+      "design": "quiet-alerts-blind-1-d-folded-q-detail",
+      "gain": "Each alert offers \"Worth hearing?\" with \"Yes\" and \"Tell me less\", or on the rehearsal screen \"Interrupt me for\" and \"Wait for the note\".",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. Overlaps: F2. The same idea is drawn in other sets.",
+      "id": "f7-tune-from-the-alert",
+      "key": "g",
+      "label": "F7 Tune from the alert",
+      "lose": "each tap writes a setting, and the wording must match the fates in F2."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "\"1 kept quiet\" opens the quiet rows, each with its reason and a \"Tell me about these\" control.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html, docs/design/design-churn/mockups/quiet-alerts-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f8-kept-quiet-stays-findable-with",
+      "key": "h",
+      "label": "F8 Kept quiet stays findable, with its reason",
+      "lose": "every held-back alert needs a stored reason."
+    },
+    {
+      "design": "quiet-alerts-blind-1-d-folded-q-rules",
+      "gain": "Each kind shows what it would have done over the last 30 days, such as \"would have spoken 2 times\".",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. The same idea is drawn in other sets.",
+      "id": "f9-consequence-line-per-setting",
+      "key": "i",
+      "label": "F9 Consequence line per setting",
+      "lose": "needs a log of alerts that were held back."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "Each alert opens to the one sentence that caused it, and the tinted words in that sentence can be changed.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f10-plain-sentence-behind-each-ale",
+      "key": "j",
+      "label": "F10 Plain sentence behind each alert, with editable words",
+      "lose": "template wording to keep up and translate."
+    },
+    {
+      "design": "quiet-alerts-blind-1-d-folded-s-unknown",
+      "gain": "When the last sync report is old, the alert reads \"Not sure\" with a Check now button, not \"All is well\".",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html, docs/design/design-churn/mockups/quiet-alerts-blind-2.html. Overlaps: the same alert is also offered on the orders card, and building it once covers both. The same idea is drawn in other sets.",
+      "id": "f11-not-sure-when-sync-has-gone-qu",
+      "key": "k",
+      "label": "F11 \"Not sure\" when sync has gone quiet",
+      "lose": "needs a last-heard time for the sync."
+    },
+    {
+      "design": "quiet-alerts-blind-1",
+      "gain": "The Alerts tab shows a badge only for likely lost mail heard right away.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. Overlaps: F1. The same idea is drawn in other sets.",
+      "id": "f12-badge-on-the-alerts-tab-for-lo",
+      "key": "l",
+      "label": "F12 Badge on the Alerts tab for lost mail only",
+      "lose": "the badge keeps its meaning only if no other kind uses it."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "A bell on each alert changes that alert's fate; a note takes the row's place with Undo or OK, and the row moves only on OK.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-2.html. The same idea is drawn in other sets.",
+      "id": "bell-on-each-row",
+      "key": "m",
+      "label": "F13 Bell on each row",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "quiet-alerts-blind-2",
+      "gain": "The alerts screen has no tab bar, so the alerts and their settings share one screen.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-2.html. The same idea is drawn in other sets.",
+      "id": "alerts-screen-no-tab-bar",
+      "key": "n",
+      "label": "F14 Alerts screen with no tab bar",
+      "lose": "none found by the designer.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "quiet-alerts-blind-1-d-folded-r-timing",
+      "gain": "A Timing sheet holds the quiet hours and the morning-note time, and opens from a moon button.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. The same idea is drawn in other sets.",
+      "id": "timing-sheet",
+      "key": "o",
+      "label": "F15 Timing sheet",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "quiet-alerts-blind-1-d-open",
+      "gain": "On the open Duo the alert list sits on the left page and the detail on the right, and the Rules page puts the kinds on the left and timing on the right.",
+      "how": "Seen in: docs/design/design-churn/mockups/quiet-alerts-blind-1.html. The same idea is drawn in other sets.",
+      "id": "two-pages-on-open-duo",
+      "key": "p",
+      "label": "F16 Two pages on the open Duo",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "q",
+      "label": "Delete every feature in this set that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "k"
+  ],
+  "ref": "docs/design/design-churn/features/quiet-alerts.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "quiet-alerts",
+  "shown": [
+    {
+      "id": "f1-three-kinds-of-alert",
+      "key": "a",
+      "label": "F1 Three kinds of alert"
+    },
+    {
+      "id": "f2-three-fates-for-each-kind",
+      "key": "b",
+      "label": "F2 Three fates for each kind"
+    },
+    {
+      "id": "f3-ten-day-rehearsal-week",
+      "key": "c",
+      "label": "F3 Ten-day rehearsal week"
+    },
+    {
+      "id": "f4-quiet-line-with-three-bands",
+      "key": "d",
+      "label": "F4 Quiet line with three bands"
+    },
+    {
+      "id": "f5-one-morning-note-a-day",
+      "key": "e",
+      "label": "F5 One morning note a day"
+    },
+    {
+      "id": "f6-quiet-hours-lost-mail-may-brea",
+      "key": "f",
+      "label": "F6 Quiet hours, lost mail may break through"
+    },
+    {
+      "id": "f7-tune-from-the-alert",
+      "key": "g",
+      "label": "F7 Tune from the alert"
+    },
+    {
+      "id": "f8-kept-quiet-stays-findable-with",
+      "key": "h",
+      "label": "F8 Kept quiet stays findable, with its reason"
+    },
+    {
+      "id": "f9-consequence-line-per-setting",
+      "key": "i",
+      "label": "F9 Consequence line per setting"
+    },
+    {
+      "id": "f10-plain-sentence-behind-each-ale",
+      "key": "j",
+      "label": "F10 Plain sentence behind each alert, with editable words"
+    },
+    {
+      "id": "f11-not-sure-when-sync-has-gone-qu",
+      "key": "k",
+      "label": "F11 \"Not sure\" when sync has gone quiet"
+    },
+    {
+      "id": "f12-badge-on-the-alerts-tab-for-lo",
+      "key": "l",
+      "label": "F12 Badge on the Alerts tab for lost mail only"
+    },
+    {
+      "id": "bell-on-each-row",
+      "key": "m",
+      "label": "F13 Bell on each row"
+    },
+    {
+      "id": "alerts-screen-no-tab-bar",
+      "key": "n",
+      "label": "F14 Alerts screen with no tab bar"
+    },
+    {
+      "id": "timing-sheet",
+      "key": "o",
+      "label": "F15 Timing sheet"
+    },
+    {
+      "id": "two-pages-on-open-duo",
+      "key": "p",
+      "label": "F16 Two pages on the open Duo"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "q",
+      "label": "Delete every feature in this set that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "Which alerts should reach the owner at once, which should wait for a morning note, and which should stay quiet?, tick the features to build",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: honest status; a full alert system is a large new surface."
+}

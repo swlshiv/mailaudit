@@ -1,0 +1,79 @@
+{
+  "added": "2026-12-06T04:22:00Z",
+  "context": "Goal: the mockups move into the folder that the page's picture check accepts, so the ten feature sets can load with pictures.\nProblem (risk): the move makes GitHub's code scanner report 100 warnings as new, so the move's check is red, and the coordinator may not merge past a red check.\nBased on (measured): GitHub's code-scanning list for the move and for the live code, read by the coordinator on Dec 5: the same 97 warnings are already open at the old folder.\nBased on (notes): the warnings sit in throwaway mockup pages; this repo uses GitHub's default scanning setup, which cannot skip a folder unless you switch to a custom workflow.\nDeparts from: the live repo keeps 140 mockup pages outside the design folder \u2014 they move in, and their warnings come with them.\nWaiting on: your answer; the move and ten feature sets wait, and the coordinator acts next.",
+  "holds": "The mockup move (PR 453), and the ten feature sets that need it, wait for your answer.",
+  "home": "PR 453 (moving the design-churn mockups)",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-06T04:24:59.968Z",
+    "choice": "none",
+    "note": "i had no idea i have a github security thing that bans photos, can you msg sim manager about this so i can develop rulingso n github pictures at the claude-settings level to trickle down?"
+  },
+  "n": 164,
+  "options": [
+    {
+      "gain": "The move lands now, with the same warnings as today and no new risk.",
+      "how": "The coordinator marks the 100 re-reported warnings dismissed, then merges the move.",
+      "id": "dismiss-100",
+      "key": "a",
+      "label": "Dismiss the 100 warnings as mockup code that is never shipped",
+      "lose": "You approve a bulk dismissal of security warnings."
+    },
+    {
+      "gain": "No warning noise.",
+      "how": "The notes move; the mockup pages stay where they are.",
+      "id": "move-notes-only",
+      "key": "b",
+      "label": "Move only the written notes and leave the 140 mockup pages",
+      "lose": "The picture check keeps refusing the mockup files, so the feature sets cannot show pictures."
+    },
+    {
+      "gain": "The scanner stays quiet about these pages for good.",
+      "how": "Switch scanning to a custom workflow that leaves out the mockup folder.",
+      "id": "scanner-skips-folder",
+      "key": "c",
+      "label": "Tell the scanner to skip the mockup folder",
+      "lose": "A security setting changes and a new workflow file is added."
+    },
+    {
+      "gain": "Real cleanup of the warnings.",
+      "how": "Someone edits the mockup pages until the scanner is clean.",
+      "id": "fix-warnings-first",
+      "key": "d",
+      "label": "Fix the warnings first",
+      "lose": "A big job on throwaway pages, and the move waits for it."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": "a",
+  "ref": "PR 453",
+  "replied": "2026-12-06T04:26:00Z",
+  "reply": "Sent to Sim Manager: you want rulings on how GitHub's code scanning treats mockups and pictures, set at the claude-settings level so every repo follows them. It will route that to claude-settings triage as a question for you. The mockup move stays unmerged and this question stays open until then; options a to d are still here if you want to decide this one sooner.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Mockup move: 100 scanner warnings",
+  "shown": [
+    {
+      "id": "dismiss-100",
+      "key": "a",
+      "label": "Dismiss the 100 warnings as mockup code that is never shipped"
+    },
+    {
+      "id": "move-notes-only",
+      "key": "b",
+      "label": "Move only the written notes and leave the 140 mockup pages"
+    },
+    {
+      "id": "scanner-skips-folder",
+      "key": "c",
+      "label": "Tell the scanner to skip the mockup folder"
+    },
+    {
+      "id": "fix-warnings-first",
+      "key": "d",
+      "label": "Fix the warnings first"
+    }
+  ],
+  "status": "open",
+  "title": "Moving the mockups makes GitHub's code scanner report 100 old warnings as new. How should the move get past that red check?",
+  "why": "The coordinator's pick: the same warnings are already open today, so the move adds no new risk."
+}

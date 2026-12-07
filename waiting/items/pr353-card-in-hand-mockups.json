@@ -1,0 +1,45 @@
+{
+  "added": "2026-12-06T07:12:00Z",
+  "context": "Goal: no stale draft pull requests, and no lost mockups.\nProblem (goal): PR 353 holds two pictures for how Card in Hand opens on the open Duo; you answered that question on 18 Nov, so the pictures decide nothing now, and only you can say whether they are worth keeping.\nBased on (ruling): your answer of 18 Nov 2026 23:17 CST to keep Packages and add a Card in Hand control; the live app already builds it that way.\nBased on (notes): the coordinator's audit of all never-merged pull requests called this one pending; the page shows the question answered and closed. No checks ran on it.\nDeparts from: main has no pictures for this entry \u2014 option b adds them to the design folder; option a closes the draft and adds nothing.\nWaiting on: your answer; nothing is stopped, and the coordinator acts next.",
+  "home": "PR 353 (draft, open since 19 Nov)",
+  "kind": "decision",
+  "n": 168,
+  "options": [
+    {
+      "gain": "One less stale draft, and the answer is already built and recorded.",
+      "how": "The coordinator closes the draft with a short comment saying why.",
+      "id": "close-353",
+      "key": "a",
+      "label": "Close it; your answer is already recorded",
+      "lose": "The two pictures stay only in the closed pull request."
+    },
+    {
+      "gain": "The pictures live in the repo's design folder.",
+      "how": "The coordinator marks it ready and merges the design files.",
+      "id": "merge-353",
+      "key": "b",
+      "label": "Merge the pictures as a record of what you chose between",
+      "lose": "More files in the design folder that decide nothing now."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": "a",
+  "ref": "PR 353",
+  "repo": "swlshiv/mailaudit",
+  "short": "Old mockup PR 353",
+  "shown": [
+    {
+      "id": "close-353",
+      "key": "a",
+      "label": "Close it; your answer is already recorded"
+    },
+    {
+      "id": "merge-353",
+      "key": "b",
+      "label": "Merge the pictures as a record of what you chose between"
+    }
+  ],
+  "status": "open",
+  "title": "A draft pull request from 19 Nov still holds two mockups for a question you already answered. Close it, or merge the pictures as a record?",
+  "why": "The question is answered and built, so the pictures decide nothing and the draft only adds clutter."
+}

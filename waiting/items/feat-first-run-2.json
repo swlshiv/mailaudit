@@ -1,0 +1,375 @@
+{
+  "added": "2026-12-06T19:09:03Z",
+  "context": "Goal: you decide which features of the first-run idea get built and which get deleted.\nProblem (goal): only you can decide which of the 13 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nBased on (ruling): decisions/recovery-control-not-state-gated (time unknown), may be stale: it says a recovery control must not hide when its data is missing; feature 38 hides Reset while the ledger is empty, which this ruling may forbid, so you decide.\nDeparts from: the live app has no first-run feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "#blank-page-start",
+      "label": "F8 Blank first screen with one control",
+      "size": {
+        "h": 464,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-empty"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".pkg[data-tag=\"New: named in place\"]",
+      "label": "F12 The three words taught on first run",
+      "size": {
+        "h": 251,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-landed"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-2.html",
+      "focus": "#opt-week .try",
+      "label": "F27 Teach on the person's own first package",
+      "option": "b",
+      "size": {
+        "h": 248,
+        "w": 402
+      },
+      "slug": "first-run-blind-2-s-ticked-c-week"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".pkg[data-tag]",
+      "label": "F28 Name the words in place on the first package",
+      "option": "c",
+      "size": {
+        "h": 251,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-ticked"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".receipt",
+      "label": "F29 Envelope line in the receipt",
+      "option": "d",
+      "size": {
+        "h": 165,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-landed"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".slip",
+      "label": "F30 Manifest slip of three counts",
+      "option": "e",
+      "size": {
+        "h": 240,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-slot-s-landed"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "#blank-page-start",
+      "label": "F31 Picker-cancel tip",
+      "option": "f",
+      "size": {
+        "h": 464,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-cancelled"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "[data-frame=\"0\"]",
+      "label": "F32 App opens on Packages",
+      "option": "g",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-1-c-blank-s-empty"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "#blank-page-start",
+      "label": "F33 Sync checking state",
+      "option": "h",
+      "size": {
+        "h": 464,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-checking"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "[data-frame=\"0\"]",
+      "label": "F34 One sentence on empty tabs",
+      "option": "i",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-1-c-blank-s-tally-d-0"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "[data-frame=\"1\"]",
+      "label": "F35 Open Duo spreads after data",
+      "option": "j",
+      "size": {
+        "h": 669,
+        "w": 951
+      },
+      "slug": "first-run-directed-1-c-blank-s-landed"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#f-folded",
+      "label": "F36 Guide steps away after one card",
+      "option": "k",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-2-c-margin-r-code-s-away"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#f-folded",
+      "label": "F37 Guide again from the Ledger tab",
+      "option": "l",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-2-c-margin-r-code-s-ledger"
+    }
+  ],
+  "home": "docs/design/design-churn/features/first-run.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-first-run-2",
+  "kind": "decision",
+  "multi": true,
+  "n": 162,
+  "options": [
+    {
+      "gain": "The old-orders offer waits until the lesson ends, and search hides on the folded screen so the first card stays above the fold.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (item 13). The same idea is drawn in other sets.",
+      "id": "f26-one-question-at-a-time-in-th",
+      "key": "a",
+      "label": "F26 One question at a time in the first minute",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-2-s-ticked-c-week",
+      "gain": "The lesson uses a real package from the file just imported, and the first tick happens inside it.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (item 4). The same idea is drawn in other sets.",
+      "id": "f27-teach-on-the-person-s-own-fi",
+      "key": "b",
+      "label": "F27 Teach on the person's own first package",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-ticked",
+      "gain": "The first package's line reads \"Package \u00b7 one order, one seller\", the first card's line reads \"Card \u2014 tap the box when it's in your hand\", and the labels leave at the next launch.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 10). The same idea is drawn in other sets.",
+      "id": "f28-name-the-words-in-place-on-t",
+      "key": "c",
+      "label": "F28 Name the words in place on the first package",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-landed",
+      "gain": "The receipt adds \"Mail with no seller you can name is an envelope\", with a Record an envelope control.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 11). The same idea is drawn in other sets.",
+      "id": "f29-envelope-line-in-the-receipt",
+      "key": "d",
+      "label": "F29 Envelope line in the receipt",
+      "lose": "none found by the designer.",
+      "note": "This picture is the same as the one on option J, so it does not show how the two differ."
+    },
+    {
+      "design": "first-run-directed-1-c-slot-s-landed",
+      "gain": "A slip in place of the receipt lists packages, cards and envelopes by their nouns, with live counts, for the first session.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 12). The same idea is drawn in other sets.",
+      "id": "f30-manifest-slip-of-three-count",
+      "key": "e",
+      "label": "F30 Manifest slip of three counts",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-cancelled",
+      "gain": "A closed picker with no file shows one line that says how to send the file to the phone and open it there.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 6). The same idea is drawn in other sets.",
+      "id": "f31-picker-cancel-tip",
+      "key": "f",
+      "label": "F31 Picker-cancel tip",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-empty",
+      "gain": "The native app opens on Packages, not Ledger, as the web app does.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 4), docs/design/design-churn/mockups/first-run-informed-1.html (item 6). The same idea is drawn in other sets.",
+      "id": "f32-app-opens-on-packages",
+      "key": "g",
+      "label": "F32 App opens on Packages",
+      "lose": "none found by the designer.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-checking",
+      "gain": "While the first pull runs the sheet says \"Looking for your ledger\" and cannot be pressed, instead of reading as empty.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 9). The same idea is drawn in other sets.",
+      "id": "f33-sync-checking-state",
+      "key": "h",
+      "label": "F33 Sync checking state",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-tally-d-0",
+      "gain": "Orphaned and Tally each show one sentence and one control until the first import.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (items 13 and 14). The same idea is drawn in other sets.",
+      "id": "f34-one-sentence-on-empty-tabs",
+      "key": "i",
+      "label": "F34 One sentence on empty tabs",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Once data exists the package list sits on the left page and the open package on the right.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 16). The same idea is drawn in other sets. Picture: none of its own; the picture on option D shows the same screen.",
+      "id": "f35-open-duo-spreads-after-data",
+      "key": "j",
+      "label": "F35 Open Duo spreads after data",
+      "lose": "none found by the designer.",
+      "note": "This picture is the same as the one on option D, so it does not show how the two differ."
+    },
+    {
+      "design": "first-run-directed-2-c-margin-r-code-s-away",
+      "gain": "Done or Skip ends the guide, and the slip tucks away, leaving the ticked card ticked.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-2.html (item 9). The same idea is drawn in other sets.",
+      "id": "f36-guide-steps-away-after-one-c",
+      "key": "k",
+      "label": "F36 Guide steps away after one card",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-2-c-margin-r-code-s-ledger",
+      "gain": "A First card guide row in the Help group brings the guide back, and ticks nothing.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-2.html (item 10). The same idea is drawn in other sets.",
+      "id": "f37-guide-again-from-the-ledger",
+      "key": "l",
+      "label": "F37 Guide again from the Ledger tab",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "The Reset row is absent on an empty ledger, so nothing destructive sits in the first minute.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-informed-1.html (item 3). The same idea is drawn in other sets.",
+      "id": "f38-reset-hidden-while-the-ledge",
+      "key": "m",
+      "label": "F38 Reset hidden while the ledger is empty",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "n",
+      "label": "Delete every feature on this card that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "g",
+    "m"
+  ],
+  "ref": "docs/design/design-churn/features/first-run.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "first-run 2 of 2",
+  "shown": [
+    {
+      "id": "f26-one-question-at-a-time-in-th",
+      "key": "a",
+      "label": "F26 One question at a time in the first minute"
+    },
+    {
+      "id": "f27-teach-on-the-person-s-own-fi",
+      "key": "b",
+      "label": "F27 Teach on the person's own first package"
+    },
+    {
+      "id": "f28-name-the-words-in-place-on-t",
+      "key": "c",
+      "label": "F28 Name the words in place on the first package"
+    },
+    {
+      "id": "f29-envelope-line-in-the-receipt",
+      "key": "d",
+      "label": "F29 Envelope line in the receipt"
+    },
+    {
+      "id": "f30-manifest-slip-of-three-count",
+      "key": "e",
+      "label": "F30 Manifest slip of three counts"
+    },
+    {
+      "id": "f31-picker-cancel-tip",
+      "key": "f",
+      "label": "F31 Picker-cancel tip"
+    },
+    {
+      "id": "f32-app-opens-on-packages",
+      "key": "g",
+      "label": "F32 App opens on Packages"
+    },
+    {
+      "id": "f33-sync-checking-state",
+      "key": "h",
+      "label": "F33 Sync checking state"
+    },
+    {
+      "id": "f34-one-sentence-on-empty-tabs",
+      "key": "i",
+      "label": "F34 One sentence on empty tabs"
+    },
+    {
+      "id": "f35-open-duo-spreads-after-data",
+      "key": "j",
+      "label": "F35 Open Duo spreads after data"
+    },
+    {
+      "id": "f36-guide-steps-away-after-one-c",
+      "key": "k",
+      "label": "F36 Guide steps away after one card"
+    },
+    {
+      "id": "f37-guide-again-from-the-ledger",
+      "key": "l",
+      "label": "F37 Guide again from the Ledger tab"
+    },
+    {
+      "id": "f38-reset-hidden-while-the-ledge",
+      "key": "m",
+      "label": "F38 Reset hidden while the ledger is empty"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "n",
+      "label": "Delete every feature on this card that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "What should a new person see and do in their first minute with the app?, tick the features to build (part 2 of 2)",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: these help daily use too, not only the first minute."
+}

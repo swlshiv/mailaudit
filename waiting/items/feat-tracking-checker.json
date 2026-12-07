@@ -1,0 +1,634 @@
+{
+  "added": "2026-12-06T19:03:34Z",
+  "context": "Goal: you decide which features of the tracking-checker idea get built and which get deleted.\nProblem (goal): only you can decide which of the 20 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): on the iPhone Duo you check a card in by its name, with the card in your hand (duo-card-in-hand, your 2026-10-27 12:25 CDT ruling).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no tracking-checker feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#concept-door .dev.folded .scroll > .stack > .stack.tight:first-child",
+      "label": "F1 Passive carrier checks",
+      "option": "a",
+      "size": {
+        "h": 84,
+        "w": 432
+      },
+      "slug": "tracking-checker-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#concept-line .dev.folded",
+      "label": "F1 Passive carrier checks",
+      "option": "a",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-informed-1-c-line-s-checking-t-light"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#concept-line .dev.folded",
+      "label": "F2 Paste a tracking number",
+      "option": "b",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-informed-1-c-line-s-nonumber-t-light"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-1.html",
+      "focus": "[data-concept=\"flip\"][data-pose=\"folded\"] article.card:nth-of-type(1)",
+      "label": "F3 Delivered, not here verdict",
+      "option": "c",
+      "size": {
+        "h": 104,
+        "w": 432
+      },
+      "slug": "tracking-checker-directed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#line-carrier",
+      "label": "F3 Delivered, not here verdict",
+      "option": "c",
+      "size": {
+        "h": 44,
+        "w": 430
+      },
+      "slug": "tracking-checker-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-1.html",
+      "focus": "[data-concept=\"flip\"][data-pose=\"folded\"] article.card:nth-of-type(3)",
+      "label": "F4 Stuck after no new scan for N days",
+      "option": "d",
+      "size": {
+        "h": 104,
+        "w": 432
+      },
+      "slug": "tracking-checker-directed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-2.html",
+      "focus": "#watchlist-folded",
+      "label": "F5 Days left to claim",
+      "option": "e",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "tracking-checker-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-2.html",
+      "focus": "#pick-alert",
+      "label": "F6 Phone notification",
+      "option": "f",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-2.html",
+      "focus": "#doorstep-folded",
+      "label": "F7 \"Is it here?\" question per delivered package",
+      "option": "g",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "tracking-checker-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-1.html",
+      "focus": "#call-folded",
+      "label": "F7 \"Is it here?\" question per delivered package",
+      "option": "g",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#door-slips",
+      "label": "F7 \"Is it here?\" question per delivered package",
+      "option": "g",
+      "size": {
+        "h": 353,
+        "w": 432
+      },
+      "slug": "tracking-checker-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-1.html",
+      "focus": "#watch-folded",
+      "label": "F8 Tracked list grouped by verdict",
+      "option": "h",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-2.html",
+      "focus": "#pick-board",
+      "label": "F8 Tracked list grouped by verdict",
+      "option": "h",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-2.html",
+      "focus": "#runway-folded",
+      "label": "F9 Runway of days to claim",
+      "option": "i",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "tracking-checker-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-1.html",
+      "focus": "[data-concept=\"slot\"][data-pose=\"folded\"]",
+      "label": "F10 Verdict on each tracked card",
+      "option": "j",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-directed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-2.html",
+      "focus": "#pick-slip",
+      "label": "F10 Verdict on each tracked card",
+      "option": "j",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#concept-line .dev.folded",
+      "label": "F10 Verdict on each tracked card",
+      "option": "j",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-2.html",
+      "focus": "[data-f=board-open]",
+      "label": "F11 Carrier steps as a timeline",
+      "option": "k",
+      "size": {
+        "h": 669,
+        "w": 951
+      },
+      "slug": "tracking-checker-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#door-slips",
+      "label": "F12 Stamp mutes the tracking warning",
+      "option": "l",
+      "size": {
+        "h": 353,
+        "w": 432
+      },
+      "slug": "tracking-checker-informed-1-c-door-s-stamped-t-light"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#concept-line .dev.folded .scroll",
+      "label": "F13 Tracking cell that filters to what needs a look",
+      "option": "m",
+      "size": {
+        "h": 656,
+        "w": 464
+      },
+      "slug": "tracking-checker-informed-1-c-line-s-needs-t-light"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#concept-door .dev.folded .scroll",
+      "label": "F14 Tracking tab for tracked packages",
+      "option": "n",
+      "size": {
+        "h": 656,
+        "w": 464
+      },
+      "slug": "tracking-checker-informed-1-c-door-s-loaded-t-light"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-1.html",
+      "focus": "#watch-folded .sheet",
+      "label": "F15 Next steps after Not here",
+      "option": "o",
+      "size": {
+        "h": 420,
+        "w": 466
+      },
+      "slug": "tracking-checker-blind-1-c-watch-sheet-nothere-sel-n1-d-folded"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-blind-1.html",
+      "focus": "#watch-folded",
+      "label": "F16 Undo a here answer",
+      "option": "p",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "tracking-checker-blind-1-c-watch-s-calm-sel-n1-d-folded"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-informed-1.html",
+      "focus": "#door-checkin",
+      "label": "F17 Mark all cards received in one tap",
+      "option": "q",
+      "size": {
+        "h": 461,
+        "w": 432
+      },
+      "slug": "tracking-checker-informed-1-c-door-s-here-t-light"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-1.html",
+      "focus": "[data-concept=\"slot\"][data-pose=\"folded\"] .pop",
+      "label": "F18 Copy the tracking number",
+      "option": "r",
+      "size": {
+        "h": 248,
+        "w": 300
+      },
+      "slug": "tracking-checker-directed-1-s-slot-popover"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/tracking-checker-directed-2.html",
+      "focus": "[data-f=board-open] .page.r",
+      "label": "F20 Oldest-first carrier steps",
+      "option": "t",
+      "size": {
+        "h": 667,
+        "w": 456
+      },
+      "slug": "tracking-checker-directed-2-c-board-s-loaded-o-old"
+    }
+  ],
+  "home": "docs/design-churn/features/tracking-checker.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-tracking-checker",
+  "kind": "decision",
+  "multi": true,
+  "n": 146,
+  "options": [
+    {
+      "design": "tracking-checker-informed-1",
+      "gain": "The app asks the carrier about each tracked number on app open and in the background, with a Check now button, so verdicts stay current without a visit to the carrier's site.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-directed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f1-passive-carrier-checks",
+      "key": "a",
+      "label": "F1 Passive carrier checks",
+      "lose": "needs a carrier service called from the Worker with a key (a credential), and each check costs a carrier call.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "tracking-checker-informed-1-c-line-s-nonumber-t-light",
+      "gain": "A sheet takes a tracking number pasted from the carrier or the order, and the carrier is guessed from its shape.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f2-paste-a-tracking-number",
+      "key": "b",
+      "label": "F2 Paste a tracking number",
+      "lose": "the OrderWand export holds no tracking numbers or carriers, so pasting is the only route in the drawn designs."
+    },
+    {
+      "design": "tracking-checker-directed-1",
+      "gain": "A tracked package that the carrier calls delivered, with no check-in on it, gets its own verdict and shows the same day.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-directed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f3-delivered-not-here-verdict",
+      "key": "c",
+      "label": "F3 Delivered, not here verdict",
+      "lose": "The drawings differ on timing: amber on the delivery day then red, red at once, or ink for 24 hours then red."
+    },
+    {
+      "design": "tracking-checker-directed-1",
+      "gain": "A tracked package with no new carrier scan for N days shows as stuck.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-directed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f4-stuck-after-no-new-scan-for-n",
+      "key": "d",
+      "label": "F4 Stuck after no new scan for N days",
+      "lose": "The number of days is a guess you set (the drawings show 3, 4 or 5); a short number warns on slow ground mail."
+    },
+    {
+      "design": "tracking-checker-blind-2",
+      "gain": "Each tracked package that needs a look shows its days left to claim, as a ring, a bar or a \"Claim by\" date.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-directed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f5-days-left-to-claim",
+      "key": "e",
+      "label": "F5 Days left to claim",
+      "lose": "the claim date is not in the data; the designs count 30 days from the order date, which is an estimate, and the real window may close later."
+    },
+    {
+      "design": "tracking-checker-directed-2",
+      "gain": "The phone sends a notification when a tracked package turns stuck or returned, or when a delivered package is still not checked in (the drawings show it once per delivery, at 7 pm that day, or at a set time).",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f6-phone-notification",
+      "key": "f",
+      "label": "F6 Phone notification",
+      "lose": "a notification permission prompt, and checks that run with the app closed, which needs a Worker push."
+    },
+    {
+      "design": "tracking-checker-blind-2",
+      "gain": "The first screen (or a Tracking tab) asks one question at a time about each package the carrier calls delivered, with two big answers, \"It's here\" and \"Not here\".",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. Alternative to F8 and F9. The same idea is drawn in other sets.",
+      "id": "f7-is-it-here-question-per-delive",
+      "key": "g",
+      "label": "F7 \"Is it here?\" question per delivered package",
+      "lose": "a second way to tick cards in, which must write the same check-ins as Packages."
+    },
+    {
+      "design": "tracking-checker-blind-1",
+      "gain": "All tracked packages sit in one list grouped by what needs you, most urgent first, with a detail page for each package.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-directed-2.html. Alternative to F7 and F9. The same idea is drawn in other sets.",
+      "id": "f8-tracked-list-grouped-by-verdic",
+      "key": "h",
+      "label": "F8 Tracked list grouped by verdict",
+      "lose": "\"Delivered, not here\" can be scrolled past, and the list needs a home: its own tab, or a box on Packages."
+    },
+    {
+      "design": "tracking-checker-blind-2",
+      "gain": "Tracked packages sit as pills on a ruler of days left to claim, with the nearest deadline at the thumb and no list.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-2.html. Alternative to F7 and F8. The same idea is drawn in other sets.",
+      "id": "f9-runway-of-days-to-claim",
+      "key": "i",
+      "label": "F9 Runway of days to claim",
+      "lose": "a ruler cannot hold large text, so at the largest size it falls back to day bands, and the verdict reads from colour and shape through a key."
+    },
+    {
+      "design": "tracking-checker-directed-1",
+      "gain": "Each tracked card in Packages shows the carrier's verdict; the drawings differ on the look: a chip that flips to the latest scan, a count in the status spot, a line under the date, or a route slip.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-directed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f10-verdict-on-each-tracked-card",
+      "key": "j",
+      "label": "F10 Verdict on each tracked card",
+      "lose": "a card grows or a seller column narrows, so the card layout must be measured again, and the Packages status slot changes."
+    },
+    {
+      "design": "tracking-checker-directed-2",
+      "gain": "Opening a tracked package shows the carrier's steps as a timeline, newest first, with your own check-in as the last node, and a gap of 3 days or more drawn dashed and labelled.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-directed-2.html. The same idea is drawn in other sets.",
+      "id": "f11-carrier-steps-as-a-timeline",
+      "key": "k",
+      "label": "F11 Carrier steps as a timeline",
+      "lose": "the gap drawing is not to scale, and check-ins hold counts, not times, so your own node shows no time."
+    },
+    {
+      "design": "tracking-checker-informed-1-c-door-s-stamped-t-light",
+      "gain": "A stamp such as Claim filed or Seller contacted on a tracked package quiets its tracking warning, with Undo in the same slot.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-directed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "f12-stamp-mutes-the-tracking-warni",
+      "key": "l",
+      "label": "F12 Stamp mutes the tracking warning",
+      "lose": "a new scan after the stamp is easy to miss; it extends the ruled lost-mail rule to a new warning."
+    },
+    {
+      "design": "tracking-checker-informed-1-c-line-s-needs-t-light",
+      "gain": "A Tracking cell in the ruled header counts the cards that need a look, and a tap shows only those, with Show all to go back.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "tracking-cell-filters-to-needs",
+      "key": "m",
+      "label": "F13 Tracking cell that filters to what needs a look",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "tracking-checker-informed-1-c-door-s-loaded-t-light",
+      "gain": "One tab, or a box on Packages, holds every tracked package in one place.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html, docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-informed-1.html, docs/design-churn/mockups/tracking-checker-directed-2.html. The same idea is drawn in other sets.",
+      "id": "tracking-tab-for-tracked",
+      "key": "n",
+      "label": "F14 Tracking tab for tracked packages",
+      "lose": "a second tab set, against the ruled four-tab bar (phone-nav-is-bottom-bar).",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "tracking-checker-blind-1-c-watch-sheet-nothere-sel-n1-d-folded",
+      "gain": "Pressing Not here offers a look in the mailbox, porch and locker, then Ask me again tomorrow, Message the seller, or Start a claim.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html. The same idea is drawn in other sets.",
+      "id": "next-steps-after-not-here",
+      "key": "o",
+      "label": "F15 Next steps after Not here",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "tracking-checker-blind-1-c-watch-s-calm-sel-n1-d-folded",
+      "gain": "A wrong It's here or Not here answer can be undone in place.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-1.html. The same idea is drawn in other sets.",
+      "id": "undo-a-here-answer",
+      "key": "p",
+      "label": "F16 Undo a here answer",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "tracking-checker-informed-1-c-door-s-here-t-light",
+      "gain": "An It's here answer opens the package's cards to tick, with a Mark all received button.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-informed-1.html. The same idea is drawn in other sets.",
+      "id": "mark-all-cards-received",
+      "key": "q",
+      "label": "F17 Mark all cards received in one tap",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "tracking-checker-directed-1-s-slot-popover",
+      "gain": "The number sits behind \"What the carrier said\", with a Copy number button that answers \"Copied\" at the press.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-blind-2.html, docs/design-churn/mockups/tracking-checker-directed-1.html. The same idea is drawn in other sets.",
+      "id": "copy-the-tracking-number",
+      "key": "r",
+      "label": "F18 Copy the tracking number",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "The Packages tab shows a red count of its red and stuck packages. Off by default in the design.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-directed-1.html. The same idea is drawn in other sets.",
+      "id": "tab-badge-red-and-stuck",
+      "key": "s",
+      "label": "F19 Tab badge for red and stuck packages",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "tracking-checker-directed-2-c-board-s-loaded-o-old",
+      "gain": "The carrier's steps read oldest first, from the seller to you, with a control that shows either order.",
+      "how": "Seen in: docs/design-churn/mockups/tracking-checker-directed-2.html. The same idea is drawn in other sets.",
+      "id": "oldest-first-carrier-steps",
+      "key": "t",
+      "label": "F20 Oldest-first carrier steps",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "u",
+      "label": "Delete every feature in this set that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "a",
+    "c",
+    "j",
+    "r"
+  ],
+  "ref": "docs/design-churn/features/tracking-checker.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "tracking-checker",
+  "shown": [
+    {
+      "id": "f1-passive-carrier-checks",
+      "key": "a",
+      "label": "F1 Passive carrier checks"
+    },
+    {
+      "id": "f2-paste-a-tracking-number",
+      "key": "b",
+      "label": "F2 Paste a tracking number"
+    },
+    {
+      "id": "f3-delivered-not-here-verdict",
+      "key": "c",
+      "label": "F3 Delivered, not here verdict"
+    },
+    {
+      "id": "f4-stuck-after-no-new-scan-for-n",
+      "key": "d",
+      "label": "F4 Stuck after no new scan for N days"
+    },
+    {
+      "id": "f5-days-left-to-claim",
+      "key": "e",
+      "label": "F5 Days left to claim"
+    },
+    {
+      "id": "f6-phone-notification",
+      "key": "f",
+      "label": "F6 Phone notification"
+    },
+    {
+      "id": "f7-is-it-here-question-per-delive",
+      "key": "g",
+      "label": "F7 \"Is it here?\" question per delivered package"
+    },
+    {
+      "id": "f8-tracked-list-grouped-by-verdic",
+      "key": "h",
+      "label": "F8 Tracked list grouped by verdict"
+    },
+    {
+      "id": "f9-runway-of-days-to-claim",
+      "key": "i",
+      "label": "F9 Runway of days to claim"
+    },
+    {
+      "id": "f10-verdict-on-each-tracked-card",
+      "key": "j",
+      "label": "F10 Verdict on each tracked card"
+    },
+    {
+      "id": "f11-carrier-steps-as-a-timeline",
+      "key": "k",
+      "label": "F11 Carrier steps as a timeline"
+    },
+    {
+      "id": "f12-stamp-mutes-the-tracking-warni",
+      "key": "l",
+      "label": "F12 Stamp mutes the tracking warning"
+    },
+    {
+      "id": "tracking-cell-filters-to-needs",
+      "key": "m",
+      "label": "F13 Tracking cell that filters to what needs a look"
+    },
+    {
+      "id": "tracking-tab-for-tracked",
+      "key": "n",
+      "label": "F14 Tracking tab for tracked packages"
+    },
+    {
+      "id": "next-steps-after-not-here",
+      "key": "o",
+      "label": "F15 Next steps after Not here"
+    },
+    {
+      "id": "undo-a-here-answer",
+      "key": "p",
+      "label": "F16 Undo a here answer"
+    },
+    {
+      "id": "mark-all-cards-received",
+      "key": "q",
+      "label": "F17 Mark all cards received in one tap"
+    },
+    {
+      "id": "copy-the-tracking-number",
+      "key": "r",
+      "label": "F18 Copy the tracking number"
+    },
+    {
+      "id": "tab-badge-red-and-stuck",
+      "key": "s",
+      "label": "F19 Tab badge for red and stuck packages"
+    },
+    {
+      "id": "oldest-first-carrier-steps",
+      "key": "t",
+      "label": "F20 Oldest-first carrier steps"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "u",
+      "label": "Delete every feature in this set that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "Which screen and warnings should show each tracked package's carrier verdict, so that \"delivered but not here\" is seen the same day?, tick the features to build",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: shows \"delivered but not here\" the same day; the passive carrier checks need a carrier source, whose cost is unmeasured."
+}

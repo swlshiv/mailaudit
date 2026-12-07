@@ -4,6 +4,10 @@
   "home": "branch design-churn, docs/design-churn",
   "id": "design-churn-review",
   "kind": "task",
+  "lastAnswer": {
+    "at": "2026-12-05T23:47:34.739Z",
+    "note": "Not done: bring the feature items to me once they load."
+  },
   "links": [
     {
       "label": "Clickable, filterable page of every mockup and its notes (private)",
@@ -36,6 +40,8 @@
   "owner": "Mailaudit Coordinator - Outlook",
   "recommended": "b",
   "ref": "design-churn planner rounds 1 and 2 (ideas, ideas-r2)",
+  "replied": "2026-12-05T23:48:00Z",
+  "reply": "Will do. Items 141 to 150, and a new 162, are the feature ticks. They are not here yet: this page's checks refuse their pictures where they are kept, and I need your override in the chat to load them. They will appear above once loaded.",
   "repo": "swlshiv/mailaudit",
   "short": "Review design-churn mockups and cull",
   "shown": [

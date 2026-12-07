@@ -1,0 +1,76 @@
+{
+  "added": "2026-12-06T07:17:45Z",
+  "context": "Goal: the repo's automatic security checks stay on a current version.\nProblem (rule): Dependabot opened PR 447 on 5 Dec to update the tool that checks the repo's workflow files; your 16 Oct ruling lets the bot send security updates only, and this is a plain version bump, so the coordinator will not merge it without your word.\nBased on (measured): on GitHub, all 14 checks that ran on PR 447 passed, 2 were skipped and 1 is neutral; it has no conflicts.\nBased on (ruling): decisions/dependabot-security-only (2026-10-16), may be stale: it was written for the bot's dependency updates, and this one updates a checker that guards the repo's own workflows.\nBased on (ruling): todo/8 (time unknown), may be stale: it concerns the simulator setup, not the workflow checker.\nDeparts from: main pins the checker at 0.8.1 \u2014 option a moves it to 0.9.2.\nWaiting on: your answer; nothing is stopped, and the coordinator acts next.",
+  "home": "PR 447 (Dependabot version bump)",
+  "kind": "decision",
+  "n": 169,
+  "options": [
+    {
+      "gain": "The security checker stays current.",
+      "how": "The coordinator merges PR 447 once its checks are still green.",
+      "id": "merge-447",
+      "key": "a",
+      "label": "Merge the update",
+      "links": [
+        {
+          "label": "PR 447 on GitHub",
+          "url": "https://github.com/swlshiv/mailaudit/pull/447"
+        }
+      ],
+      "lose": "A newer checker may flag something new later."
+    },
+    {
+      "gain": "No change today.",
+      "how": "The pull request stays open and the bot keeps it fresh.",
+      "id": "wait-447",
+      "key": "b",
+      "label": "Leave it open for now",
+      "links": [
+        {
+          "label": "PR 447 on GitHub",
+          "url": "https://github.com/swlshiv/mailaudit/pull/447"
+        }
+      ],
+      "lose": "The checker falls further behind."
+    },
+    {
+      "gain": "No change to the checks.",
+      "how": "The coordinator closes it; Dependabot waits for the next version.",
+      "id": "close-447",
+      "key": "c",
+      "label": "Close it and skip this version",
+      "links": [
+        {
+          "label": "PR 447 on GitHub",
+          "url": "https://github.com/swlshiv/mailaudit/pull/447"
+        }
+      ],
+      "lose": "The checker stays old until a later version arrives."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": "a",
+  "ref": "PR 447",
+  "repo": "swlshiv/mailaudit",
+  "short": "Security-check tool update, PR 447",
+  "shown": [
+    {
+      "id": "merge-447",
+      "key": "a",
+      "label": "Merge the update"
+    },
+    {
+      "id": "wait-447",
+      "key": "b",
+      "label": "Leave it open for now"
+    },
+    {
+      "id": "close-447",
+      "key": "c",
+      "label": "Close it and skip this version"
+    }
+  ],
+  "status": "open",
+  "title": "A bot proposes updating the workflow security checker from version 0.8.1 to 0.9.2. Merge it?",
+  "why": "All its checks pass and it touches only the checker's version."
+}

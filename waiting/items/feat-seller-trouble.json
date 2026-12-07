@@ -1,0 +1,426 @@
+{
+  "added": "2026-12-06T19:03:34Z",
+  "context": "Goal: you decide which features of the seller-trouble idea get built and which get deleted.\nProblem (goal): only you can decide which of the 13 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): an order with no tracking is flagged as maybe lost 14 days after the order date, and as refund window closing at 30 days (lost-mail-flags-use-order-date).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no seller-trouble feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "#strike-choice",
+      "label": "F1 Ranked seller list with one mark per order",
+      "option": "a",
+      "size": {
+        "h": 510,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-2.html",
+      "focus": "#f-folded",
+      "label": "F1 Ranked seller list with one mark per order",
+      "option": "a",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-2-c-ledger"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "#map-choice",
+      "label": "F2 Dot map of sellers",
+      "option": "b",
+      "size": {
+        "h": 250,
+        "w": 434
+      },
+      "slug": "seller-trouble-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-2.html",
+      "focus": "#f-folded",
+      "label": "F2 Dot map of sellers",
+      "option": "b",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-2-c-field"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=map] [data-frame=folded] .slider",
+      "label": "F3 Your own slow line on the dot map",
+      "option": "c",
+      "size": {
+        "h": 96,
+        "w": 434
+      },
+      "slug": "seller-trouble-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-2.html",
+      "focus": "#f-folded",
+      "label": "F4 Verdict docket, one seller at a time",
+      "option": "d",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-2-c-docket"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=folded] [data-new=\"New: stop list\"]",
+      "label": "F5 Stop or avoid a seller in this app",
+      "option": "e",
+      "size": {
+        "h": 118,
+        "w": 434
+      },
+      "slug": "seller-trouble-blind-1-c-strike-v-stopped"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-2.html",
+      "focus": "#f-open-r",
+      "label": "F5 Stop or avoid a seller in this app",
+      "option": "e",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "seller-trouble-blind-2-c-field"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=folded] .sheet",
+      "label": "F6 Draft a complaint",
+      "option": "f",
+      "size": {
+        "h": 638,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-1-c-strike-v-complaint"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-2.html",
+      "focus": "#f-open-r",
+      "label": "F6 Draft a complaint",
+      "option": "f",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "seller-trouble-blind-2-c-field"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=open] [data-new=\"New: lost, short or wrong\"]",
+      "label": "F7 Count wrong cards per order",
+      "option": "g",
+      "size": {
+        "h": 87,
+        "w": 211
+      },
+      "slug": "seller-trouble-blind-1-c-strike-v-detail"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=folded] .device",
+      "label": "F8 Count an order as lost after 30 days with no arrival",
+      "option": "h",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-1-c-strike-s-early"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-2.html",
+      "focus": "#f-open-r",
+      "label": "F9 Count an order as slow after 10 days",
+      "option": "i",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "seller-trouble-blind-2-c-field-s-loaded"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=folded] .search",
+      "label": "F10 Search sellers by name",
+      "option": "j",
+      "size": {
+        "h": 44,
+        "w": 434
+      },
+      "slug": "seller-trouble-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=folded] .device",
+      "label": "F11 Filter sellers by kind of trouble",
+      "option": "k",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-1-c-strike"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=folded] .device",
+      "label": "F12 Tabs for stopped sellers and complaint drafts",
+      "option": "l",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "seller-trouble-blind-1-c-strike-v-stopped"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/seller-trouble-blind-1.html",
+      "focus": "[data-concept=strike] [data-frame=open] [data-page=right] .scr",
+      "label": "F13 Seller record with a verdict sentence",
+      "option": "m",
+      "size": {
+        "h": 669,
+        "w": 456
+      },
+      "slug": "seller-trouble-blind-1-c-strike-v-detail"
+    }
+  ],
+  "home": "docs/design-churn/features/seller-trouble.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-seller-trouble",
+  "kind": "decision",
+  "multi": true,
+  "n": 149,
+  "options": [
+    {
+      "design": "seller-trouble-blind-1",
+      "gain": "Sellers show as a list, worst first, and each row has one mark per order (slow, short, lost, wrong card, fine, still in the mail).",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html (Strike strip), docs/design-churn/mockups/seller-trouble-blind-2.html (Ranked ledger). Alternative to F2 and F4. The same idea is drawn in other sets.",
+      "id": "f1-ranked-seller-list-with-one-ma",
+      "key": "a",
+      "label": "F1 Ranked seller list with one mark per order",
+      "lose": "a familiar list, so the less bold choice."
+    },
+    {
+      "design": "seller-trouble-blind-1",
+      "gain": "Each seller is a dot: across is how long its orders take, up is the share of cards that never came right, and the bad corner is shaded.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html (Burn map), docs/design-churn/mockups/seller-trouble-blind-2.html (Speed field). Alternative to F1 and F4. The same idea is drawn in other sets.",
+      "id": "f2-dot-map-of-sellers",
+      "key": "b",
+      "label": "F2 Dot map of sellers",
+      "lose": "hard at the largest text size and for a screen reader, so a list must stay as an equal route; dots that overlap merge."
+    },
+    {
+      "design": "seller-trouble-blind-1",
+      "gain": "You drag a \"slow\" line from 5 to 30 days, the sellers past it shade as \"Burning you\", and the line is saved for you.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html. The same idea is drawn in other sets.",
+      "id": "f3-your-own-slow-line-on-the-dot",
+      "key": "c",
+      "label": "F3 Your own slow line on the dot map",
+      "lose": "a saved setting, and the list would then disagree on what slow means."
+    },
+    {
+      "design": "seller-trouble-blind-2-c-docket",
+      "gain": "The worst seller opens as a case with its evidence in sentences, and you rule Keep buying, Watch or Avoid this seller; a ruling leaves an Undo and moves to the next case.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-2.html. Alternative to F1 and F2. The same idea is drawn in other sets.",
+      "id": "f4-verdict-docket-one-seller-at-a",
+      "key": "d",
+      "label": "F4 Verdict docket, one seller at a time",
+      "lose": "a person who only wants to look must still pass through each case; comparing two sellers needs the open page."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike-v-stopped",
+      "gain": "One press marks a seller as stopped, which keeps its place with a mark, or as avoided, which moves it to an Avoiding group; the drawings show both, and a second press undoes it.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html, docs/design-churn/mockups/seller-trouble-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f5-stop-or-avoid-a-seller-in-this",
+      "key": "e",
+      "label": "F5 Stop or avoid a seller in this app",
+      "lose": "a saved list; it blocks nothing on the marketplace, so you still skip the seller yourself.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike-v-complaint",
+      "gain": "A sheet fills in a complaint that lists the bad orders with their dates and counts, with a Copy text or Copy message button; the app sends nothing, and the draft is kept.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html, docs/design-churn/mockups/seller-trouble-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f6-draft-a-complaint",
+      "key": "f",
+      "label": "F6 Draft a complaint",
+      "lose": "saved drafts, and one more step to paste the text."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike-v-detail",
+      "gain": "Each order records how many of its cards were wrong, and the seller's record shows a \"Never came right\" figure and a wrong-card mark.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html, docs/design-churn/mockups/seller-trouble-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f7-count-wrong-cards-per-order",
+      "key": "g",
+      "label": "F7 Count wrong cards per order",
+      "lose": "a new data field that you enter or the import must supply; the CSV has no such column."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike-s-early",
+      "gain": "An order with no arrival after 30 days counts as lost on the seller's record, and before that it reads \"still in the mail\", never as fine.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html, docs/design-churn/mockups/seller-trouble-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f8-count-an-order-as-lost-after-3",
+      "key": "h",
+      "label": "F8 Count an order as lost after 30 days with no arrival",
+      "lose": "a new rule that judges orders, and the 30 days is a guess, not a measured figure."
+    },
+    {
+      "design": "seller-trouble-blind-2-c-field-s-loaded",
+      "gain": "An order that takes more than 10 days to arrive counts as slow, and the ranking and the marks use that line.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html, docs/design-churn/mockups/seller-trouble-blind-2.html. The same idea is drawn in other sets.",
+      "id": "f9-count-an-order-as-slow-after-1",
+      "key": "i",
+      "label": "F9 Count an order as slow after 10 days",
+      "lose": "a fixed rule the owner must confirm; the brief gives no figure."
+    },
+    {
+      "design": "seller-trouble-blind-1",
+      "gain": "A search field under the Sellers title finds one seller by name, and a no-match result shows one sentence and Clear search.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html. The same idea is drawn in other sets.",
+      "id": "f10-search-sellers-by-name",
+      "key": "j",
+      "label": "F10 Search sellers by name",
+      "lose": "one more control on the first screen."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike",
+      "gain": "Chips for lost, short, wrong and slow filter the sellers, a chip shows only when some seller has that kind, and a filter that empties the list offers Show all sellers.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html, docs/design-churn/mockups/seller-trouble-blind-2.html. The same idea is drawn in other sets.",
+      "id": "filter-sellers-by-trouble",
+      "key": "k",
+      "label": "F11 Filter sellers by kind of trouble",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike-v-stopped",
+      "gain": "A Stopped tab and a Complaints tab sit beside Sellers, so stopped sellers and saved complaint drafts have a home.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html. The same idea is drawn in other sets.",
+      "id": "stopped-and-complaints-tabs",
+      "key": "l",
+      "label": "F12 Tabs for stopped sellers and complaint drafts",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "seller-trouble-blind-1-c-strike-v-detail",
+      "gain": "A seller's record opens with a sentence of the verdict and its figures (such as \"Burned you on 4 of 7 orders\", with the typical wait), and the late-or-lost and never-came-right figures lead in large type.",
+      "how": "Seen in: docs/design-churn/mockups/seller-trouble-blind-1.html. The same idea is drawn in other sets.",
+      "id": "seller-record-verdict",
+      "key": "m",
+      "label": "F13 Seller record with a verdict sentence",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "n",
+      "label": "Delete every feature in this set that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "a",
+    "j"
+  ],
+  "ref": "docs/design-churn/features/seller-trouble.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "seller-trouble",
+  "shown": [
+    {
+      "id": "f1-ranked-seller-list-with-one-ma",
+      "key": "a",
+      "label": "F1 Ranked seller list with one mark per order"
+    },
+    {
+      "id": "f2-dot-map-of-sellers",
+      "key": "b",
+      "label": "F2 Dot map of sellers"
+    },
+    {
+      "id": "f3-your-own-slow-line-on-the-dot",
+      "key": "c",
+      "label": "F3 Your own slow line on the dot map"
+    },
+    {
+      "id": "f4-verdict-docket-one-seller-at-a",
+      "key": "d",
+      "label": "F4 Verdict docket, one seller at a time"
+    },
+    {
+      "id": "f5-stop-or-avoid-a-seller-in-this",
+      "key": "e",
+      "label": "F5 Stop or avoid a seller in this app"
+    },
+    {
+      "id": "f6-draft-a-complaint",
+      "key": "f",
+      "label": "F6 Draft a complaint"
+    },
+    {
+      "id": "f7-count-wrong-cards-per-order",
+      "key": "g",
+      "label": "F7 Count wrong cards per order"
+    },
+    {
+      "id": "f8-count-an-order-as-lost-after-3",
+      "key": "h",
+      "label": "F8 Count an order as lost after 30 days with no arrival"
+    },
+    {
+      "id": "f9-count-an-order-as-slow-after-1",
+      "key": "i",
+      "label": "F9 Count an order as slow after 10 days"
+    },
+    {
+      "id": "f10-search-sellers-by-name",
+      "key": "j",
+      "label": "F10 Search sellers by name"
+    },
+    {
+      "id": "filter-sellers-by-trouble",
+      "key": "k",
+      "label": "F11 Filter sellers by kind of trouble"
+    },
+    {
+      "id": "stopped-and-complaints-tabs",
+      "key": "l",
+      "label": "F12 Tabs for stopped sellers and complaint drafts"
+    },
+    {
+      "id": "seller-record-verdict",
+      "key": "m",
+      "label": "F13 Seller record with a verdict sentence"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "n",
+      "label": "Delete every feature in this set that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "Which view should show a seller's record of late, lost and wrong orders, and which acts should sit on it?, tick the features to build",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: the smallest useful seller record."
+}

@@ -1,0 +1,58 @@
+{
+  "added": "2026-12-06T07:13:00Z",
+  "context": "Goal: anyone looking at an old pull request can see at once what became of it.\nProblem (rule): marking pull requests on GitHub changes a public record, so only you can say how much to write there.\nBased on (notes): the coordinator's read-only audit of all 52 closed and 22 open never-merged pull requests; every one has a type, a status and its evidence. The 26 wrapped are mostly #8 to #23, closed into #24, and the coordinator did not re-check each one.\nDeparts from: main has no label or note for these pull requests \u2014 each option records the audit's result somewhere different.\nWaiting on: your answer; nothing is stopped, and the coordinator acts next.",
+  "home": "the coordinator's audit of 74 never-merged pull requests",
+  "kind": "decision",
+  "n": 166,
+  "options": [
+    {
+      "gain": "Anyone on GitHub sees what became of each pull request.",
+      "how": "Each of the 74 gets a type and status label, and one comment saying where its work went.",
+      "id": "labels-and-comment",
+      "key": "a",
+      "label": "Add labels and a short pointer comment on each pull request",
+      "lose": "74 public comments and labels are added, and they are hard to take back."
+    },
+    {
+      "gain": "Findable and filterable on GitHub, with less public text.",
+      "how": "Each of the 74 gets a type and status label and no comment.",
+      "id": "labels-only",
+      "key": "b",
+      "label": "Add labels only",
+      "lose": "The reason and the pointer are not on the pull request."
+    },
+    {
+      "gain": "Nothing changes on GitHub.",
+      "how": "The coordinator saves the audit as a note and writes nothing on GitHub.",
+      "id": "note-only",
+      "key": "c",
+      "label": "Keep the result in a note in the repo only",
+      "lose": "Someone on GitHub sees no sign of what became of a pull request."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": "a",
+  "ref": "the never-merged pull request audit",
+  "repo": "swlshiv/mailaudit",
+  "short": "Tag the 74 never-merged PRs?",
+  "shown": [
+    {
+      "id": "labels-and-comment",
+      "key": "a",
+      "label": "Add labels and a short pointer comment on each pull request"
+    },
+    {
+      "id": "labels-only",
+      "key": "b",
+      "label": "Add labels only"
+    },
+    {
+      "id": "note-only",
+      "key": "c",
+      "label": "Keep the result in a note in the repo only"
+    }
+  ],
+  "status": "open",
+  "title": "The audit placed all 74 never-merged pull requests: 26 wrapped, 18 superseded, 17 dead ends, 13 still live. How should the answer be kept?",
+  "why": "The coordinator listed this first, and it answers the question where the reader looks, on the pull request."
+}

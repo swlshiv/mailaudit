@@ -1,0 +1,455 @@
+{
+  "added": "2026-12-06T19:03:34Z",
+  "context": "Goal: you decide which features of the ideas2-original-receipts idea get built and which get deleted.\nProblem (goal): only you can decide which of the 16 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): order files are imported only in the web app; the phone app has no import (csv-import-stays-web, your 2026-10-11 ruling).\nDeparts from: the live app has no ideas2-original-receipts feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .sheet .body",
+      "label": "F1 Keep each imported file byte for byte",
+      "option": "a",
+      "size": {
+        "h": 717,
+        "w": 390
+      },
+      "slug": "original-receipts-s-receipt"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .sheet .body .lbl",
+      "label": "F2 Point each row at its file and line",
+      "option": "b",
+      "size": {
+        "h": 240,
+        "w": 358
+      },
+      "slug": "original-receipts-s-prov-overlap"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .sheet table.fields",
+      "label": "F3 Show the raw line",
+      "option": "c",
+      "size": {
+        "h": 299,
+        "w": 358
+      },
+      "slug": "original-receipts-s-prov"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .sheet",
+      "label": "F4 Hold a file in an unknown format for a column map",
+      "option": "d",
+      "size": {
+        "h": 780,
+        "w": 390
+      },
+      "slug": "original-receipts-s-drift"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .sheet .slot",
+      "label": "F5 Never pick the cost and quantity columns by guess",
+      "option": "e",
+      "size": {
+        "h": 510,
+        "w": 358
+      },
+      "slug": "original-receipts-s-renamed"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen",
+      "label": "F6 Save the column map for a known format",
+      "option": "f",
+      "size": {
+        "h": 844,
+        "w": 390
+      },
+      "slug": "original-receipts-s-extra"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#folded",
+      "label": "F7 Re-read a kept file when the export changes",
+      "option": "g",
+      "size": {
+        "h": 864,
+        "w": 410
+      },
+      "slug": "original-receipts-s-reread"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .scroll",
+      "label": "F8 Sources list in Settings",
+      "option": "h",
+      "size": {
+        "h": 675,
+        "w": 390
+      },
+      "slug": "original-receipts-s-src-years"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .sheet .body .raw",
+      "label": "F9 Mask ship-to addresses in raw views",
+      "option": "i",
+      "size": {
+        "h": 96,
+        "w": 358
+      },
+      "slug": "original-receipts-s-prov"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen .asheet",
+      "label": "F10 Deleting a file keeps its ledger rows",
+      "option": "j",
+      "size": {
+        "h": 191,
+        "w": 374
+      },
+      "slug": "original-receipts-s-src-delete"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#unfolded",
+      "label": "F11 Two-screen view for files",
+      "option": "k",
+      "size": {
+        "h": 864,
+        "w": 814
+      },
+      "slug": "original-receipts-s-sources"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen",
+      "label": "F12 A file already kept merges nothing",
+      "option": "l",
+      "size": {
+        "h": 844,
+        "w": 390
+      },
+      "slug": "original-receipts-s-dup"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen",
+      "label": "F13 Same rows, different bytes, kept anyway",
+      "option": "m",
+      "size": {
+        "h": 844,
+        "w": 390
+      },
+      "slug": "original-receipts-s-bytes"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen",
+      "label": "F14 A failed copy never blocks the import",
+      "option": "n",
+      "size": {
+        "h": 844,
+        "w": 390
+      },
+      "slug": "original-receipts-s-full"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen",
+      "label": "F15 Refuse a file with no order number column",
+      "option": "o",
+      "size": {
+        "h": 844,
+        "w": 390
+      },
+      "slug": "original-receipts-s-missing"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/ideas-r2/mockups/original-receipts.html",
+      "focus": "#fscreen",
+      "label": "F16 Sync mark on each kept file",
+      "option": "p",
+      "size": {
+        "h": 844,
+        "w": 390
+      },
+      "slug": "original-receipts-s-sources"
+    }
+  ],
+  "home": "docs/design-churn/features/ideas2-original-receipts.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-ideas2-original-receipts",
+  "kind": "decision",
+  "multi": true,
+  "n": 147,
+  "options": [
+    {
+      "design": "original-receipts-s-receipt",
+      "gain": "Every imported CSV is kept as it arrived, and its import receipt shows the file's size, format id, parser and row counts.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (known export receipt, kept line, file stays on this device until the server confirms). The same idea is drawn in other sets.",
+      "id": "f1-keep-each-imported-file-byte-f",
+      "key": "a",
+      "label": "F1 Keep each imported file byte for byte",
+      "lose": "Imported files take space on this phone and the server, and the server needs one more setting made."
+    },
+    {
+      "design": "original-receipts-s-prov-overlap",
+      "gain": "Every Packages or Tally row's detail shows the file, the line and the parser that read it. A row seen in several overlapping exports keeps only its first and last seen.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (row detail, row imported before receipts, many overlapping exports). The same idea is drawn in other sets.",
+      "id": "f2-point-each-row-at-its-file-and",
+      "key": "b",
+      "label": "F2 Point each row at its file and line",
+      "lose": "a pointer on every row, and a row imported before this feature shows plain text."
+    },
+    {
+      "design": "original-receipts-s-prov",
+      "gain": "A \"Show raw line\" switch on a row's detail lights each field's raw cell when tapped.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (row detail, show raw line, tap a field to light its raw cell). The same idea is drawn in other sets.",
+      "id": "f3-show-the-raw-line",
+      "key": "c",
+      "label": "F3 Show the raw line",
+      "lose": "The raw view hides ship-to addresses (see the address-hiding feature)."
+    },
+    {
+      "design": "original-receipts-s-drift",
+      "gain": "A file whose columns do not match the known format is held. The owner taps each column's picker, and Merge stays off until every column is answered. Cancel leaves the ledger untouched.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (unknown format, drift hold, cancel leaves the ledger untouched). The same idea is drawn in other sets.",
+      "id": "f4-hold-a-file-in-an-unknown-form",
+      "key": "d",
+      "label": "F4 Hold a file in an unknown format for a column map",
+      "lose": "a held file adds a step on every format change."
+    },
+    {
+      "design": "original-receipts-s-renamed",
+      "gain": "When cost, quantity, order number or product name appear under a new name, the app shows its guess but never picks it. Those four fields need the owner's tap the first time.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (cost and quantity under new names, protected columns). The same idea is drawn in other sets.",
+      "id": "f5-never-pick-the-cost-and-quanti",
+      "key": "e",
+      "label": "F5 Never pick the cost and quantity columns by guess",
+      "lose": "one more tap each time the format changes."
+    },
+    {
+      "design": "original-receipts-s-extra",
+      "gain": "Once every column of a known format is answered, the map is saved for that format, and later files of that format need no tap.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (every known column matches, map saved for this format). The same idea is drawn in other sets.",
+      "id": "f6-save-the-column-map-for-a-know",
+      "key": "f",
+      "label": "F6 Save the column map for a known format",
+      "lose": "A wrongly answered map keeps merging wrongly until you redo it."
+    },
+    {
+      "design": "original-receipts-s-reread",
+      "gain": "A kept file can be read again under the current parser. Its changes come as groups that start undecided. Apply counts only accepted groups.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (re-read groups, 17 rows: price now includes shipping, 4 rows: product name drops the set suffix). The same idea is drawn in other sets.",
+      "id": "f7-re-read-a-kept-file-when-the-e",
+      "key": "g",
+      "label": "F7 Re-read a kept file when the export changes",
+      "lose": "nothing merges until each group is accepted."
+    },
+    {
+      "design": "original-receipts-s-src-years",
+      "gain": "Settings holds a Sources list of every kept file. Past 400 files, the list groups by year, each with its file count and size.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (settings, sources; past 400 files; server cannot be reached). The same idea is drawn in other sets.",
+      "id": "f8-sources-list-in-settings",
+      "key": "h",
+      "label": "F8 Sources list in Settings",
+      "lose": "when the server cannot be reached, the list shows from the device's index, and anything that needs the bytes says \"Needs connection\"."
+    },
+    {
+      "design": "original-receipts-s-prov",
+      "gain": "A raw view shows \"address hidden\" in the ship-to cell, so a shared screenshot leaks no address. The kept file is unchanged.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (address cells hidden on screen, raw views). The same idea is drawn in other sets.",
+      "id": "f9-mask-ship-to-addresses-in-raw",
+      "key": "i",
+      "label": "F9 Mask ship-to addresses in raw views",
+      "lose": "the raw view is not byte for byte."
+    },
+    {
+      "design": "original-receipts-s-src-delete",
+      "gain": "Deleting a kept file leaves its ledger rows in place, and only \"Show raw line\" stops working for them. The delete confirms in an in-app sheet.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (delete keeps the rows, delete confirms in an in-app sheet). The same idea is drawn in other sets.",
+      "id": "f10-deleting-a-file-keeps-its-ledg",
+      "key": "j",
+      "label": "F10 Deleting a file keeps its ledger rows",
+      "lose": "once the file is deleted, its rows lose their raw view."
+    },
+    {
+      "design": "original-receipts-s-sources",
+      "gain": "On an open phone the file list sits on the left, and the file, its column samples, its provenance or its diff sits on the right.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html (two-screen pose). The same idea is drawn in other sets.",
+      "id": "f11-two-screen-view-for-files",
+      "key": "k",
+      "label": "F11 Two-screen view for files",
+      "lose": "a separate layout, not the folded layout made wider."
+    },
+    {
+      "design": "original-receipts-s-dup",
+      "gain": "A file whose bytes were kept before gets a receipt that says so, and its merge turns into Done.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html. The same idea is drawn in other sets.",
+      "id": "a-file-already-kept-merges-nothing",
+      "key": "l",
+      "label": "F12 A file already kept merges nothing",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "original-receipts-s-bytes",
+      "gain": "A file whose rows match a kept file but whose bytes differ, such as in line endings, is kept as a new source and adds no rows.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html. The same idea is drawn in other sets.",
+      "id": "same-rows-different-bytes-kept",
+      "key": "m",
+      "label": "F13 Same rows, different bytes, kept anyway",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "original-receipts-s-full",
+      "gain": "When a file cannot be kept, its rows still import, and the copy line turns amber.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html. The same idea is drawn in other sets.",
+      "id": "a-failed-copy-never-blocks-import",
+      "key": "n",
+      "label": "F14 A failed copy never blocks the import",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "original-receipts-s-missing",
+      "gain": "A file with no order number column is not kept, and nothing merges.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html. The same idea is drawn in other sets.",
+      "id": "refuse-a-file-with-no-order-number",
+      "key": "o",
+      "label": "F15 Refuse a file with no order number column",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "original-receipts-s-sources",
+      "gain": "Each kept file shows whether it is on the server, uploading, or on the server only.",
+      "how": "Seen in: docs/design-churn/ideas-r2/mockups/original-receipts.html. The same idea is drawn in other sets.",
+      "id": "sync-mark-on-each-kept-file",
+      "key": "p",
+      "label": "F16 Sync mark on each kept file",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "q",
+      "label": "Delete every feature in this set that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "e",
+    "o"
+  ],
+  "ref": "docs/design-churn/features/ideas2-original-receipts.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "ideas2-original-receipts",
+  "shown": [
+    {
+      "id": "f1-keep-each-imported-file-byte-f",
+      "key": "a",
+      "label": "F1 Keep each imported file byte for byte"
+    },
+    {
+      "id": "f2-point-each-row-at-its-file-and",
+      "key": "b",
+      "label": "F2 Point each row at its file and line"
+    },
+    {
+      "id": "f3-show-the-raw-line",
+      "key": "c",
+      "label": "F3 Show the raw line"
+    },
+    {
+      "id": "f4-hold-a-file-in-an-unknown-form",
+      "key": "d",
+      "label": "F4 Hold a file in an unknown format for a column map"
+    },
+    {
+      "id": "f5-never-pick-the-cost-and-quanti",
+      "key": "e",
+      "label": "F5 Never pick the cost and quantity columns by guess"
+    },
+    {
+      "id": "f6-save-the-column-map-for-a-know",
+      "key": "f",
+      "label": "F6 Save the column map for a known format"
+    },
+    {
+      "id": "f7-re-read-a-kept-file-when-the-e",
+      "key": "g",
+      "label": "F7 Re-read a kept file when the export changes"
+    },
+    {
+      "id": "f8-sources-list-in-settings",
+      "key": "h",
+      "label": "F8 Sources list in Settings"
+    },
+    {
+      "id": "f9-mask-ship-to-addresses-in-raw",
+      "key": "i",
+      "label": "F9 Mask ship-to addresses in raw views"
+    },
+    {
+      "id": "f10-deleting-a-file-keeps-its-ledg",
+      "key": "j",
+      "label": "F10 Deleting a file keeps its ledger rows"
+    },
+    {
+      "id": "f11-two-screen-view-for-files",
+      "key": "k",
+      "label": "F11 Two-screen view for files"
+    },
+    {
+      "id": "a-file-already-kept-merges-nothing",
+      "key": "l",
+      "label": "F12 A file already kept merges nothing"
+    },
+    {
+      "id": "same-rows-different-bytes-kept",
+      "key": "m",
+      "label": "F13 Same rows, different bytes, kept anyway"
+    },
+    {
+      "id": "a-failed-copy-never-blocks-import",
+      "key": "n",
+      "label": "F14 A failed copy never blocks the import"
+    },
+    {
+      "id": "refuse-a-file-with-no-order-number",
+      "key": "o",
+      "label": "F15 Refuse a file with no order number column"
+    },
+    {
+      "id": "sync-mark-on-each-kept-file",
+      "key": "p",
+      "label": "F16 Sync mark on each kept file"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "q",
+      "label": "Delete every feature in this set that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "Should every imported order file be kept exactly as it arrived, with each ledger row pointing at its file and line, and should the app refuse to, tick the features to build",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: guards the ledger against a changed export without a file store."
+}

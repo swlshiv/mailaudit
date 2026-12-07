@@ -1,0 +1,738 @@
+{
+  "added": "2026-12-06T19:09:03Z",
+  "context": "Goal: you decide which features of the mail-day-flow idea get built and which get deleted.\nProblem (goal): these drawings are on a draft branch and not built; only you can decide which of the 24 drawn features on this card get built.\nBased on (ruling): on the iPhone Duo you check a card in by its name, with the card in your hand (duo-card-in-hand, your 2026-10-27 12:25 CDT ruling).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nBased on (ruling): decisions/ux-control-earns-place (2026-11-19 23:23), may be stale: you ruled that a control on the Duo hand screen must earn its place; several features here add or remove a control, and I have not checked each one against it.\nDeparts from: the live app has no mail-day-flow feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-1.html",
+      "focus": "#concept-route [data-device=\"iphone-duo-folded\"]",
+      "label": "F1 Guided steps home",
+      "option": "a",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-informed-1.html",
+      "focus": "#pile-folded [data-device=\"iphone-duo-folded\"]",
+      "label": "F2 The pile is the screen",
+      "option": "b",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-2.html",
+      "focus": "#concept-board [data-device=\"iphone-duo-folded\"]",
+      "label": "F3 Letter board",
+      "option": "c",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "mail-day-flow-blind-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"bench-folded\"]",
+      "label": "F4 Bench with a pile rail",
+      "option": "d",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"wall-folded\"]",
+      "label": "F5 Wall of open packages",
+      "option": "e",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-belt",
+      "label": "F6 Card belt",
+      "option": "f",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-informed-1.html",
+      "focus": "#hand-folded [data-device=\"iphone-duo-folded\"]",
+      "label": "F7 Hand on every screen",
+      "option": "g",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F8 Count the pile in small piles first",
+      "option": "h",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-2.html",
+      "focus": "#concept-pile [data-device=\"iphone-duo-unfolded\"]",
+      "label": "F9 Set aside in one press",
+      "option": "i",
+      "size": {
+        "h": 689,
+        "w": 971
+      },
+      "slug": "mail-day-flow-blind-2-s-aside"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-informed-1.html",
+      "focus": "#pile-folded [data-device=\"iphone-duo-folded\"]",
+      "label": "F10 Keep the place",
+      "option": "j",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-informed-1-c-pile-s-resume"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-1.html",
+      "focus": "#concept-stack [data-device=\"iphone-duo-folded\"]",
+      "label": "F10 Keep the place",
+      "option": "j",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-blind-1-c-stack-s-resume"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-2.html",
+      "focus": "#concept-pile [data-device=\"iphone-duo-folded\"]",
+      "label": "F11 Day's end moment",
+      "option": "k",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "mail-day-flow-blind-2-s-done"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"bench-ax5\"]",
+      "label": "F12 Card in Hand on one page",
+      "option": "l",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"bench-phone\"]",
+      "label": "F12 Card in Hand on one page",
+      "option": "l",
+      "size": {
+        "h": 932,
+        "w": 430
+      },
+      "slug": "mail-day-flow-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-informed-1.html",
+      "focus": "#pile-folded [data-device=\"iphone-duo-folded\"]",
+      "label": "F13 Next Envelope in place of New Envelope",
+      "option": "m",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-informed-1-c-pile-s-work"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"bench-folded\"]",
+      "label": "F14 Undo the last envelope",
+      "option": "n",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-2-s-done-c-bench-d-folded"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F15 Hide the tab bar during the flow",
+      "option": "o",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-stations-s-paused"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F15 Hide the tab bar during the flow",
+      "option": "o",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-stations-s-sort"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-belt",
+      "label": "F16 Count line with progress",
+      "option": "p",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-belt-s-mid"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F17 One main action docked at the foot",
+      "option": "q",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-stations-s-envelope"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-1.html",
+      "focus": "#concept-route [data-device=\"iphone-duo-folded\"]",
+      "label": "F17 One main action docked at the foot",
+      "option": "q",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-blind-1-c-route-s-work"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"bench-folded\"]",
+      "label": "F18 Card field docked low",
+      "option": "r",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-2-s-typing-c-bench-d-folded-f-low"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-2.html",
+      "focus": "#concept-board [data-device=\"iphone-duo-folded\"]",
+      "label": "F19 All here by default",
+      "option": "s",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "mail-day-flow-blind-2-c-board-s-envelope"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-2.html",
+      "focus": "#concept-board [data-device=\"iphone-duo-folded\"]",
+      "label": "F20 Count can change during the day",
+      "option": "t",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "mail-day-flow-blind-2-c-board-s-count"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F21 Set Aside offers only the choices that apply",
+      "option": "u",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-stations-s-aside"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-blind-1.html",
+      "focus": "#concept-route [data-device=\"iphone-duo-folded\"]",
+      "label": "F22 Resume row names the exact place",
+      "option": "v",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-blind-1-c-route-s-resume"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F22 Resume row names the exact place",
+      "option": "v",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-stations-s-paused"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-1.html",
+      "focus": "#focus-stations",
+      "label": "F23 Failed save shows a red line",
+      "option": "w",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-1-c-stations-s-error"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-directed-2.html",
+      "focus": "[data-frame=\"bench-folded\"]",
+      "label": "F23 Failed save shows a red line",
+      "option": "w",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-directed-2-s-failed-c-bench-d-folded"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/mail-day-flow-informed-1.html",
+      "focus": "#hand-folded [data-device=\"iphone-duo-folded\"]",
+      "label": "F24 Day's End control in the head",
+      "option": "x",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "mail-day-flow-informed-1-c-hand-s-envelope"
+    }
+  ],
+  "home": "docs/design/design-churn/features/mail-day-flow.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-mail-day-flow",
+  "kind": "decision",
+  "multi": true,
+  "n": 144,
+  "options": [
+    {
+      "design": "mail-day-flow-blind-1",
+      "gain": "The day runs as one ordered path of steps (bring in, sort, open, done), one step at a time, with the one main action in thumb reach.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (concept Route), docs/design/design-churn/mockups/mail-day-flow-blind-2.html (concept Pile by pile, four steps), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (concept Stations). Alternative to F2 to F7. The same idea is drawn in other sets.",
+      "id": "f1-guided-steps-home",
+      "key": "a",
+      "label": "F1 Guided steps home",
+      "lose": "a new mode to learn, and a long route scrolls on the folded Duo."
+    },
+    {
+      "design": "mail-day-flow-informed-1",
+      "gain": "The first screen is the day's pile itself: drawn envelopes or strips with the count left in large figures, and the pile sinks as each envelope is filed.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (concept Stack), docs/design/design-churn/mockups/mail-day-flow-informed-1.html (concept The pile, a row of drawn envelopes grouped by pile). Alternative to F1 and F3 to F7. The same idea is drawn in other sets.",
+      "id": "f2-the-pile-is-the-screen",
+      "key": "b",
+      "label": "F2 The pile is the screen",
+      "lose": "no common app works like this, so it needs a first look, and above about 30 envelopes the strips get thin."
+    },
+    {
+      "design": "mail-day-flow-blind-2",
+      "gain": "The home screen is an alphabet: letters with today's mail are lit, each with one dot per envelope, green when all here and amber when set aside, and a tap on a letter lists the senders under it.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-2.html (concept Letter board). Alternative to F1, F2 and F4 to F7. The same idea is drawn in other sets.",
+      "id": "f3-letter-board",
+      "key": "c",
+      "label": "F3 Letter board",
+      "lose": "no tab bar, a line of help until the first envelope, and long sheets on a day with many senders under one letter."
+    },
+    {
+      "design": "mail-day-flow-directed-2",
+      "gain": "Card in Hand moves onto the Packages tab as a bench: one envelope sits on it, a rail above says how many are left, and three trays hold done, set aside and not normal.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-2.html (concept The bench, items 2 to 5). Alternative to F1 to F3, F5, F6 and F7. The same idea is drawn in other sets.",
+      "id": "f4-bench-with-a-pile-rail",
+      "key": "d",
+      "label": "F4 Bench with a pile rail",
+      "lose": "it needs a saved field for the count and the bench, and it removes the Card in Hand control."
+    },
+    {
+      "design": "mail-day-flow-directed-2",
+      "gain": "The first screen is a wall with one tile per open package, oldest order first, where a typed card lights its matching tiles and a check-in turns a tile green in place.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-2.html (concept The wall). Alternative to F1 to F4, F6 and F7. The same idea is drawn in other sets.",
+      "id": "f5-wall-of-open-packages",
+      "key": "e",
+      "label": "F5 Wall of open packages",
+      "lose": "it does not scale to hundreds of open packages, which runs to many screens on the folded Duo."
+    },
+    {
+      "design": "mail-day-flow-directed-1",
+      "gain": "The day runs as three steps (sort and count, open, done), the count goes up one tap per envelope as the person sorts, a Check In button checks in the typed card, and Post sits in the thumb slot above the keys.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-1.html (concept Card belt, items 5, 7, 8, 9 and 10). Alternative to F1 to F5 and F7. The same idea is drawn in other sets.",
+      "id": "f6-card-belt",
+      "key": "f",
+      "label": "F6 Card belt",
+      "lose": "one more press per card, and Post moves out from under the sender."
+    },
+    {
+      "design": "mail-day-flow-informed-1",
+      "gain": "Today's tabs and first screen stay, and Card in Hand runs on one page with the field and New Envelope docked at the foot, plus a count line in the form \"Today N envelopes done \u00b7 M cards in\".",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-informed-1.html (concept Hand on every screen). Alternative to F1 to F6. The same idea is drawn in other sets.",
+      "id": "f7-hand-on-every-screen",
+      "key": "g",
+      "label": "F7 Hand on every screen",
+      "lose": "\"how much is left\" stays in the person's head, because the app does not count the pile, and the end is a page, not a moment."
+    },
+    {
+      "design": "mail-day-flow-directed-1",
+      "gain": "The day starts with a stepper for each small pile, or one count for the whole day, or no count, and the screen says how many are left; each pile end shows its own finish line.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (item 4, count first), docs/design/design-churn/mockups/mail-day-flow-blind-2.html (item 3, count in), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (items 5 and 6), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 3), docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 4). The same idea is drawn in other sets.",
+      "id": "f8-count-the-pile-in-small-piles",
+      "key": "h",
+      "label": "F8 Count the pile in small piles first",
+      "lose": "one more input before the first card, and a wrong count stays wrong until it is corrected."
+    },
+    {
+      "design": "mail-day-flow-blind-2-s-aside",
+      "gain": "An envelope with no match or no sender is set aside in one press, which records its typed or held card names in Orphaned and ends the envelope, with nothing checked in.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (item 6, not on my list), docs/design/design-churn/mockups/mail-day-flow-blind-2.html (item 5, no sender), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 11, in place), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 6), docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 7). The same idea is drawn in other sets.",
+      "id": "f9-set-aside-in-one-press",
+      "key": "i",
+      "label": "F9 Set aside in one press",
+      "lose": "a second way to write an Orphaned envelope, beside the Orphaned tab's own form."
+    },
+    {
+      "design": "mail-day-flow-informed-1-c-pile-s-resume",
+      "gain": "The day's place (the piles, the open envelope, the typed text and the held names) survives closing the screen, a fold, a tab change and leaving the app.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (item 9), docs/design/design-churn/mockups/mail-day-flow-blind-2.html (item 8), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 4), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 9), docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 3). The same idea is drawn in other sets.",
+      "id": "f10-keep-the-place",
+      "key": "j",
+      "label": "F10 Keep the place",
+      "lose": "your place is kept on this phone only; another device does not see it unless syncing is added, and adding that touches five places in the code."
+    },
+    {
+      "design": "mail-day-flow-blind-2-s-done",
+      "gain": "When the last envelope is done, the screen shows a finished moment: how many envelopes are accounted for, what is not normal, and \"All is well.\" when nothing is; a seal, an airmail edge or a gold rule lands once.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (item 8), docs/design/design-churn/mockups/mail-day-flow-blind-2.html (item 6), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 12), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 8), docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 9). The same idea is drawn in other sets.",
+      "id": "f11-day-s-end-moment",
+      "key": "k",
+      "label": "F11 Day's end moment",
+      "lose": "a decorative mark that needs a plain fallback for forced colours and reduced motion."
+    },
+    {
+      "design": "mail-day-flow-directed-2",
+      "gain": "Card in Hand works on the folded Duo, the phone and AX5 as one column, not only on the two pages of the open Duo.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 2), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 3), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 4). The same idea is drawn in other sets.",
+      "id": "f12-card-in-hand-on-one-page",
+      "key": "l",
+      "label": "F12 Card in Hand on one page",
+      "lose": "on one page the lines share a column with the field, and with the keys up only about two lines show."
+    },
+    {
+      "design": "mail-day-flow-informed-1-c-pile-s-work",
+      "gain": "The act that ends an envelope reads Next Envelope in the pile view, and it fills once every line is in.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 8), docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 5). The same idea is drawn in other sets.",
+      "id": "f13-next-envelope-in-place-of-ne",
+      "key": "m",
+      "label": "F13 Next Envelope in place of New Envelope",
+      "lose": "none found by the designer.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "mail-day-flow-directed-2-s-done-c-bench-d-folded",
+      "gain": "The receipt after New Envelope or Set Aside offers Undo Last Envelope until the next card or line tap.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 15). The same idea is drawn in other sets.",
+      "id": "f14-undo-the-last-envelope",
+      "key": "n",
+      "label": "F14 Undo the last envelope",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-directed-1-c-stations-s-paused",
+      "gain": "The tab bar hides while the mail day runs, and a Resume Mail Day row on Packages brings the day back.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 2). The same idea is drawn in other sets.",
+      "id": "f15-hide-the-tab-bar-during-the",
+      "key": "o",
+      "label": "F15 Hide the tab bar during the flow",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-directed-1-c-belt-s-mid",
+      "gain": "A count line reads \"Envelope 3 of 6\" and \"4 left, pile 1 of 2\" above a bar that fills.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 8b). The same idea is drawn in other sets.",
+      "id": "f16-count-line-with-progress",
+      "key": "p",
+      "label": "F16 Count line with progress",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-directed-1-c-stations-s-envelope",
+      "gain": "The step's one main act sits in a fixed dock above the keys, in thumb reach, and its label changes in place.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 2), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 7), docs/design/design-churn/mockups/mail-day-flow-blind-1.html (item 12). The same idea is drawn in other sets.",
+      "id": "f17-one-main-action-docked-at-th",
+      "key": "q",
+      "label": "F17 One main action docked at the foot",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-directed-2-s-typing-c-bench-d-folded-f-low",
+      "gain": "The card field sits just above the tab bar, or on the keys while they are up, and its matches open above it.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 17). The same idea is drawn in other sets.",
+      "id": "f18-card-field-docked-low",
+      "key": "r",
+      "label": "F18 Card field docked low",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-blind-2-c-board-s-envelope",
+      "gain": "Each envelope starts with every card marked here, and one tap marks a card missing.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-2.html (item 4). The same idea is drawn in other sets.",
+      "id": "f19-all-here-by-default",
+      "key": "s",
+      "label": "F19 All here by default",
+      "lose": "none found by the designer.",
+      "note": "Picture shows the nearest part, not the press."
+    },
+    {
+      "design": "mail-day-flow-blind-2-c-board-s-count",
+      "gain": "A minus and plus beside the count let the person correct it, and opening more envelopes than counted raises it.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-2.html (item 3). The same idea is drawn in other sets.",
+      "id": "f20-count-can-change-during-the",
+      "key": "t",
+      "label": "F20 Count can change during the day",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-directed-1-c-stations-s-aside",
+      "gain": "Set Aside opens a panel with Record in Orphaned, Leave It Short or Not an Order, only where each fits.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 11), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 6). The same idea is drawn in other sets.",
+      "id": "f21-set-aside-offers-only-the-ch",
+      "key": "u",
+      "label": "F21 Set Aside offers only the choices that apply",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-blind-1-c-route-s-resume",
+      "gain": "The Packages row reads Resume Mail Day with the place, such as the pile and the envelope number.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-blind-1.html (item 9), docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 13). The same idea is drawn in other sets.",
+      "id": "f22-resume-row-names-the-exact-p",
+      "key": "v",
+      "label": "F22 Resume row names the exact place",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-directed-1-c-stations-s-error",
+      "gain": "A failed save shows a red line over the top of the screen with Try Again, so no row moves.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-directed-1.html (item 13), docs/design/design-churn/mockups/mail-day-flow-directed-2.html (item 16). The same idea is drawn in other sets.",
+      "id": "f23-failed-save-shows-a-red-line",
+      "key": "w",
+      "label": "F23 Failed save shows a red line",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "mail-day-flow-informed-1-c-hand-s-envelope",
+      "gain": "A Day's End control in the head opens the end of the day on purpose, instead of an empty field.",
+      "how": "Seen in: docs/design/design-churn/mockups/mail-day-flow-informed-1.html (item 8). The same idea is drawn in other sets.",
+      "id": "f24-day-s-end-control-in-the-hea",
+      "key": "x",
+      "label": "F24 Day's End control in the head",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "y",
+      "label": "Delete every feature in this set that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "j",
+    "l",
+    "w"
+  ],
+  "ref": "docs/design/design-churn/features/mail-day-flow.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "mail-day-flow",
+  "shown": [
+    {
+      "id": "f1-guided-steps-home",
+      "key": "a",
+      "label": "F1 Guided steps home"
+    },
+    {
+      "id": "f2-the-pile-is-the-screen",
+      "key": "b",
+      "label": "F2 The pile is the screen"
+    },
+    {
+      "id": "f3-letter-board",
+      "key": "c",
+      "label": "F3 Letter board"
+    },
+    {
+      "id": "f4-bench-with-a-pile-rail",
+      "key": "d",
+      "label": "F4 Bench with a pile rail"
+    },
+    {
+      "id": "f5-wall-of-open-packages",
+      "key": "e",
+      "label": "F5 Wall of open packages"
+    },
+    {
+      "id": "f6-card-belt",
+      "key": "f",
+      "label": "F6 Card belt"
+    },
+    {
+      "id": "f7-hand-on-every-screen",
+      "key": "g",
+      "label": "F7 Hand on every screen"
+    },
+    {
+      "id": "f8-count-the-pile-in-small-piles",
+      "key": "h",
+      "label": "F8 Count the pile in small piles first"
+    },
+    {
+      "id": "f9-set-aside-in-one-press",
+      "key": "i",
+      "label": "F9 Set aside in one press"
+    },
+    {
+      "id": "f10-keep-the-place",
+      "key": "j",
+      "label": "F10 Keep the place"
+    },
+    {
+      "id": "f11-day-s-end-moment",
+      "key": "k",
+      "label": "F11 Day's end moment"
+    },
+    {
+      "id": "f12-card-in-hand-on-one-page",
+      "key": "l",
+      "label": "F12 Card in Hand on one page"
+    },
+    {
+      "id": "f13-next-envelope-in-place-of-ne",
+      "key": "m",
+      "label": "F13 Next Envelope in place of New Envelope"
+    },
+    {
+      "id": "f14-undo-the-last-envelope",
+      "key": "n",
+      "label": "F14 Undo the last envelope"
+    },
+    {
+      "id": "f15-hide-the-tab-bar-during-the",
+      "key": "o",
+      "label": "F15 Hide the tab bar during the flow"
+    },
+    {
+      "id": "f16-count-line-with-progress",
+      "key": "p",
+      "label": "F16 Count line with progress"
+    },
+    {
+      "id": "f17-one-main-action-docked-at-th",
+      "key": "q",
+      "label": "F17 One main action docked at the foot"
+    },
+    {
+      "id": "f18-card-field-docked-low",
+      "key": "r",
+      "label": "F18 Card field docked low"
+    },
+    {
+      "id": "f19-all-here-by-default",
+      "key": "s",
+      "label": "F19 All here by default"
+    },
+    {
+      "id": "f20-count-can-change-during-the",
+      "key": "t",
+      "label": "F20 Count can change during the day"
+    },
+    {
+      "id": "f21-set-aside-offers-only-the-ch",
+      "key": "u",
+      "label": "F21 Set Aside offers only the choices that apply"
+    },
+    {
+      "id": "f22-resume-row-names-the-exact-p",
+      "key": "v",
+      "label": "F22 Resume row names the exact place"
+    },
+    {
+      "id": "f23-failed-save-shows-a-red-line",
+      "key": "w",
+      "label": "F23 Failed save shows a red line"
+    },
+    {
+      "id": "f24-day-s-end-control-in-the-hea",
+      "key": "x",
+      "label": "F24 Day's End control in the head"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "y",
+      "label": "Delete every feature in this set that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "How should a person work through a mail day, from the first envelope to done, and know how much is left?, tick the features to build",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: no lost place and no silent failed save during a mail day."
+}

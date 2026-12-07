@@ -1,0 +1,757 @@
+{
+  "added": "2026-12-06T19:09:03Z",
+  "context": "Goal: you decide which features of the first-run idea get built and which get deleted.\nProblem (goal): only you can decide which of the 25 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nBased on (ruling): decisions/csv-import-stays-web (2026-10-11), may be stale: you ruled that importing a CSV file stays on the web page, and this set is about the phone's first screens, so it may not apply.\nDeparts from: the live app has no first-run feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-tape",
+      "label": "F1 Mail tape home",
+      "option": "a",
+      "size": {
+        "h": 680,
+        "w": 468
+      },
+      "slug": "first-run-blind-1-s-loaded-c-tape"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "[data-new=\"first-run steps\"]",
+      "label": "F2 Checklist home with three steps",
+      "option": "b",
+      "size": {
+        "h": 194,
+        "w": 434
+      },
+      "slug": "first-run-blind-1-s-ticked-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-2.html",
+      "focus": "#opt-week",
+      "label": "F2 Checklist home with three steps",
+      "option": "b",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "first-run-blind-2-s-first"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-2.html",
+      "focus": "#opt-envelope",
+      "label": "F3 Envelope-in-hand home",
+      "option": "c",
+      "size": {
+        "h": 698,
+        "w": 486
+      },
+      "slug": "first-run-blind-2-s-first"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-informed-1.html",
+      "focus": "#choice-steps",
+      "label": "F4 Three steps on the Ledger tab",
+      "option": "d",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-informed-1-c-steps-s-empty"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-informed-1.html",
+      "focus": "#choice-practice",
+      "label": "F5 Practice package with sample cards",
+      "option": "e",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-informed-1-c-practice-s-practice"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#f-folded",
+      "label": "F6 Margin note guide",
+      "option": "f",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-2-c-margin-r-code-s-m2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#opt-margin",
+      "label": "F6 Margin note guide",
+      "option": "f",
+      "size": {
+        "h": 193,
+        "w": 442
+      },
+      "slug": "first-run-directed-2-c-margin-r-code-s-m1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#f-phone",
+      "label": "F7 Envelope guide for the first card",
+      "option": "g",
+      "size": {
+        "h": 874,
+        "w": 402
+      },
+      "slug": "first-run-directed-2-c-hand-r-code-s-h2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#f-open",
+      "label": "F7 Envelope guide for the first card",
+      "option": "g",
+      "size": {
+        "h": 669,
+        "w": 951
+      },
+      "slug": "first-run-directed-2-c-hand-r-code-s-h2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "#blank-page-start",
+      "label": "F8 Blank first screen with one control",
+      "option": "h",
+      "size": {
+        "h": 464,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-empty"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "#mail-slot-start",
+      "label": "F9 Mail Slot: the file opens on share",
+      "option": "i",
+      "size": {
+        "h": 464,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-slot-s-empty"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".syssheet[aria-label=\"AirDrop\"]",
+      "label": "F9 Mail Slot: the file opens on share",
+      "option": "i",
+      "size": {
+        "h": 300,
+        "w": 464
+      },
+      "slug": "first-run-directed-1-c-slot-s-arrive"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".syssheet[aria-label=\"Choose a file\"]",
+      "label": "F10 Phone imports the order file",
+      "option": "j",
+      "size": {
+        "h": 632,
+        "w": 464
+      },
+      "slug": "first-run-directed-1-c-blank-s-picker"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#opt-route-file",
+      "label": "F10 Phone imports the order file",
+      "option": "j",
+      "size": {
+        "h": 646,
+        "w": 464
+      },
+      "slug": "first-run-directed-2-c-margin-r-file-s-route"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-2.html",
+      "focus": "#opt-route-code",
+      "label": "F11 Computer shows a code the phone reads",
+      "option": "k",
+      "size": {
+        "h": 646,
+        "w": 464
+      },
+      "slug": "first-run-directed-2-c-margin-r-code-s-route"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-informed-1.html",
+      "focus": "#choice-steps",
+      "label": "F11 Computer shows a code the phone reads",
+      "option": "k",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-informed-1-c-steps-s-link"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "[data-new=\"three words\"]",
+      "label": "F12 The three words taught on first run",
+      "option": "l",
+      "size": {
+        "h": 242,
+        "w": 434
+      },
+      "slug": "first-run-blind-1-s-imported-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": ".pkg[data-tag=\"New: named in place\"]",
+      "label": "F12 The three words taught on first run",
+      "option": "l",
+      "size": {
+        "h": 251,
+        "w": 432
+      },
+      "slug": "first-run-directed-1-c-blank-s-landed"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-checklist .notice",
+      "label": "F13 Stop on a long read",
+      "option": "m",
+      "size": {
+        "h": 166,
+        "w": 434
+      },
+      "slug": "first-run-blind-1-s-importing-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-checklist .notice.warn",
+      "label": "F14 Plain wrong-file message",
+      "option": "n",
+      "size": {
+        "h": 204,
+        "w": 434
+      },
+      "slug": "first-run-blind-1-s-failed-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-2.html",
+      "focus": "#opt-week .sheet.full",
+      "label": "F15 Preview counts before the first add",
+      "option": "o",
+      "size": {
+        "h": 622,
+        "w": 466
+      },
+      "slug": "first-run-blind-2-s-preview-c-week"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "[data-frame=\"0\"]",
+      "label": "F16 Import summary says nothing was removed",
+      "option": "p",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-1-c-blank-s-landed-hide-envline"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-checklist .sheet[aria-label=\"Orders added\"]",
+      "label": "F17 Second import says what it kept",
+      "option": "q",
+      "size": {
+        "h": 230,
+        "w": 466
+      },
+      "slug": "first-run-blind-1-s-merge-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-checklist .notice[data-new=\"old orders question\"]",
+      "label": "F18 Old orders wait for a question",
+      "option": "r",
+      "size": {
+        "h": 210,
+        "w": 434
+      },
+      "slug": "first-run-blind-1-s-imported-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-checklist .stack-1:has(> h3.sec-head.overdue)",
+      "label": "F19 May-be-lost section at the top",
+      "option": "s",
+      "size": {
+        "h": 228,
+        "w": 434
+      },
+      "slug": "first-run-blind-1-s-loaded-c-checklist"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-tape .matches",
+      "label": "F21 Postmark stamp on each card",
+      "option": "u",
+      "size": {
+        "h": 353,
+        "w": 466
+      },
+      "slug": "first-run-blind-1-s-ticked-c-tape"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-1.html",
+      "focus": "#choice-tape .screen",
+      "label": "F22 Envelope button logs names",
+      "option": "v",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-blind-1-s-envelope-c-tape"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-informed-1.html",
+      "focus": "#choice-practice",
+      "label": "F24 Start from the mail in hand on the folded Duo",
+      "option": "x",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-informed-1-c-practice-s-hand"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-blind-2.html",
+      "focus": "#opt-envelope .desk",
+      "label": "F25 Tap again to untick, tick all left",
+      "option": "y",
+      "size": {
+        "h": 549,
+        "w": 466
+      },
+      "slug": "first-run-blind-2-s-ticked-c-envelope"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/first-run-directed-1.html",
+      "focus": "[data-frame=\"0\"]",
+      "label": "F32 App opens on Packages",
+      "size": {
+        "h": 678,
+        "w": 466
+      },
+      "slug": "first-run-directed-1-c-blank-s-empty"
+    }
+  ],
+  "home": "docs/design/design-churn/features/first-run.md on branch claude/mockup-features (draft PR 435)",
+  "id": "feat-first-run",
+  "kind": "decision",
+  "multi": true,
+  "n": 142,
+  "options": [
+    {
+      "design": "first-run-blind-1-s-loaded-c-tape",
+      "gain": "The home screen becomes a tape of every step taken, newest at the bottom, with one field at the thumb that asks who sent the mail in your hand.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (option 2). Alternative to F2 and F3. The same idea is drawn in other sets.",
+      "id": "f1-mail-tape-home",
+      "key": "a",
+      "label": "F1 Mail tape home",
+      "lose": "no tab bar at home, no browse view, and long tapes need day headers."
+    },
+    {
+      "design": "first-run-blind-1-s-ticked-c-checklist",
+      "gain": "The home screen is a list of packages you work down, with three numbered steps that tick off on top of the real list.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (option 1, Guided checklist), docs/design/design-churn/mockups/first-run-blind-2.html (option 1, Checklist by week). Alternative to F1 and F3. The same idea is drawn in other sets.",
+      "id": "f2-checklist-home-with-three-step",
+      "key": "b",
+      "label": "F2 Checklist home with three steps",
+      "lose": "a person must open a package before the first stamp (six taps from empty)."
+    },
+    {
+      "design": "first-run-blind-2-s-first",
+      "gain": "The first screen is the envelope in your hand: one box at the thumb asks for the name on it, and the matched package opens like the envelope.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (option 2, Envelope in hand). Alternative to F1 and F2. Overlaps: the same idea is also drawn in the mail-day-flow set, so deciding it there covers it here. The same idea is drawn in other sets.",
+      "id": "f3-envelope-in-hand-home",
+      "key": "c",
+      "label": "F3 Envelope-in-hand home",
+      "lose": "no overview on the home screen, and \"Still coming\" is one tap away."
+    },
+    {
+      "design": "first-run-informed-1-c-steps-s-empty",
+      "gain": "The Ledger tab, which opens today, gets three ruled rows at the top: bring your orders in, open your packages, tick a card you hold.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-informed-1.html (concept 1, Ruled steps). Alternative to F5. The same idea is drawn in other sets.",
+      "id": "f4-three-steps-on-the-ledger-tab",
+      "key": "d",
+      "label": "F4 Three steps on the Ledger tab",
+      "lose": "the steps push the data rows down while they show, and the person still walks to a computer first."
+    },
+    {
+      "design": "first-run-informed-1-c-practice-s-practice",
+      "gain": "The app opens on Packages with a practice package that is never saved, and the person ticks three sample cards before any order arrives.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-informed-1.html (concept 2, Practice package). Alternative to F4. The same idea is drawn in other sets.",
+      "id": "f5-practice-package-with-sample-c",
+      "key": "e",
+      "label": "F5 Practice package with sample cards",
+      "lose": "it changes the opening tab, and it needs a second code path that must never reach saved data."
+    },
+    {
+      "design": "first-run-directed-2-c-margin-r-code-s-m2",
+      "gain": "A manila slip tucked into the real Packages list walks three steps (open the ringed package, tick the ringed card), and it never ticks a card the person does not hold.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-2.html (concept Margin note). Alternative to F7. The same idea is drawn in other sets.",
+      "id": "f6-margin-note-guide",
+      "key": "f",
+      "label": "F6 Margin note guide",
+      "lose": "on the folded Duo the slip covers about 40 percent of the list for three taps."
+    },
+    {
+      "design": "first-run-directed-2-c-hand-r-code-s-h2",
+      "gain": "The person types a card name from one envelope in hand, and the app shows its package, rings the card, and lists the cards that should travel with it.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-2.html (concept Envelope in hand). Alternative to F6. The same idea is drawn in other sets.",
+      "id": "f7-envelope-guide-for-the-first-c",
+      "key": "g",
+      "label": "F7 Envelope guide for the first card",
+      "lose": "it needs mail on day one, and on the folded Duo only one answer line fits."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-empty",
+      "gain": "The first screen is one sentence and one button, \"Open your order file\", and nothing else asks for a choice.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (concept Blank Page), docs/design/design-churn/mockups/first-run-directed-2.html (item 1, empty first screen). Alternative to F9. The same idea is drawn in other sets.",
+      "id": "f8-blank-first-screen-with-one-co",
+      "key": "h",
+      "label": "F8 Blank first screen with one control",
+      "lose": "the file must already be on the phone, and the button works on the phone only if F10 is yes."
+    },
+    {
+      "design": "first-run-directed-1-c-slot-s-empty",
+      "gain": "A file the person shares from the computer (AirDrop, mail or iCloud Drive) opens in the app as an import, with no tap in the app.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (concept Mail Slot). Alternative to F8. The same idea is drawn in other sets.",
+      "id": "f9-mail-slot-the-file-opens-on-sh",
+      "key": "i",
+      "label": "F9 Mail Slot: the file opens on share",
+      "lose": "the native app must declare the CSV file type, and the iOS \"Open with\" sheet is drawn from memory and is unverified."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-picker",
+      "gain": "The phone opens the order file from Files or AirDrop and imports it, so no computer step is needed after the export.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (Choose from Files, with Mac and Windows steps, and the row \"Send it from your computer\", a file route with an address and a code), docs/design/design-churn/mockups/first-run-blind-2.html (item 6, AirDrop or iCloud Drive), docs/design/design-churn/mockups/first-run-directed-1.html (item 3, Choose it in Files), docs/design/design-churn/mockups/first-run-informed-1.html (item 5, system file picker), docs/design/design-churn/mockups/first-run-directed-2.html (option \"Open the file here\"). Alternative to F11. The same idea is drawn in other sets.",
+      "id": "f10-phone-imports-the-order-file",
+      "key": "j",
+      "label": "F10 Phone imports the order file",
+      "lose": "ruled against by csv-import-stays-web, and a Swift path needs its own proof of the parser and merge rules."
+    },
+    {
+      "design": "first-run-directed-2-c-margin-r-code-s-route",
+      "gain": "The web app shows a code that the phone's Camera reads to load the device key, so a new person needs no terminal.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-informed-1.html (item 4, Show phone code), docs/design/design-churn/mockups/first-run-directed-2.html (option \"Code from the computer\"). Alternative to F10. The same idea is drawn in other sets.",
+      "id": "f11-computer-shows-a-code-the-phon",
+      "key": "k",
+      "label": "F11 Computer shows a code the phone reads",
+      "lose": "the device key shows on a screen as a code, and a standing rule keeps the device key (the secret that unlocks this phone's data) out of the web page's screen state, so the page must draw the code another way."
+    },
+    {
+      "design": "first-run-blind-1-s-imported-c-checklist",
+      "gain": "Package, card and envelope are each explained once, at the moment they first matter, with a small drawing.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 7), docs/design/design-churn/mockups/first-run-blind-2.html (item 3), docs/design/design-churn/mockups/first-run-informed-1.html (item 2), docs/design/design-churn/mockups/first-run-directed-1.html (items 10 to 12), docs/design/design-churn/mockups/first-run-directed-2.html (item 5). The same idea is drawn in other sets.",
+      "id": "f12-the-three-words-taught-on-firs",
+      "key": "l",
+      "label": "F12 The three words taught on first run",
+      "lose": "the meaning of \"envelope\" is the designer's reading of the job, so the owner must confirm it."
+    },
+    {
+      "design": "first-run-blind-1-s-importing-c-checklist",
+      "gain": "A long file read shows a Stop button, and Stop adds nothing.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 4), docs/design/design-churn/mockups/first-run-informed-1.html (item 12). The same idea is drawn in other sets.",
+      "id": "f13-stop-on-a-long-read",
+      "key": "m",
+      "label": "F13 Stop on a long read",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-1-s-failed-c-checklist",
+      "gain": "A file with no orders says nothing changed and offers Choose another file, with the raw reason in a closed disclosure.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 5), docs/design/design-churn/mockups/first-run-blind-2.html (item 7), docs/design/design-churn/mockups/first-run-directed-1.html (item 7), docs/design/design-churn/mockups/first-run-directed-2.html (item 3), docs/design/design-churn/mockups/first-run-informed-1.html (item 10). The same idea is drawn in other sets.",
+      "id": "f14-plain-wrong-file-message",
+      "key": "n",
+      "label": "F14 Plain wrong-file message",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-2-s-preview-c-week",
+      "gain": "A check screen shows packages, cards and sellers, and says nothing is replaced, before any order is added.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (item 5). The same idea is drawn in other sets.",
+      "id": "f15-preview-counts-before-the-fi",
+      "key": "o",
+      "label": "F15 Preview counts before the first add",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-directed-1-c-blank-s-landed-hide-envline",
+      "gain": "The summary reads \"412 cards came in... Nothing was removed.\" in place of today's one sentence.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-directed-1.html (item 5), docs/design/design-churn/mockups/first-run-directed-2.html (item 4), docs/design/design-churn/mockups/first-run-informed-1.html (item 9). The same idea is drawn in other sets.",
+      "id": "f16-import-summary-says-nothing",
+      "key": "p",
+      "label": "F16 Import summary says nothing was removed",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-1-s-merge-c-checklist",
+      "gain": "Adding the same file again adds only new orders and says how many cards already here kept their stamps.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 6). The same idea is drawn in other sets.",
+      "id": "f17-second-import-says-what-it-k",
+      "key": "q",
+      "label": "F17 Second import says what it kept",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-1-s-imported-c-checklist",
+      "gain": "After the first import one offer asks whether orders over three weeks old count as in hand or wait, and no package is called late until it is answered.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 9), docs/design/design-churn/mockups/first-run-blind-2.html (item 8). The same idea is drawn in other sets.",
+      "id": "f18-old-orders-wait-for-a-questi",
+      "key": "r",
+      "label": "F18 Old orders wait for a question",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-1-s-loaded-c-checklist",
+      "gain": "Packages with nothing in after three weeks sit in a May be lost section at the top.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 10). The same idea is drawn in other sets.",
+      "id": "f19-may-be-lost-section-at-the-t",
+      "key": "s",
+      "label": "F19 May-be-lost section at the top",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "A clock in the warning colour marks each row over three weeks old that is not all in.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (item 11). The same idea is drawn in other sets.",
+      "id": "f20-late-clock-on-old-rows",
+      "key": "t",
+      "label": "F20 Late clock on old rows",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-1-s-ticked-c-tape",
+      "gain": "Stamping a card draws a dated postmark, and Undo sits beside the stamp just pressed.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 8). The same idea is drawn in other sets.",
+      "id": "f21-postmark-stamp-on-each-card",
+      "key": "u",
+      "label": "F21 Postmark stamp on each card",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-1-s-envelope-c-tape",
+      "gain": "An Envelope button beside the field takes the names on the mail in hand and lists the packages that hold them, and logging never stamps.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-1.html (item 11). The same idea is drawn in other sets.",
+      "id": "f22-envelope-button-logs-names",
+      "key": "v",
+      "label": "F22 Envelope button logs names",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "An envelope with no sender is set aside with a note, and no package changes.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (item 10). The same idea is drawn in other sets.",
+      "id": "f23-envelope-with-no-name-set-as",
+      "key": "w",
+      "label": "F23 Envelope with no name set aside",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-informed-1-c-practice-s-hand",
+      "gain": "\"Start with the mail in hand\" opens Packages with the Find field showing only the typed card.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-informed-1.html (item 13). The same idea is drawn in other sets.",
+      "id": "f24-start-from-the-mail-in-hand",
+      "key": "x",
+      "label": "F24 Start from the mail in hand on the folded Duo",
+      "lose": "none found by the designer."
+    },
+    {
+      "design": "first-run-blind-2-s-ticked-c-envelope",
+      "gain": "A second tap takes a tick back, and \"Tick all N left\" fills a package.",
+      "how": "Seen in: docs/design/design-churn/mockups/first-run-blind-2.html (item 9). The same idea is drawn in other sets.",
+      "id": "f25-tap-again-to-untick-tick-all",
+      "key": "y",
+      "label": "F25 Tap again to untick, tick all left",
+      "lose": "none found by the designer."
+    },
+    {
+      "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
+      "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
+      "id": "delete-all-unticked",
+      "key": "z",
+      "label": "Delete every feature on this card that I left unticked",
+      "lose": "A feature you skipped by mistake is deleted too."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - Outlook",
+  "recommended": [
+    "y"
+  ],
+  "ref": "docs/design/design-churn/features/first-run.md; item 110",
+  "repo": "swlshiv/mailaudit",
+  "short": "first-run 1 of 2",
+  "shown": [
+    {
+      "id": "f1-mail-tape-home",
+      "key": "a",
+      "label": "F1 Mail tape home"
+    },
+    {
+      "id": "f2-checklist-home-with-three-step",
+      "key": "b",
+      "label": "F2 Checklist home with three steps"
+    },
+    {
+      "id": "f3-envelope-in-hand-home",
+      "key": "c",
+      "label": "F3 Envelope-in-hand home"
+    },
+    {
+      "id": "f4-three-steps-on-the-ledger-tab",
+      "key": "d",
+      "label": "F4 Three steps on the Ledger tab"
+    },
+    {
+      "id": "f5-practice-package-with-sample-c",
+      "key": "e",
+      "label": "F5 Practice package with sample cards"
+    },
+    {
+      "id": "f6-margin-note-guide",
+      "key": "f",
+      "label": "F6 Margin note guide"
+    },
+    {
+      "id": "f7-envelope-guide-for-the-first-c",
+      "key": "g",
+      "label": "F7 Envelope guide for the first card"
+    },
+    {
+      "id": "f8-blank-first-screen-with-one-co",
+      "key": "h",
+      "label": "F8 Blank first screen with one control"
+    },
+    {
+      "id": "f9-mail-slot-the-file-opens-on-sh",
+      "key": "i",
+      "label": "F9 Mail Slot: the file opens on share"
+    },
+    {
+      "id": "f10-phone-imports-the-order-file",
+      "key": "j",
+      "label": "F10 Phone imports the order file"
+    },
+    {
+      "id": "f11-computer-shows-a-code-the-phon",
+      "key": "k",
+      "label": "F11 Computer shows a code the phone reads"
+    },
+    {
+      "id": "f12-the-three-words-taught-on-firs",
+      "key": "l",
+      "label": "F12 The three words taught on first run"
+    },
+    {
+      "id": "f13-stop-on-a-long-read",
+      "key": "m",
+      "label": "F13 Stop on a long read"
+    },
+    {
+      "id": "f14-plain-wrong-file-message",
+      "key": "n",
+      "label": "F14 Plain wrong-file message"
+    },
+    {
+      "id": "f15-preview-counts-before-the-fi",
+      "key": "o",
+      "label": "F15 Preview counts before the first add"
+    },
+    {
+      "id": "f16-import-summary-says-nothing",
+      "key": "p",
+      "label": "F16 Import summary says nothing was removed"
+    },
+    {
+      "id": "f17-second-import-says-what-it-k",
+      "key": "q",
+      "label": "F17 Second import says what it kept"
+    },
+    {
+      "id": "f18-old-orders-wait-for-a-questi",
+      "key": "r",
+      "label": "F18 Old orders wait for a question"
+    },
+    {
+      "id": "f19-may-be-lost-section-at-the-t",
+      "key": "s",
+      "label": "F19 May-be-lost section at the top"
+    },
+    {
+      "id": "f20-late-clock-on-old-rows",
+      "key": "t",
+      "label": "F20 Late clock on old rows"
+    },
+    {
+      "id": "f21-postmark-stamp-on-each-card",
+      "key": "u",
+      "label": "F21 Postmark stamp on each card"
+    },
+    {
+      "id": "f22-envelope-button-logs-names",
+      "key": "v",
+      "label": "F22 Envelope button logs names"
+    },
+    {
+      "id": "f23-envelope-with-no-name-set-as",
+      "key": "w",
+      "label": "F23 Envelope with no name set aside"
+    },
+    {
+      "id": "f24-start-from-the-mail-in-hand",
+      "key": "x",
+      "label": "F24 Start from the mail in hand on the folded Duo"
+    },
+    {
+      "id": "f25-tap-again-to-untick-tick-all",
+      "key": "y",
+      "label": "F25 Tap again to untick, tick all left"
+    },
+    {
+      "id": "delete-all-unticked",
+      "key": "z",
+      "label": "Delete every feature on this card that I left unticked"
+    }
+  ],
+  "status": "open",
+  "title": "What should a new person see and do in their first minute with the app?, tick the features to build (part 1 of 2)",
+  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: these help daily use too, not only the first minute."
+}
