@@ -181,7 +181,7 @@ Other risks live in the record for their lane:
 
 ## Still open
 
-- The Ledger tab holds the View group's Showing and Keep typing rows, Sync, History, Backup and Reset. Sorted by and Orders from are not built, see `ledger-tab-holds-options`. Debt: `native-ledger-tab-unbuilt`.
+- The native Ledger tab still holds a View group (Showing and Keep typing rows), Sync, History, Backup and Reset. The web moved Showing, Sorted by and Orders from into a Filters popover and made Canceled a Ledger page; native has neither (see `ledger-tab-holds-options`). Debts: `native-ledger-tab-unbuilt`, `native-filter-popover-unbuilt`.
 - The native job runs ST only. Debt: `native-ui-tests-not-in-ci`.
 - The key scan skips SwiftUI view state. Debt: `native-key-scan-skips-views`.
 - The native letterhead composes in one fade. Debt: `native-compose-is-one-fade`.
