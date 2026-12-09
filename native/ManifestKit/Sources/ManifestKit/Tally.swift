@@ -60,6 +60,8 @@ public final class TallyModel {
     /// Per copy key of a copy with more than one unit, from the bundle's gotQty: "got/qty". No entry for a one-unit copy.
     public private(set) var readouts: [String: String] = [:]
     public private(set) var sort: TallySort = .missing
+    /// Orders from as the pool was last read with. nil before the first read.
+    @ObservationIgnored private var applied: DateFilter?
     public private(set) var query = ""
     /// Showing: true is Unreceived (src/app.jsx `hideDone`).
     public var hideReceived: Bool { options.hideDone }
@@ -101,28 +103,68 @@ public final class TallyModel {
 
     private struct Left: Decodable { let left: Int; let value: Double }
 
-    /// Pools every live item again and sorts: canceled orders and refunded packages stay out (LiveItems).
+    /// The saved Orders from and sort, then pools and sorts (src/app.jsx, the load of `dateFilter` and `itemSort`;
+    /// `cardSort` is the key it shipped under, read and never written).
     public func load() async throws {
+        options.read(store)
+        let held = store.preference("itemSort") as? String ?? store.preference("cardSort") as? String
+        if let saved = held.flatMap(TallySort.init(rawValue:)) {
+            sort = saved
+        } else if sort != .missing {
+            store.keepPreference("itemSort", sort.rawValue)
+        }
+        try await pool()
+    }
+
+    /// Pools every live item Orders from keeps and sorts: canceled orders and refunded packages stay out (LiveItems).
+    private func pool() async throws {
+        let filter = options.dateFilter
+        // Orders from changed, here or on Packages: the sticky copies end.
+        if let applied, applied != filter { sticky = [] }
+        applied = filter
         let live = try await LiveItems.of(store.items(), stamps: store.stamps(), engine: engine)
-        groups = try await engine.call("tallyGroups", "[\(live)]")
+        let range = try await ViewRange.range(filter, store: store, engine: engine)
+        let kept = try await ViewRange.apply(live, range: range, engine: engine)
+        let pooled = try await engine.call("tallyGroups", "[\(kept)]")
+        let facts = try await ViewRange.facts(filter, live: live, ranged: kept, store: store, engine: engine)
+        // Orders from was picked during an await above: this pool is the old choice's, so read again.
+        guard filter == options.dateFilter else { return try await pool() }
+        groups = pooled
+        options.show(facts)
         hasItems = !store.items().isEmpty
         try await resort()
     }
 
     /// The Tally view came on screen, or Showing changed on another tab: another view may have changed the counts. Like the
-    /// web, a view change ends the sticky copies and keeps the order.
+    /// web, a view change ends the sticky copies and keeps the order. Orders from chosen on Packages since the last read
+    /// pools again.
     public func viewOpened() async throws {
         sticky = []
-        try await refresh()
+        if let applied, applied != options.dateFilter { try await pool() } else { try await refresh() }
     }
 
+    /// Sorts, and saves the key as `itemSort`. A failed save throws after the rows are sorted.
     public func setSort(_ key: TallySort) async throws {
         sort = key
+        var unsaved: Error?
+        do { try store.savePreference("itemSort", key.rawValue) } catch { unsaved = error }
         try await resort()
+        if let unsaved { throw unsaved }
     }
 
-    /// Sets Orders from: the bundle's dateRange and inRange cut the pool. Not built yet.
-    public func setDateFilter(_ filter: DateFilter) async throws {}
+    /// Sets Orders from, which Packages shares, saves it as `dateFilter`, and pools again. A failed save throws after the
+    /// rows are cut.
+    public func setDateFilter(_ filter: DateFilter) async throws {
+        var unsaved: Error?
+        do { try options.choose(filter, in: store) } catch { unsaved = error }
+        try await pool()
+        if let unsaved { throw unsaved }
+    }
+
+    /// The Last stepper: the bundle's bumpDays over Orders from.
+    public func bumpDays(by step: Int) async throws {
+        try await setDateFilter(try await ViewRange.bumped(options.dateFilter, by: step, engine: engine))
+    }
 
     public func setQuery(_ text: String) async throws {
         if text != query { sticky = [] }

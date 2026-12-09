@@ -38,8 +38,12 @@ public final class PackagesModel {
     @ObservationIgnored private let options: ViewOptions
     /// The cards the list shows: the sorted packages, cut down by Find and Showing.
     public private(set) var rows: [Package] = []
-    /// Sorted by. Not built yet.
+    /// Sorted by (src/app.jsx `sortBy`), saved in ledger.json.
     public private(set) var sort: PackageSort = .newest
+    /// The packages the last order was worked out for, and that order: the web's `packageOrder` memo.
+    @ObservationIgnored private var order: (packages: [Package], sort: PackageSort, sorted: String)?
+    /// Orders from as the list on screen was last read with. nil before the first read.
+    @ObservationIgnored private var applied: DateFilter?
     /// The Find query (src/app.jsx `query`). It is not saved (saved-state-shape).
     public private(set) var query = ""
     /// The packages that draw their whole order whatever Find and Showing say (src/app.jsx `revealed`). A new query ends them.
@@ -188,13 +192,33 @@ public final class PackagesModel {
         String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
     }
 
-    /// groupPackages, then sortPackages "newest" (the web default, src/app.jsx). With the stamped filter on, the list is the
-    /// bundle's stampedPackagesOf on the canceled-free items, refunded packages included (stamped-filter-on-the-pipeline).
-    /// Every value is built first, then rows and every map are set in one step after the last await, as
+    /// The saved Orders from and Sorted by, then the list (src/app.jsx, the load of `dateFilter` and `sortBy`).
+    public func load() async throws {
+        options.read(store)
+        if let saved = (store.preference("sortBy") as? String).flatMap(PackageSort.init(rawValue:)) {
+            sort = saved
+        } else if sort != .newest {
+            store.keepPreference("sortBy", sort.rawValue)
+        }
+        try await build()
+    }
+
+    /// The live items Orders from keeps, grouped, in Sorted by's order. With the stamped filter on, the list is the
+    /// bundle's stampedPackagesOf on the kept, canceled-free items, refunded packages included
+    /// (stamped-filter-on-the-pipeline). `liveRows` is every live package, whatever Orders from says, as Card in Hand reads
+    /// it. Every value is built first, then rows and every map are set in one step after the last await, as
     /// MastheadModel.refresh does, so the view never draws a row without its maps. A failed call for one card's or
     /// line's entry leaves that entry empty and is thrown after. A failed call that builds the list, the filter
     /// included, throws before anything is set.
-    public func load() async throws {
+    private func build() async throws {
+        let (filter, key) = (options.dateFilter, sort)
+        // Orders from changed, here or on Tally: the reveals and the sticky lines end, and the order is worked out again.
+        if let applied, applied != filter {
+            revealed = []
+            sticky = []
+            order = nil
+        }
+        applied = filter
         let got = store.received()
         let held = store.stamps()
         // The recount runs only while an Undo is held. A failed call must not stop the list, so it counts 0.
@@ -204,14 +228,27 @@ public final class PackagesModel {
         if heldGk != nil { undoHeld = (try? await BulkRules.takenBack(takes, received: got, engine: engine)) ?? 0 }
         let live = try await LiveItems.of(store.items(), stamps: held, engine: engine)
         let active = try await engine.call("dropCanceled", "[\(try json(store.items()))]")
+        let range = try await ViewRange.range(filter, store: store, engine: engine)
+        let keptLive = try await ViewRange.apply(live, range: range, engine: engine)
+        let keptActive = try await ViewRange.apply(active, range: range, engine: engine)
+        let facts = try await ViewRange.facts(filter, live: live, ranged: keptLive, store: store, engine: engine)
         let stampedGks = try await StampRules.keys(where: "hasStamp", in: held, engine: engine)
-        let stampedRaw = try await engine.call("stampedPackagesOf", "[\(active),\(try json(["$set": Array(stampedGks)]))]")
+        let stampedRaw = try await engine.call("stampedPackagesOf", "[\(keptActive),\(try json(["$set": Array(stampedGks)]))]")
         let stamped = try JSONDecoder().decode([Package].self, from: Data(stampedRaw.utf8))
         let on = showStamped && !stamped.isEmpty
         let liveGrouped = try await engine.call("groupPackages", "[\(live)]")
         let newLive = try JSONDecoder().decode([Package].self, from: Data(liveGrouped.utf8))
-        let grouped = on ? stampedRaw : liveGrouped
-        let sorted = try await engine.call("sortPackages", "[\(grouped),\"newest\",\(try json(got))]")
+        let grouped = on ? stampedRaw : try await engine.call("groupPackages", "[\(keptLive)]")
+        // The order is worked out again only when the packages or the sort changed. A reload for a check-in, a stamp or a
+        // sync reply keeps it, so no card moves under the pointer under a sort that reads the counts
+        // (no-layout-shift-under-pointer; src/app.jsx `packageOrder`).
+        let packages = try JSONDecoder().decode([Package].self, from: Data(grouped.utf8))
+        let sorted: String
+        if let order, order.sort == key, order.packages == packages {
+            sorted = order.sorted
+        } else {
+            sorted = try await engine.call("sortPackages", "[\(grouped),\"\(key.rawValue)\",\(try json(got))]")
+        }
         let newSource = try JSONDecoder().decode([Package].self, from: Data(sorted.utf8))
         let refunds = try await StampRules.keys(where: "isRefundStamp", in: held, engine: engine)
         let kinds = try await StampRules.kinds(engine: engine)
@@ -231,8 +268,12 @@ public final class PackagesModel {
             seen = filterEpoch
             shown = try await listing(sorted, stamps: held, refunds: refunds, received: got)
         } while seen != filterEpoch
+        // Orders from or Sorted by was picked during an await above: this list is the old choice's, so read again.
+        guard filter == options.dateFilter, key == sort else { return try await build() }
         filterEpoch += 1  // a refilter still in flight read the old list, so its result is dropped
         failure = failure ?? shown.failure
+        options.show(facts)
+        order = (packages, key, sorted)
         source = sorted
         sourceRows = newSource
         rows = shown.rows
@@ -323,11 +364,30 @@ public final class PackagesModel {
         if let failure = shown.failure { throw failure }
     }
 
-    /// Sets Sorted by and orders the list again. Not built yet.
-    public func setSort(_ key: PackageSort) async throws {}
+    /// Sets Sorted by, saves it as `sortBy`, and orders the list with the counts as they are now. A failed save throws
+    /// after the list is ordered: the choice stays, and the next save writes it.
+    public func setSort(_ key: PackageSort) async throws {
+        sort = key
+        order = nil
+        var unsaved: Error?
+        do { try store.savePreference("sortBy", key.rawValue) } catch { unsaved = error }
+        try await build()
+        if let unsaved { throw unsaved }
+    }
 
-    /// Sets Orders from: the bundle's dateRange and inRange cut the list. Not built yet.
-    public func setDateFilter(_ filter: DateFilter) async throws {}
+    /// Sets Orders from, which Tally shares, saves it as `dateFilter`, and cuts the list again. A change ends the reveals and
+    /// the sticky lines, as on the web (src/app.jsx, the effects on dateFilter). A failed save throws after the list is cut.
+    public func setDateFilter(_ filter: DateFilter) async throws {
+        var unsaved: Error?
+        do { try options.choose(filter, in: store) } catch { unsaved = error }
+        try await build()
+        if let unsaved { throw unsaved }
+    }
+
+    /// The Last stepper: the bundle's bumpDays over Orders from.
+    public func bumpDays(by step: Int) async throws {
+        try await setDateFilter(try await ViewRange.bumped(options.dateFilter, by: step, engine: engine))
+    }
 
     /// A new query is a new question: the reveals and the sticky lines end (src/app.jsx, the effects on query), and the
     /// cards are read again.
@@ -347,10 +407,11 @@ public final class PackagesModel {
         try await refilter()
     }
 
-    /// The tab came on screen, or Showing changed on another tab: the sticky lines end, as on a web view change.
+    /// The tab came on screen, or Showing changed on another tab: the sticky lines end, as on a web view change. Orders from
+    /// chosen on Tally since the last read cuts the list again.
     public func viewOpened() async throws {
         sticky = []
-        try await refilter()
+        if let applied, applied != options.dateFilter { try await build() } else { try await refilter() }
     }
 
     /// Shows the whole order of a card the filter cut down, or goes back to the matches. A failed read lands in checkInError.
