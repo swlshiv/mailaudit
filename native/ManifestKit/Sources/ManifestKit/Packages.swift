@@ -38,6 +38,8 @@ public final class PackagesModel {
     @ObservationIgnored private let options: ViewOptions
     /// The cards the list shows: the sorted packages, cut down by Find and Showing.
     public private(set) var rows: [Package] = []
+    /// Sorted by. Not built yet.
+    public private(set) var sort: PackageSort = .newest
     /// The Find query (src/app.jsx `query`). It is not saved (saved-state-shape).
     public private(set) var query = ""
     /// The packages that draw their whole order whatever Find and Showing say (src/app.jsx `revealed`). A new query ends them.
@@ -320,6 +322,12 @@ public final class PackagesModel {
         narrowed = shown.narrowed
         if let failure = shown.failure { throw failure }
     }
+
+    /// Sets Sorted by and orders the list again. Not built yet.
+    public func setSort(_ key: PackageSort) async throws {}
+
+    /// Sets Orders from: the bundle's dateRange and inRange cut the list. Not built yet.
+    public func setDateFilter(_ filter: DateFilter) async throws {}
 
     /// A new query is a new question: the reveals and the sticky lines end (src/app.jsx, the effects on query), and the
     /// cards are read again.
