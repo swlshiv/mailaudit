@@ -121,6 +121,9 @@ public final class TallyModel {
         try await resort()
     }
 
+    /// Sets Orders from: the bundle's dateRange and inRange cut the pool. Not built yet.
+    public func setDateFilter(_ filter: DateFilter) async throws {}
+
     public func setQuery(_ text: String) async throws {
         if text != query { sticky = [] }
         query = text

@@ -1,6 +1,35 @@
 import Foundation
 import Observation
 
+/// The two list tabs that have the Filters popover.
+public enum ListTab: Sendable { case packages, tally }
+
+/// The Packages sort keys. The raw value is the key sortPackages takes.
+public enum PackageSort: String, CaseIterable, Sendable {
+    case newest, oldest, value, rate, seller
+}
+
+/// The Orders from presets (src/app.jsx `dateFilter.preset`).
+public enum RangePreset: CaseIterable, Sendable {
+    case all, d30, d45, d60, d90, days, custom
+}
+
+/// Orders from, the filter the bundle's dateRange reads: `from` and `to` are ISO days, `days` the text of the Last field.
+public struct DateFilter: Equatable, Sendable {
+    public var preset = RangePreset.all
+    public var from = ""
+    public var to = ""
+    public var days: String?
+
+    public init() {}
+}
+
+/// A canceled order, as the bundle's canceledPackagesOf returns it (canceled-orders-leave-the-list).
+public struct CanceledPackage: Decodable, Equatable, Sendable {
+    public let gk, orderId, seller, date: String
+    public let items: [LedgerItem]
+}
+
 /// The view choices the app keeps outside the ledger. Showing is one choice for Packages, Tally and the Ledger tab's View
 /// group (src/app.jsx `hideDone`), and is never saved (saved-state-shape, ruled-head-showing-unreceived). "Keep typing" is a
 /// setting of this device, in UserDefaults and never in ledger.json (find-refocus-after-check-in).
@@ -11,6 +40,11 @@ public final class ViewOptions {
 
     /// Showing: true is Unreceived. Every launch starts there.
     public var hideDone = true
+    /// Orders from, one choice for Packages and Tally. Not built yet.
+    public internal(set) var dateFilter = DateFilter()
+    /// The canceled lines the ledger holds, and their orders, newest first. Not built yet.
+    public internal(set) var canceledCount = 0
+    public internal(set) var canceled: [CanceledPackage] = []
     /// "Keep typing": after a check-in under a Find query, the Find pill takes focus again. On when no value is saved.
     public var refocusAfterCheckIn: Bool {
         didSet { defaults.set(refocusAfterCheckIn, forKey: Self.refocusKey) }
@@ -23,6 +57,10 @@ public final class ViewOptions {
         self.defaults = defaults
         refocusAfterCheckIn = defaults.object(forKey: Self.refocusKey) as? Bool ?? true
     }
+
+    /// How many filters are off their load default on `tab`: Orders from other than All time, and on Packages the Stamped
+    /// filter. Showing and the sorts never count (src/app.jsx `filtersOn`). Not built yet.
+    public func activeFilterCount(on tab: ListTab, stampedOn: Bool) -> Int { 0 }
 
     /// The app went to the background (src/app.jsx, the visibilitychange effect: hiddenAt).
     public func leftForeground(in store: LedgerStore) { leftAt = store.clock() }
