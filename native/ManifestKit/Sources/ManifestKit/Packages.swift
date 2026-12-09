@@ -35,7 +35,7 @@ public final class PackagesModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
     /// Showing and "Keep typing", shared with the Tally and the Ledger tab's View group.
-    @ObservationIgnored private let options: ViewOptions
+    @ObservationIgnored public let options: ViewOptions
     /// The cards the list shows: the sorted packages, cut down by Find and Showing.
     public private(set) var rows: [Package] = []
     /// Sorted by (src/app.jsx `sortBy`), saved in ledger.json.

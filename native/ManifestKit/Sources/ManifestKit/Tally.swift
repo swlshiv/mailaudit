@@ -45,7 +45,7 @@ public final class TallyModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
     /// Showing, shared with the Packages and the Ledger tab's View group.
-    @ObservationIgnored private let options: ViewOptions
+    @ObservationIgnored public let options: ViewOptions
     @ObservationIgnored private var groups = "[]"
     /// Product name to place, set by the last sort and kept while the user checks in
     /// (tally-sort-keys-are-six, no-layout-shift-under-pointer).
