@@ -30,8 +30,10 @@
 //                           below the editor row (an overlay, as Orphaned's Discard ask does) and disarms when its lapse runs out
 //                           (30 s under launch(); the app's 4 s only in testRemoveArmedDisarmsItselfAfterFourSeconds). The editor's
 //                           frame spans the armed ask: its top, left and right edges hold, its bottom grows to the ask's.
-//   stamped-cell           the ruled row's "N stamped" cell. A button. Its label starts "N stamped". isSelected while the
-//                           stamped filter is on. 44pt each way at least.
+//   filters-stamped        the Stamped row of the Filters popover on Packages (FilterPopoverUITests). A button, present only while a
+//                           package is stamped. Its label is "○ N", or "● N" while the filter is on; isSelected while on. The popover
+//                           must be open to read it (filters-button opens and shuts it). 44pt each way at least. The ruled
+//                           "N stamped" cell is gone (ledger-tab-holds-options).
 //   card-pill:<gk>, card-slot:<gk>  hold "N left \u{00B7} refunded" (label of the pill, value of the slot) on a refunded card.
 // Launch arguments are the shell tests': -ManifestUITestSeed, -ManifestUITestWidth.
 //
@@ -213,7 +215,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(band.label.hasPrefix("Edit stamp on Alpha Cards"), "the band's label is \(band.label.debugDescription)")
         XCTAssertTrue(spoken(band).contains("CLAIM FILED \(Self.dot) \(Self.today())"), "the band does not read the kind and today: \(spoken(band))")
         XCTAssertTrue(spoken(band).contains("called twice"), "the band does not carry the note: \(spoken(band))")
-        XCTAssertTrue(el(app, "stamped-cell").label.hasPrefix("1 stamped"), "the stamped cell reads \(el(app, "stamped-cell").label.debugDescription)")
+        XCTAssertTrue(stampedLabel(app).hasPrefix("○ 1"), "the Stamped row reads \(stampedLabel(app).debugDescription)")
     }
 
     /// A note with no chip picked saves as Other (owner ruling 2026-12-03 23:27 CST). Save waits for the note to hold text:
@@ -338,8 +340,26 @@ final class PackageStampUITests: XCTestCase {
 
     // MARK: a refund leaves the counts, the stamped filter brings it back
 
+    /// The Stamped row's label, "○ N" or "● N", read from the Filters popover on Packages. The popover is opened for the read and
+    /// shut again, so the caller finds the list as it was. A missing row reads as its own text, not as a count.
+    func stampedLabel(_ app: XCUIApplication) -> String {
+        tap(app, "filters-button", .button)
+        let row = el(app, "filters-stamped", .button)
+        let label = row.waitForExistence(timeout: 5) ? row.label : "no Stamped row"
+        tap(app, "filters-button", .button)  // the lit button shuts the popover
+        return label
+    }
+
+    /// Opens the Filters popover on Packages, and returns its Stamped row. The popover stays open, so a pick on the row keeps it.
+    func openStampedRow(_ app: XCUIApplication) -> XCUIElement {
+        tap(app, "filters-button", .button)
+        let row = el(app, "filters-stamped", .button)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the Filters popover has no Stamped row with a package stamped")
+        return row
+    }
+
     /// Save with Refunded: the card leaves the list on that tap, the masthead's figures and the count line follow, the
-    /// Tally drops its copies, and the stamped cell is the signpost. Partial refund leaves the same way.
+    /// Tally drops its copies, and the Stamped row of the popover finds the refund. Partial refund leaves the same way.
     func testARefundLeavesTheListAndEveryCount() throws {
         let app = launch()
         let tallyLeft = el(app, "tally-left:Lightning Bolt")
@@ -354,7 +374,8 @@ final class PackageStampUITests: XCTestCase {
         wait("value == '0/10'", for: el(app, "tally-cards"), "the masthead still counts the refunded package's 4 cards")
         wait("value == '0/3'", for: el(app, "tally-packages"), "the masthead still counts the refunded package")
         XCTAssertTrue(el(app, "masthead-count").label.hasPrefix("3 packages"), "the count line reads \(el(app, "masthead-count").label.debugDescription)")
-        XCTAssertTrue(el(app, "stamped-cell").label.hasPrefix("1 stamped"), "the stamped cell does not find the refund: \(el(app, "stamped-cell").label)")
+        let refundLabel = stampedLabel(app)
+        XCTAssertTrue(refundLabel.hasPrefix("○ 1"), "the Stamped row does not find the refund: \(refundLabel)")
 
         app.tabBars.buttons["Tally"].tap()
         wait("label BEGINSWITH '2 left'", for: tallyLeft, "the Tally still counts the refunded package's Lightning Bolt")
@@ -373,12 +394,12 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, Self.a1, kind: "refunded")
         stamp(app, Self.d1, kind: "partial")
         stamp(app, Self.b1, kind: "contacted")
-        let cell = el(app, "stamped-cell")
-        wait("label BEGINSWITH '3 stamped'", for: cell, "the stamped cell does not count the three stamps")
+        let cell = openStampedRow(app)
+        wait("label BEGINSWITH '○ 3'", for: cell, "the Stamped row does not count the three stamps")
         XCTAssertFalse(cell.isSelected, "the stamped filter starts on")
         let packages = el(app, "tally-packages").value as? String
 
-        tap(app, "stamped-cell")
+        tap(app, "filters-stamped", .button)  // a pick keeps the popover open, so the row stays on screen
         XCTAssertTrue(cell.isSelected, "the stamped filter did not turn on")
         for gk in [Self.a1, Self.b1, Self.d1] {
             XCTAssertTrue(el(app, "package-row:\(gk)").waitForExistence(timeout: 5), "the filter does not list \(gk)")
@@ -394,7 +415,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertEqual(widths[0], widths[1], accuracy: 0.5, "the refunded slot is not the dollar slot's width")
         XCTAssertEqual(widths[0], widths[2], accuracy: 0.5, "the two refunded slots differ in width")
 
-        tap(app, "stamped-cell")
+        tap(app, "filters-stamped", .button)
         XCTAssertFalse(cell.isSelected, "the stamped filter did not turn off")
         wait("exists == false", for: el(app, "package-row:\(Self.a1)"), "the refunded package stays after the filter turned off")
     }
@@ -404,15 +425,18 @@ final class PackageStampUITests: XCTestCase {
     func testRemovingTheLastStampTurnsTheFilterOffAndTheRefundComesBack() throws {
         let app = launch()
         stamp(app, Self.a1, kind: "refunded")
-        tap(app, "stamped-cell")
-        XCTAssertTrue(el(app, "stamped-cell").isSelected, "the stamped filter did not turn on")
+        let row = openStampedRow(app)
+        tap(app, "filters-stamped", .button)
+        XCTAssertTrue(row.isSelected, "the stamped filter did not turn on")
         XCTAssertTrue(el(app, "package-row:\(Self.a1)").waitForExistence(timeout: 5), "the filter does not list the refunded package")
+        tap(app, "filters-button", .button)  // shut the popover: the editor and its ask sit under it
 
         openEditor(app, Self.a1)
         arm(app, Self.a1)
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(Self.a1)")
 
-        wait("isSelected == false", for: el(app, "stamped-cell"), "the filter stays on with no stamp left")
+        // The last stamp is gone, so the Stamped row is gone and the button drops its dot: the filter is off.
+        wait("label == 'Filters'", for: el(app, "filters-button", .button), "the filter stays on with no stamp left")
         XCTAssertTrue(el(app, "package-row:\(Self.b1)").waitForExistence(timeout: 5), "the normal list did not come back")
         XCTAssertEqual(el(app, "card-pill:\(Self.a1)").label, "4 left \(Self.dot) $4.00", "the un-stamped package has not got its dollar pill back")
         wait("value == '0/4'", for: el(app, "tally-packages"), "the masthead does not count the un-refunded package")
@@ -427,7 +451,6 @@ final class PackageStampUITests: XCTestCase {
     func testEveryStampControlHasA44ptHitRegion() throws {
         let app = launch()
         let gk = Self.a1
-        assertHitRegion(el(app, "stamped-cell"), "the stamped cell")
         assertHitRegion(el(app, "stamp-button:\(gk)"), "Stamp")
 
         tap(app, "stamp-button:\(gk)")
@@ -522,6 +545,15 @@ final class PackageStampUITests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    /// The Stamped row of the Filters popover is a 44pt hit region. It moved here from testEveryStampControlHasA44ptHitRegion, which
+    /// read the ruled "N stamped" cell the popover replaced (ledger-tab-holds-options). The row exists only once a package is stamped.
+    func testTheStampedRowIsA44ptHitRegionInThePopover() throws {
+        let app = launch()
+        stamp(app, Self.a1, kind: "claim")
+        let row = openStampedRow(app)
+        assertHitRegion(row, "the Stamped row in the Filters popover")
     }
 
     // MARK: accessibility audits, one screen per method

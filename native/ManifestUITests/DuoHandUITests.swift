@@ -18,8 +18,9 @@
 //   The live copies at rest are 14: A1 holds 4, B1 4, C1 5 and D1 1. Lightning Bolt owes 3 (one per A1, B1, C1).
 //
 // The last three cases pin the debts hand-reads-stamped-filter-rows and hand-stamp-leaves-tally-stale. They name no new
-// identifier: they use hand-*, past-transit-*, stamped-cell, package-row:<gk> and tally-left:<name>, all of which exist.
-// The stamped filter is on the Packages page (stamped-cell), which is hidden from XCUITest while Card in Hand is open, so
+// identifier: they use hand-*, past-transit-*, filters-button, filters-stamped (the Filters popover on Packages, see
+// FilterPopoverUITests), package-row:<gk> and tally-left:<name>, all of which the Filters build adds.
+// The stamped filter is in the Packages page's Filters popover, which is hidden from XCUITest while Card in Hand is open, so
 // those cases stamp, close Card in Hand, switch the filter on, and open Card in Hand again.
 //
 // Contract the tests name (the builder implements it). Every id is an accessibility identifier. <key> is the item key
@@ -261,11 +262,13 @@ final class DuoHandUITests: XCTestCase {
         openPastTransit(app)
         stampLate(app, "A1::Alpha Cards", "Claim filed")
         need(app, "hand-close", "the Close control of Card in Hand").tap()
-        let cell = need(app, "stamped-cell", "the stamped cell of the Packages page, shown once Card in Hand is closed")
-        waitForLabel(cell, startingWith: "1 stamped", "the stamp did not reach the Packages page")
+        need(app, "filters-button", "the Filters button of the Packages page, shown once Card in Hand is closed").tap()
+        let cell = need(app, "filters-stamped", "the Stamped row of the Filters popover on the Packages page")
+        waitForLabel(cell, startingWith: "○ 1", "the stamp did not reach the Packages page")
         let newest = app.element("package-row:B1::Beta Games")
         XCTAssertTrue(newest.waitForExistence(timeout: 5), "control: with the filter off the Packages list holds B1, its newest package")
-        cell.tap()
+        cell.tap()  // a pick keeps the popover open
+        need(app, "filters-button", "the Filters button, to shut the popover over the list").tap()
         waitGone(newest, "the stamped filter did not narrow the Packages list to A1")
         openHand(app)
     }
