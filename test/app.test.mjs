@@ -3520,7 +3520,7 @@ await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
 {
   const c = card(/Alpha Cards/);
   eq(
-    ["Claim filed", "Refunded", "Seller contacted", "Reshipped", "Partial refund", "Other"].filter(
+    ["Claim Filed", "Refunded", "Seller Contacted", "Reshipped", "Partial Refund", "Other"].filter(
       (l) => !!inCard(c, new RegExp(`^${l}$`))
     ).length,
     6,
@@ -3528,7 +3528,7 @@ await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
   );
   ok(inCard(c, /^Save$/)?.disabled, "37.4 and Save waits for a kind to be picked");
   ok(!inCard(c, /Remove Stamp/), "37.5 with nothing to remove yet");
-  await click(inCard(c, /^Claim filed$/), "pick Claim filed");
+  await click(inCard(c, /^Claim Filed$/), "pick Claim Filed");
   await type(noteInput(c), "case 123, they said ten days");
   await click(inCard(c, /^Save$/), "save");
 }
@@ -3669,7 +3669,7 @@ await fresh();
 await fresh();
 {
   await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor for a chip and a note");
-  await click(inCard(card(/Alpha Cards/), /^Seller contacted$/), "pick Seller contacted");
+  await click(inCard(card(/Alpha Cards/), /^Seller Contacted$/), "pick Seller Contacted");
   await type(noteInput(card(/Alpha Cards/)), "left a message");
   await click(inCard(card(/Alpha Cards/), /^Save$/), "save the chip with its note");
   await sleep(SAVE_WAIT);
@@ -3682,7 +3682,7 @@ await fresh();
 
 /* the filter sits ON TOP of Showing, not beside it */
 await fresh();
-await stampPkg(/Beta Games/, "Seller contacted", "asked for tracking");
+await stampPkg(/Beta Games/, "Seller Contacted", "asked for tracking");
 await click(inCard(card(/Beta Games/), /^Mark All Received$/), "receive all of Beta");
 ok(!card(/Beta Games/), "37.26 a fully received package hides under Unreceived, stamped or not");
 eq(await stampedValue(), "1", "37.27 the Stamped row still counts it");
@@ -3699,7 +3699,7 @@ ok(
 
 /* and on top of Find, which now reads the stamp too */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "usps 9400");
+await stampPkg(/Alpha Cards/, "Claim Filed", "usps 9400");
 await toggleStamped("filter on");
 await type(search(), "Gamma");
 ok(!card(/Alpha Cards/), "37.30 Find still narrows the stamped list");
@@ -3792,7 +3792,7 @@ ok(
 
 /* the five sites of invariant saved-state-shape */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "reload me");
+await stampPkg(/Alpha Cards/, "Claim Filed", "reload me");
 await sleep(SAVE_WAIT);
 await boot(saved());
 ok(
@@ -3815,7 +3815,7 @@ ok(
   !/undefined/.test(text()) && (await stampedValue()) === null && !!inCard(card(/Alpha Cards/), /^Stamp$/),
   "37.49 a blob written before stamps shipped loads clean, with nothing stamped"
 );
-await stampPkg(/Alpha Cards/, "Claim filed", "");
+await stampPkg(/Alpha Cards/, "Claim Filed", "");
 await sleep(SAVE_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
@@ -3828,7 +3828,7 @@ ok(
 );
 
 await boot({ items: ITEMS, received: {} }, null, { syncKey: "device-37-key" });
-await stampPkg(/Alpha Cards/, "Claim filed", "pushed");
+await stampPkg(/Alpha Cards/, "Claim Filed", "pushed");
 /* re-pointed (the switch): the Worker POST carries the stamps, with no GitHub write */
 await wakeWorker();
 await drain();
@@ -3844,7 +3844,7 @@ ok(
 /* Re-pointed to the History path (the retired 37.53 drove Pull from GitHub):
    a version restore is a full replace, and the version carries the stamps. */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "keep me");
+await stampPkg(/Alpha Cards/, "Claim Filed", "keep me");
 await sleep(SAVE_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
@@ -4033,7 +4033,7 @@ await sleep(SAVE_WAIT);
    from `rangedItems`, which excludes refunds on its own) — only the envelope
    candidates went wrong, offering a package nothing is expected from. */
 await fresh();
-await stampPkg(/Delta Cards/, "Partial refund", "$50 back");
+await stampPkg(/Delta Cards/, "Partial Refund", "$50 back");
 await goTo("orphaned");
 await record(["Urza's Saga"]);
 ok(
@@ -8778,7 +8778,7 @@ eq(popoverState(), "false", "63b.11 a tap on the page background shuts it too");
 
 /* rows per tab: Packages holds Showing, Sorted by, Orders from, then Stamped
    once a package is stamped; Tally holds the first three and never Stamped */
-await stampPkg(/Alpha Cards/, "Claim filed");
+await stampPkg(/Alpha Cards/, "Claim Filed");
 await click(filterButton(), "open Filters on Packages");
 {
   /* Showing and Stamped are buttons; Sorted by and Orders from are plain heads */
@@ -8976,7 +8976,7 @@ eq(popoverState(), "false", "63b.40 and the popover is shut");
 
 /* no ruled row on Packages or Tally: the canceled and stamped counts moved */
 await boot({ items: withCanceled(CANCEL_TWO), received: {} });
-await stampPkg(/Gamma Cards/, "Claim filed");
+await stampPkg(/Gamma Cards/, "Claim Filed");
 const ruledRow = () => buttons().some((b) => /\d+ (canceled|stamped)\b/.test(b.textContent.trim()));
 ok(!ruledRow(), "63b.41 Packages has no ruled canceled or stamped row");
 await goTo("tally");
