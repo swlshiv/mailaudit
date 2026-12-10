@@ -136,6 +136,7 @@ Where the page holds its shape, and where every colour comes from.
 
 ## Measurements
 
+- `phone-form-widths` — Screen sizes of the iPhone 18 Pro and Pro Max simulators.
 - `card-reserved-geometry` — Card reserved geometry heights.
 - `masthead-foot-slot` — Masthead foot save-slot width.
 - `motion-timings` — Motion sheet durations and beats.

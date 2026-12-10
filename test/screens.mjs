@@ -158,8 +158,8 @@ const PAGE = path.resolve(process.argv[2] || path.join(ROOT, "index.html"));
 const STORE_KEY = "mailday:mailday:v1";
 /* The three forms the owner checks (item 109 ruling, 2026-11-21 19:57 CST; item 117, option a): the
    iPhone 18 Pro, the iPhone 18 Pro Max and the folded Duo. Each runs at its own width and viewport
-   height. 402 by 874 and 440 by 956 are Apple's point sizes, unmeasured on a simulator; the folded
-   Duo's 466 by 678 is measured. */
+   height. 402 by 874 and 440 by 956 are what the simulator device types state (measurement
+   phone-form-widths); the folded Duo's 466 by 678 is measured. */
 const FORMS = [
   { width: 402, height: 874 },
   { width: 440, height: 956 },
@@ -2606,6 +2606,39 @@ async function orderIdTapSweep(browser, width, stamped) {
   }
 }
 
+/* Decision order-id-button-stops-propagate: a Tally source row shows the whole order
+   id (ruled 2026-10-11). A clipped id has a scrollWidth past its box. */
+async function tallyOrderIdCheck(browser, width) {
+  const name = `tally source order id ${width}px`;
+  checks++;
+  const id = "3A2F9C1B-6F8E2A-4D7B1C9E5F0A2B7C8D-3A2F9C1B-6F8E2A-4D7B1C9E5F0A2B7C8D";
+  const { ctx, page } = await openSeeded(browser, width, {
+    ledger: { ...LEDGER, items: [...LEDGER.items, ...mk(id, "Theta Cards", "2026-07-01", "without tracking", [["Lightning Bolt", 1, 1.0]])] },
+  });
+  try {
+    if (!(await loadedOk(page)) || !(await showView(page, "Tally"))) {
+      fail(name, "the seeded Tally view did not open");
+      return;
+    }
+    await page.locator("button", { hasText: "Lightning Bolt" }).first().click({ timeout: 3000 });
+    await page.waitForTimeout(250);
+    const row = page.getByRole("button", { name: `Show the whole order ${id}` });
+    if ((await row.count()) !== 1) {
+      fail(name, `want one source row for the long order id, found ${await row.count()}`);
+      return;
+    }
+    const seen = await row.evaluate((button, id) => {
+      const text = [...button.querySelectorAll("span")].find((el) => el.textContent === id);
+      return text ? { over: text.scrollWidth - text.clientWidth, page: document.documentElement.scrollWidth - window.innerWidth } : null;
+    }, id);
+    if (!seen) fail(name, "the row holds no element with the order id as its text");
+    else if (seen.over > 0) fail(name, `the order id is cut off by ${seen.over}px`);
+    else if (seen.page > 0) fail(name, `the page is ${seen.page}px wider than the window`);
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function orderIdCheck(browser, width, touch) {
   const name = `order id ${width}px${touch ? " touch" : ""}`;
   checks++;
@@ -3023,6 +3056,7 @@ async function main() {
       ...WIDTHS.map((width) => () => gridCheck(browser, { width })),
       ...WIDTHS.map((width) => () => gridCheck(browser, { width, touch: true })),
       ...WIDTHS.flatMap((width) => [false, true].map((touch) => () => orderIdCheck(browser, width, touch))),
+      ...WIDTHS.map((width) => () => tallyOrderIdCheck(browser, width)),
       ...WIDTHS.flatMap((width) =>
         [false, true].map((stamped) => () => orderIdTapSweep(browser, width, stamped))
       ),

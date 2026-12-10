@@ -34,9 +34,9 @@ Scope: both clients. The owner ruled on 2026-10-21 that the native app gets the 
 
 ## The order id stays visible
 
-The order id stays visible. The owner ruled on 2026-10-11, accept all: keep the order id visible, with the 10px floor in `typography-cochin-and-mono`. In the package header the id has its own line, so it keeps its whole length down to the width of the line. Measured 2026-10-21 at `3de6c03`: the 21-character id `025F898A-605522-F2EDE` is 139px wide. It shows whole at 320, 375 and 760px, and the header leaves it 226px at 320px (from the boxes recorded 2026-10-26). A longer id ends in an ellipsis, shows whole in its `title`. The Tally source row still ends a long id in an ellipsis.
+The order id stays visible. The owner ruled on 2026-10-11, accept all: keep the order id visible, with the 10px floor in `typography-cochin-and-mono`. In the package header the id has its own line, so it keeps its whole length down to the width of the line. Measured 2026-10-21 at `3de6c03`: the 21-character id `025F898A-605522-F2EDE` is 139px wide. It shows whole at 320, 375 and 760px, and the header leaves it 226px at 320px (from the boxes recorded 2026-10-26). A longer id ends in an ellipsis, shows whole in its `title`. The Tally source row wraps a long id and shows it whole.
 
-**Status:** built for the package header on 2026-10-20. Open for the Tally source row. Debt: `order-id-visible-unbuilt`.
+**Status:** built for the package header on 2026-10-20 and for the Tally source row on 2026-12-09.
 
 Kind: build
 

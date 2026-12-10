@@ -103,7 +103,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Mark all received, Clear check-ins | One tap, beside Stamp. | Own row. Clear takes two taps. Mark all offers Undo. | Open | `native-bulk-check-in` |
 | Stamp button, band, editor | Six kinds and a note. | Same. The note holds two lines. | Purpose | `stamp-band-opens-the-editor` |
 | Remove stamp | Two taps, in place, Cancel takes focus. | Two taps in a panel below. A reason is recorded, with no owner ruling. | Gap | `stamp-band-opens-the-editor` |
-| First focus on Cancel | Every armed ask. | None. | Gap | `native-ask-has-no-cancel-focus` |
+| First focus on Cancel | Every armed ask. | Same. | Same | `armed-reset-takes-the-row` |
 | Stamped filter | A row of the Filters popover, only while a stamp exists. | Always drawn, off at 0. | Purpose | `stamp-band-opens-the-editor`, `stamped-filter-on-the-pipeline` |
 | Refunded package leaves the lists | Yes. | Yes. | Same | `a-refund-leaves-every-count` |
 | Canceled count and list | A Ledger card that opens a Canceled page. | None. On 238. | Missing | `native-filter-popover-unbuilt` |
@@ -162,7 +162,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Reset or restore and open drafts | Cleared. | Kept. | Open | `orphan-entry-takes-one-input` |
 | Sync reply while composing | Held. | Applies. A later Save writes the old draft over it. | Gap | `native-apply-no-holds` |
 | Envelope list | Newest first, with date, cards, note and Edit. | Same. | Same | `new-envelope-ends-an-envelope` |
-| Discard ask | Second tap re-arms for 4 s. Cancel takes focus. | Second tap closes it. No focus. | Gap | `native-ask-has-no-cancel-focus` |
+| Discard ask | Second tap re-arms for 4 s. Cancel takes focus. | Second tap closes it. Cancel takes focus. | Gap | — |
 | Discard panel place | Hangs below the row. | Covers the envelope header. | Gap | `native-discard-panel-covers-head` |
 | Discard record left behind | Clears the note and other fields. | Keeps them. | Gap | — |
 | Candidates | Ranked, ties shown, no date filter, refunded left out. | Same. | Same | `candidates-skip-date-filter` |
