@@ -230,8 +230,9 @@ public final class HandModel {
     }
 
     /// The name the next read replaces (`type(_:replacing:)`) after a tap on a match: the one already `pending` from a tap
-    /// not read yet, else the match `chosen` before this tap. nil replaces nothing.
-    public nonisolated static func replacedByTap(pending: String?, chosen: String?) -> String? {
+    /// not read yet, else the match `chosen` before this tap. nil replaces nothing. `typed` is the query as it stood before
+    /// this tap; it is not read.
+    public nonisolated static func replacedByTap(pending: String?, chosen: String?, typed: String) -> String? {
         pending ?? chosen
     }
 
