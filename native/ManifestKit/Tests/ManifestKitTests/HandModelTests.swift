@@ -924,4 +924,23 @@ final class HandModelTests: XCTestCase {
         XCTAssertEqual(nn.rows, [], "a whole envelope is listed under Not normal today")
         XCTAssertFalse(nn.allWell, "an envelope is past 14 days, but the page says All is well.")
     }
+
+    /// Blank text is held by no name: an empty query, and one of spaces only.
+    func testNameHoldsNothingForBlankText() {
+        XCTAssertFalse(HandModel.nameHolds("Lightning Bolt", typed: ""), "an empty query holds the name Lightning Bolt")
+        XCTAssertFalse(HandModel.nameHolds("Lightning Bolt", typed: "   "), "a query of spaces only holds the name Lightning Bolt")
+    }
+
+    /// The match ignores case: an upper-case or a lower-case query holds a title-case name.
+    func testNameHoldsIgnoresCase() {
+        XCTAssertTrue(HandModel.nameHolds("Lightning Bolt", typed: "LIGHTNING bolt"), "the query LIGHTNING bolt does not hold Lightning Bolt")
+        XCTAssertTrue(HandModel.nameHolds("Lightning Bolt", typed: "lightning bolt"), "the query lightning bolt does not hold Lightning Bolt")
+    }
+
+    /// The match is a substring: a piece in the middle or at the end holds the name, and a piece the name lacks does not.
+    func testNameHoldsAPieceInsideTheName() {
+        XCTAssertTrue(HandModel.nameHolds("Lightning Bolt", typed: "ning"), "the piece ning, in the middle of the name, does not hold Lightning Bolt")
+        XCTAssertTrue(HandModel.nameHolds("Lightning Bolt", typed: "olt"), "the piece olt, at the end of the name, does not hold Lightning Bolt")
+        XCTAssertFalse(HandModel.nameHolds("Lightning Bolt", typed: "exile"), "the query exile holds Lightning Bolt, which does not contain it")
+    }
 }
