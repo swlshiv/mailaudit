@@ -14,11 +14,11 @@ public enum HandPostBar {
     /// The title of the head's outstanding figure (owner item 78 a).
     public static let owedTitle = "Still owed here"
 
-    /// The figure under that title: the bundle's packagePill as `PackagesModel.pills` holds it, which has no entry when no
-    /// copy is owed. `refundPill` is the package's `PackagesModel.refundPills` entry and `owed` the copies still owed on it;
-    /// neither is read.
-    public static func owedFigure(pill: String?, refundPill: String? = nil, owed: Int = 0) -> String {
-        pill ?? "complete"
+    /// The figure under that title. `owed` is the copies still owed on the package, from its lines and the ledger: 0 is
+    /// "complete" whatever pills the package holds. Else the package's `PackagesModel.refundPills` entry, else its `pills`
+    /// entry (the bundle's packagePill). With copies owed and neither, the money is unknown and the figure says so.
+    public static func owedFigure(pill: String?, refundPill: String?, owed: Int) -> String {
+        owed == 0 ? "complete" : refundPill ?? pill ?? "\(owed) left \u{00B7} cost unknown"
     }
 
     /// The slim head's spoken value on hand-who, after the seller its label: "seller, the sender, ordered D". The slim head

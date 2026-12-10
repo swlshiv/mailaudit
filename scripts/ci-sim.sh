@@ -10,7 +10,7 @@
 #                                       sets SIM_UDID and SIM_RUNTIME in GITHUB_ENV
 #   fetch-hinge                         hinge clone pinned at env HINGE_SHA; sets HINGE in GITHUB_ENV
 #   pose flat|closed|stacked            fold the simulator with hinge; stacked is half-open and held portrait
-#   duo-counts                          the expected test counts of the flat and closed passes; sets DUO_FLAT_EXPECTED, DUO_CLOSED_EXPECTED
+#   duo-counts                          the expected test counts of the Duo passes; sets DUO_FLAT_EXPECTED, DUO_CLOSED_EXPECTED, DUO_STACKED_EXPECTED
 #                                       env UI_TEST_DIR, DUO_CLASSES_FILE, DUO_CLASSES_VAR, DUO_CLOSED_LIST_CMD, DUO_STACKED_LIST_CMD
 #   check-results <bundle> <label> exact:<n>|nonzero
 #                                       read the executed count and the retried tests from an xcresult; fail on a wrong count
@@ -189,10 +189,11 @@ duo_counts() {
     nclosed=$((nclosed + 1))
   done
   (( total > nclosed + nstacked && nclosed > 0 && nstacked > 0 )) || die "implausible counts: $total Duo tests, $nclosed closed, $nstacked stacked"
-  echo "expected: flat $((total - nclosed - nstacked)), closed $nclosed"
+  echo "expected: flat $((total - nclosed - nstacked)), closed $nclosed, stacked $nstacked"
   {
     echo "DUO_FLAT_EXPECTED=$((total - nclosed - nstacked))"
     echo "DUO_CLOSED_EXPECTED=$nclosed"
+    echo "DUO_STACKED_EXPECTED=$nstacked"
   } >> "$GITHUB_ENV"
 }
 
@@ -298,7 +299,7 @@ summary_head() {
     echo "- Xcode: $(xcodebuild -version | tr '\n' ' ')"
     echo "- runtime: ${SIM_RUNTIME:-none}"
     [[ -z "${HINGE:-}" ]] || echo "- hinge sha: ${HINGE_SHA:?HINGE_SHA is not set}"
-    [[ -z "${DUO_FLAT_EXPECTED:-}" ]] || echo "- expected counts: flat ${DUO_FLAT_EXPECTED}, closed ${DUO_CLOSED_EXPECTED}"
+    [[ -z "${DUO_FLAT_EXPECTED:-}" ]] || echo "- expected counts: flat ${DUO_FLAT_EXPECTED}, closed ${DUO_CLOSED_EXPECTED}, stacked ${DUO_STACKED_EXPECTED}"
   } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 

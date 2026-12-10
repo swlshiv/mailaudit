@@ -140,7 +140,7 @@ jobs:
         if: ${{ !cancelled() && env.SIM_UDID != '' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/stacked.xcresult
-        run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-stacked nonzero
+        run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-stacked "exact:$DUO_STACKED_EXPECTED"
       - name: export the screenshots
         if: ${{ !cancelled() }}
         env:

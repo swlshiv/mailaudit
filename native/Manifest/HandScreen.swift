@@ -377,8 +377,8 @@ struct HandScreen: View {
     /// cannot change the head's height and move the lines (no-layout-shift-under-pointer).
     @ViewBuilder private func head(_ pkg: Package) -> some View {
         let slim = typeSize >= .accessibility3
-        let pill = packages.pills[pkg.gk]
-        let figure = HandPostBar.owedFigure(pill: pill, refundPill: packages.refundPills[pkg.gk], owed: owed(pkg))
+        let left = owed(pkg)
+        let figure = HandPostBar.owedFigure(pill: packages.pills[pkg.gk], refundPill: packages.refundPills[pkg.gk], owed: left)
         let stacked = typeSize >= .xxLarge
         let orderLine = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -391,7 +391,7 @@ struct HandScreen: View {
             if !slim {
                 orderLine {
                     Text("ordered \(pkg.date)").font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft)
-                    stillOwed(figure, complete: pill == nil).frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
+                    stillOwed(figure, complete: left == 0).frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
                 }
             }
         }

@@ -1,0 +1,1 @@
+- held-name-shows-normalised: Card in Hand writes a held or released name from its normalised form, so "Ancestor's Chosen" reads "Ancestor S Chosen" (`HeldName.label`, and the Released box in `HandScreen.swift`); main does the same.
