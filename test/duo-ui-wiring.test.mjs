@@ -1550,7 +1550,7 @@ const tryParse = (text) => {
 //   st2  make -n ui-a, a milestone pass, skips every DUO_STACKED_TESTS class;
 //   st3  the classes of the Duo test methods that call requirePose(.stacked) are exactly DUO_STACKED_TESTS;
 //   st4  duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, in a step after the stacked pose step;
-//   st5  duo-ui runs scripts/ci-sim.sh pose stacked, and that pose's arm runs hinge half, then hinge orient portrait;
+//   st5  duo-ui runs scripts/ci-sim.sh pose stacked, and that pose's arm runs hinge half, then hinge orient landscape-left;
 //   st6  duo-ui reads the stacked result with check-results as nonzero.
 {
   const STACKED_CALL = /\brequirePose\s*\(\s*\.stacked\s*\)/;
@@ -1596,7 +1596,8 @@ const tryParse = (text) => {
   const poseIdx = duoSteps.findIndex((s) => STACKED_POSE.test(textOf(s)));
   const scriptText = readRepo(SCRIPT_PATH) ?? "";
   const poseArm = /^\s*stacked\)([\s\S]*?);;/m.exec(scriptText);
-  const armOk = poseArm !== null && /\bhalf\b/.test(poseArm[1]) && /orient\s+portrait\b/.test(poseArm[1]);
+  // The stacked window (669 x 951) needs landscape-left with the hinge at half: `orient portrait` gives the flat window (951 x 669).
+  const armOk = poseArm !== null && /\bhalf\b/.test(poseArm[1]) && /orient\s+landscape-left\b/.test(poseArm[1]);
   expect(
     "st4 duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, after the stacked pose step",
     wfOk && passIdx >= 0 && poseIdx >= 0 && poseIdx < passIdx && (() => {
@@ -1609,11 +1610,11 @@ const tryParse = (text) => {
     !wfOk ? `${WORKFLOW_PATH} does not parse or has no ${DUO_JOB} job` : passIdx < 0 ? `no ${DUO_JOB} step runs make ui-duo-stacked` : poseIdx < 0 ? `no ${DUO_JOB} step sets the stacked pose before it` : `the stacked pass step lacks the xcodebuild pass flags`
   );
   expect(
-    "st5 duo-ui runs scripts/ci-sim.sh pose stacked, and its stacked arm runs hinge half, then hinge orient portrait",
+    "st5 duo-ui runs scripts/ci-sim.sh pose stacked, and its stacked arm runs hinge half, then hinge orient landscape-left",
     poseIdx >= 0 && armOk,
     poseIdx < 0
       ? `no ${DUO_JOB} step runs scripts/ci-sim.sh pose stacked`
-      : `${SCRIPT_PATH} pose has no stacked arm that runs hinge half and hinge orient portrait`
+      : `${SCRIPT_PATH} pose has no stacked arm that runs hinge half and hinge orient landscape-left`
   );
   expect(
     "st6 duo-ui reads the stacked result with check-results as nonzero",
