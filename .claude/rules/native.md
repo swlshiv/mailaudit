@@ -50,7 +50,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ui-tests-not-in-ci` — Native UI tests and builds are not in CI.
 - `native-sync-live-unrun` — The native sync POST, socket and photo paths are unrun against the Worker.
 - `native-sync-glue-unpinned` — No test drives the native sync glue in the app.
-- `native-merge-notice-spread` — The merge notice moves the rows on the open Duo spread.
 - `native-kept-copy-has-no-route` — The native app has no route to the kept copy.
 - `native-dialog-ban-unpinned` — Nothing pins the ban on native dialogs.
 - `native-restore-pill-tap-unpinned` — No test taps the leading part of the native Restore pill.
