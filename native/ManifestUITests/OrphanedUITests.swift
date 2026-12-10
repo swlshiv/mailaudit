@@ -449,7 +449,7 @@ final class OrphanedUITests: XCTestCase {
         assertHitRegion(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "discard:")).firstMatch, "Discard")
         XCTAssertEqual(count(app, prefix: "orphaned-edit:"), 1, "Edit's id is on more than one element")
         XCTAssertEqual(count(app, prefix: "discard:"), 1, "Discard's id is on more than one element")
-        assertHitRegion(app.buttons["show 1 more candidate"], "show more")
+        assertHitRegion(app.buttons["Show 1 More Candidate"], "show more")
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "assign:"))
         XCTAssertEqual(rows.count, 3, "the card shows three candidate rows before show more")
         for i in 0..<rows.count { assertHitRegion(rows.element(boundBy: i), "assign row \(i)") }
