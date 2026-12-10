@@ -16,6 +16,8 @@
 //                         value, rate, seller. Tally keys: missing, basis, ordered, value, rate, name (TallySort raw values).
 //   filters-row-orders    the Orders from row. filters-range:<preset> is each option button: all, 30, 45, 60, 90, last,
 //                         month, exact.
+//   filters-from          the From row, under Exact dates (shown by filters-range:month). A button; its value reads "none" or
+//                         the date. Tapping it opens a calendar whose day buttons carry the day number as their label.
 //   filters-row-stamped   the Stamped row, Packages only, present only while a package is stamped. filters-stamped is its
 //                         button: label "○ N", or "● N" while on; isSelected while on.
 //   tally-find-row        the row on Tally that holds filters-button and the Find pill (FindPillID.pill).
@@ -128,6 +130,55 @@ final class FilterPopoverUITests: XCTestCase {
         XCTAssertTrue(ScreenKit.el(app, "filters-popover").exists, "the Stamped pick shut the popover")
         XCTAssertTrue(stamped.isSelected, "the Stamped filter is not on after the pick")
         XCTAssertEqual(stamped.label, "● 1", "the Stamped row does not read ● 1 once on")
+    }
+
+    // MARK: Packages: a day tap in the Exact dates From calendar
+
+    /// Scrolls the popover's own body up, from its lower left margin, until `element` is reachable. The body is a scroll view
+    /// under the popover's heading, so the list's reveal does not reach it.
+    func scrollPopover(_ app: XCUIApplication, to element: XCUIElement) {
+        let card = ScreenKit.el(app, "filters-popover")
+        var drags = 0
+        while !app.isReachable(element) && drags < 6 {
+            card.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.8))
+                .press(forDuration: 0.05, thenDragTo: card.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3)))
+            drags += 1
+            _ = element.waitForExistence(timeout: 1)
+        }
+    }
+
+    /// A day tap in the From calendar sets From. The popover's tap gesture took the calendar's taps, so no day set either end
+    /// (fix a68541b3). Only the day tapped is asserted: the month and year follow the device clock, so the case does not read them.
+    func testADayTapInTheFromCalendarSetsTheFromDate() throws {
+        let app = ScreenKit.launch(width: 375, tab: "Packages")
+        openFilters(app)
+        let month = ScreenKit.el(app, "filters-range:month", .button)
+        XCTAssertTrue(month.waitForExistence(timeout: 5), "the Orders from grid has no By month button")
+        scrollPopover(app, to: month)
+        month.tap()
+        let exact = ScreenKit.el(app, "filters-range:exact", .button)
+        XCTAssertTrue(exact.waitForExistence(timeout: 5), "By month shows no Exact dates button")
+        scrollPopover(app, to: exact)
+        exact.tap()
+        let from = ScreenKit.el(app, "filters-from", .button)
+        XCTAssertTrue(from.waitForExistence(timeout: 5), "Exact dates shows no From row")
+        XCTAssertEqual(from.value as? String, "none", "From does not read none before a day is tapped")
+        scrollPopover(app, to: from)
+        from.tap()
+        let day = ScreenKit.el(app, "filters-popover").buttons
+            .matching(NSPredicate(format: "label MATCHES %@", #".*\b15\b.*"#)).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "the From calendar shows no day 15 to tap")
+        scrollPopover(app, to: day)
+        day.tap()
+        let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value MATCHES %@", #".*\b15\b.*"#), object: from)
+        XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed,
+                       "From does not show day 15 after the tap; it reads \(from.value as? String ?? "no value")")
+        // A second tap on the picked day clears the grid's mark, and the end keeps its date: From still shows day 15.
+        scrollPopover(app, to: day)
+        day.tap()
+        let kept = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value MATCHES %@", #".*\b15\b.*"#), object: from)
+        XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: 5), .completed,
+                       "a second tap on day 15 cleared From; it reads \(from.value as? String ?? "no value")")
     }
 
     // MARK: Tally: the find row, and no search field or sort menu of its own
