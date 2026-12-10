@@ -145,8 +145,9 @@ pose() {
     flat) hinge_do open; sleep 5 ;;
     # The outer screen may not update after the first close, so close, open and close again.
     closed) hinge_do close; sleep 3; hinge_do open; sleep 3; hinge_do close; sleep 5 ;;
-    # Half-open (90 degrees) and held portrait, so the fold runs across the window and the pages stack.
-    stacked) hinge_do half; sleep 3; hinge_do orient portrait; sleep 5 ;;
+    # Half-open (90 degrees) with a tall window, so the fold runs across it and the pages stack. On the Duo, hinge's
+    # `orient landscape-left` gives that window (669 x 951); `orient portrait` at half gives the flat one (951 x 669).
+    stacked) hinge_do half; sleep 3; hinge_do orient landscape-left; sleep 5 ;;
     *) die "unknown pose: $1" ;;
   esac
   hinge_do posture || true
