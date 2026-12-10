@@ -66,6 +66,8 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-undo-notice-padding` — The native Undo notice pads 4pt, not 8pt.
 - `composer-fields-two-lines` — The envelope composer's two-line fields are right on the phone.
 - `native-discard-arm-unpinned` — No test pins the native Discard arm.
+- `native-ask-focus-list-by-hand` — The ask-focus check names its asks by hand.
+- `native-key-check-one-accessor` — The view-state key check watches one accessor.
 - `native-compose-is-one-fade` — The native letterhead composes in one fade.
 - `native-card-lost-flags-unbuilt` — The native package card has no lost-mail flag and no tracked glyph.
 - `native-seller-scale-unmeasured` — The native seller shrinks to half size, and the cause is unmeasured.

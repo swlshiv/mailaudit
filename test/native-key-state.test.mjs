@@ -1,5 +1,4 @@
-// Debt native-key-scan-skips-views (invariant the-token-is-a-credential): no SwiftUI view state
-// holds the device key. A Mirror scan cannot read live @State, so this reads the app's source. A
+// Invariant the-token-is-a-credential: no SwiftUI view state holds the device key. A Mirror scan cannot read live @State, so this reads the app's source. A
 // view can get a key only from the Keychain or from the key link, so those two doors are checked.
 // Run: npm run test:key-state. Exits 1 on any failure.
 import { readFileSync, readdirSync } from "node:fs";

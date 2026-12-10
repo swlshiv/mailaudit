@@ -379,7 +379,7 @@ final class MastheadModelTests: XCTestCase {
         await assertLines(m, packages: 4, items: 8, envelopes: 1)
     }
 
-    // MARK: no key in view state (the-token-is-a-credential, debt native-key-scan-skips-views)
+    // MARK: no key in view state (the-token-is-a-credential)
 
     /// A key stored through KeyIntake must not reach the masthead model or its cells.
     func testNoKeyInTheMastheadModel() async throws {
