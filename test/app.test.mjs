@@ -8115,7 +8115,7 @@ await stampPkg(/Alpha Cards/, "Reshipped");
 await click(bandOf(card(/Alpha Cards/)), "open Alpha's stamp");
 await click(inCard(card(/Alpha Cards/), /^Remove Stamp$/), "remove, first tap");
 const removeAskL1 = inCard(card(/Alpha Cards/), /Tap Again to Remove/);
-ok(!!removeAskL1 && /\d+ cards?/.test(removeAskL1.textContent), "61.11 the Remove ask names the cards the package holds");
+ok(!!removeAskL1 && /\d+ Cards?/.test(removeAskL1.textContent), "61.11 the Remove ask names the cards the package holds");
 ok(focusedL1() === "Cancel", "61.12 Remove puts first focus on Cancel");
 await tapL1(/^Cancel$/, "cancel the removal");
 await sleep(SAVE_WAIT);
