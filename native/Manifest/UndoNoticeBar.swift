@@ -1,14 +1,15 @@
 import ManifestKit
 import SwiftUI
 
-/// The Undo notice both lists share: a line, Undo and a dismiss, in the green notice paint (OrphanedPaint holds the tokens).
-/// It takes the place of what a change took out of its list: an envelope the Orphaned pile lost, or a package the Packages
-/// list dropped on a Mark all (undo-removes-only-its-delta). One view, so the two never drift.
+/// The green notice both lists and the merge notice share: a line, Undo and a dismiss (OrphanedPaint holds the tokens).
+/// With Undo it takes the place of what a change took out of its list: an envelope the Orphaned pile lost, or a package the
+/// Packages list dropped on a Mark all (undo-removes-only-its-delta). With none it is the merge notice. One view, so they never drift.
 struct UndoNoticeBar: View {
     let line: String
-    /// The identifier of the Undo button; the dismiss button's is `<undoID>-dismiss`.
+    /// The identifier of the Undo button; the dismiss button's is `<undoID>-dismiss`, with or without an Undo.
     let undoID: String
-    let undo: () async -> Void
+    /// nil draws no Undo button.
+    var undo: (() async -> Void)? = nil
     let dismiss: () -> Void
     /// True once another write ended the Undo. The bar keeps its place and size, and its buttons are no tap target and not read.
     var inert = false
@@ -20,8 +21,10 @@ struct UndoNoticeBar: View {
             Text(line)
                 .font(.cochin(13, relativeTo: .footnote)).foregroundStyle(paint(.noticeText))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button { Task { await undo() } } label: { MiniLabel(title: "Undo", vertical: 4, horizontal: 8) }
-                .buttonStyle(.plain).accessibilityIdentifier(undoID).inertWhen(inert)
+            if let undo {
+                Button { Task { await undo() } } label: { MiniLabel(title: "Undo", vertical: 4, horizontal: 8) }
+                    .buttonStyle(.plain).accessibilityIdentifier(undoID).inertWhen(inert)
+            }
             Button(action: dismiss) {
                 Image(systemName: "xmark").font(.footnote).foregroundStyle(paint(.dismiss)).frame(width: 44, height: 44).contentShape(Rectangle())
             }

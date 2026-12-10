@@ -85,6 +85,8 @@ struct RootView: View {
         }
         .frame(width: width)
         .tint(Parchment.accent)
+        // Every tab's MastheadScreen reads it for the merge notice, Ledger's too, which takes no `sync`.
+        .environment(sync)
         // A tab change ends the held Mark all Undo of both views (undo-removes-only-its-delta).
         .onChange(of: tab) { _, new in
             model?.endBulkUndo()

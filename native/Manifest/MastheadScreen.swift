@@ -2,7 +2,7 @@ import ManifestKit
 import SwiftUI
 
 /// One tab's scroll, the same on all four: the masthead, the running-head slot, the sync advisory (not on
-/// Ledger), then the tab's own content. The running head is an overlay, never part of the layout, so
+/// Ledger), the merge notice, then the tab's own content. The running head is an overlay, never part of the layout, so
 /// pinning it moves nothing (masthead-running-head-sticky, no-layout-shift-under-pointer).
 /// `masthead` is nil only on the Ledger tab of a ledger that will not open, which must still work
 /// (recovery-control-not-state-gated).
@@ -24,6 +24,8 @@ struct MastheadScreen<Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.duoSpread) private var spread
+    /// The merge notice's source, from RootView. Not `sync`: Ledger has no advisory line, and it does have the notice.
+    @Environment(SyncClient.self) private var noticeSource: SyncClient?
     @State private var headHeight: CGFloat = 0
     @State private var scrollHeight: CGFloat = 0
     @State private var pinned = false
@@ -53,6 +55,10 @@ struct MastheadScreen<Content: View>: View {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { position.scrollTo(y: offset.y + dy) }
         }
         let scrollByNone: @MainActor @Sendable (CGFloat) -> Void = { _ in }
+        // The same move with no animation, so a row that stays in place is never seen to move. Nothing on the spread.
+        let holdRows: @MainActor @Sendable (CGFloat) -> Void = { dy in
+            if offSpread { position.scrollTo(y: offset.y + dy) }
+        }
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -63,6 +69,7 @@ struct MastheadScreen<Content: View>: View {
                 }
                 if let ruledRow { ruledRow }
                 if let sync { SyncAdvisoryLine(sync: sync, open: openSync) }
+                MergeNoticeSlot(source: noticeSource, moved: holdRows)
                 content
             }
         }
@@ -89,7 +96,39 @@ struct MastheadScreen<Content: View>: View {
     }
 }
 
+/// The merge sentence of the last adopted reply, in the list on every tab (the web's `Notice` of `importMsg`, src/app.jsx).
+/// When a reply lands, replaces or clears it, `moved` gets the height the rows below moved by, so the screen can scroll the
+/// same distance and keep them in place (no-layout-shift-under-pointer). Dismiss reports nothing: the rows move up, as on the web.
+private struct MergeNoticeSlot: View {
+    let source: SyncClient?
+    let moved: @MainActor (CGFloat) -> Void
+    /// True from a Dismiss here until the height change it makes.
+    @State private var dismissed = false
+
+    var body: some View {
+        // Always mounted, 0pt tall with no notice, so a change of height is measured.
+        VStack(spacing: 0) {
+            if let source, let line = source.mergeNotice {
+                UndoNoticeBar(line: line, undoID: "merge-notice", dismiss: {
+                    dismissed = true
+                    source.dismissMergeNotice()
+                })
+                .accessibilityElement(children: .contain)  // else the identifier below replaces the dismiss button's
+                .accessibilityIdentifier("merge-notice")
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { old, new in
+            guard new != old else { return }
+            if !dismissed { moved(new - old) }
+            dismissed = false
+        }
+    }
+}
+
 /// A reference to the scroll view's current offset: ScrollPosition has no relative scroll, so scrollBy adds to this.
+/// `y` is 0 at rest at the top, the measure `scrollTo(y:)` takes, so the top inset is added back.
 private final class ScrollOffset { var y: CGFloat = 0 }
 
 /// The position binding and the offset tracking that scrollBy needs, applied only when `on`. A modifier, so the scroll view's own
@@ -103,7 +142,7 @@ private struct ScrollByTracking: ViewModifier {
         if on {
             content
                 .scrollPosition($position)
-                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { offset.y = $1 }
+                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { offset.y = $1 }
         } else {
             content
         }

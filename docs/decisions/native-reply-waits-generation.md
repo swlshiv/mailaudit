@@ -52,7 +52,7 @@ The wiring, the 401 and 413 lines, PhotoTransport and the PhotoIds.kept call cam
 ## The merge notice
 
 Lane W1 (PR #61) made the POST reply carry `stats` from `mergeLedger`. The client builds the merge notice from those stats, so it never runs the merge.
-`SyncClient` keeps the `rev` and `stats` of the last adopted reply, and `stats` is nil when a reply carries none. `mergeNotice` is the rules bundle's `mergeSummary` for those stats. It is nil when the merge added and removed nothing, as the web's `changed` gate in `src/app.jsx` says. The owner put the wording in the bundle on page item 60, 2026-11-08 15:23 CST. No screen shows the notice, see debt `native-merge-notice-unbuilt`.
+`SyncClient` keeps the `rev` and `stats` of the last adopted reply, and `stats` is nil when a reply carries none. `mergeNotice` is the rules bundle's `mergeSummary` for those stats. It is nil when the merge added and removed nothing, as the web's `changed` gate in `src/app.jsx` says. The owner put the wording in the bundle on page item 60, 2026-11-08 15:23 CST. `MastheadScreen` shows it in the list under the advisory line on every tab, until Dismiss (`dismissMergeNotice`) or a later reply, with no timeout. When a reply changes its height, the scroll moves by that height, so the rows stay. The open Duo's spread does not do that, see debt `native-merge-notice-spread`.
 
 ## Proof
 

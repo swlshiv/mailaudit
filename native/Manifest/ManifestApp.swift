@@ -75,6 +75,18 @@ struct ManifestApp: App {
         return Int(a[i + 1])
     }
 
+    /// The stubbed session of a UI test run, or nil. -ManifestUITestSyncStats <ms> (Debug only) answers with a merge after
+    /// that many milliseconds, holding the ledger of `store` for a GET; it wins over -ManifestUITestSyncStatus.
+    private static func stubSession(for store: LedgerStore) -> URLSession? {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-ManifestUITestSyncStats"), i + 1 < a.count, let ms = Int(a[i + 1]) {
+            return MergeStatsURLProtocol.session(holding: store.snapshot(), delayMs: ms)
+        }
+        #endif
+        return syncStatus.map { StatusURLProtocol.session(status: $0) }
+    }
+
     private static let workerURL = URL(string: "https://manifestnumberone.shivamsemwal01.workers.dev")!
 
     /// -ManifestUITestSaveState idle|saving|saved|failed: holds the save slot on one state for the run.
@@ -151,15 +163,15 @@ struct ManifestApp: App {
         }
     }
 
-    /// A UI test run without -ManifestUITestSyncStatus has no sync client, so it stays off the network.
+    /// A seeded UI test run with no stubbed session has no sync client, so it stays off the network.
     private func startSync(engine: RulesEngine, store: LedgerStore, photos: PhotoKit, reload: @escaping @MainActor () async -> Void) {
         let sleep: @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }
         let client: SyncClient
         // The web pushes photos after each sync (pushPhotos in src/app.jsx). Nothing to push in a stubbed or seeded run.
         var pushPhotos: @MainActor () async -> Void = {}
-        if let status = Self.syncStatus {
+        if let session = Self.stubSession(for: store) {
             client = SyncClient(
-                baseURL: URL(string: "https://sync.test.invalid")!, session: StatusURLProtocol.session(status: status),
+                baseURL: URL(string: "https://sync.test.invalid")!, session: session,
                 keys: .memory(holding: "ui-test-made-up-key"), store: store, engine: engine, sleep: sleep)
         } else if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") {
             return

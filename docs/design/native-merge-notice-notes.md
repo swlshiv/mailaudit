@@ -1,6 +1,6 @@
 # Merge notice on iOS
 
-Mockup: `native-merge-notice.html`. Debt: `native-merge-notice-unbuilt`. Decision: `native-reply-waits-generation`.
+Mockup: `native-merge-notice.html`. Debt left: `native-merge-notice-spread`. Decision: `native-reply-waits-generation`.
 Designer kind: informed (the brief names no kind).
 
 Deep links: `#s=today`, `#s=landed`, `#s=top`, `#s=long`, `#s=ax3`, `#s=ledger`, `#s=regular`, `#s=open`. No hash shows all. `t=dark` or `t=light` sets the page chrome only. Each option has a Hide control.
