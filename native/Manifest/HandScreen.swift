@@ -7,8 +7,8 @@ import SwiftUI
 // (item 28 a); the mockup's read-only large top page of pose 7 is not built. Typing and holding save nothing: a card checks in by the line's own
 // tap, or by Post for held cards (orphaned-mail-never-decides).
 //
-// Default, not owner: the mockup makes Card in Hand the Packages tab itself. Here Packages keeps its one-page layout and a
-// `hand-open` control opens this screen over both pages; `hand-close` goes back. The owner is being asked.
+// The mockup makes Card in Hand the Packages tab itself. Here Packages keeps its one-page layout and a `hand-open`
+// control opens this screen over both pages (owner item 35 a); `hand-close` goes back.
 
 /// The two models Card in Hand reads. Built once at boot beside the other tab models.
 struct HandKit {

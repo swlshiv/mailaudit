@@ -109,6 +109,5 @@ None of the eight parts lives in PackagesView, TallyView, OrphanedView or RootVi
 
 ## Out of scope, for the orchestrator
 
-- The decision's status line says "five mockup parts" (`duo-card-in-hand`, Status). The debt lists eight. The record needs a fix.
 - The built micro labels are 10.5 pt (`HandScreen.micro`, `HandScreen.swift:405` to `:407`), under the 11 pt iOS minimum on the HIG typography page.
 - The keyboard frame top (449) plus its height (263) is 712 pt. The inner screen drawn here is 669 pt. One of the figures is out of date.

@@ -230,10 +230,10 @@ public final class HandModel {
     }
 
     /// The name the next read replaces (`type(_:replacing:)`) after a tap on a match: the one already `pending` from a tap
-    /// not read yet, else the match `chosen` before this tap. nil replaces nothing. `typed` is the query as it stood before
-    /// this tap; it is not read.
+    /// not read yet, else the match `chosen` before this tap, else `typed`, the query as it stood before this tap (on a
+    /// first tap the card read may be the typed name). nil, from a blank `typed` alone, replaces nothing.
     public nonisolated static func replacedByTap(pending: String?, chosen: String?, typed: String) -> String? {
-        pending ?? chosen
+        pending ?? chosen ?? (typed.trimmingCharacters(in: .whitespaces).isEmpty ? nil : typed)
     }
 
     // MARK: end of mail day (duo-card-in-hand, owner ruling item 79 a)
