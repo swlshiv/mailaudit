@@ -28,7 +28,7 @@ macOS means that the item needs GitHub's `xcode-27` macOS runner. The cloud VM i
 | photo-sweep | PR 244 | PhotoSweeper tests, then a builder | native logic | y | none | photo-fetch-order; a grant for the ManifestApp caller | ManifestApp.swift (238) |
 | photo-sync-wiring | PR 245 queue (item 59) | PhotoSync factory and the 2-line startSync call | native UI | y | none | photo-fetch-order | ManifestApp.swift (238) |
 | ask-cancel-focus-pin | PR 245 queue (item 58) | VoiceOver focus to Cancel on arm; no focus code exists yet | native UI | y | none | PR 238 | LedgerTab.swift (238) |
-| native-key-scan | PR 244 | SwiftUI `@State` key scan (debt `native-key-scan-skips-views`); `native-sync-glue-unpinned` | native | y | none | a named simulator lane | unknown |
+| native-key-scan | PR 244 | `native-sync-glue-unpinned` | native | y | none | a named simulator lane | unknown |
 | orders-ext-ui-tests | PR 243 step 1 | tests for the UI helpers in extension/core.mjs; the 72.13 mutant; fix check; design review; code review round 2 | extension | n | round 1 FAIL, fixed at 9e4facc, unreviewed | none | checks.yml, docs/todo.md |
 | orders-live-run | PR 243 steps 3-5 | Worker deploy; mint the extension key; the owner's first run; then remove the cookie secret | Worker, extension | owner's Mac | n/a | the owner's go per act; orders-ext-ui-tests | worker/, extension/ |
 | stamp-editor-pick | PR 240 | none: item 39 ruled Keep both (owner 2026-11-18 21:54 CST; decision `stamp-band-opens-the-editor`), no build lane needed | native UI | y | none | none | none |

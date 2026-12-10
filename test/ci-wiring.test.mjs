@@ -3291,6 +3291,8 @@ const SUITE_WORK = [
   "npm run test:send-key",
   "npm run test:view-rules",
   "npm run test:ci-wiring",
+  "npm run test:key-state",
+  "npm run test:ask-focus",
   "npm run test:fail-line",
   "npm run test:tests-for",
   "npm run test:milestone-due",

@@ -51,7 +51,7 @@
 //   - An accessibility audit with the ask armed: the audit runs about 5 s, longer than the app's real 4 s lapse (debt
 //     native-armed-audit-misses-ask). The ask's label, enabled state and 44pt frames are read from one snapshot instead.
 //   - First focus on Cancel, the hints ("Asks first. Clears N check-ins from <seller>") and the VoiceOver names: XCUITest
-//     reads neither focus nor a hint (debt native-ask-has-no-cancel-focus).
+//     reads neither focus nor a hint. npm run test:ask-focus reads the focus call in the source.
 //   - The vacated Undo notice (a filter drops the card on the tap): the native Packages list has no Unreceived filter yet.
 //   - The stacked row at an accessibility text size, and the open Duo's Packages page.
 //   - Clear's N across a filter's hidden copies on the Tally: TallyBulkModelTests pins that bulk reaches them, and V39.8 the N.

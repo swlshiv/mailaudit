@@ -122,6 +122,10 @@ jobs:
       # Shard 3: the wiring, fail-line, tests-for, milestone and golden tests, and the record corpus.
       - run: npm run test:ci-wiring
         if: matrix.shard == 3
+      - run: npm run test:key-state
+        if: matrix.shard == 3
+      - run: npm run test:ask-focus
+        if: matrix.shard == 3
       - run: npm run test:fail-line
         if: matrix.shard == 3
       - run: npm run test:tests-for
