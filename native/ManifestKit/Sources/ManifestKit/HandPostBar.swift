@@ -15,8 +15,9 @@ public enum HandPostBar {
     public static let owedTitle = "Still owed here"
 
     /// The figure under that title: the bundle's packagePill as `PackagesModel.pills` holds it, which has no entry when no
-    /// copy is owed. `owed` is the copies still owed on the package; it is not read.
-    public static func owedFigure(pill: String?, owed: Int = 0) -> String {
+    /// copy is owed. `refundPill` is the package's `PackagesModel.refundPills` entry and `owed` the copies still owed on it;
+    /// neither is read.
+    public static func owedFigure(pill: String?, refundPill: String? = nil, owed: Int = 0) -> String {
         pill ?? "complete"
     }
 
