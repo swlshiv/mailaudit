@@ -189,7 +189,6 @@ Other risks live in the record for their lane:
 - No UI test taps Backup. Debt: `native-backup-ui-unpinned`.
 - No test restores a native backup file on the web. Debt: `native-backup-web-restore-unrun`.
 - The native sync glue in the app has no test. Debt: `native-sync-glue-unpinned`.
-- On the open Duo spread the merge notice moves the rows. Debt: `native-merge-notice-spread`.
 - Native photos are wired to the Orphaned composer, the envelope cards and the Ledger Sync panel, over the HTTP photo transport. Debts:
   - `native-photo-sweep-unbuilt`;
   - `native-photo-viewer-unpinned`;

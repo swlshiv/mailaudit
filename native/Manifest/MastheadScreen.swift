@@ -28,6 +28,8 @@ struct MastheadScreen<Content: View>: View {
     @Environment(SyncClient.self) private var noticeSource: SyncClient?
     @State private var headHeight: CGFloat = 0
     @State private var scrollHeight: CGFloat = 0
+    /// The height of the merge notice's slot on one page; 0 with none.
+    @State private var noticeHeight: CGFloat = 0
     @State private var pinned = false
     @State private var position = ScrollPosition()
     // The live content offset. A box, so a write each scroll frame does not redraw the content.
@@ -55,9 +57,12 @@ struct MastheadScreen<Content: View>: View {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { position.scrollTo(y: offset.y + dy) }
         }
         let scrollByNone: @MainActor @Sendable (CGFloat) -> Void = { _ in }
-        // The same move with no animation, so a row that stays in place is never seen to move. Nothing on the spread.
-        let holdRows: @MainActor @Sendable (CGFloat) -> Void = { dy in
-            if offSpread { position.scrollTo(y: offset.y + dy) }
+        // The same move with no animation, so a row that stays in place is never seen to move. It stops at the top and returns
+        // how far it went. One page only: on the spread the notice is out of the flow.
+        let holdRows: @MainActor @Sendable (CGFloat) -> CGFloat = { dy in
+            let by = max(dy, -max(offset.y, 0))
+            if by != 0 { position.scrollTo(y: offset.y + by) }
+            return by
         }
         ScrollViewReader { proxy in
         ScrollView {
@@ -69,9 +74,11 @@ struct MastheadScreen<Content: View>: View {
                 }
                 if let ruledRow { ruledRow }
                 if let sync { SyncAdvisoryLine(sync: sync, open: openSync) }
-                MergeNoticeSlot(source: noticeSource, moved: holdRows)
+                if offSpread { MergeNoticeSlot(source: noticeSource, height: $noticeHeight, move: holdRows) }
                 content
             }
+            // Room to scroll by the notice's height, so a list too short to scroll can still keep its rows in place.
+            .frame(minHeight: offSpread && noticeHeight > 0 ? scrollHeight + noticeHeight : nil, alignment: .top)
         }
         .modifier(ScrollByTracking(on: offSpread, position: $position, offset: offset))
         .scrollDismissesKeyboard(dismissesKeyboard ? .immediately : .automatic)
@@ -83,6 +90,9 @@ struct MastheadScreen<Content: View>: View {
         .environment(\.scrollBy, offSpread ? scrollByReal : scrollByNone)
         // Pinned once the slot's top has passed the scroll view's top edge. A short tab never scrolls that far.
         .onScrollGeometryChange(for: Bool.self, of: { pinAt > 0 && $0.contentOffset.y + $0.contentInsets.top >= pinAt }) { pinned = $1 }
+        // The open Duo's spread has no scroll to move, so there the notice floats at the foot of the left page, as the tabs'
+        // error bar does (TallyView, OrphanedView), and no row moves.
+        .overlay(alignment: .bottom) { if !offSpread { MergeNoticeBar(source: noticeSource) } }
         .overlay(alignment: .top) {
             // Mounted only while pinned: an opacity-0, accessibility-hidden copy was still read by the audit.
             ZStack {
@@ -96,34 +106,46 @@ struct MastheadScreen<Content: View>: View {
     }
 }
 
-/// The merge sentence of the last adopted reply, in the list on every tab (the web's `Notice` of `importMsg`, src/app.jsx).
-/// When a reply lands, replaces or clears it, `moved` gets the height the rows below moved by, so the screen can scroll the
-/// same distance and keep them in place (no-layout-shift-under-pointer). Dismiss reports nothing: the rows move up, as on the web.
-private struct MergeNoticeSlot: View {
+/// The merge sentence of the last adopted reply with its Dismiss (the web's `Notice` of `importMsg`, src/app.jsx).
+private struct MergeNoticeBar: View {
     let source: SyncClient?
-    let moved: @MainActor (CGFloat) -> Void
-    /// True from a Dismiss here until the height change it makes.
-    @State private var dismissed = false
 
     var body: some View {
         // Always mounted, 0pt tall with no notice, so a change of height is measured.
         VStack(spacing: 0) {
             if let source, let line = source.mergeNotice {
-                UndoNoticeBar(line: line, undoID: "merge-notice", dismiss: {
-                    dismissed = true
-                    source.dismissMergeNotice()
-                })
-                .accessibilityElement(children: .contain)  // else the identifier below replaces the dismiss button's
-                .accessibilityIdentifier("merge-notice")
-                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12)
+                UndoNoticeBar(line: line, undoID: "merge-notice", dismiss: { source.dismissMergeNotice() })
+                    .accessibilityElement(children: .contain)  // else the identifier below replaces the dismiss button's
+                    .accessibilityIdentifier("merge-notice")
+                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12)
             }
         }
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { old, new in
-            guard new != old else { return }
-            if !dismissed { moved(new - old) }
-            dismissed = false
-        }
+    }
+}
+
+/// The merge notice in the scroll's flow, on one page. No row below it may move (no-layout-shift-under-pointer). When it
+/// grows, `move` scrolls the same distance. When a reply or Dismiss takes height away, `move` scrolls back as far as the top
+/// allows, and the slot keeps the rest as empty room until the tab is left.
+private struct MergeNoticeSlot: View {
+    let source: SyncClient?
+    /// The slot's height. The screen keeps as much scroll room.
+    @Binding var height: CGFloat
+    /// Scrolls by this many points and returns how far it went.
+    let move: @MainActor (CGFloat) -> CGFloat
+    /// The notice's own height, 0 with none.
+    @State private var natural: CGFloat = 0
+
+    var body: some View {
+        MergeNoticeBar(source: source)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { old, new in
+                natural = new
+                // The first measure has old == new: no row was in view before it.
+                let was = max(height, old)
+                height = new == old ? new : was + move(new - was)
+            }
+            .frame(minHeight: height, alignment: .top)
+            .onDisappear { height = natural }
     }
 }
 

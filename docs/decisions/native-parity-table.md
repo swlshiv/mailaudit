@@ -225,7 +225,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Refused-key and too-large lines | Tap opens the fix. | Same words. The panel offers no fix. | Gap | `native-sync-glue-unpinned` |
 | No key, unreachable, refused shape, stale for a day, unreadable photos | An advisory line on every working view. | No line. Some show only in the Ledger row. | Gap | `native-advisory-lines-short` |
 | Sync row on an unopened ledger | Shown. | Hidden, and no sync starts. | Gap | — |
-| Merge notice | Says what a reply added and removed. | Same. On the open Duo spread it moves the rows. | Gap | `native-merge-notice-spread` |
+| Merge notice | Says what a reply added and removed. | Same. On the open Duo spread it floats at the foot of the left page. | Same | `native-reply-waits-generation` |
 | Rows stay put when a reply applies | The view holds its place. | No anchor. The shift is unmeasured. | Gap | `native-apply-no-holds` |
 
 ### Copy that differs
