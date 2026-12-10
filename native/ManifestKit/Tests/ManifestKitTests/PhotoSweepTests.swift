@@ -92,6 +92,32 @@ final class PhotoSweepTests: XCTestCase {
         XCTAssertEqual(after, Set(["pho-env-1"]), "a live envelope's photo was swept")
     }
 
+    /// A blob that stage has written and not yet returned is held by the sweep, so a capture in flight keeps
+    /// its photo. Once stage returns, nothing holds it, and the sweep takes it.
+    func testAStagedBlobSurvivesTheSweepBeforeStageReturns() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, ledger) = try await box.open()
+        let photos = try photoStore(box)
+        let sweep = sweeper(photos, ledger, model)
+        let capture = PhotoCapture(store: photos, ledger: ledger)
+        var seenBeforeSweep: Set<String>?
+        var during: Set<String>?
+        capture.afterWrite = {
+            seenBeforeSweep = await photos.heldIds()
+            await sweep.sweepNow()
+            during = await photos.heldIds()
+        }
+
+        let id = try await capture.stage(Kit.jpeg(width: 8, height: 8))
+
+        XCTAssertEqual(seenBeforeSweep, Set([id]), "anchor: the seam did not run after stage wrote the blob")
+        XCTAssertEqual(during, Set([id]), "the sweep took a blob stage had written and not returned")
+        await sweep.sweepNow()
+        let after = await photos.heldIds()
+        XCTAssertEqual(after, Set<String>(), "a staged blob that got no home was kept after stage returned")
+    }
+
     // MARK: what goes
 
     /// With nothing holding it, a blob goes, and the sweep asks for the 2000 ms the web's sweep waits.
