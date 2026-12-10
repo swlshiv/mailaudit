@@ -4,7 +4,7 @@ Kind: build
 
 Plan: docs/design/duo-blind/README.md#pick (native)
 
-**Status:** ruled on 2026-10-27 at 12:25 CDT. Round 2 answers came on 2026-10-27 at 14:26 CDT, on the page. Defaults and deferrals came at 15:34 CDT. Item 22 is provisional. Item 25 (the Lost stamp) is deferred. Item 27 (held Suspense cards) is default, not owner. Item 35 is ruled: option a, "Keep Packages; add a Card in Hand control", 2026-11-18 23:17 CST. Item 80 is ruled in part: option b, "One word only", 2026-11-19 19:28 CST. Item 113 is ruled: option a, "held is the one word everywhere", 2026-11-21 19:54 CST (`held-word-which-stays`). Item 97 is ruled: option b, "change every place the word shows", 2026-11-21 19:58 CST (`held-words-one-word-scope`). Built: the Duo shell (the tab bar under the right page), Card in Hand on side-by-side pages, and the past-transit page, which the `hand-open` control on Packages opens. Not built: the spread tabs; the stacked poses (`duo-stacked-poses-unbuilt`); and eight mockup parts (`duo-hand-mockup-gaps`). Owner ruling, page item 51 b, 2026-11-21: archive the Card in Hand design branch. The round 2 design is archived at `origin/archive/design/duo-round2` (head commit 441b4e46). It was draft PR 144, the Duo round 2 design pull request.
+**Status:** ruled on 2026-10-27 at 12:25 CDT. Round 2 answers came on 2026-10-27 at 14:26 CDT, on the page. Defaults and deferrals came at 15:34 CDT. Item 22 is provisional. Item 25 (the Lost stamp) is deferred. Item 27 (held Suspense cards) is default, not owner. Item 35 is ruled: option a, "Keep Packages; add a Card in Hand control", 2026-11-18 23:17 CST. Item 80 is ruled in part: option b, "One word only", 2026-11-19 19:28 CST. Item 113 is ruled: option a, "held is the one word everywhere", 2026-11-21 19:54 CST (`held-word-which-stays`). Item 97 is ruled: option b, "change every place the word shows", 2026-11-21 19:58 CST (`held-words-one-word-scope`). Built: the Duo shell (the tab bar under the right page), Card in Hand on side-by-side and stacked pages, and the past-transit page, which the `hand-open` control on Packages opens. Not built: the spread tabs; the read-only large top page of mockup pose 7; and eight mockup parts (`duo-hand-mockup-gaps`). Owner ruling, page item 51 b, 2026-11-21: archive the Card in Hand design branch. The round 2 design is archived at `origin/archive/design/duo-round2` (head commit 441b4e46). It was draft PR 144, the Duo round 2 design pull request.
 
 On the iPhone Duo, Card in Hand checks cards in by name. The concept comes from PR 139, the Duo blind-design pull request. The card you hold is the search, and the envelope is the answer. Two parts come from other concepts in the same PR: the past-transit page from the Sorting Frame, and the Suspense line from the Account Book.
 
@@ -63,7 +63,9 @@ A typed query matches as the web search does: a case-insensitive part of the car
 
 Packages does not spread on the open Duo. It keeps the web's one-page layout. Default, not owner.
 
-Card in Hand opens from a `hand-open` control in Packages. The control is ruled, item 35 a (see Ruled). Default, not owner: the control sits at the top of Packages, on two pages side by side only, and covers both pages. The mockup (its index page at commit b8d11e7, in the archive `origin/archive/design/duo-round2` at head 441b4e46) makes Card in Hand the Packages tab itself, which is not chosen.
+Stacked, Card in Hand puts the answer page above the fold and the query page below it, over the system tab bar (item 28 a). Tally and Orphaned keep one page when stacked. Default, not owner.
+
+Card in Hand opens from a `hand-open` control in Packages. The control is ruled, item 35 a (see Ruled). Default, not owner: the control sits at the top of Packages, on two pages only, side by side or stacked, and covers both pages. The mockup (its index page at commit b8d11e7, in the archive `origin/archive/design/duo-round2` at head 441b4e46) makes Card in Hand the Packages tab itself, which is not chosen.
 
 A unique name shows its envelope with a check-in tap on each line. Post shows only when a held card came with the typed one, and it never runs by itself. Default, not owner.
 
@@ -84,5 +86,4 @@ On Card in Hand, with the query empty and one card checked in today, the left pa
 - `native-parity-table` — the scope of each feature in the native client.
 - `duo-fold-and-keyboard` — the fold strip, keyboard frame and outer screen figures.
 - `new-envelope-ends-an-envelope` — the New envelope control, and how a shared name is decided.
-- `duo-stacked-poses-unbuilt` — the stacked poses of item 28, not built.
 - `duo-hand-mockup-gaps` — the eight mockup parts not built.

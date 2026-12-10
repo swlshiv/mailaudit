@@ -9,9 +9,9 @@
 #   create-sim <device name>            pick the newest iOS runtime that supports the device type, create, boot, wait until it answers;
 #                                       sets SIM_UDID and SIM_RUNTIME in GITHUB_ENV
 #   fetch-hinge                         hinge clone pinned at env HINGE_SHA; sets HINGE in GITHUB_ENV
-#   pose flat|closed                    fold the simulator with hinge
-#   duo-counts                          the expected test counts of the two Duo passes; sets DUO_FLAT_EXPECTED, DUO_CLOSED_EXPECTED
-#                                       env UI_TEST_DIR, DUO_CLASSES_FILE, DUO_CLASSES_VAR, DUO_CLOSED_LIST_CMD
+#   pose flat|closed|stacked            fold the simulator with hinge; stacked is half-open and held portrait
+#   duo-counts                          the expected test counts of the flat and closed passes; sets DUO_FLAT_EXPECTED, DUO_CLOSED_EXPECTED
+#                                       env UI_TEST_DIR, DUO_CLASSES_FILE, DUO_CLASSES_VAR, DUO_CLOSED_LIST_CMD, DUO_STACKED_LIST_CMD
 #   check-results <bundle> <label> exact:<n>|nonzero
 #                                       read the executed count and the retried tests from an xcresult; fail on a wrong count
 #   export <bundle> <dir>               export the bundle's attachments (screenshots)
@@ -145,6 +145,8 @@ pose() {
     flat) hinge_do open; sleep 5 ;;
     # The outer screen may not update after the first close, so close, open and close again.
     closed) hinge_do close; sleep 3; hinge_do open; sleep 3; hinge_do close; sleep 5 ;;
+    # Half-open (90 degrees) and held portrait, so the fold runs across the window and the pages stack.
+    stacked) hinge_do half; sleep 3; hinge_do orient portrait; sleep 5 ;;
     *) die "unknown pose: $1" ;;
   esac
   hinge_do posture || true
@@ -159,19 +161,25 @@ pose() {
 duo_counts() {
   : "${UI_TEST_DIR:?UI_TEST_DIR is not set}" "${DUO_CLASSES_FILE:?DUO_CLASSES_FILE is not set}"
   : "${DUO_CLASSES_VAR:?DUO_CLASSES_VAR is not set}" "${DUO_CLOSED_LIST_CMD:?DUO_CLOSED_LIST_CMD is not set}"
-  local classes closed total=0 n f id cls method UI_DIR="$ROOT/$UI_TEST_DIR"
+  : "${DUO_STACKED_LIST_CMD:?DUO_STACKED_LIST_CMD is not set}"
+  local classes closed stacked total=0 nstacked=0 n f id cls method UI_DIR="$ROOT/$UI_TEST_DIR"
   classes="$(grep -E "^${DUO_CLASSES_VAR}[[:space:]]*:=" "$ROOT/$DUO_CLASSES_FILE" | sed 's/^[^=]*=//' || true)"
   [[ -n "$classes" ]] || die "no $DUO_CLASSES_VAR line in $DUO_CLASSES_FILE"
   # The command word-splits on purpose: it is a command line from the env block.
   # shellcheck disable=SC2086
   closed="$(cd "$ROOT" && $DUO_CLOSED_LIST_CMD)"
+  # shellcheck disable=SC2086
+  stacked="$(cd "$ROOT" && $DUO_STACKED_LIST_CMD)"
   echo "Duo classes: $classes"
   echo "closed ids: $closed"
+  echo "stacked classes: $stacked"
   for f in $classes; do
     [[ -f "$UI_DIR/$f.swift" ]] || die "no $UI_DIR/$f.swift"
     n="$(grep -cE '^[[:space:]]*(@MainActor[[:space:]]+)?func test[A-Za-z0-9_]*\(' "$UI_DIR/$f.swift" || true)"
     echo "  $f: $n tests"
     total=$((total + n))
+    # The stacked classes run in their own pass, so the flat pass expects none of their tests.
+    [[ " $stacked " != *" $f "* ]] || nstacked=$((nstacked + n))
   done
   local nclosed=0
   for id in $closed; do
@@ -179,10 +187,10 @@ duo_counts() {
     grep -qE "func ${method}\(" "$UI_DIR/$cls.swift" || die "closed id $id names no method in $cls.swift"
     nclosed=$((nclosed + 1))
   done
-  (( total > nclosed && nclosed > 0 )) || die "implausible counts: $total Duo tests, $nclosed closed"
-  echo "expected: flat $((total - nclosed)), closed $nclosed"
+  (( total > nclosed + nstacked && nclosed > 0 && nstacked > 0 )) || die "implausible counts: $total Duo tests, $nclosed closed, $nstacked stacked"
+  echo "expected: flat $((total - nclosed - nstacked)), closed $nclosed"
   {
-    echo "DUO_FLAT_EXPECTED=$((total - nclosed))"
+    echo "DUO_FLAT_EXPECTED=$((total - nclosed - nstacked))"
     echo "DUO_CLOSED_EXPECTED=$nclosed"
   } >> "$GITHUB_ENV"
 }

@@ -3,7 +3,8 @@ import SwiftUI
 
 // Card in Hand on the open iPhone Duo (duo-card-in-hand, new-envelope-ends-an-envelope; mockup poses 1, 2 and 4 of
 // docs/design/duo-card-in-hand on origin/archive/design/duo-round2). The query and the held cards sit on the left page,
-// the envelope the card came from on the right. Typing and holding save nothing: a card checks in by the line's own
+// the envelope the card came from on the right. Held tall, the answer page is above the fold and the query page below it
+// (item 28 a); the mockup's read-only large top page of pose 7 is not built. Typing and holding save nothing: a card checks in by the line's own
 // tap, or by Post for held cards (orphaned-mail-never-decides).
 //
 // Default, not owner: the mockup makes Card in Hand the Packages tab itself. Here Packages keeps its one-page layout and a
@@ -15,7 +16,7 @@ struct HandKit {
     let transit: PastTransitModel
 }
 
-/// The Packages tab. On two pages side by side it offers Card in Hand and, while that is open, draws it over the tab.
+/// The Packages tab. On two pages, side by side or stacked, it offers Card in Hand and, while that is open, draws it over the tab.
 struct PackagesTab: View {
     let model: PackagesModel
     let masthead: MastheadModel
@@ -29,7 +30,7 @@ struct PackagesTab: View {
     @Environment(\.duoSpread) private var spread
     @State private var handOpen = false
 
-    private var twoPages: Bool { spread.pages(for: .cardInHand) != nil }
+    private var twoPages: Bool { spread.pageRects(for: .cardInHand) != nil }
 
     var body: some View {
         let open = handOpen && twoPages
@@ -78,7 +79,7 @@ struct HandScreen: View {
     private var hand: HandModel { kit.hand }
 
     var body: some View {
-        if let pages = spread.pages(for: .cardInHand) {
+        if let pages = spread.pageRects(for: .cardInHand) {
             DuoPages(pages: pages) { leftPage } right: { rightPage }
                 .background(Parchment.paper.ignoresSafeArea())
                 .contentShape(Rectangle())

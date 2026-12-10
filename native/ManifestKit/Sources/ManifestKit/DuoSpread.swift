@@ -55,6 +55,14 @@ public enum DuoSpread: Equatable, Sendable {
         }
     }
 
+    /// The two pages `tab` draws, else nil and the tab draws its one page. Side by side every spreading tab has two.
+    /// Stacked, Card in Hand alone does (decision duo-card-in-hand, item 28 a).
+    public func pageRects(for tab: DuoTab) -> (left: CGRect, right: CGRect)? {
+        guard DuoSpread.spreads(tab: tab) else { return nil }
+        if case .stacked = self, tab != .cardInHand { return nil }
+        return pageRects
+    }
+
     /// The Ledger tab holds options and stays full width. Packages keeps the web's one page until Card in Hand is built
     /// (decision duo-card-in-hand, Defaults). The other tabs spread over both pages.
     public static func spreads(tab: DuoTab) -> Bool {
