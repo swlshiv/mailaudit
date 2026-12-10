@@ -1632,6 +1632,14 @@ eq(handStep(v31, {}, new Set(), null, "")?.held, [], "V33.4b a none reply holds 
 eq(v33Unmatched?.card, null, "V33.7a an unmatched card names no card");
 eq(v33Unmatched?.heldCopies, null, "V33.7b a hold has no held copies to count");
 
+/* V33.8: a blank card with a held list is a hold, and the list passes on unchanged (copies and order). The blank
+   card names no card. Mutants: a blank card gives none, or the blank card empties the held list. */
+const v33Blank = [{ name: "lightning bolt", qty: 2 }, { name: "counterspell", qty: 1 }];
+const v33BlankRes = handStep(v31, {}, new Set(), v33Blank, "");
+eq(v33BlankRes?.action, "hold", "V33.8a a blank card with a held list is a hold");
+eq(v33BlankRes?.held, v33Blank, "V33.8b the held list is unchanged, copies and order");
+eq(v33BlankRes?.card, null, "V33.8c a blank card names no card");
+
 /* V33.5 and V33.6, a held name typed again with no open envelope. Mutant: none, or the held list dropped. */
 const v33Again = group("R1", "Delta Cards", "2026-07-04", "with tracking", [["Lightning Bolt", 1]]);
 const v33AgainRes = handStep(v33Again, {}, new Set(["R1::Delta Cards"]), [{ name: "lightning bolt", qty: 1 }], "Lightning Bolt");
