@@ -1,5 +1,5 @@
 # The UI tests that need a simulator the milestone workflow does not run, on a GitHub-hosted Mac with Xcode 27.
-#   duo-ui    the Duo classes (DUO_UI_TESTS in the Makefile) on an iPhone Duo simulator, a flat pass then a closed pass.
+#   duo-ui    the Duo classes (DUO_UI_TESTS in the Makefile) on an iPhone Duo simulator: a flat pass, a closed pass, then a stacked pass.
 #             It runs on a ready pull request, or on a draft that carries the label duo-ui.
 #   pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d
 #             the milestone split in four shards (make ui-a, ui-b1, ui-b2, ui-b3) on an iPhone 18 Pro simulator. Only the label pro-ui starts them:
@@ -26,6 +26,7 @@ env:
   BUILD_CMD: make app-build
   DUO_FLAT_CMD: make ui-duo-flat
   DUO_CLOSED_CMD: make ui-duo-closed
+  DUO_STACKED_CMD: make ui-duo-stacked
   PRO_A_CMD: make ui-a KNOWN_RED=1
   PRO_B_CMD: make ui-b1 KNOWN_RED=1
   PRO_C_CMD: make ui-b2 KNOWN_RED=1
@@ -35,10 +36,11 @@ env:
   UI_TEST: xcodebuild test-without-building -destination "platform=iOS Simulator,id=$$SIM_UDID" -collect-test-diagnostics never -retry-tests-on-failure -test-iterations 2 -resultBundlePath "$$RESULT_BUNDLE"
   # The folder of the UI test sources, relative to the repo root. The expected Duo test counts are read from it.
   UI_TEST_DIR: native/ManifestUITests
-  # Where the Duo class list lives: the variable DUO_CLASSES_VAR in the file DUO_CLASSES_FILE, and the command that lists the closed-pose test ids.
+  # Where the Duo class list lives: the variable DUO_CLASSES_VAR in the file DUO_CLASSES_FILE, the command that lists the closed-pose test ids and the one that lists the stacked-pose classes.
   DUO_CLASSES_FILE: Makefile
   DUO_CLASSES_VAR: DUO_UI_TESTS
   DUO_CLOSED_LIST_CMD: make -s duo-closed-list
+  DUO_STACKED_LIST_CMD: make -s duo-stacked-list
   # The simulator device types, by name.
   DUO_DEVICE: "iPhone Duo"
   PRO_DEVICE: "iPhone 18 Pro"
@@ -124,6 +126,21 @@ jobs:
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/closed.xcresult
         run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-closed "exact:$DUO_CLOSED_EXPECTED"
+      - name: half-open the Duo, held portrait
+        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        run: scripts/ci-sim.sh pose stacked
+      - name: stacked pass
+        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        env:
+          RESULT_BUNDLE: ${{ runner.temp }}/results/stacked.xcresult
+        run: |
+          mkdir -p "$(dirname "$RESULT_BUNDLE")"
+          scripts/ci-sim.sh run $DUO_STACKED_CMD
+      - name: read the stacked result
+        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        env:
+          RESULT_BUNDLE: ${{ runner.temp }}/results/stacked.xcresult
+        run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-stacked nonzero
       - name: export the screenshots
         if: ${{ !cancelled() }}
         env:
@@ -131,6 +148,7 @@ jobs:
         run: |
           scripts/ci-sim.sh export "$RESULTS/flat.xcresult" out/flat
           scripts/ci-sim.sh export "$RESULTS/closed.xcresult" out/closed
+          scripts/ci-sim.sh export "$RESULTS/stacked.xcresult" out/stacked
           if [ -d "$RESULTS" ]; then cp -R "$RESULTS" out/results; fi
       - name: record the result
         if: ${{ !cancelled() }}
