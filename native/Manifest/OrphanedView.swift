@@ -489,7 +489,7 @@ private struct EnvelopeCard: View {
                     ForEach(shown, id: \.pkg.gk) { c in CandidateRow(model: model, env: env, ranked: ranked, c: c, onChange: onChange) }
                     if ranked.list.count > 3 {
                         Button { showAll.toggle() } label: {
-                            Text(showAll ? "show fewer" : "show \(ranked.list.count - 3) more candidate\(ranked.list.count == 4 ? "" : "s")")
+                            Text(showAll ? "Show Fewer" : "Show \(ranked.list.count - 3) More Candidate\(ranked.list.count == 4 ? "" : "s")")
                                 .font(.mono(11, relativeTo: .caption)).underline().foregroundStyle(paint(.note))
                                 .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
                         }

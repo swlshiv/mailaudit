@@ -1,6 +1,6 @@
 # Refunded packages leave every count
 
-A package stamped `Refunded` or `Partial refund` drops out of every count and the normal package list. A canceled order leaves the same way. The money already came back, so nothing about that package stays outstanding.
+A package stamped `Refunded` or `Partial Refund` drops out of every count and the normal package list. A canceled order leaves the same way. The money already came back, so nothing about that package stays outstanding.
 
 **Holds while:** `liveItems` in `src/app.jsx` calls `dropGks` in `src/view-rules.mjs` (V12.18 to V12.20) to drop refunded packages, and `activeItems` calls `dropCanceled` there (V12.14 and V12.15) to drop canceled orders. `isRefundStamp` in `src/view-rules.mjs` matches the `refunded` and `partial` stamp kinds (V35.3).
 

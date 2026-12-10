@@ -3101,8 +3101,8 @@ function EnvelopeCard({ env, ranked, onAssign, onDiscard, onEdit, photoEpoch, lo
                 }}
               >
                 {showAll
-                  ? "show fewer"
-                  : `show ${list.length - 3} more candidate${
+                  ? "Show Fewer"
+                  : `Show ${list.length - 3} More Candidate${
                       list.length - 3 === 1 ? "" : "s"
                     }`}
               </button>
@@ -5481,7 +5481,7 @@ export default function MailDayLedger() {
   /* Ids, not blobs. After a pull that kept ids whose bytes are still on GitHub,
      the two genuinely differ, and reporting only the first would claim photos
      are "stored" on a device holding none of them — and offer a
-     "Backup + photos" whose photos map comes out empty. */
+     "Backup + Photos" whose photos map comes out empty. */
   const [photosHere, setPhotosHere] = useState(null);
 
   useEffect(() => {
@@ -5591,10 +5591,10 @@ export default function MailDayLedger() {
       key: "photos",
       onClick: () => backup(true),
       disabled: backupBusy,
-      label: backupBusy ? "Packing…" : "Backup + photos",
+      label: backupBusy ? "Packing…" : "Backup + Photos",
     });
 
-  /* Backup and Backup + photos moved OUT of here and into the History panel.
+  /* Backup and Backup + Photos moved OUT of here and into the History panel.
      They are version actions — "save one off this device" — not sync actions,
      and this panel is now a repair kit reached only when something has broken.
      Leaving them here would put the two controls a healthy device might

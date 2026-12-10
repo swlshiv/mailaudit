@@ -23,7 +23,7 @@ The native View group holds Showing, then Keep typing, which is native only (`fi
 - Sync. Shows when this device has a remote or a Worker.
 - History. Shows when the versions adapter or the remote exists.
 - Re-import CSV.
-- Backup. Backup + photos shows as well when photos exist.
+- Backup. Backup + Photos shows as well when photos exist.
 
 **Reset.** Sits last, in its own box, in red. It arms in place (`armed-reset-takes-the-row`). It shows on an empty ledger.
 
