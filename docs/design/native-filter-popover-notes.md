@@ -77,7 +77,7 @@ All were read on 2026-12-09, from `https://developer.apple.com/tutorials/data/de
    - Departs from: web, `<input type="date">`.
    - Pick: inline.
 9. **The Canceled page is a pushed page with the system bar.**
-   - What: "‹ Ledger" as the system back button, which brings the edge swipe back with it. On the folded Duo and the 18 Pro, the title "Canceled" and its count sit centred in the bar, as on the web's `.mdl-cx-top`.
+   - What: "‹ Ledger" as the system back button, which brings the edge swipe back with it. On the 18 Pro, the title "Canceled" and its count sit centred in the bar, as on the web's `.mdl-cx-top`. On the folded Duo they sit beside the back button, where the system puts a title.
    - On the open Duo the page has its own layout: cards in two columns, one per page, so no card crosses the fold. The title is the first line on the left page, because the system bar would centre it on the fold.
    - Needs: the Ledger tab inside a `NavigationStack`. `RootView.swift` has none today.
    - Departs from: web, the custom sticky bar.

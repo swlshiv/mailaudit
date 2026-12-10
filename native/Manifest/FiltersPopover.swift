@@ -108,8 +108,9 @@ struct FiltersPopover: View {
             }
         }
         .background(Parchment.paper)
-        // A tap on the card, off every control, puts the number pad away: it has no Return key.
-        .onTapGesture { typingDays = false }
+        // A tap on the card, off every control, puts the number pad away: it has no Return key. The gesture is on only while
+        // the pad is up, or it would take the calendar's taps.
+        .gesture(TapGesture().onEnded { typingDays = false }, including: typingDays ? .all : .subviews)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Parchment.color("edge"), lineWidth: 1))
         .shadow(color: Parchment.shadow, radius: 12, y: 8)
@@ -334,6 +335,7 @@ private struct DayCalendar: UIViewRepresentable {
 
     func updateUIView(_ view: UICalendarView, context: Context) {
         context.coordinator.pick = pick
+        context.coordinator.picked = picked.map(day)
         guard let selection = view.selectionBehavior as? UICalendarSelectionSingleDate else { return }
         let now = picked.map(day)
         let shown = selection.selectedDate
@@ -356,10 +358,14 @@ private struct DayCalendar: UIViewRepresentable {
 
     final class Coordinator: NSObject, UICalendarSelectionSingleDateDelegate {
         var pick: (Date) -> Void = { _ in }
+        var picked: DateComponents?
 
-        /// A second tap on the picked day reports nil, and the day stays.
+        /// A second tap on the picked day clears the grid's mark and reports nil. The end keeps its date, so the day is
+        /// marked again.
         func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate components: DateComponents?) {
-            if let components, let date = Calendar(identifier: .gregorian).date(from: components) { pick(date) }
+            guard let components else { return selection.setSelected(picked, animated: false) }
+            picked = components
+            if let date = Calendar(identifier: .gregorian).date(from: components) { pick(date) }
         }
     }
 }
