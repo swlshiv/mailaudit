@@ -1,0 +1,1 @@
+- merge-notice-reply-case-weak: The second `MergeNoticeDismissTests` case passes with a no-op Dismiss; only the first guards it. Governing: `native-reply-waits-generation`. Seen: 2026-12-10 x1

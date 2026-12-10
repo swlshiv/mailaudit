@@ -1,0 +1,1 @@
+- merge-notice-stale-debt-cites: The `cloud-lane-cut` plan row and the design-churn sync-trust page still name the deleted debt `native-merge-notice-unbuilt`. Governing: `native-reply-waits-generation`. Seen: 2026-12-10 x1

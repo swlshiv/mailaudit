@@ -1,0 +1,1 @@
+- merge-notice-parity-row-wording: The parity table says "Same" for the merge notice, though the open Duo floats it, and the damaged-load gap shows a dash with no reason. Governing: `native-reply-waits-generation`. Seen: 2026-12-10 x1
