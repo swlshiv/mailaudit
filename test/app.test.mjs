@@ -909,7 +909,7 @@ await boot(
 );
 await goTo("orphaned");
 await openHistory();
-ok(!!btn(/Backup \+ photos/), "19.1 photo backup offered only when photos exist");
+ok(!!btn(/Backup \+ Photos/), "19.1 photo backup offered only when photos exist");
 
 await click(btn(/^Backup$/), "plain backup");
 const smallText = await captured.text();
@@ -917,14 +917,14 @@ const small = JSON.parse(smallText);
 ok(!small.photos, "19.2 plain backup carries no images");
 eq(small.envelopes[0].photos, ["pho-3"], "19.3 but keeps the ids");
 
-await click(btn(/Backup \+ photos/), "photo backup");
+await click(btn(/Backup \+ Photos/), "photo backup");
 await act(async () => {
   await sleep(60);
 });
 const bigText = await captured.text();
 const big = JSON.parse(bigText);
 ok(!!big.photos?.["pho-3"], "19.4 photo backup inlines the image");
-ok(/^data:/.test(big.photos["pho-3"]), "19.5 as a data URL");
+ok(/^data:/.test(big.photos?.["pho-3"] ?? ""), "19.5 as a data URL");
 
 /* a restore drops the photo ids this device does not hold (owner ruling 2026-10-15). This
    device lacks the pho-3 blob, so the id goes. The cost accepted: another device that still
@@ -949,7 +949,7 @@ eq(photoKeys(), ["pho-3"], "19.8 the blob is back in the photo store");
 /* the file inlines pho-3, so this device holds it once the blob is written, and the id stays */
 await sleep(SAVE_WAIT);
 eq(saved().envelopes[0].photos, ["pho-3"], "19.9 and the envelope still points at it");
-eq(await getPhoto("pho-3").text(), "fake-jpeg-bytes", "19.10 image survived byte-for-byte");
+eq(await getPhoto("pho-3")?.text(), "fake-jpeg-bytes", "19.10 image survived byte-for-byte");
 
 /* ...but on a device that STILL HOLDS the blob, the id must survive. The rule
    used to be all-or-nothing on the payload's photo map, so restoring a plain
@@ -3481,7 +3481,7 @@ await closeFilters();
 await openHistory();
 await boot(withPhoto(["pho-g"]), [["pho-g", jpeg()]]);
 await openHistory();
-ok(!!btn(/Backup \+ photos/), "36.6 photos add the second cell, making two");
+ok(!!btn(/Backup \+ Photos/), "36.6 photos add the second cell, making two");
 eq(
   btn(/^Backup$/).style.gridColumn,
   "",
