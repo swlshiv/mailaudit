@@ -1479,22 +1479,24 @@ ok(typeof countLine("packages", counts(4, 8, 2), null) === "string", "V21.8 the 
        src/view-rules.mjs: a substring, case-insensitive, of the name, set, seller or order id.
        Reuse it. An empty query is not pinned.
        Result: gk strings in groupPackages order (order date newest first, then seller name).
-     handStep(items, received, refundedGks, held, typed) -> {action, gk, plan, held}
-       held: a name or null. typed: a name. Names match by normName equality.
+     handStep(items, received, refundedGks, held, typed) -> {action, gk, plan, held, card, heldCopies}
+       held: a list of {name, qty}, names normalized, qty the copies held; null is read as [].
+       typed: a name. Names match by normName equality.
        Open envelopes: the packages of items that are not canceled, not in refundedGks, and
        hold copies still outstanding under the name.
-       "none": typed is blank and held is null. gk and plan null, held null.
-       "hold": typed names two or more open envelopes and nothing is held. gk and plan null,
-               held = normName(typed).
-       "hold": a name is held and typed names no open envelope. That includes the held name
-               typed again. gk and plan null, held unchanged.
+       card: normName(typed) when typed names one or more open envelopes, else null.
+       "none": typed is blank and held is empty. gk, plan, card and heldCopies null; held [].
+       "hold": typed is blank and held is not empty, or typed names no open envelope. held is
+               unchanged; gk, plan, card and heldCopies null.
+       "hold": typed names two or more open envelopes. held is the list with typed added: +1 on
+               its name, else appended as {name, qty: 1}. gk, plan and heldCopies null.
        "post": typed names exactly one open envelope P.
-               If P also names the held name H: plan = matchEnvelope([H, typed] at qty 1 each,
-               P, received).plan, and held is null. When typed is H, both copies count.
-               Otherwise (P does not name H, or nothing is held): plan = matchEnvelope([typed] at
-               qty 1, P, received).plan, and held stays H (null when nothing was held). This is an
-               offer: a tap posts it.
-       Not pinned: typed names two or more open envelopes while a name is held.
+               entries = the held list with typed added the same way, held entries first.
+               plan = matchEnvelope(entries, the whole of P, received).plan.
+               held: each name loses the copies the plan takes for it, and a name at 0 drops out.
+               The typed name loses max(0, taken - 1), since the typed card takes first. A name P
+               owes no copy of keeps its count. heldCopies = the plan's copies minus 1.
+               gk = P's gk. card = normName(typed). This is an offer: a tap posts it.
      pastTransit(items, received, stampedGks, now) -> [{gk, tier, days, claimBy}, ...]
        A package is listed when it is untracked, not fully received (some item short of qty),
        not in stampedGks, and lostMail(date, tracking, false, now) is not null (14 days or more).
@@ -1541,16 +1543,57 @@ const v31Shared = handStep(v31, {}, new Set(), null, "Lightning Bolt");
 eq(v31Shared?.action, "hold", "V31.1 a name two open envelopes share is held");
 eq(v31Shared?.plan, null, "V31.2 a held shared name has no plan");
 eq(v31Shared?.gk, null, "V31.3 a held shared name names no envelope");
-eq(v31Shared?.held, "lightning bolt", "V31.4 the held name is the normalized card name");
+eq(v31Shared?.held, [{ name: "lightning bolt", qty: 1 }], "V31.4 the held list is the normalized card name, one copy");
+eq(v31Shared?.card, "lightning bolt", "V31.5 the hold names its card, the normalized typed name");
+
+/* V31.6 and V31.7: a second shared name joins the list after the first; the same shared name
+   typed again goes to two copies. Mutants: the new name replaces the list, or the copy is dropped. */
+const v31Two = [
+  ...group("S1", "Alpha Cards", "2026-07-01", "with tracking", [["Lightning Bolt", 1], ["Path to Exile", 1], ["Mind Stone", 1]]),
+  ...group("S2", "Beta Games", "2026-07-02", "with tracking", [["Lightning Bolt", 1], ["Mind Stone", 1], ["Counterspell", 1]]),
+];
+const v31Second = handStep(v31Two, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Mind Stone");
+eq(v31Second?.action, "hold", "V31.6a a second shared name is held");
+eq(v31Second?.held, [{ name: "lightning bolt", qty: 1 }, { name: "mind stone", qty: 1 }], "V31.6b the second name joins the list, after the first");
+eq(v31Second?.card, "mind stone", "V31.6c the second hold names its card");
+const v31Again = handStep(v31Two, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Lightning Bolt");
+eq(v31Again?.action, "hold", "V31.7a a shared name held and typed again is held");
+eq(v31Again?.held, [{ name: "lightning bolt", qty: 2 }], "V31.7b the same shared name typed again goes to two copies");
 
 /* ── V32 handStep: the next card that names one envelope decides the held name. The plan
    takes copies from that envelope only. Mutants: a plan pooled over S1 and S2, no post. */
-const v32Decide = handStep(v31, {}, new Set(), "Lightning Bolt", "Path to Exile");
+const v32Decide = handStep(v31, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Path to Exile");
 eq(v32Decide?.action, "post", "V32.1 the next card names one envelope, so the card posts");
 eq(v32Decide?.gk, "S1::Alpha Cards", "V32.2 the post names the envelope that holds both cards");
 eq(planOf(v32Decide), ["S1|0|pLightning Bolt=1", "S1|1|pPath to Exile=1"], "V32.3 the plan takes the held copy from S1, not S2");
-eq(v32Decide?.held, null, "V32.4 no name is held after a post");
+eq(v32Decide?.held, [], "V32.4 no name is held after a post that takes its only copy");
 eq(planOf(handStep(v31, {}, new Set(), null, "Path to Exile")), ["S1|1|pPath to Exile=1"], "V32.5 a card that names one envelope alone posts its own copy");
+
+/* V32.13 to V32.20: the post against a list. One envelope takes each held name it owes; a held
+   name it does not owe stays; a held name with more copies keeps the rest; the copy for a single
+   envelope is taken once (the P5 guard). Mutants: the post clears the list, a held name the
+   envelope does not owe is dropped, the copies beyond P's are lost, heldCopies counts the typed
+   card, the held and typed entries go to matchEnvelope apart so one copy is taken twice. */
+const v32Multi = [
+  ...group("M1", "Alpha Cards", "2026-07-01", "with tracking", [["Lightning Bolt", 1], ["Path to Exile", 1], ["Mind Stone", 1]]),
+  ...group("M2", "Beta Games", "2026-07-02", "with tracking", [["Lightning Bolt", 1], ["Mind Stone", 1]]),
+  ...group("M3", "Gamma Cards", "2026-07-03", "with tracking", [["Sol Ring", 1]]),
+];
+const v32Owes = handStep(v32Multi, {}, new Set(), [{ name: "lightning bolt", qty: 1 }, { name: "sol ring", qty: 1 }], "Path to Exile");
+eq(v32Owes?.action, "post", "V32.13a a typed card naming one envelope posts with a list held");
+eq(v32Owes?.gk, "M1::Alpha Cards", "V32.13b the post names the one envelope that holds the typed card");
+eq(planOf(v32Owes), ["M1|0|pLightning Bolt=1", "M1|1|pPath to Exile=1"], "V32.14 the post takes the held name M1 owes, and not the one M1 does not");
+eq(v32Owes?.held, [{ name: "sol ring", qty: 1 }], "V32.15 a held name the envelope does not owe stays held");
+eq(v32Owes?.heldCopies, 1, "V32.16 heldCopies is the plan's two copies less the typed card's own");
+eq(v32Owes?.card, "path to exile", "V32.17 the post names the typed card");
+const v32Extra = handStep(v32Multi, {}, new Set(), [{ name: "lightning bolt", qty: 2 }], "Path to Exile");
+eq(planOf(v32Extra), ["M1|0|pLightning Bolt=1", "M1|1|pPath to Exile=1"], "V32.18a the plan takes one held copy, the envelope's only one");
+eq(v32Extra?.held, [{ name: "lightning bolt", qty: 1 }], "V32.18b a held name with more copies than P owes keeps the rest");
+const v32One = group("P1", "Alpha Cards", "2026-07-01", "with tracking", [["Lightning Bolt", 1]]);
+const v32Guard = handStep(v32One, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Lightning Bolt");
+eq(v32Guard?.action, "post", "V32.19a a held name typed again, with one copy out, posts");
+eq(planOf(v32Guard), ["P1|0|pLightning Bolt=1"], "V32.19b the plan takes the one copy out, not two (the P5 guard)");
+eq(v32Guard?.heldCopies, 0, "V32.20 no held copy is posted when the one copy out is the typed card's");
 
 /* V32.6 to V32.12, next-card cases. Mutants: one copy taken where two are out; the held name
    dropped on a post; an offer that holds the card instead of posting it. */
@@ -1562,7 +1605,7 @@ const takesOf = (plan) => {
 };
 const fieldOf = (rows, field) => (Array.isArray(rows) ? rows.map((r) => r?.[field]) : rows);
 const v32Two = group("Q1", "Alpha Cards", "2026-07-01", "with tracking", [["Lightning Bolt", 2]]);
-const v32Twin = handStep(v32Two, {}, new Set(), "Lightning Bolt", "Lightning Bolt");
+const v32Twin = handStep(v32Two, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Lightning Bolt");
 eq(v32Twin?.action, "post", "V32.6 a name held and typed again, with one envelope, posts");
 eq(v32Twin?.gk, "Q1::Alpha Cards", "V32.7 the post names that envelope");
 eq(takesOf(v32Twin?.plan), ["Q1|0|pLightning Bolt=2"], "V32.8 the plan takes both copies out");
@@ -1571,25 +1614,29 @@ const v32Other = [
   ...group("O2", "Beta Games", "2026-07-02", "with tracking", [["Lightning Bolt", 1]]),
   ...group("O3", "Gamma Cards", "2026-07-03", "with tracking", [["Sol Ring", 1]]),
 ];
-const v32Offer = handStep(v32Other, {}, new Set(), "Lightning Bolt", "Sol Ring");
+const v32Offer = handStep(v32Other, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Sol Ring");
 eq(v32Offer?.action, "post", "V32.9 a card unique to another envelope offers post");
 eq(v32Offer?.gk, "O3::Gamma Cards", "V32.10 the offer names that card's envelope");
 eq(planOf(v32Offer), ["O3|0|pSol Ring=1"], "V32.11 the offer plans that card alone");
-eq(v32Offer?.held, "lightning bolt", "V32.12 the held name stays held");
+eq(v32Offer?.held, [{ name: "lightning bolt", qty: 1 }], "V32.12 the held name stays held");
+eq(v32Offer?.heldCopies, 0, "V32.12b the offer carries no held copy");
 
 /* ── V33 handStep: an unmatched card gives hold, and the held name stays held. A blank card
    with nothing held is none. Mutants: the unmatched card posts alone, or replaces the held name. */
-const v33Unmatched = handStep(v31, {}, new Set(), "Lightning Bolt", "Sol Ring");
+const v33Unmatched = handStep(v31, {}, new Set(), [{ name: "lightning bolt", qty: 1 }], "Sol Ring");
 eq(v33Unmatched?.action, "hold", "V33.1 an unmatched card gives hold, never post");
-eq(v33Unmatched?.held, "lightning bolt", "V33.2 the earlier held name is still the held name");
+eq(v33Unmatched?.held, [{ name: "lightning bolt", qty: 1 }], "V33.2 the earlier held list is still the held list");
 eq(v33Unmatched?.plan, null, "V33.3 an unmatched card gets no plan");
 eq(handStep(v31, {}, new Set(), null, "")?.action, "none", "V33.4 a blank card with nothing held is none");
+eq(handStep(v31, {}, new Set(), null, "")?.held, [], "V33.4b a none reply holds an empty list");
+eq(v33Unmatched?.card, null, "V33.7a an unmatched card names no card");
+eq(v33Unmatched?.heldCopies, null, "V33.7b a hold has no held copies to count");
 
-/* V33.5 and V33.6, a held name typed again with no open envelope. Mutant: none, or the held name dropped. */
+/* V33.5 and V33.6, a held name typed again with no open envelope. Mutant: none, or the held list dropped. */
 const v33Again = group("R1", "Delta Cards", "2026-07-04", "with tracking", [["Lightning Bolt", 1]]);
-const v33AgainRes = handStep(v33Again, {}, new Set(["R1::Delta Cards"]), "Lightning Bolt", "Lightning Bolt");
+const v33AgainRes = handStep(v33Again, {}, new Set(["R1::Delta Cards"]), [{ name: "lightning bolt", qty: 1 }], "Lightning Bolt");
 eq(v33AgainRes?.action, "hold", "V33.5 a held name typed again with no open envelope is held");
-eq(v33AgainRes?.held, "lightning bolt", "V33.6 the held name is kept");
+eq(v33AgainRes?.held, [{ name: "lightning bolt", qty: 1 }], "V33.6 the held list is kept");
 
 /* ── V34 pastTransit: untracked, unreceived, unstamped packages at 14 days or more, oldest
    last. Mutants: 13 days listed, 29 days as deadline, claimBy off by a day, received or
