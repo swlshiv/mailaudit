@@ -1,6 +1,6 @@
 # Cloud restart: one lane cut from every handoff
 
-**Status:** open. The owner has not picked items 67, duo-ci-home or wave-1-lanes on the waiting page. No wave 1 lane has started.
+**Status:** open. The owner ruled item 67 a, merge the four records as the first batch (2026-11-08 19:29 CST, merged as PR 250), and item wave-1-lanes a, start all four wave 1 lanes (2026-11-08 19:38 CST; wave 1 started 19:39 CST). Item duo-ci-home closed on the coordinator's reversible default, a workflow file in this repo.
 
 The Mac team wound down on 2026-11-08 at 17:20 CST. The Mac lanes each left a handoff in a draft PR. The owner ruled (2026-11-08 17:57 CST) that the cloud restart compiles every handoff into one list and cuts new lanes from it, rather than restarting the Mac lanes as they were. This plan is that list and that cut.
 
@@ -19,7 +19,7 @@ macOS means that the item needs GitHub's `xcode-27` macOS runner. The cloud VM i
 | duo-open-env | PR 236 | nothing alone; lands with PR 238's find pill | native UI | y | none | PR 238 | HandScreen.swift |
 | duo-gaps-mockup | PR 237 | design review of the 8-part mockup, then a builder | design | n | design review owed | none | none |
 | duo-open-probes | PR 232 notes | stacked poses (item 28); fold mid-run test; keyboard gap (debt `duo-keyboard-gap-unmeasured`); flaky Tally and Discard timing | native UI | y | none | duo-ci-path | unknown |
-| duo-ci-path | PR 246 notes A, B | a CI job that runs the Duo and 18 Pro UI classes on `xcode-27`, so five Duo debts can retire | CI | y | not started | page item duo-ci-home | a workflow file |
+| duo-ci-path | PR 246 notes A, B | a CI job that runs the Duo and 18 Pro UI classes on `xcode-27`, so five Duo debts can retire | CI | y | not started | none | a workflow file |
 | restyle-step8-finish | PR 238 | 18 Pro runs (6 classes); Duo find pill (2 cases); step 8 design review; red-run cite and ruling for commit 5b4f3fa | native UI | y | round 2 pass; design review owed | duo-ci-path; coordinator ruling | 69 files, HandScreen.swift among them |
 | armed-audit-run | PR 239 | 18 Pro runs of the PackageStamp and AuditSkipping UI tests with red runs; commit f5e138a has no red-run trailer | native UI | y | fix check pass | PR 238 (hard conflict) | both test files with 238 |
 | restyle-tail | PR 238 body | step 9 motion; step 10 sync labels (item 36 b); sweep items 4, 11, 13-16, 18; items 59 a and 60 a | native UI | y | none | PR 238; step 9 before step 10 | unknown |
@@ -31,7 +31,6 @@ macOS means that the item needs GitHub's `xcode-27` macOS runner. The cloud VM i
 | native-key-scan | PR 244 | SwiftUI `@State` key scan (debt `native-key-scan-skips-views`); `native-sync-glue-unpinned` | native | y | none | a named simulator lane | unknown |
 | orders-ext-ui-tests | PR 243 step 1 | tests for the UI helpers in extension/core.mjs; the 72.13 mutant; fix check; design review; code review round 2 | extension | n | round 1 FAIL, fixed at 9e4facc, unreviewed | none | checks.yml, docs/todo.md |
 | orders-live-run | PR 243 steps 3-5 | Worker deploy; mint the extension key; the owner's first run; then remove the cookie secret | Worker, extension | owner's Mac | n/a | the owner's go per act; orders-ext-ui-tests | worker/, extension/ |
-| records-batch | PR 246; branch records-owner-1523; PR 221 todo lines | merge the records; todo line 7 is stale, line 8 is answered by PR 243 | records | n | none | page item 67 | docs/todo.md, docs/debts/notes.md |
 | stamp-editor-pick | PR 240 | none: item 39 ruled Keep both (owner 2026-11-18 21:54 CST; decision `stamp-band-opens-the-editor`), no build lane needed | native UI | y | none | none | none |
 | head-cells-ref | PR 241 | reference only (owner ruled 47 a); close it | design | n | none | coordinator | none |
 | ste-lint-pin | PRs 245, 246 | move the checks.yml pin from 422cbbd to 2ac382c | CI | n | none | PR 243 (same file) | checks.yml |
@@ -40,7 +39,7 @@ macOS means that the item needs GitHub's `xcode-27` macOS runner. The cloud VM i
 
 Each lane is one cloud session. No two lanes in a wave share a file.
 
-- **Wave 1, start together:** `duo-ci-path`, `orders-ext-ui-tests`, `duo-gaps-design-review`, `merge-notice-r2`. The batch runner runs `records-batch` beside them once item 67 allows it.
+- **Wave 1, start together:** `duo-ci-path`, `orders-ext-ui-tests`, `duo-gaps-design-review`, `merge-notice-r2`.
 - **Wave 2, after wave 1 merges:** `duo-held-chip` (PRs 232, 233 and 234 as one batch); then `duo-post-pins`; `restyle-step8` (with PR 236) after the chip lane; `photo-fetch-order`; `ste-lint-pin` after PR 243; `orders-live-run`, which asks the owner before each act.
 - **Wave 3, one serial lane after restyle-step8:** `restyle-tail`, holding armed-audit-run, ask-cancel-focus-pin, photo-sweep, photo-sync-wiring and steps 9-10.
 - **Gated, no lane yet:** head-cells-ref, native-key-scan, duo-open-probes (after duo-ci-path), and the shared phone workflow in claude-settings (the owner pastes it). stamp-editor-pick is not gated and needs no build lane: item 39 is ruled Keep both (decision `stamp-band-opens-the-editor`).
