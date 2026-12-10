@@ -153,6 +153,13 @@ public final class HandModel {
         ended += 1
     }
 
+    /// Whether a card's name holds the typed text, case aside. Blank text is held by no name. Card in Hand offers its
+    /// matches by it and marks the typed card's lines by it (owner item 77 a).
+    public nonisolated static func nameHolds(_ name: String, typed: String) -> Bool {
+        let q = typed.trimmingCharacters(in: .whitespaces).lowercased()
+        return !q.isEmpty && name.lowercased().contains(q)
+    }
+
     // MARK: end of mail day (duo-card-in-hand, owner ruling item 79 a)
 
     /// The envelopes with a copy checked in since local midnight of `now`: a line whose count is above 0 and whose stamp
