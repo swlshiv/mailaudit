@@ -33,7 +33,9 @@ struct DuoPages<Left: View, Right: View>: View {
         HStack(spacing: 0) {
             // The bar sits under the right page only, and its inset lives inside each tab (DuoSystemBar), so the left page takes it back.
             // .container only: the keyboard region stays as SwiftUI sets it.
-            left.frame(width: pages.left.width).ignoresSafeArea(.container, edges: .bottom)
+            // The bottom guide goes back to the foot: MastheadScreen raises it for the left page's error bar, and a raised guide
+            // that reaches `ignoresSafeArea` moves the whole page down.
+            left.alignmentGuide(.bottom) { $0.height }.frame(width: pages.left.width).ignoresSafeArea(.container, edges: .bottom)
             Color.clear.frame(width: pages.right.minX - pages.left.maxX)
             right.frame(width: pages.right.width)
         }

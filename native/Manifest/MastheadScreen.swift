@@ -30,6 +30,11 @@ struct MastheadScreen<Content: View>: View {
     @State private var scrollHeight: CGFloat = 0
     /// The height of the merge notice's slot on one page; 0 with none.
     @State private var noticeHeight: CGFloat = 0
+    /// The open Duo's floating notice: its height now, 0 with none.
+    @State private var floatHeight: CGFloat = 0
+    /// The room at the foot of the open Duo's left list for that notice. It is there before a notice and never shrinks, so
+    /// no row moves when one lands or leaves (no-layout-shift-under-pointer).
+    @State private var floatRoom = MergeNoticeBar.shortHeight
     @State private var pinned = false
     @State private var position = ScrollPosition()
     // The live content offset. A box, so a write each scroll frame does not redraw the content.
@@ -51,6 +56,10 @@ struct MastheadScreen<Content: View>: View {
         // On the open Duo spread the scroll keeps no position binding and no offset tracking, so it scrolls as it did before scrollBy
         // existed. Whether the binding caused the spread's flat Orphaned failure is unproven.
         let offSpread = spread.pages(for: tab.duoTab) == nil
+        // How far this screen's bottom guide stands above its foot: the floating notice's height. TallyView and OrphanedView lay
+        // their error bar on that guide, so the bar sits above the notice and neither covers the other. DuoPages sets the guide
+        // back to the foot, or the page itself would move.
+        let raise = offSpread ? 0 : floatHeight
         // Two typed constants, not a ternary of two closure literals: a literal in a ternary is not inferred @MainActor @Sendable, which the
         // environment value needs, and the compiler then refuses the conversion.
         let scrollByReal: @MainActor @Sendable (CGFloat) -> Void = { dy in
@@ -76,6 +85,8 @@ struct MastheadScreen<Content: View>: View {
                 if let sync { SyncAdvisoryLine(sync: sync, open: openSync) }
                 if offSpread { MergeNoticeSlot(source: noticeSource, height: $noticeHeight, move: holdRows) }
                 content
+                // Added to the bar's scroll margin (DuoSystemBar), which keeps the last row clear of the error bar.
+                if !offSpread { Color.clear.frame(height: floatRoom).accessibilityHidden(true) }
             }
             // Room to scroll by the notice's height, so a list too short to scroll can still keep its rows in place.
             .frame(minHeight: offSpread && noticeHeight > 0 ? scrollHeight + noticeHeight : nil, alignment: .top)
@@ -90,9 +101,16 @@ struct MastheadScreen<Content: View>: View {
         .environment(\.scrollBy, offSpread ? scrollByReal : scrollByNone)
         // Pinned once the slot's top has passed the scroll view's top edge. A short tab never scrolls that far.
         .onScrollGeometryChange(for: Bool.self, of: { pinAt > 0 && $0.contentOffset.y + $0.contentInsets.top >= pinAt }) { pinned = $1 }
-        // The open Duo's spread has no scroll to move, so there the notice floats at the foot of the left page, as the tabs'
-        // error bar does (TallyView, OrphanedView), and no row moves.
-        .overlay(alignment: .bottom) { if !offSpread { MergeNoticeBar(source: noticeSource) } }
+        // On the open Duo's spread the notice floats at the foot of the left page, under the tabs' error bar, and no row moves.
+        .overlay(alignment: .bottom) {
+            if !offSpread {
+                MergeNoticeBar(source: noticeSource)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
+                        floatHeight = $0
+                        floatRoom = max(floatRoom, $0)
+                    }
+            }
+        }
         .overlay(alignment: .top) {
             // Mounted only while pinned: an opacity-0, accessibility-hidden copy was still read by the audit.
             ZStack {
@@ -103,11 +121,16 @@ struct MastheadScreen<Content: View>: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.16), value: pinned)
         }
         }
+        .alignmentGuide(.bottom) { $0[.bottom] - raise }
     }
 }
 
 /// The merge sentence of the last adopted reply with its Dismiss (the web's `Notice` of `importMsg`, src/app.jsx).
 private struct MergeNoticeBar: View {
+    /// A notice whose sentence is no taller than the 44pt dismiss: that, the bar's 4pt above and below, and the 8pt and 12pt
+    /// around the bar. A taller notice is measured.
+    static let shortHeight: CGFloat = 44 + 4 + 4 + 8 + 12
+
     let source: SyncClient?
 
     var body: some View {
