@@ -191,7 +191,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Lost-photo tile | After 7 days. | After 7 days, on the envelope card. | Same | `lost-photo-clock-is-envelope-age`, `lost-tile-waits-for-first-post` |
 | Upload and download | After each sync, with retry. | A push after each applied reply, and a pull before each apply. A failed download is not retried. | Gap | `failed-photo-download-no-retry` |
 | Progress, messages, advisory | Shown. | The Stop bar (Sending or Fetching, with a count) and the photo message show in the Ledger Sync panel. No unreadable-photos line on a working screen. | Gap | `native-advisory-lines-short` |
-| Sweep, and Reset removes photo files | Yes. | A sweep drops unused photos, a Reset's included. A draft's photos stay. | Same | `native-photo-sweep-unbuilt` |
+| Sweep, and Reset removes photo files | Yes. | A sweep drops unused photos. A composer draft and its photos outlive a Reset or a restore, where the web drops them. | Gap | `native-photo-sweep-unbuilt` |
 | Stored-photo line, Backup with photos | Yes. | None. | Missing | `native-backup-has-no-photos` |
 
 ### Ledger tab and data
