@@ -15,8 +15,10 @@ import XCTest
 @testable import ManifestKit
 
 /// Records the wait a sweep asks for, so a case checks the 2000 ms and never waits for real time.
+/// `syncing` is the sync flag a case flips during the wait.
 final class SweepWaitSpy: @unchecked Sendable {
     var asked: [Int] = []
+    var syncing = false
 }
 
 @MainActor
@@ -90,6 +92,25 @@ final class PhotoSweepTests: XCTestCase {
 
         let after = await photos.heldIds()
         XCTAssertEqual(after, Set(["pho-env-1"]), "a live envelope's photo was swept")
+    }
+
+    /// A live envelope's photos can hold an entry that is not a string. The id beside it is still a photo
+    /// the envelope names, so its blob survives. The unreferenced blob beside it shows that the sweep ran.
+    func testAnEnvelopePhotoBesideANonStringEntrySurvivesTheSweep() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write(extra: ["envelopes": [
+            OrphanedSandbox.env("e1", [("Counterspell", 1)], extra: ["photos": [1, "pho-mixed-1"] as [Any]]),
+        ]])
+        let (model, ledger) = try await box.open()
+        let photos = try photoStore(box)
+        try await photos.put(id: "pho-mixed-1", blob: jpeg)
+        try await photos.put(id: "pho-stray-1", blob: jpeg)
+
+        await sweeper(photos, ledger, model).schedule()
+
+        let after = await photos.heldIds()
+        XCTAssertEqual(after?.contains("pho-stray-1"), false, "anchor: the sweep did not run")
+        XCTAssertEqual(after, Set(["pho-mixed-1"]), "a non-string entry in an envelope's photos cost the id beside it its blob")
     }
 
     /// A blob that stage has written and not yet returned is held by the sweep, so a capture in flight keeps
@@ -234,6 +255,26 @@ final class PhotoSweepTests: XCTestCase {
         XCTAssertEqual(model.composing, .new, "anchor: the composer opened during the wait")
         let after = await photos.heldIds()
         XCTAssertEqual(after, Set(["pho-wait-1"]), "a composer opened during the 2000 ms wait did not hold the sweep")
+    }
+
+    /// A sync that starts during the wait is checked again after it, so it holds the sweep.
+    func testASyncStartedDuringTheWaitHoldsTheSweep() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, ledger) = try await box.open()
+        let photos = try photoStore(box)
+        try await photos.put(id: "pho-syncwait-1", blob: jpeg)
+        let spy = SweepWaitSpy()
+        let startSync: @Sendable (Int) async -> Void = { ms in
+            spy.asked.append(ms)
+            spy.syncing = true
+        }
+
+        await sweeper(photos, ledger, model, syncing: { spy.syncing }, sleep: startSync).schedule()
+
+        XCTAssertEqual(spy.asked, [2_000], "anchor: the sweep did not reach the 2000 ms wait")
+        let after = await photos.heldIds()
+        XCTAssertEqual(after, Set(["pho-syncwait-1"]), "a sync that started during the 2000 ms wait did not hold the sweep")
     }
 
     /// No sync client is not a sync in progress, so the sweep runs.
