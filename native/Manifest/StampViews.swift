@@ -3,42 +3,6 @@ import SwiftUI
 
 private func paint(_ part: StampPaint.Part) -> Color { Parchment.color(StampPaint.token(part)) }
 
-/// The ruled row under the running-head slot: a rule, a 44pt row holding the stamped cell, and a thin rule
-/// (src/app.jsx cancCell, RULE, RULE_THIN). The row is always drawn, so the first stamp does not push the list down
-/// (no-layout-shift-under-pointer). The cell is a filter: its glyph is the Showing cell's ○ and ●.
-struct StampedRow: View {
-    let count: Int
-    let on: Bool
-    let toggle: () -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(paint(.rule)).frame(height: 1)
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                Button(action: toggle) {
-                    HStack(spacing: 4) {
-                        Text("\(count) stamped").foregroundStyle(paint(on ? .cellOnText : .cellText))
-                        Text(on ? "\u{25CF}" : "\u{25CB}").foregroundStyle(paint(on ? .cellGlyphOn : .cellText))
-                    }
-                    .font(.mono(10, relativeTo: .caption)).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 44)
-                    .overlay(alignment: .leading) { Rectangle().fill(paint(.rule)).frame(width: 1) }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PaintedButtonStyle())
-                .disabled(count == 0 && !on)  // with nothing stamped there is nothing to show; the web hides the cell then
-                .accessibilityLabel("\(count) stamped")
-                .accessibilityHint(count == 0 && !on ? "No package carries a stamp yet." : "Shows only the packages that carry a stamp")
-                .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("stamped-cell")
-            }
-            Rectangle().fill(paint(.rule)).frame(height: 1).opacity(0.55)
-        }
-        .padding(.horizontal, 16).padding(.bottom, 16)
-    }
-}
-
 extension EnvironmentValues {
     /// How long an armed ask waits before it lapses. The app root sets it from `-ManifestUITestAskLapseMs`, so a UI test that arms an
     /// ask and is not about the lapse can launch with a long one and a slow runner's reads do not outlast the ask.
@@ -97,7 +61,7 @@ private struct HangingAsk<Ask: View>: ViewModifier {
 }
 
 /// Wraps its children in rows, as the web's flex-wrap does: `column` between neighbours, `row` between lines.
-private struct Wrap: Layout {
+struct Wrap: Layout {
     var column: CGFloat
     var row: CGFloat
 

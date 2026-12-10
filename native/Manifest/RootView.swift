@@ -13,7 +13,6 @@ struct RootView: View {
     let sync: SyncClient?
     let versions: VersionsModel?
     let onLedgerChange: () async -> Void
-    let onShowingChange: () async -> Void
     let failure: String?
     let notice: String?
     let handKit: HandKit?
@@ -37,6 +36,16 @@ struct RootView: View {
     /// The Ledger tab's Sync panel. The advisory line on a working screen opens it (ruled-head-one-advisory-entrance).
     @State private var syncOpen = false
     @State private var viewer = PhotoViewerModel()
+    /// The Canceled page, a page of the Ledger tab. Any change of tab leaves it (src/app.jsx `canceledOpen`).
+    @State private var canceledOpen = false
+
+    /// A press on the Ledger tab while it is current leaves the Canceled page too. The open Duo's bar reports it here.
+    private var selection: Binding<Tab> {
+        Binding(get: { tab }, set: {
+            if $0 == .ledger, tab == .ledger { canceledOpen = false }
+            tab = $0
+        })
+    }
 
     private func showSync() {
         syncOpen = true
@@ -44,9 +53,9 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: selection) {
             LedgerTab(masthead: masthead, store: store, versions: versions, options: options, hasItems: model?.hasItems ?? false,
-                      onShowingChange: onShowingChange, sync: sync, photos: photos, syncOpen: $syncOpen, onLedgerChange: onLedgerChange).parchmentPaper()
+                      sync: sync, photos: photos, syncOpen: $syncOpen, canceledOpen: $canceledOpen, onLedgerChange: onLedgerChange)
                 .tabItem { Label("Ledger", systemImage: "gearshape") }.tag(Tab.ledger)
             Group {
                 if let orphaned, let masthead {
@@ -87,11 +96,12 @@ struct RootView: View {
         .tint(Parchment.accent)
         // A tab change ends the held Mark all Undo of both views (undo-removes-only-its-delta).
         .onChange(of: tab) { _, new in
+            canceledOpen = false
             model?.endBulkUndo()
             tally?.endBulkUndo()
             if new == .packages { Task { try? await model?.catchUp() } }
         }
-        .duoSpine(selection: $tab, items: [
+        .duoSpine(selection: selection, items: [
             .init(id: .ledger, title: "Ledger", symbol: "gearshape"), .init(id: .orphaned, title: "Orphaned", symbol: "envelope", badge: orphaned?.badgeCount ?? 0),
             .init(id: .tally, title: "Tally", symbol: "number"), .init(id: .packages, title: "Packages", symbol: "shippingbox"),
         ])
