@@ -30,11 +30,12 @@
 //             speaks of a sheet. Either entry passes. Neither passes if hand-query never shows.
 //   Left page hand-query (the text field, placeholder "Type the card in hand"), hand-count (the "N in . M out" line;
 //             its label is the text), hand-held (the held box; present only while a name is held; its label starts with
-//             its title "held", then the held name, any case), hand-strays (the strays list; present only while a stray exists; its label holds
+//             its title "held", then the held names in the order they were held, joined by " · ", with "×N" after a name held N times
+//             above one, any case), hand-strays (the strays list; present only while a stray exists; its label holds
 //             each stray name, any case), hand-new-envelope (the New envelope button).
 //   Held chip hand-held-chip (inside the search field, on the left page; present while a card is held or released; its label
-//             is the spoken line "Held: <name>. Released: <names>. Not checked in.", which the chip cases read whole; the visible
-//             "1 held" text is not in the tree). hand-field (the search field's box, the 48 pt frame around the typed
+//             is the spoken line "Held: <names>. Released: <names>. Not checked in.", which the chip cases read whole; the visible
+//             "N held" text, which counts copies, is not in the tree). hand-field (the search field's box, the 48 pt frame around the typed
 //             text and the chip). hand-query is the text field alone, so the chip, which sits beside it, is not inside it.
 //   Right page hand-answer (the whole right page), hand-who (the envelope's seller; present only when one envelope is
 //             named; its label is the seller alone), hand-line:<key> (each line of that envelope, the typed card and
@@ -152,13 +153,18 @@ final class DuoHandUITests: XCTestCase {
     /// Replaces the query with `text`: a tap at the field's right end (the caret lands after the old text), the old text
     /// deleted, the new text typed. An empty field's value reads as its placeholder, so that is not text to delete.
     func typeCard(_ app: XCUIApplication, _ text: String) {
+        clearCard(app)
+        app.element("hand-query").typeText(text)
+    }
+
+    /// Empties the query without typing: the old text is deleted, so the card ends (HandModel.endCard, on a blank query).
+    func clearCard(_ app: XCUIApplication) {
         let query = app.element("hand-query")
         query.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let old = typedText(query)
         if !old.isEmpty {
             query.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
-        query.typeText(text)
     }
 
     /// The text in the query field, "" when the field is empty. An empty field's value reads as its placeholder.
@@ -855,6 +861,54 @@ final class DuoHandUITests: XCTestCase {
         let box = field.frame, f = chip.frame
         XCTAssertTrue(box.insetBy(dx: -Self.tolerance, dy: -Self.tolerance).contains(f), "the held chip, frame \(f), is outside the search field, frame \(box), at AccessibilityXXXL: the chip overflows its box")
         keepShot(app, "hand-chip-ax5")
+    }
+
+    /// Pose: flat. Two shared names held together: Lightning Bolt, then Brainstorm typed as a second card. The held box then lists
+    /// both and grows under the matches. New envelope keeps its frame through the change, so the button under the finger does not
+    /// move (no-layout-shift-under-pointer). The chosen match row is not compared across the change: the second card is a keystroke,
+    /// and a keystroke ends the frozen match list.
+    func testHeldBoxListsTwoNamesAndMovesNoButton() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Lightning Bolt")
+        _ = needHeldBox(app, "the held box of Lightning Bolt, a shared name")
+        let newEnvelope = need(app, "hand-new-envelope", "the New envelope button")
+        waitUntilStill([newEnvelope])
+        let before = newEnvelope.frame
+
+        typeCard(app, "Brainstorm")
+        let held = needHeldBox(app, "the held box of Brainstorm, a second shared name, beside the held Lightning Bolt")
+        let label = held.label.lowercased()
+        XCTAssertTrue(label.contains("lightning bolt") && label.contains("brainstorm"), "the held box does not list both held names: \"\(held.label)\"")
+        waitUntilStill([held, newEnvelope])
+        let after = newEnvelope.frame
+        XCTAssertEqual(after.minY, before.minY, accuracy: 1, "New envelope moved \(after.minY - before.minY) pt while the held box grew to two names: from \(before) to \(after)")
+        keepShot(app, "hand-held-two-names")
+    }
+
+    /// Pose: flat, text at AccessibilityXXXL (AX5). Twelve copies of one held name: the chip reads two digits, "12 held", and must stay
+    /// inside the search field. Each copy is its own card: the field is cleared between reads, so the same name typed again counts one
+    /// more copy (HandModel.endCard). The count is read from the held box, since the chip's visible text is not in the tree.
+    func testTwoDigitHeldCountStaysInTheFieldAtAccessibilityXXXL() {
+        let app = XCUIApplication.launchedOnSeed(extra: ["-UIPreferredContentSizeCategoryName", Self.accessibilityXXXL])
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        var heldLabel = ""
+        for copy in 1...12 {
+            typeCard(app, "Lightning Bolt")
+            let box = needHeldBox(app, "the held box of Lightning Bolt, copy \(copy)")
+            waitUntilStill([box])
+            heldLabel = box.label
+            clearCard(app)
+        }
+        XCTAssertTrue(heldLabel.contains("\u{00D7}12"), "the held box does not count twelve copies: \"\(heldLabel)\"")
+        let field = need(app, "hand-field", "the search field's box, which holds the typed text and the held chip")
+        let chip = need(app, "hand-held-chip", "the held chip in the search field, which shows while twelve copies are held")
+        waitUntilStill([field, chip])
+        let outer = field.frame, f = chip.frame
+        XCTAssertTrue(outer.insetBy(dx: -Self.tolerance, dy: -Self.tolerance).contains(f), "the held chip, frame \(f), is outside the search field, frame \(outer), with a two-digit count at AccessibilityXXXL")
+        keepShot(app, "hand-chip-ax5-two-digits")
     }
 
     /// Pose: flat, system keys up. A held card and two matches ("er"). A tap on a match row, then a New envelope press: neither moves the

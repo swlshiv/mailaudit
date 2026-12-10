@@ -8,18 +8,20 @@
 //
 //   @MainActor @Observable public final class HandModel {
 //       public init(engine: RulesEngine, store: LedgerStore)
-//       public private(set) var held: String?       // normName of a card held as a stray; nil when none
+//       public private(set) var held: [HeldName]    // the held names, each once with its copies, in the order held; [] when none
 //       public private(set) var strays: [String]    // normNames released by newEnvelope; shown, never checked in, never decide;
 //                                                   // a name leaves when a post checks it in
 //       public private(set) var hits: [String]      // gk of each package holding the typed name, handHits order
 //       public private(set) var offer: HandOffer?   // set only when the typed card names one open envelope
 //       public private(set) var error: String?      // set when a post cannot save; the next save that works clears it
-//       public func type(_ name: String) async throws  // runs handHits and handStep; writes nothing; calls in flight
+//       public func type(_ name: String, replacing: String? = nil) async throws  // runs handHits and handStep; writes nothing; calls in flight
 //                                                      // together apply in call order (testOverlappingTypesReadEachOthersHeld)
 //       public func post() async throws                 // writes offer.plan in one save, then clears offer and held
-//       public func newEnvelope()                       // ends the current envelope: held moves to strays, offer and hits clear; writes nothing
+//       public func endCard()                           // the typed card ends: the next type() is a new card, so its name counts one more copy; writes nothing
+//       public func newEnvelope()                       // ends the current envelope: each held name moves to strays, offer and hits clear; writes nothing
 //       public func close()                             // the sheet closes: clears offer, keeps held and strays; writes nothing
 //   }
+//   public struct HeldName: Codable, Equatable, Sendable { name: String; qty: Int }  // a normalized name and the copies held of it
 //   public struct HandOffer: Equatable, Sendable { gk: String; plan: [PlanStep]; heldCopies: Int }
 //                                                   // heldCopies: how many of the plan's copies are the held card's
 //   PlanStep is the one in Orphaned.swift: itemKey and take.
@@ -46,6 +48,14 @@
 //     each drops its reply, and hits is empty (testNewEnvelopeDuringATypeDropsItsReply, testTypeQueuedBeforeNewEnvelopeNeverReachesTheNewOne).
 //   - offer.heldCopies is the plan's copies beyond the typed card's own, and 0 when the hold stays or one copy is out
 //     (the four testOfferHeldCopies* cases).
+//   - Several names can be held at once. A post takes every held name the envelope owes and keeps the rest; New envelope
+//     releases each one (testTwoSharedNamesAreBothHeld, testNextCardPostsEveryHeldNameTheEnvelopeOwes, testNewEnvelopeReleasesEveryHeldName).
+//   - One card counts one copy however often it is read: the 150 ms settle, a match tap, a prefix read in between. A card
+//     ends at endCard(), or when a read names another card, so the same name typed again after either is a second copy
+//     (testSameCardReadTwiceIsOneCopy, testPrefixReadDoesNotEndTheCard, testSameNameAfterEndCardIsASecondCopy).
+//   - A match tap that replaces the typed card passes the name it replaces. The held copy of that name is dropped
+//     (testMatchTapReplacesTheCard). A replaced name that was never read adds the new name and loses nothing
+//     (testReplacingANameNeverReadAddsTheNewOne).
 //
 // Fake fixtures only. These tests read no Keychain item. Temp files live in PhotoTestKit's run folder.
 
@@ -147,6 +157,16 @@ final class HandModelTests: XCTestCase {
         return [s1, item("S2", "Beta Games", 1, "Mind Stone", date: "2026-07-02")]
     }
 
+    /// Arcane Signet and Command Tower, each in S1 and S2: two more shared names, for the match-tap cases.
+    static func signetAndTower() -> [[String: Any]] {
+        [
+            item("S1", "Alpha Cards", 3, "Arcane Signet", date: "2026-07-01"),
+            item("S2", "Beta Games", 1, "Arcane Signet", date: "2026-07-02"),
+            item("S1", "Alpha Cards", 4, "Command Tower", date: "2026-07-01"),
+            item("S2", "Beta Games", 2, "Command Tower", date: "2026-07-02"),
+        ]
+    }
+
     /// A ledger folder in this run's folder, loaded, with a model over it. The folder is removed at teardown.
     func makeHand(extra: [[String: Any]] = [], bundle: URL = RulesGoldenTests.bundleURL) async throws -> HandFixture {
         let dir = try PhotoTestKit.tempDir("hand")
@@ -210,7 +230,7 @@ final class HandModelTests: XCTestCase {
         let h = try await makeHand()
         let before = try Data(contentsOf: h.file)
         try await h.model.type("Lightning Bolt")
-        XCTAssertEqual(h.model.held, "lightning bolt", "a name two open envelopes share is held, as its normalized name")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "a name two open envelopes share is held, as its normalized name, one copy")
         XCTAssertNil(h.model.offer, "a held shared name offers no post")
         XCTAssertEqual(h.model.hits, ["S2::Beta Games", "S1::Alpha Cards"], "both packages holding the name are listed, newest order first")
         XCTAssertEqual(h.store.received(), [:], "nothing is checked in")
@@ -229,7 +249,7 @@ final class HandModelTests: XCTestCase {
         XCTAssertEqual(offer.gk, "S1::Alpha Cards", "the offer names the envelope that holds both cards")
         XCTAssertEqual(offer.plan, [PlanStep(itemKey: Self.bolt, take: 1), PlanStep(itemKey: Self.path, take: 1)],
                        "the offer takes the held copy and the typed copy, both from S1, and nothing else")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the held name stays held until the post")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the held name stays held until the post")
         XCTAssertEqual(h.store.received(), [:], "the offer checks in nothing")
         let after = try Data(contentsOf: h.file)
         XCTAssertEqual(after, before, "the offer writes nothing")
@@ -247,7 +267,7 @@ final class HandModelTests: XCTestCase {
         XCTAssertNil(h.store.received()[Self.boltS2], "the other envelope's copy of the held name stays unchecked")
         let saved = try savedReceived(h.file)
         XCTAssertEqual(saved, [Self.bolt: 1, Self.path: 1], "the file holds the same two counts")
-        XCTAssertNil(h.model.held, "the post clears the held name")
+        XCTAssertEqual(h.model.held, [], "the post clears the held name")
         XCTAssertNil(h.model.offer, "the post clears the offer")
     }
 
@@ -262,7 +282,7 @@ final class HandModelTests: XCTestCase {
         XCTAssertEqual(offer.plan, [PlanStep(itemKey: Self.sol, take: 1)], "the offer takes the typed card alone")
         try await h.model.post()
         XCTAssertEqual(h.store.received(), [Self.sol: 1], "only the typed card is checked in")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the post for another envelope keeps the held name")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the post for another envelope keeps the held name")
         XCTAssertNil(h.model.offer, "the post clears the offer")
     }
 
@@ -285,7 +305,7 @@ final class HandModelTests: XCTestCase {
         XCTAssertEqual(after, before, "the ledger file is not written by a stale post")
         XCTAssertEqual(h.store.received(), [:], "nothing is checked in")
         XCTAssertNil(h.model.offer, "a stale post drops the offer")
-        XCTAssertEqual(h.model.held, "lightning bolt", "a stale post keeps the held name")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "a stale post keeps the held name")
         XCTAssertNotNil(h.model.error, "a stale post sets the error")
     }
 
@@ -308,7 +328,7 @@ final class HandModelTests: XCTestCase {
         try await h.model.type("Lightning Bolt")
         let before = try Data(contentsOf: h.file)
         h.model.newEnvelope()
-        XCTAssertNil(h.model.held, "the held name leaves the hold when the envelope ends")
+        XCTAssertEqual(h.model.held, [], "the held name leaves the hold when the envelope ends")
         XCTAssertEqual(h.model.strays, ["lightning bolt"], "the released name is shown as a stray")
         let after = try Data(contentsOf: h.file)
         XCTAssertEqual(after, before, "ending an envelope writes nothing")
@@ -367,7 +387,7 @@ final class HandModelTests: XCTestCase {
             XCTFail("a post that cannot save must throw")
         } catch {}
         XCTAssertEqual(h.store.received(), [:], "the store rolls back: nothing is checked in")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the held name is kept")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the held name is kept")
         XCTAssertEqual(h.model.offer, offer, "the offer is kept")
         XCTAssertNotNil(h.model.error, "the failed save shows an error")
 
@@ -376,7 +396,7 @@ final class HandModelTests: XCTestCase {
         try await h.model.post()
         XCTAssertEqual(try savedReceived(h.file), [Self.bolt: 1, Self.path: 1], "the same post lands once the save works")
         XCTAssertNil(h.model.error, "the next save that works clears the error")
-        XCTAssertNil(h.model.held, "the post clears the held name")
+        XCTAssertEqual(h.model.held, [], "the post clears the held name")
     }
 
     /// Closing the sheet drops a pending offer and keeps the held name. The next card still decides it.
@@ -386,7 +406,7 @@ final class HandModelTests: XCTestCase {
         try await h.model.type("Path to Exile")
         let before = try Data(contentsOf: h.file)
         h.model.close()
-        XCTAssertEqual(h.model.held, "lightning bolt", "the held name survives the close")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the held name survives the close")
         XCTAssertNil(h.model.offer, "the close drops the pending offer")
         let after = try Data(contentsOf: h.file)
         XCTAssertEqual(after, before, "closing writes nothing")
@@ -394,6 +414,89 @@ final class HandModelTests: XCTestCase {
         let offer = try XCTUnwrap(h.model.offer, "the next card still decides the held name")
         XCTAssertEqual(offer.plan, [PlanStep(itemKey: Self.bolt, take: 1), PlanStep(itemKey: Self.path, take: 1)],
                        "the held copy comes back with the decision")
+    }
+
+    // MARK: several held names, and one copy per card (owner item 76 a: the held line is a list)
+
+    /// Two shared names held together: the held list keeps both, each with one copy, in the order they were held.
+    func testTwoSharedNamesAreBothHeld() async throws {
+        let h = try await makeHand(extra: Self.mindStones())
+        try await h.model.type("Lightning Bolt")
+        try await h.model.type("Mind Stone")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1), HeldName(name: "mind stone", qty: 1)],
+                       "both shared names are held, each with one copy, in the order they were held")
+    }
+
+    /// A post takes every held name the envelope owes. Path to Exile is only in S1, which also owes the held bolt
+    /// and the held Mind Stone, so one post checks in all three and the list ends empty.
+    func testNextCardPostsEveryHeldNameTheEnvelopeOwes() async throws {
+        let h = try await makeHand(extra: Self.mindStones())
+        try await h.model.type("Lightning Bolt")
+        try await h.model.type("Mind Stone")
+        try await h.model.type("Path to Exile")
+        let offer = try XCTUnwrap(h.model.offer, "the card names one open envelope, so it offers a post")
+        XCTAssertEqual(offer.gk, "S1::Alpha Cards", "the offer names the envelope that holds the typed card")
+        XCTAssertEqual(offer.plan.sorted { $0.itemKey < $1.itemKey },
+                       [PlanStep(itemKey: Self.bolt, take: 1), PlanStep(itemKey: Self.path, take: 1), PlanStep(itemKey: Self.stone, take: 1)],
+                       "the offer takes each held name S1 owes, and the typed card, and nothing else")
+        XCTAssertEqual(offer.heldCopies, 2, "two of the three copies are held cards'")
+        try await h.model.post()
+        XCTAssertEqual(h.model.held, [], "the post took every held name the envelope owes, so none stays held")
+        XCTAssertEqual(h.store.received(), [Self.bolt: 1, Self.path: 1, Self.stone: 1], "the three copies are checked in")
+    }
+
+    /// One card read twice, as the 150 ms settle or a match tap does, counts one copy. Case does not make a new card.
+    func testSameCardReadTwiceIsOneCopy() async throws {
+        let h = try await makeHand()
+        try await h.model.type("lightning bolt")
+        try await h.model.type("Lightning Bolt")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "one card read twice is one copy")
+    }
+
+    /// A prefix read between two reads of one card does not end the card: the full name read again is still that card.
+    func testPrefixReadDoesNotEndTheCard() async throws {
+        let h = try await makeHand()
+        try await h.model.type("Lightning Bolt")
+        try await h.model.type("Lightning Bol")
+        try await h.model.type("Lightning Bolt")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "a prefix read between two reads of one card is no second card")
+    }
+
+    /// endCard() ends the card, so the same name typed again is a second copy.
+    func testSameNameAfterEndCardIsASecondCopy() async throws {
+        let h = try await makeHand()
+        try await h.model.type("Lightning Bolt")
+        h.model.endCard()
+        try await h.model.type("Lightning Bolt")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 2)], "the second card is a second copy")
+    }
+
+    /// A match tap that replaces the typed card passes the name it replaces, so that card's hold is dropped, not kept.
+    func testMatchTapReplacesTheCard() async throws {
+        let h = try await makeHand(extra: Self.signetAndTower())
+        try await h.model.type("Arcane Signet")
+        XCTAssertEqual(h.model.held, [HeldName(name: "arcane signet", qty: 1)], "the setup is real: the first card is held")
+        try await h.model.type("Command Tower", replacing: "Arcane Signet")
+        XCTAssertEqual(h.model.held, [HeldName(name: "command tower", qty: 1)], "the tap replaces the held card: Command Tower alone is held")
+    }
+
+    /// A replaced name that was never read adds the new name, and the held name stays: nothing is lost.
+    func testReplacingANameNeverReadAddsTheNewOne() async throws {
+        let h = try await makeHand(extra: Self.signetAndTower())
+        try await h.model.type("Lightning Bolt")
+        try await h.model.type("Command Tower", replacing: "Arcane Signet")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1), HeldName(name: "command tower", qty: 1)],
+                       "the setup is real: Arcane Signet was never read, so the new name joins the held bolt")
+    }
+
+    /// New envelope releases every held name to the strays, and holds none.
+    func testNewEnvelopeReleasesEveryHeldName() async throws {
+        let h = try await makeHand(extra: Self.mindStones())
+        try await h.model.type("Lightning Bolt")
+        try await h.model.type("Mind Stone")
+        h.model.newEnvelope()
+        XCTAssertEqual(h.model.held, [], "New envelope holds no name")
+        XCTAssertEqual(h.model.strays, ["lightning bolt", "mind stone"], "each held name is released, in the order it was held")
     }
 
     // MARK: strays, and typed names in call order (new-envelope-ends-an-envelope; the order is pinned by the two overlapping-type cases below)
@@ -409,7 +512,7 @@ final class HandModelTests: XCTestCase {
         }
         XCTAssertEqual(h.model.strays, ["lightning bolt", "mind stone"], "the setup is real: both names were released as strays")
         try await h.model.type("Lightning Bolt")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the retyped stray is held again")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the retyped stray is held again")
         try await h.model.type("Path to Exile")
         let offer = try XCTUnwrap(h.model.offer, "the setup is real: the next card names S1, so a post is offered")
         XCTAssertEqual(offer.plan, [PlanStep(itemKey: Self.bolt, take: 1), PlanStep(itemKey: Self.path, take: 1)],
@@ -430,7 +533,7 @@ final class HandModelTests: XCTestCase {
         let offer = try XCTUnwrap(h.model.offer, "the second card names one envelope, so it offers a post")
         XCTAssertEqual(offer.plan, [PlanStep(itemKey: Self.bolt, take: 1), PlanStep(itemKey: Self.path, take: 1)],
                        "the offer takes the copy the first call held, not the second card alone")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the held name stays held until the post")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the held name stays held until the post")
         XCTAssertEqual(h.model.hits, ["S1::Alpha Cards"], "the hits are the second card's")
     }
 
@@ -451,7 +554,7 @@ final class HandModelTests: XCTestCase {
         XCTAssertEqual(offer.gk, "S1::Alpha Cards", "the offer is the later call's, not the slow call's Sol Ring")
         XCTAssertEqual(offer.plan, [PlanStep(itemKey: Self.counter, take: 1)], "the offer takes the later card alone")
         XCTAssertEqual(h.model.hits, ["S1::Alpha Cards"], "the hits are the later call's")
-        XCTAssertNil(h.model.held, "the later call holds nothing")
+        XCTAssertEqual(h.model.held, [], "the later call holds nothing")
     }
 
     /// A type() still in flight when a post runs never brings back the held name that post checked in. The in-flight
@@ -472,7 +575,7 @@ final class HandModelTests: XCTestCase {
         do { try await inFlight.value } catch {}  // a fix may refuse the outdated reply
         let got = h.store.received()
         XCTAssertTrue(got.isEmpty || got == [Self.bolt: 1, Self.path: 1], "the post left the ledger half posted: \(got)")
-        XCTAssertFalse(got[Self.bolt] == 1 && h.model.held == "lightning bolt",
+        XCTAssertFalse(got[Self.bolt] == 1 && h.model.held.contains { $0.name == "lightning bolt" },
                        "the held name came back after a post checked its copy in")
     }
 
@@ -494,14 +597,14 @@ final class HandModelTests: XCTestCase {
         let (h, gate) = try await makeGatedHand(needsHeld: false)
         let inFlight = Task { try await h.model.type("Lightning Bolt") }
         try await waitForGate(gate)
-        XCTAssertNil(h.model.held, "the setup is real: the call is still reading when the write lands")
+        XCTAssertEqual(h.model.held, [], "the setup is real: the call is still reading when the write lands")
         let gen = h.store.generation
         try write(h)
         XCTAssertGreaterThan(h.store.generation, gen, "the setup is real: the write moved the generation under the call")
         gate.open()
         _ = try? await inFlight.value  // a fix may settle the call later or refuse the first reply; the end state decides
-        try await eventually { h.model.held == "lightning bolt" }
-        XCTAssertEqual(h.model.held, "lightning bolt", "the typed card keeps its hold across a write that landed while it was read")
+        try await eventually { h.model.held == [HeldName(name: "lightning bolt", qty: 1)] }
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the typed card keeps its hold across a write that landed while it was read")
         XCTAssertEqual(h.model.hits, ["S2::Beta Games", "S1::Alpha Cards"], "the typed card's hits are shown")
         try await h.model.type("Path to Exile")
         XCTAssertEqual(h.model.offer?.plan, [PlanStep(itemKey: Self.bolt, take: 1), PlanStep(itemKey: Self.path, take: 1)],
@@ -535,7 +638,7 @@ final class HandModelTests: XCTestCase {
         _ = try? await inFlight.value
         XCTAssertEqual(h.model.hits, [], "the ended envelope's hits are gone, and the dropped reply's are not shown")
         XCTAssertNil(h.model.offer, "the dropped reply offers nothing")
-        XCTAssertNil(h.model.held, "the dropped reply holds nothing")
+        XCTAssertEqual(h.model.held, [], "the dropped reply holds nothing")
         XCTAssertEqual(h.model.strays, [], "nothing was held, so nothing is released")
     }
 
@@ -553,7 +656,7 @@ final class HandModelTests: XCTestCase {
         _ = try? await queued.value
         XCTAssertNil(h.model.offer, "the queued card was typed for the ended envelope, so it offers nothing to the new one")
         XCTAssertEqual(h.model.hits, [], "the queued card's hits are not shown on the new envelope")
-        XCTAssertNil(h.model.held, "nothing is held on the new envelope")
+        XCTAssertEqual(h.model.held, [], "nothing is held on the new envelope")
         XCTAssertEqual(h.model.strays, [], "the dropped replies release nothing")
         XCTAssertEqual(h.store.received(), [:], "nothing is checked in")
     }
@@ -577,7 +680,7 @@ final class HandModelTests: XCTestCase {
         try await h.model.type("Lightning Bolt")
         try await h.model.type("Sol Ring")
         XCTAssertEqual(h.model.offer?.plan, [PlanStep(itemKey: Self.sol, take: 1)], "the setup is real: the offer takes the typed copy alone")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the hold stays")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the hold stays")
         XCTAssertEqual(h.model.offer?.heldCopies, 0, "no copy of the offer is the held card's")
     }
 
@@ -586,8 +689,9 @@ final class HandModelTests: XCTestCase {
     func testOfferHeldCopiesCountsTheSameNameTypedTwice() async throws {
         let h = try await makeHand(extra: Self.mindStones(s1Qty: 2))
         try await h.model.type("Mind Stone")
-        XCTAssertEqual(h.model.held, "mind stone", "the setup is real: two open envelopes share the name, so it is held")
+        XCTAssertEqual(h.model.held, [HeldName(name: "mind stone", qty: 1)], "the setup is real: two open envelopes share the name, so it is held")
         try h.store.commitReceived(Self.stoneS2, count: 1)
+        h.model.endCard()
         try await h.model.type("Mind Stone")
         XCTAssertEqual(h.model.offer?.gk, "S1::Alpha Cards", "the name now names one envelope")
         XCTAssertEqual(h.model.offer?.plan, [PlanStep(itemKey: Self.stone, take: 2)], "both typed cards are copies of the one line")
@@ -599,9 +703,10 @@ final class HandModelTests: XCTestCase {
     func testOfferHeldCopiesIsZeroWhenOneCopyIsLeftOut() async throws {
         let h = try await makeHand(extra: Self.mindStones(s1Qty: 2))
         try await h.model.type("Mind Stone")
-        XCTAssertEqual(h.model.held, "mind stone", "the setup is real: the name is held")
+        XCTAssertEqual(h.model.held, [HeldName(name: "mind stone", qty: 1)], "the setup is real: the name is held")
         try h.store.commitReceived(Self.stoneS2, count: 1)
         try h.store.commitReceived(Self.stone, count: 1)
+        h.model.endCard()
         try await h.model.type("Mind Stone")
         XCTAssertEqual(h.model.offer?.plan, [PlanStep(itemKey: Self.stone, take: 1)], "the offer is capped at the one copy left out")
         XCTAssertEqual(h.model.offer?.heldCopies, 0, "the offer carries no held copy")
@@ -789,7 +894,7 @@ final class HandModelTests: XCTestCase {
     func testHeldCardPutsNoRowInThePile() async throws {
         let h = try await makeHand()
         try await h.model.type("Lightning Bolt")
-        XCTAssertEqual(h.model.held, "lightning bolt", "the setup is real: the shared name is held")
+        XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1)], "the setup is real: the shared name is held")
         let before = try await pile(h)
         XCTAssertEqual(before, [], "the held card with no check-in today put a row in the pile")
         try h.store.commitReceived(Self.path, count: 1)
