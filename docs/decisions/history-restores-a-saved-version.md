@@ -4,7 +4,7 @@ The History panel lists saved versions, newest first. Each row shows its time, i
 
 **Holds while:** `src/app.jsx` loads the History list from `window.versions.list()`.
 
-A row reads like `14:32 · before import · 806/481`. Expanding a row shows its delta against the ledger now. A two-tap `Restore this version` control restores that version. The arm reads "Tap again to replace N cards", where N is the ledger's cards. First focus goes to Cancel. The count is an orchestrator default of 2026-10-11, and it is built.
+A row reads like `14:32 · before import · 806/481`. Expanding a row shows its delta against the ledger now. A two-tap `Restore This Version` control restores that version. The arm reads "Tap Again to Replace N Cards", where N is the ledger's cards. First focus goes to Cancel. The count is an orchestrator default of 2026-10-11, and it is built.
 
 The panel also carries Backup and Backup + photos. Those are version actions: save one off this device. They moved out of the Sync panel. The Sync panel is now a repair kit that opens only on failure. The actions use `optGrid(2)`, as the Sync panel does. See `sync-panel-is-two-column-grid`.
 

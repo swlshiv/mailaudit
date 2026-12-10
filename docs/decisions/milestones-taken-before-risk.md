@@ -8,7 +8,7 @@ A milestone version saves right before any operation that can lose data in bulk.
 
 A recent version saves AFTER an ordinary change. So it holds where you got to. `resetAll` deliberately does not clear versions. That is what makes an accidental Reset recoverable rather than final. A 30s gate applies to recent versions. The gate keeps the hundreds of taps in a day's mail from spending the ring on one package.
 
-The day anchor is derived, not stored. See `version-rules.mjs`. Each listed version has a two-tap `Restore this version` control.
+The day anchor is derived, not stored. See `version-rules.mjs`. Each listed version has a two-tap `Restore This Version` control.
 
 **Pinned by:** group 39. It asserts on what a milestone holds. That is the ledger as it was before the operation, envelopes included. Mutants confirmed red: milestones never surviving, and Reset taking no milestone or tidying the versions away. Three group 39 mutants died by `JSON.parse(null)`. That is a worse kill. See `testing-throwing-assert-bad-kill`.
 

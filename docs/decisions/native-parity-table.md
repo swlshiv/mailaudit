@@ -116,7 +116,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Search on Packages | Name, set, seller, order id, stamp. | The Find pill, through the same shared rule. | Same | `search-filters-inside-package` |
-| "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Same | `search-filters-inside-package` |
+| "+N more lines" and the way back | A matched package can show all lines. | "Show All" and "Back to Matches" on a cut card. | Same | `search-filters-inside-package` |
 | No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
 | Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
@@ -153,7 +153,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Card name keyboard | No autocorrect, capital words. | System autocorrect. | Gap | `native-composer-input-rules` |
 | "Add as typed" | Hidden when the name matches after normalizing. | Compares raw text, so a smart quote shows it. | Gap | `native-composer-input-rules`, `envelope-names-match-normname` |
 | Note value | One line, trimmed. | Not trimmed. Return adds a line. | Gap | `native-composer-input-rules` |
-| Save button | "Save changes" on an edit. Says why it is off. | Always "Save envelope", no reason. | Gap | `native-composer-input-rules` |
+| Save button | "Save Changes" on an edit. Says why it is off. | Always "Save Envelope", no reason. | Gap | `native-composer-input-rules` |
 | Two-line name and note fields | One line. | Two lines. | Purpose | `composer-fields-two-lines` |
 | Drag on the list hides the keys | None. | Yes. | Purpose | `ux-house-rules-govern` |
 | Save row held above the keys | None. | Yes. | Purpose | `no-layout-shift-under-pointer` |

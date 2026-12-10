@@ -76,7 +76,7 @@ struct OrphanedView: View {
                     ComposerView(model: model, target: .new, photos: photos, viewer: viewer, onChange: onChange)
                 } else {
                     Button { model.open(.new) } label: {
-                        Text("+ Record an envelope").font(.cochin(15, relativeTo: .body).weight(.bold))
+                        Text("+ Record an Envelope").font(.cochin(15, relativeTo: .body).weight(.bold))
                             .foregroundStyle(paint(.recordText)).frame(maxWidth: .infinity, minHeight: 44)
                             .padding(.vertical, 4)
                             .background(paint(.recordFill), in: RoundedRectangle(cornerRadius: 8))
@@ -237,7 +237,7 @@ private struct ComposerView: View {
                     if asTyped {
                         if !found.isEmpty { Rule() }
                         Button { Task { try? await model.addName(typed, for: target) } } label: {
-                            Text("Add \u{201C}\(typed)\u{201D} as typed").font(.cochin(13, relativeTo: .footnote))
+                            Text("Add \u{201C}\(typed)\u{201D} as Typed").font(.cochin(13, relativeTo: .footnote))
                                 .foregroundStyle(paint(.advisoryText))
                                 .padding(.vertical, 8).padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .background(paint(.advisoryFill))
@@ -293,8 +293,8 @@ private struct ComposerView: View {
                 let ready = !d.entries.isEmpty
                 Button { Task { try? await model.save(target); await onChange() } } label: {
                     ready
-                        ? MiniLabel(title: "Save envelope", bold: true, text: paint(.saveReadyText), fill: paint(.saveReadyFill), border: paint(.saveReadyFill))
-                        : MiniLabel(title: "Save envelope", text: paint(.saveEmptyText), border: paint(.saveEmptyBorder))
+                        ? MiniLabel(title: "Save Envelope", bold: true, text: paint(.saveReadyText), fill: paint(.saveReadyFill), border: paint(.saveReadyFill))
+                        : MiniLabel(title: "Save Envelope", text: paint(.saveEmptyText), border: paint(.saveEmptyBorder))
                 }
                 .buttonStyle(.plain).disabled(!ready).accessibilityIdentifier("orphaned-save")
             }
@@ -440,7 +440,7 @@ private struct EnvelopeCard: View {
                             armed = false
                             Task { try? await model.discard(envelope: env.id); await onChange() }
                         } label: {
-                            MiniLabel(title: "Tap again to discard \(total) card\(total == 1 ? "" : "s")", size: 11, bold: true,
+                            MiniLabel(title: "Tap Again to Discard \(total) Card\(total == 1 ? "" : "s")", size: 11, bold: true,
                                       text: paint(.armedText), fill: paint(.armedFill), border: paint(.armedFill),
                                       vertical: 4, horizontal: 8)
                         }
@@ -535,10 +535,10 @@ private struct CandidateRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // One tap assigns. The row is the same size whether the candidate is tied or not.
             Button { Task { try? await model.assign(envelope: env.id, to: c.pkg.gk); await onChange() } } label: {
-                MiniLabel(title: "This one", horizontal: 8)
+                MiniLabel(title: "This One", horizontal: 8)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("This one, \(c.pkg.seller)").accessibilityIdentifier("assign:\(c.pkg.gk)")
+            .accessibilityLabel("This One, \(c.pkg.seller)").accessibilityIdentifier("assign:\(c.pkg.gk)")
         }
         .padding(8)
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(paint(.candidateBorder), lineWidth: 1))

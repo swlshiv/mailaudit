@@ -102,7 +102,7 @@ async function pull(tabId, force) {
   }
 }
 
-/* Starts a pull unless one runs. force skips the 12 h gate (Pull now). */
+/* Starts a pull unless one runs. force skips the 12 h gate (Pull Now). */
 function startPull(tabId, force) {
   if (running) return false;
   progress = { tabId, phase: "reading", page: null, stop: false };

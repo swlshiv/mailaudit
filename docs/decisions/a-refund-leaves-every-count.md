@@ -8,7 +8,7 @@ One shared source, `liveItems`, excludes refunded packages the way `activeItems`
 
 The native `LiveItems` applies the same exclusion. The masthead, `OrphanedModel`, `TallyModel` and `PackagesModel` read it on every load. It reads `stamps` from the store and drops the packages `groupPackages` names, so no copy of `gkOf` lives in Swift. Swift asks the bundle's `isRefundStamp` about each stamp and keeps no list of refund kinds (`StampRulesTests`).
 
-Stamping an order `Refunded` makes its card vanish from the list under the user's finger. The precedent is "Mark all received" under Unreceived. The stamped filter is the way back to those packages (`stamped-filter-on-the-pipeline`).
+Stamping an order `Refunded` makes its card vanish from the list under the user's finger. The precedent is "Mark All Received" under Unreceived. The stamped filter is the way back to those packages (`stamped-filter-on-the-pipeline`).
 
 **Pinned by:** group 37. Mutants confirmed red:
 - `canceledCount` measured off `liveItems` instead of `activeItems` (37.18);

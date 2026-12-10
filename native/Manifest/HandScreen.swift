@@ -162,7 +162,7 @@ struct HandScreen: View {
                     Spacer(minLength: 8)
                     // The typed card belonged to the ended envelope: clearing it with its hold and shown envelope leaves the
                     // answer page on its empty state, and the query's .task then reads "" once, to hits = [].
-                    Button { heldNames = nil; chosen = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New envelope") }
+                    Button { heldNames = nil; chosen = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New Envelope") }
                         .buttonStyle(.plain).accessibilityIdentifier("hand-new-envelope")
                 }
                 if let e = hand.error {
@@ -441,7 +441,7 @@ struct HandScreen: View {
     /// runs by itself. The held sentence is not drawn; it opens the button's VoiceOver hint (HandPostBar.hint).
     private func offerRow(_ o: HandOffer) -> some View {
         let total = o.plan.reduce(0) { $0 + $1.take }
-        let title = "Post \(total) cards here, \(o.heldCopies) held"
+        let title = "Post \(total) Cards Here, \(o.heldCopies) Held"
         return Button { Task { await post() } } label: {
             MiniLabel(title: title, bold: true, text: Parchment.card, fill: Parchment.accent, border: Parchment.accent, wide: true)
         }

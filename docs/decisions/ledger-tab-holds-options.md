@@ -45,7 +45,7 @@ The Sync group shows three things:
 
 - The server status, from the last Worker call.
 - The last sync time.
-- The device key box, with `Save sync key`.
+- The device key box, with `Save Sync Key`.
 
 It holds no GitHub control. It has no Pull, no Push, no Merge, and no armed ask.
 
