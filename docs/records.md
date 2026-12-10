@@ -300,7 +300,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-advisory-lines-short` | The web shows an advisory line on its working views for no key, an unreachable server, a refused ledger shape, a backup older than a day and unreadable photos. | [`docs/debts/native-advisory-lines-short.md`](../docs/debts/native-advisory-lines-short.md) |
 | `native-apply-no-holds` | The web holds a sync reply while an envelope draft is open or a Reset or Restore ask is armed, and keeps the row in view in place when the reply lands. | [`docs/debts/native-apply-no-holds.md`](../docs/debts/native-apply-no-holds.md) |
 | `native-armed-audit-misses-ask` | `PackageStampUITests.testAccessibilityAuditStampRemoveArmed` audits the editor with Remove armed. | [`docs/debts/native-armed-audit-misses-ask.md`](../docs/debts/native-armed-audit-misses-ask.md) |
-| `native-ask-has-no-cancel-focus` | `armed-reset-takes-the-row` has Cancel take first focus when an ask arms. | [`docs/debts/native-ask-has-no-cancel-focus.md`](../docs/debts/native-ask-has-no-cancel-focus.md) |
+| `native-ask-focus-list-by-hand` | `npm run test:ask-focus` reads the asks it lists, in three files. | [`docs/debts/native-ask-focus-list-by-hand.md`](../docs/debts/native-ask-focus-list-by-hand.md) |
 | `native-axl-rows-break` | At the largest accessibility text size, three native rows keep one line and break or clip: | [`docs/debts/native-axl-rows-break.md`](../docs/debts/native-axl-rows-break.md) |
 | `native-backup-has-no-photos` | `LedgerStore.backup()` exports the ledger document only, and `LedgerTab` offers one Backup row. | [`docs/debts/native-backup-has-no-photos.md`](../docs/debts/native-backup-has-no-photos.md) |
 | `native-backup-ui-unpinned` | `MastheadBackupUITests` checks that the Backup row is a 44pt button and runs an accessibility audit on the Ledger tab. | [`docs/debts/native-backup-ui-unpinned.md`](../docs/debts/native-backup-ui-unpinned.md) |
@@ -322,7 +322,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-filters-tally-only` | `PackagesModel` sorts with the fixed key "newest". | [`docs/debts/native-filters-tally-only.md`](../docs/debts/native-filters-tally-only.md) |
 | `native-job-hosted-time-unmeasured` | The 8 to 15 minute estimate for the full native job is unmeasured. | [`docs/debts/native-job-hosted-time-unmeasured.md`](../docs/debts/native-job-hosted-time-unmeasured.md) |
 | `native-kept-copy-has-no-route` | No native view opens the kept copy, and no lane records a route to it. | [`docs/debts/native-kept-copy-has-no-route.md`](../docs/debts/native-kept-copy-has-no-route.md) |
-| `native-key-scan-skips-views` | No lane scans SwiftUI view state, such as `@State` in a view. | [`docs/debts/native-key-scan-skips-views.md`](../docs/debts/native-key-scan-skips-views.md) |
+| `native-key-check-one-accessor` | `npm run test:key-state` reads only `func key()` in `KeyStore.swift`. | [`docs/debts/native-key-check-one-accessor.md`](../docs/debts/native-key-check-one-accessor.md) |
 | `native-ledger-pins-missing` | `LedgerStoreTests` pins the millisecond kept-copy name, a missing ledger file, and the failed-save sentence. | [`docs/debts/native-ledger-pins-missing.md`](../docs/debts/native-ledger-pins-missing.md) |
 | `native-ledger-tab-unbuilt` | The native Ledger tab holds the Sync row and panel, the History row, the Backup row and the Reset box, and a Showing row with Keep typing under it, in `native/Manifest/LedgerTab.swift`. | [`docs/debts/native-ledger-tab-unbuilt.md`](../docs/debts/native-ledger-tab-unbuilt.md) |
 | `native-masthead-axl-clips` | At accessibility text sizes two masthead lines break. | [`docs/debts/native-masthead-axl-clips.md`](../docs/debts/native-masthead-axl-clips.md) |
@@ -353,7 +353,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-task-sleep-abort-ci` | On the hosted runner (Xcode 26.6), the lapse task of `VersionsModel` (`arm` in `Versions.swift`), when it called `Task.sleep`, aborted the `xctest` process (signal 6) as `PhotoIdsRestoreTests.testARestoreOnADeviceThatHoldsEveryPhotoKeepsEveryId` started. | [`docs/debts/native-task-sleep-abort-ci.md`](../docs/debts/native-task-sleep-abort-ci.md) |
 | `native-ui-tests-not-in-ci` | The native job runs the ST tests only, so native UI tests and builds are not in CI. | [`docs/debts/native-ui-tests-not-in-ci.md`](../docs/debts/native-ui-tests-not-in-ci.md) |
 | `native-undo-notice-padding` | The Undo notice in `native/Manifest/UndoNoticeBar.swift` pads its rows 4pt above and below. | [`docs/debts/native-undo-notice-padding.md`](../docs/debts/native-undo-notice-padding.md) |
-| `order-id-visible-unbuilt` | The package header gives the order id its own line (built 2026-10-20). | [`docs/debts/order-id-visible-unbuilt.md`](../docs/debts/order-id-visible-unbuilt.md) |
 | `orders-job-unbuilt` | Orders come from a browser extension. | [`docs/debts/orders-job-unbuilt.md`](../docs/debts/orders-job-unbuilt.md) |
 | `orphaned-composer-contrast` | `testAccessibilityAuditOrphanedComposerReady` (the ready composer's contrast audit) failed "Contrast failed" on 2 of 2 tries in duo-ui run 42653870499, job pro-ui-a, on main `9bafcad` plus one Makefile comment line (2026-11-09). | [`docs/debts/orphaned-composer-contrast.md`](../docs/debts/orphaned-composer-contrast.md) |
 | `orphaned-reach-unpinned` | No test pins that Re-import, Backup and Reset must stay reachable from Orphaned, and it is unverified. | [`docs/debts/orphaned-reach-unpinned.md`](../docs/debts/orphaned-reach-unpinned.md) |
@@ -431,6 +430,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `motion-timings` | Motion sheet durations and beats | [`measurements/motion-timings.md`](../measurements/motion-timings.md) |
 | `native-card-load-time` | Native Packages load time | [`measurements/native-card-load-time.md`](../measurements/native-card-load-time.md) |
 | `palette-contrast` | Palette token contrast ratios | [`measurements/palette-contrast.md`](../measurements/palette-contrast.md) |
+| `phone-form-widths` | Screen sizes of the iPhone 18 Pro and Pro Max simulators | [`measurements/phone-form-widths.md`](../measurements/phone-form-widths.md) |
 | `ruled-head-heights` | Ruled head control region heights | [`measurements/ruled-head-heights.md`](../measurements/ruled-head-heights.md) |
 | `suite-size` | Test suite assertion count and run time | [`measurements/suite-size.md`](../measurements/suite-size.md) |
 | `switch-thirds-and-seal` | Seal and tally headroom; the view-switch readings are retired. | [`measurements/switch-thirds-and-seal.md`](../measurements/switch-thirds-and-seal.md) |
