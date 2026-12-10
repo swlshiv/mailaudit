@@ -11,6 +11,11 @@ public enum PhotoIds {
         guard kind == .restore, let held else { return ids }
         return ids.filter(held.contains)
     }
+
+    /// The ids in an envelope's `photos`: each string entry. An entry of another type costs no id beside it.
+    static func strings(_ photos: Any?) -> [String] {
+        (photos as? [Any] ?? []).compactMap { $0 as? String }
+    }
 }
 
 /// Photo blobs, one file each, in the `photos` folder beside ledger.json (native-files-are-frozen).

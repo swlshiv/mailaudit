@@ -275,7 +275,7 @@ public final class SyncClient {
         var seen = Set<String>()
         let ids = (ledger["envelopes"] as? [[String: Any]] ?? [])
             .filter { $0["deletedAt"] == nil }
-            .flatMap { $0["photos"] as? [String] ?? [] }
+            .flatMap { PhotoIds.strings($0["photos"]) }
             .filter { seen.insert($0).inserted }
         guard !ids.isEmpty, let photoSync else { return }
         // Bound first: optional chaining would skip the pull when no hook is set.
