@@ -36,7 +36,7 @@ On the web, Showing, Sorted by and Orders from are not on the Ledger tab. The ow
 - The panel is a popover (page item 153 b). It is a card 8px above the find row, with a tail on the button and a darker hairline, the `edge` token. It has no scrim and no Done. The button is lit while it is open, and shuts it. Escape and a change of tab shut it. A tap outside shuts it and never reaches a row. A pick keeps it open.
 - Rows, in order: Showing, Sorted by, Orders from, Stamped. The Sorted by and Orders from grids stay open under plain headings.
 - The popover is on Tally too, with no Stamped row, and Sorted by lists Tally's sorts (page item 155 a).
-- The button shows an accent dot while a filter is off its load default: Orders from not All time, or Stamped on. Showing and the sort never count (page item 154 a). Its label then says how many are on. Stamped counts on Packages only: it narrows nothing on Tally, though the filter stays on across the two tabs. The dot shows in forced colors.
+- The button shows an accent dot while a filter is off its load default: Orders from not All Time, or Stamped on. Showing and the sort never count (page item 154 a). Its label then says how many are on. Stamped counts on Packages only: it narrows nothing on Tally, though the filter stays on across the two tabs. The dot shows in forced colors.
 - It is not saved. Where it cannot fit above the find row, its body scrolls and the "Filters" heading stays put.
 
 ## The Sync group

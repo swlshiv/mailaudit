@@ -1,6 +1,6 @@
 # Native Mark all received and Clear check-ins
 
-The iOS Packages card and the open Tally row carry Mark all received and Clear check-ins, as the web's do (`src/app.jsx` `bulkSet`). They sit in their own row under the card's 48pt Stamp-or-band slot. Departs from: the web puts them beside Stamp, but there a stamp's Save adds the band and moves Save under the thumb, which `no-layout-shift-under-pointer` forbids. The invariant answers it, so it was not put to the owner.
+The iOS Packages card and the open Tally row carry Mark All Received and Clear Check-ins, as the web's do (`src/app.jsx` `bulkSet`). They sit in their own row under the card's 48pt Stamp-or-band slot. Departs from: the web puts them beside Stamp, but there a stamp's Save adds the band and moves Save under the thumb, which `no-layout-shift-under-pointer` forbids. The invariant answers it, so it was not put to the owner.
 
 **Holds while:** the web's card carries both controls beside Stamp, and the native card has no other home for them (the Packages head and the Ledger tab carry none, as on the web).
 
