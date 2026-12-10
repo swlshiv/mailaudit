@@ -173,6 +173,16 @@ const refundedPill = fn("refundedPill");
 const bulkApply = fn("bulkApply");
 const bulkTakes = fn("bulkTakes");
 const undoBulk = fn("undoBulk");
+const bumpDays = fn("bumpDays");
+const monthKeysOf = fn("monthKeysOf");
+const spansOneYear = fn("spansOneYear");
+const monthLabel = fn("monthLabel");
+const monthRange = fn("monthRange");
+const monthChoices = fn("monthChoices");
+const monthKeyOf = fn("monthKeyOf");
+/* the two tables are arrays, not functions, so fn() would hand back a stub; a missing table reads as undefined instead */
+const RANGES = Array.isArray(loaded.RANGES) ? loaded.RANGES : undefined;
+const PKG_SORTS = Array.isArray(loaded.PKG_SORTS) ? loaded.PKG_SORTS : undefined;
 
 /* ---------- assertion helpers ---------- */
 
@@ -933,6 +943,12 @@ eq(
 eq(pOrder("seller"), ["A1::Alpha Cards", "B1::Beta Games", "D1::Delta Cards", "C1::Gamma Cards"], "V9.7 Seller A to Z");
 eq(pOrder("basis"), NEWEST, "V9.8 a Tally key is no package key, so the order falls back to newest");
 eq(pOrder("missing"), NEWEST, "V9.9 the Tally key Most missing falls back to newest too");
+/* the sort menu: its keys and labels, in the order both clients draw them */
+eq(
+  PKG_SORTS,
+  [["newest", "Newest"], ["oldest", "Oldest"], ["value", "$ remaining"], ["rate", "Unit rate"], ["seller", "Seller A–Z"]],
+  "V9.10 the Packages sort menu: five keys with their labels, in menu order"
+);
 
 /* ── V10. Search and Hide received narrow lines, never the counts ──────── */
 /* source: test/app.test.mjs group 32 (32.3 header while filtered, 32.15
@@ -1836,6 +1852,70 @@ eq(stampKindFor("", "   "), "", "V40.3a no chip and a whitespace note stores not
 eq(stampKindFor("", ""), "", "V40.3b no chip and an empty note stores nothing");
 eq(stampKindFor("", "\n\t "), "", "V40.3c no chip and a note of only tabs and line breaks stores nothing");
 eq(stampKindFor("", undefined), "", "V40.3d no chip and no note at all stores nothing");
+
+/* ── V41. The By month picker: the months the ledger holds, their labels, and the range a pick stands for
+   (monthKeysOf, spansOneYear, monthLabel, monthRange, monthChoices, monthKeyOf). Both clients list and label
+   months through these, so the two pickers cannot differ. A month is "YYYY-MM". No case reads the zone: an ISO
+   date is read off its text, and the M/D/YY local path reads back the month it was written with. */
+const dated = (...dates) => dates.map((date, i) => ({ key: `k${i}`, date }));
+const labelsOf = (cells) => (Array.isArray(cells) ? cells.map((c) => c?.label) : cells);
+
+eq(
+  monthKeysOf(dated("2026-05-01", "2026-05-31", "2026-07-03")),
+  ["2026-07", "2026-05"],
+  "V41.1 one key per month the orders hold, newest first; an ISO date on the 1st stays in its own month"
+);
+eq(monthKeysOf(dated("5/3/26", "2026-05-20")), ["2026-05"], "V41.2 an M/D/YY date and an ISO date in the same month are one month");
+eq(monthKeysOf([...dated("", "not a date"), {}]), [], "V41.3 an undated or unreadable order adds no month");
+eq(spansOneYear(["2026-07", "2026-05"]), true, "V41.4 months in one year: the labels need no year");
+eq(spansOneYear(["2026-07", "2025-12"]), false, "V41.5 months in two years: the labels carry their year");
+eq(spansOneYear([]), true, "V41.6 an empty ledger spans no year");
+eq(monthLabel("2026-05", true), "May", "V41.7 in a one-year ledger a month is its name alone");
+eq(monthLabel("2025-12", false), "Dec ’" + "25", "V41.8 in a two-year ledger it carries a two-digit year");
+eq(monthRange("2026-05"), { from: "2026-05-01", to: "2026-05-31" }, "V41.9 a month runs from its 1st to its last day");
+eq(monthRange("2026-02"), { from: "2026-02-01", to: "2026-02-28" }, "V41.10 February of a common year ends on the 28th");
+eq(monthRange("2028-02"), { from: "2028-02-01", to: "2028-02-29" }, "V41.11 February of a leap year ends on the 29th");
+eq(monthRange("2026-12"), { from: "2026-12-01", to: "2026-12-31" }, "V41.12 December ends on the 31st");
+eq(
+  monthChoices(dated("2026-05-03", "2026-03-09")),
+  [
+    { key: "2026-05", label: "May", from: "2026-05-01", to: "2026-05-31" },
+    { key: "2026-03", label: "Mar", from: "2026-03-01", to: "2026-03-31" },
+  ],
+  "V41.13 the picker's cells, newest first, each with the range it picks"
+);
+eq(
+  labelsOf(monthChoices(dated("2025-12-30", "2026-05-03"))),
+  ["May ’" + "26", "Dec ’" + "25"],
+  "V41.14 a ledger over two years labels every cell with its year"
+);
+for (const k of ["2026-02", "2028-02", "2026-12"]) {
+  eq(monthKeyOf({ preset: "custom", ...monthRange(k) }), k, `V41.15 a picked month reads back as itself (${k})`);
+}
+eq(monthKeyOf({ preset: "custom", from: "2026-05-01", to: "2026-05-31" }), "2026-05", "V41.16 a whole-month range reads as that month");
+eq(monthKeyOf({ preset: "custom", from: "2026-05-02", to: "2026-05-31" }), null, "V41.17 a range that starts after the 1st is no month");
+eq(monthKeyOf({ preset: "custom", from: "2026-05-01", to: "2026-06-30" }), null, "V41.18 a range across two months is no month");
+eq(monthKeyOf({ preset: "custom", from: "2026-05-01", to: "" }), null, "V41.19 an open-ended range is no month");
+eq(monthKeyOf({ preset: 30 }), null, "V41.20 a fixed preset is no month");
+
+/* ── V42. The Orders from presets and the Last stepper (RANGES, bumpDays). The preset values are mixed on purpose:
+   the numbers are used arithmetically when a range is applied, so 30 stays a number and never becomes "30". */
+eq(
+  RANGES,
+  [["all", "All time"], [30, "30 days"], [45, "45 days"], [60, "60 days"], [90, "90 days"], ["days", "Last…"], ["custom", "By month"]],
+  "V42.1 the Orders from presets, in menu order, with 30 to 90 as numbers"
+);
+const lastDays = (days) => ({ preset: "days", days });
+eq(bumpDays({ preset: "days", days: "10" }, 1), lastDays("11"), "V42.2 a step up adds one day, kept as a string");
+eq(bumpDays({ preset: "days", days: "10" }, -1), lastDays("9"), "V42.3 a step down takes one day off");
+eq(bumpDays({ preset: "custom", days: "10" }, 1), lastDays("11"), "V42.4 a step from any range turns it into Last");
+eq(bumpDays({ preset: "days", days: "" }, 1), lastDays("22"), "V42.5 a blank Last field starts from 21");
+eq(bumpDays({ preset: "days", days: "abc" }, -1), lastDays("20"), "V42.6 a non-numeric Last field starts from 21");
+eq(bumpDays({ preset: "days", days: "0" }, 1), lastDays("22"), "V42.7 a zero Last field starts from 21");
+eq(bumpDays({ preset: "days", days: "5" }, -10), lastDays("1"), "V42.8 Last never goes below one day");
+const held = { preset: "days", days: "10" };
+bumpDays(held, 1);
+eq(held, lastDays("10"), "V42.9 a step returns a new filter and leaves the one it was given");
 
 /* ---------- report ---------- */
 
