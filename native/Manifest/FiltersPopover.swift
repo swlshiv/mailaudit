@@ -94,6 +94,8 @@ struct FiltersPopover: View {
                         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { content = $0 }
                 }
                 .frame(height: height)
+                // The page's margin for its bar and pill would otherwise reach this body and leave blank paper under the card.
+                .contentMargins(.bottom, 0, for: .scrollContent)
                 .scrollBounceBehavior(.basedOnSize)
                 .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y > 0.5 }) { scrolled = $1 }
                 // The keys take room from the card: keep the day box in sight, once the body has its new height.
