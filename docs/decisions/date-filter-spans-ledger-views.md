@@ -4,7 +4,7 @@ The date filter applies to the Tally view and the Packages view. Orphaned hides 
 
 **Holds while:** `RANGES` in `src/app.jsx` lists the date options.
 
-The options are All time, 30 days, 45 days, 60 days and 90 days. "Last…" takes a free day count. "By month" sets a custom range from the months in the ledger. The native from–to pair sits behind an "Exact dates" disclosure. Search and Showing also apply to both ledger views.
+The options are All Time, 30 Days, 45 Days, 60 Days and 90 Days. "Last…" takes a free day count. "By Month" sets a custom range from the months in the ledger. The native from–to pair sits behind an "Exact Dates" disclosure. Search and Showing also apply to both ledger views.
 
 On the web, the range is the Orders from grid of the Filters popover (`ledger-tab-holds-options`). The grid is open whenever the popover is. The chosen option is the one that shows the active range. The "Last…" day box and the month picker open under the grid. Native has no date filter.
 

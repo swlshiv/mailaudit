@@ -265,11 +265,11 @@ export function canceledPackagesOf(items) {
    Every reader goes through hasStamp, never key presence. The native Packages card,
    LiveItems and PastTransitModel read these through the bundle. */
 export const STAMP_KINDS = [
-  ["claim", "Claim filed"],
+  ["claim", "Claim Filed"],
   ["refunded", "Refunded"],
-  ["contacted", "Seller contacted"],
+  ["contacted", "Seller Contacted"],
   ["reshipped", "Reshipped"],
-  ["partial", "Partial refund"],
+  ["partial", "Partial Refund"],
   /* the escape hatch for anything the fixed five don't name; the note carries the detail */
   ["other", "Other"],
 ];

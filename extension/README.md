@@ -7,8 +7,8 @@ Reads your TCGplayer order history from a signed-in tab and sends it to the ledg
 1. Open `chrome://extensions` and enable Developer mode.
 2. Press Load unpacked and pick this `extension/` folder.
 3. Press the extension's icon. The options page opens.
-4. Paste the extension's device key and press Save key. The page says whether the server accepted it.
-5. Sign in to TCGplayer. The next store page that finishes loading pulls, if the last pull is over 12 hours old. Pull now on the options page pulls at once, in an open `store.tcgplayer.com` tab.
+4. Paste the extension's device key and press Save Key. The page says whether the server accepted it.
+5. Sign in to TCGplayer. The next store page that finishes loading pulls, if the last pull is over 12 hours old. Pull Now on the options page pulls at once, in an open `store.tcgplayer.com` tab.
 
 The icon shows the number of new lines, `in` when you are signed out, `!` on any other failure, and `…` while a pull runs. Its title says which state it is.
 

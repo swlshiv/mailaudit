@@ -1104,7 +1104,7 @@ function PackageCard({
                   fontWeight: confirmRemove ? 700 : 400,
                 }}
               >
-                {confirmRemove ? `Tap again to remove stamp from ${cardsOf(totalQty)}` : "Remove stamp"}
+                {confirmRemove ? `Tap Again to Remove Stamp from ${cardsOf(totalQty)}` : "Remove Stamp"}
               </button>
             )}
             <span style={{ flex: 1 }} />
@@ -1179,12 +1179,12 @@ function PackageCard({
             )}
             {!done && (
               <button onClick={() => onBulk(pkg.items, true)} style={miniBtn}>
-                Mark all received
+                Mark All Received
               </button>
             )}
             {gotQty > 0 && (
               <button onClick={() => onBulk(pkg.items, false)} style={miniBtn}>
-                Clear check-ins
+                Clear Check-ins
               </button>
             )}
           </div>
@@ -1223,14 +1223,14 @@ function PackageCard({
             >
               {revealed ? (
                 <>
-                  Showing the whole order{" "}
-                  <u style={{ textUnderlineOffset: 2 }}>back to matches</u>
+                  Showing the Whole Order{" "}
+                  <u style={{ textUnderlineOffset: 2 }}>Back to Matches</u>
                 </>
               ) : (
                 <>
-                  +{hiddenByFilters} more line{hiddenByFilters === 1 ? "" : "s"}{" "}
-                  in this order{" "}
-                  <u style={{ textUnderlineOffset: 2 }}>show all</u>
+                  +{hiddenByFilters} More Line{hiddenByFilters === 1 ? "" : "s"}{" "}
+                  in This Order{" "}
+                  <u style={{ textUnderlineOffset: 2 }}>Show All</u>
                 </>
               )}
             </button>
@@ -1435,12 +1435,12 @@ function ItemTotalRow({ item, received, onSet, onBulk, onOpenOrder, stampedGks }
           >
             {!done && (
               <button onClick={() => onBulk(item.items, true)} style={miniBtn}>
-                Mark all received
+                Mark All Received
               </button>
             )}
             {gotQty > 0 && (
               <button onClick={() => onBulk(item.items, false)} style={miniBtn}>
-                Clear check-ins
+                Clear Check-ins
               </button>
             )}
           </div>
@@ -1474,7 +1474,7 @@ const dateInput = {
 };
 
 /* "14 cards" */
-const cardsOf = (n) => `${n} card${n === 1 ? "" : "s"}`;
+const cardsOf = (n) => `${n} Card${n === 1 ? "" : "s"}`;
 
 /* Why a control is disabled, read by aria-describedby. Clipped, not
    display:none, so it stays in the accessibility tree and takes no room. */
@@ -1578,13 +1578,13 @@ const LETTERHEAD_PARTS =
    numbers, "days", "custom" — because the numeric ones are used arithmetically
    when the range is applied. Do not stringify them. */
 const RANGES = [
-  ["all", "All time"],
-  [30, "30 days"],
-  [45, "45 days"],
-  [60, "60 days"],
-  [90, "90 days"],
+  ["all", "All Time"],
+  [30, "30 Days"],
+  [45, "45 Days"],
+  [60, "60 Days"],
+  [90, "90 Days"],
   ["days", "Last…"],
-  ["custom", "By month"],
+  ["custom", "By Month"],
 ];
 
 /* ---------- the ruled head ----------
@@ -1685,16 +1685,16 @@ const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","
 const PKG_SORTS = [
   ["newest", "Newest"],
   ["oldest", "Oldest"],
-  ["value", "$ remaining"],
-  ["rate", "Unit rate"],
+  ["value", "$ Remaining"],
+  ["rate", "Unit Rate"],
   ["seller", "Seller A–Z"],
 ];
 const ITEM_SORTS = [
-  ["missing", "Most missing"],
-  ["basis", "Cost basis"],
-  ["ordered", "Most ordered"],
-  ["value", "$ remaining"],
-  ["rate", "Unit rate"],
+  ["missing", "Most Missing"],
+  ["basis", "Cost Basis"],
+  ["ordered", "Most Ordered"],
+  ["value", "$ Remaining"],
+  ["rate", "Unit Rate"],
   ["name", "Name A–Z"],
 ];
 
@@ -2124,7 +2124,7 @@ function UploadZone({ onFile, error, replacing }) {
           cursor: "pointer",
         }}
       >
-        Choose file
+        Choose File
       </button>
       <input
         ref={inputRef}
@@ -2615,7 +2615,7 @@ function EnvelopeComposer({ initial, suggestions, onSave, onCancel, target, draf
                 cursor: "pointer",
               }}
             >
-              Add “{draft.trim()}” as typed
+              Add “{draft.trim()}” as Typed
             </button>
           )}
         </div>
@@ -2742,7 +2742,7 @@ function EnvelopeComposer({ initial, suggestions, onSave, onCancel, target, draf
             disabled={busy}
             style={{ ...miniBtn, opacity: busy ? 0.6 : 1 }}
           >
-            {busy ? "Adding…" : "Photo of the label"}
+            {busy ? "Adding…" : "Photo of the Label"}
           </button>
           <PhotoStrip
             ids={photos}
@@ -2782,7 +2782,7 @@ function EnvelopeComposer({ initial, suggestions, onSave, onCancel, target, draf
             cursor: entries.length ? "pointer" : "default",
           }}
         >
-          {initial ? "Save changes" : "Save envelope"}
+          {initial ? "Save Changes" : "Save Envelope"}
         </button>
         {entries.length === 0 && <Why id={`${whyId}-cards`}>Add a card first.</Why>}
       </div>
@@ -2907,7 +2907,7 @@ function EnvelopeCard({ env, ranked, onAssign, onDiscard, onEdit, photoEpoch, lo
                   fontWeight: 700,
                 }}
               >
-                {`Tap again to discard ${cardsOf(total)}`}
+                {`Tap Again to Discard ${cardsOf(total)}`}
               </button>
             </span>
           )}
@@ -3077,7 +3077,7 @@ function EnvelopeCard({ env, ranked, onAssign, onDiscard, onEdit, photoEpoch, lo
                         padding: "8px 8px",
                       }}
                     >
-                      This one
+                      This One
                     </button>
                   </div>
                 );
@@ -3101,8 +3101,8 @@ function EnvelopeCard({ env, ranked, onAssign, onDiscard, onEdit, photoEpoch, lo
                 }}
               >
                 {showAll
-                  ? "show fewer"
-                  : `show ${list.length - 3} more candidate${
+                  ? "Show Fewer"
+                  : `Show ${list.length - 3} More Candidate${
                       list.length - 3 === 1 ? "" : "s"
                     }`}
               </button>
@@ -5481,7 +5481,7 @@ export default function MailDayLedger() {
   /* Ids, not blobs. After a pull that kept ids whose bytes are still on GitHub,
      the two genuinely differ, and reporting only the first would claim photos
      are "stored" on a device holding none of them — and offer a
-     "Backup + photos" whose photos map comes out empty. */
+     "Backup + Photos" whose photos map comes out empty. */
   const [photosHere, setPhotosHere] = useState(null);
 
   useEffect(() => {
@@ -5591,10 +5591,10 @@ export default function MailDayLedger() {
       key: "photos",
       onClick: () => backup(true),
       disabled: backupBusy,
-      label: backupBusy ? "Packing…" : "Backup + photos",
+      label: backupBusy ? "Packing…" : "Backup + Photos",
     });
 
-  /* Backup and Backup + photos moved OUT of here and into the History panel.
+  /* Backup and Backup + Photos moved OUT of here and into the History panel.
      They are version actions — "save one off this device" — not sync actions,
      and this panel is now a repair kit reached only when something has broken.
      Leaving them here would put the two controls a healthy device might
@@ -6447,7 +6447,7 @@ export default function MailDayLedger() {
                               <span style={{ color: C.accent, width: 10 }}>
                                 {exactOpen ? "–" : "+"}
                               </span>
-                              Exact dates
+                              Exact Dates
                             </button>
                             {exactOpen && (
                               <div
@@ -6799,7 +6799,7 @@ export default function MailDayLedger() {
                           />
                           </Fld>
                           <button onClick={saveSyncKey} style={keySave}>
-                            Save sync key
+                            Save Sync Key
                           </button>
                           {/* always rendered, on its own line, one line tall: the Save
                               button never moves when text arrives */}
@@ -6939,8 +6939,8 @@ export default function MailDayLedger() {
                                 style={{ ...restoreCell(confirmRestore === v.id), flex: 1 }}
                               >
                                 {confirmRestore === v.id
-                                  ? `Tap again to replace ${cardsOf(ledgerCards)}`
-                                  : "Restore this version"}
+                                  ? `Tap Again to Replace ${cardsOf(ledgerCards)}`
+                                  : "Restore This Version"}
                               </button>
                             </div>
                             {versionMsg && versionMsgAt === v.id && versionMsgBox}
@@ -6987,8 +6987,8 @@ export default function MailDayLedger() {
                                 style={{ ...restoreCell(confirmRestore === v.sha), flex: 1 }}
                               >
                                 {confirmRestore === v.sha
-                                  ? `Tap again to replace ${cardsOf(ledgerCards)}`
-                                  : "Restore this version"}
+                                  ? `Tap Again to Replace ${cardsOf(ledgerCards)}`
+                                  : "Restore This Version"}
                               </button>
                             </div>
                             {versionMsg && versionMsgAt === v.sha && versionMsgBox}
@@ -7006,7 +7006,7 @@ export default function MailDayLedger() {
                           disabled={olderBusy}
                           style={linkBtn}
                         >
-                          {olderBusy ? "Looking…" : "Load older versions"}
+                          {olderBusy ? "Looking…" : "Load Older Versions"}
                         </button>
                         {versionMsg && versionMsgAt === "older" && versionMsgBox}
                       </div>
@@ -7069,7 +7069,7 @@ export default function MailDayLedger() {
               >
                 <span>
                   {confirmReset
-                    ? `Tap again to clear ${cardsOf(ledgerCards + envelopeCards)}`
+                    ? `Tap Again to Clear ${cardsOf(ledgerCards + envelopeCards)}`
                     : "Reset"}
                 </span>
               </button>
@@ -7136,7 +7136,7 @@ export default function MailDayLedger() {
                   cursor: "pointer",
                 }}
               >
-                + Record an envelope
+                + Record an Envelope
               </button>
             )}
 
@@ -7294,7 +7294,7 @@ export default function MailDayLedger() {
               {query && (
                 <div style={{ marginTop: 8 }}>
                   <button onClick={() => setQuery("")} style={linkBtn}>
-                    Clear search
+                    Clear Search
                   </button>
                 </div>
               )}

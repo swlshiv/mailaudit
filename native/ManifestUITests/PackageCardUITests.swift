@@ -10,7 +10,7 @@
 //   order-link:<gk>   one per package, an XCUIElement of type link whose label holds the order id and
 //                     "TCGplayer". At least 44pt each way, and inside its package row. A tap on it
 //                     must not check anything in (never tapped here: it would leave the app).
-//   bulk-clear:<gk>   Clear check-ins (PackageBulkUITests holds the rest of its contract). There only while a copy
+//   bulk-clear:<gk>   Clear Check-ins (PackageBulkUITests holds the rest of its contract). There only while a copy
 //                     is in. Its value is "N of M copies in", the fact the card's progress bar draws. The bar
 //                     itself is hidden from the accessibility tree (the audit flagged the 3pt bar), so the
 //                     cases here read the fact from this value; PackagesModel.bars still pins when the bar shows.

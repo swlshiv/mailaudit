@@ -16,11 +16,11 @@
 //                    label, e.g. "before reset". Its value is "collapsed" or "expanded". A tap on
 //                    the header toggles it.
 //   restore          in an expanded row: a button labelled "Restore this version". After one tap
-//                    its label is "Tap again to replace N cards", N the ledger's cards now. A
+//                    its label is "Tap Again to Replace N Cards", N the ledger's cards now. A
 //                    second tap restores. It does not move when it arms.
 //   restore-cancel   appears beside it while it is armed, labelled "Cancel"
 //   version-error    the text of a failed restore, inside that row. Its label is the message.
-//   reset            a button labelled "Reset". After one tap its label is "Tap again to clear N
+//   reset            a button labelled "Reset". After one tap its label is "Tap Again to Clear N
 //                    cards", N the ledger's cards plus the cards in live envelopes. A second tap
 //                    clears. It arms in place and does not move (armed-reset-takes-the-row).
 //   reset-cancel     appears beside it while it is armed, labelled "Cancel"
@@ -135,7 +135,7 @@ final class VersionsUITests: XCTestCase {
 
         reset.tap()
 
-        waitFor(el(app, "reset"), "label == %@", "Tap again to clear 14 cards", "the ask names its count")
+        waitFor(el(app, "reset"), "label == %@", "Tap Again to Clear 14 Cards", "the ask names its count")
         let cancel = try need(app, "reset-cancel")
         XCTAssertEqual(cancel.label, "Cancel")
         noDialogs(app, "after the first tap")
@@ -160,7 +160,7 @@ final class VersionsUITests: XCTestCase {
         openLedger(app)
         let reset = try reveal(app, "reset")
         reset.tap()
-        waitFor(el(app, "reset"), "label == %@", "Tap again to clear 14 cards", "the reset ask")
+        waitFor(el(app, "reset"), "label == %@", "Tap Again to Clear 14 Cards", "the reset ask")
         noDialogs(app, "reset armed")
         el(app, "reset").tap()
         waitFor(el(app, "reset"), "label == %@", "Reset", "a performed reset ends the ask")
@@ -178,7 +178,7 @@ final class VersionsUITests: XCTestCase {
         let restore = try reveal(app, "restore")
         XCTAssertEqual(restore.label, "Restore this version")
         restore.tap()
-        waitFor(el(app, "restore"), "label == %@", "Tap again to replace 0 cards", "the restore ask names the cleared ledger")
+        waitFor(el(app, "restore"), "label == %@", "Tap Again to Replace 0 Cards", "the restore ask names the cleared ledger")
         XCTAssertEqual(try need(app, "restore-cancel").label, "Cancel")
         noDialogs(app, "restore armed")
         XCTAssertEqual(versionRows(app).count, 1, "one tap took no milestone and restored nothing")
@@ -209,7 +209,7 @@ final class VersionsUITests: XCTestCase {
         row.tap()
         let restore = try reveal(app, "restore")
         restore.tap()
-        waitFor(el(app, "restore"), "label == %@", "Tap again to replace 14 cards", "the restore ask")
+        waitFor(el(app, "restore"), "label == %@", "Tap Again to Replace 14 Cards", "the restore ask")
         el(app, "restore").tap()
 
         let error = try need(app, "version-error")
@@ -234,7 +234,7 @@ final class VersionsUITests: XCTestCase {
 
         reset.tap()
 
-        waitFor(el(app, "reset"), "label == %@", "Tap again to clear 14 cards", "armed")
+        waitFor(el(app, "reset"), "label == %@", "Tap Again to Clear 14 Cards", "armed")
         let armed = el(app, "reset").frame
         XCTAssertEqual(armed.minY, resetBox.minY, accuracy: 0.5, "the armed Reset arms in place")
         XCTAssertEqual(armed.height, resetBox.height, accuracy: 0.5)
@@ -260,7 +260,7 @@ final class VersionsUITests: XCTestCase {
         // leading part is not covered here. Taps and not frames, so the hit test is the app's own.
         let firstTap = CGPoint(x: row.frame.midX, y: restoreBox.midY)
         tap(app, at: firstTap)
-        waitFor(el(app, "restore"), "label == %@", "Tap again to replace 0 cards",
+        waitFor(el(app, "restore"), "label == %@", "Tap Again to Replace 0 Cards",
                 "a tap at \(firstTap), the middle of the row, arms Restore: its hit region spans the row")
         XCTAssertEqual(el(app, "restore").frame.minY, restoreBox.minY, accuracy: 0.5, "the armed Restore arms in place")
         assertHit(el(app, "restore"), "armed Restore")

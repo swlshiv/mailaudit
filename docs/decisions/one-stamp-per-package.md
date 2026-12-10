@@ -1,6 +1,6 @@
 # One stamp per package, latest wins
 
-Each package holds at most one order stamp. Stamps are set by hand from a fixed list of kinds: `Claim filed · Refunded · Seller contacted · Reshipped · Partial refund · Other`.
+Each package holds at most one order stamp. Stamps are set by hand from a fixed list of kinds: `Claim Filed · Refunded · Seller Contacted · Reshipped · Partial Refund · Other`.
 
 **Holds while:** `STAMP_KINDS` in `src/view-rules.mjs` lists the six kinds (V35.1), `nextStamp` there builds every stamp record (V36). The web's `setStamp` and the native `StampWriter` both call it, and `stamps` is keyed by the package key from `gkOf` in `src/view-rules.mjs`. V4.4 in `test/view-rules.test.mjs` pins the split by seller that this key relies on.
 

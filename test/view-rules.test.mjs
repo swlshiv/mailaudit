@@ -82,8 +82,8 @@
    and the native Packages card, LiveItems and PastTransitModel read them through RulesEngine, so
    no Swift file keeps a copy. Swift calls each by its exported name (Rules.isRefundStamp, not a
    wrapper that calls it inside the bundle), so a test can replace one export and see the effect.
-     STAMP_KINDS -> [[kind, label], ...] in this order: claim "Claim filed", refunded "Refunded",
-                   contacted "Seller contacted", reshipped "Reshipped", partial "Partial refund",
+     STAMP_KINDS -> [[kind, label], ...] in this order: claim "Claim Filed", refunded "Refunded",
+                   contacted "Seller Contacted", reshipped "Reshipped", partial "Partial Refund",
                    other "Other". A constant, not a function. Other comes last.
      hasStamp(stamp) -> true when stamp.kind is non-empty. A tombstone (kind "") has none.
      isRefundStamp(stamp) -> true for kind refunded and partial, and for no other kind.
@@ -1698,11 +1698,11 @@ eq(fieldOf(v34SlashRun.rows, "claimBy"), ["2026-07-31"], "V34.8 claimBy for 7/1/
 eq(
   loaded.STAMP_KINDS,
   [
-    ["claim", "Claim filed"],
+    ["claim", "Claim Filed"],
     ["refunded", "Refunded"],
-    ["contacted", "Seller contacted"],
+    ["contacted", "Seller Contacted"],
     ["reshipped", "Reshipped"],
-    ["partial", "Partial refund"],
+    ["partial", "Partial Refund"],
     ["other", "Other"],
   ],
   "V35.1 STAMP_KINDS is the six kinds, in order, Other last"

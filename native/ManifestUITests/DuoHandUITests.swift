@@ -52,7 +52,7 @@
 //             "This envelope" row, whose New envelope button is hand-new-envelope: the list opens and shrinks as you type, and
 //             the row above it must not move under the pointer, no-layout-shift-under-pointer).
 //   Past transit   past-transit-page (the right page while it shows), past-transit-row:<gk> (one row per late package, a
-//             container whose children are reachable), and inside a row the buttons labelled "Claim filed" and "Refunded".
+//             container whose children are reachable), and inside a row the buttons labelled "Claim Filed" and "Refunded".
 //             There is no button labelled "Lost" (item 25, deferred). past-transit-summary (the page's count line; its label
 //             starts "<N> envelope"). A red row (30 days from the order date) shows no "claim by" in any of its texts.
 //   Keys      With the system keys up, hand-post lies wholly above the keys' drawn top (keyboardDrawnAbove, 44 pt above the keyboard
@@ -259,7 +259,7 @@ final class DuoHandUITests: XCTestCase {
         onRightPage(page, app, "the past-transit page")
     }
 
-    /// Taps `kind` ("Claim filed" or "Refunded") on a late package's row of the past-transit page, then waits until the row no
+    /// Taps `kind` ("Claim Filed" or "Refunded") on a late package's row of the past-transit page, then waits until the row no
     /// longer offers it: the stamp is saved. It waits on the buttons going, not on the "Stamped <kind>" text, because the reload
     /// that follows the write can drop the row (PastTransitModel.load ends the sticky rows).
     func stampLate(_ app: XCUIApplication, _ gk: String, _ kind: String) {
@@ -270,12 +270,12 @@ final class DuoHandUITests: XCTestCase {
         waitGone(button, "the \(kind) stamp on \(gk) was not saved: the row still offers it")
     }
 
-    /// A1 stamped Claim filed from the past-transit page, the stamped filter turned on, and Card in Hand open again. A claim
+    /// A1 stamped Claim Filed from the past-transit page, the stamped filter turned on, and Card in Hand open again. A claim
     /// leaves A1 live, so the live ledger is the seed's and only the filter differs: the Packages list is A1 alone. It waits for
     /// B1, the newest package and the list's first card, to leave the list, so Card in Hand never opens on the list before the filter.
     func openHandWithStampedFilterOn(_ app: XCUIApplication) {
         openPastTransit(app)
-        stampLate(app, "A1::Alpha Cards", "Claim filed")
+        stampLate(app, "A1::Alpha Cards", "Claim Filed")
         need(app, "hand-close", "the Close control of Card in Hand").tap()
         let cell = need(app, "stamped-cell", "the stamped cell of the Packages page, shown once Card in Hand is closed")
         waitForLabel(cell, startingWith: "1 stamped", "the stamp did not reach the Packages page")
@@ -583,7 +583,7 @@ final class DuoHandUITests: XCTestCase {
     }
 
     /// Pose: flat. The past-transit page lists the late mail, oldest last, on the right page. A tracked package is not
-    /// on it. Each row offers Claim filed and Refunded, and nothing offers Lost.
+    /// on it. Each row offers Claim Filed and Refunded, and nothing offers Lost.
     func testPastTransitListsLateMailOldestLast() {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.flat) else { return }
@@ -593,7 +593,7 @@ final class DuoHandUITests: XCTestCase {
         for gk in Self.lateMail {
             let row = need(app, "past-transit-row:\(gk)", "a late package")
             onRightPage(row, app, "the row \(gk)")
-            XCTAssertTrue(row.buttons["Claim filed"].exists, "the row \(gk) has no Claim filed button")
+            XCTAssertTrue(row.buttons["Claim Filed"].exists, "the row \(gk) has no Claim Filed button")
             XCTAssertTrue(row.buttons["Refunded"].exists, "the row \(gk) has no Refunded button")
             tops.append(row.frame.minY)
         }

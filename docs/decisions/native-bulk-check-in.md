@@ -8,7 +8,7 @@ Departs from: `TallyModel.bulk(name:on:)` (`native/ManifestKit/Sources/ManifestK
 
 Departs from: the web's Undo goes with the dropped card (`src/app.jsx` `PackageCard`). Native puts a notice with Undo and a dismiss in the card's place (`PackagesModel.vacatedUndo`, `native/Manifest/UndoNoticeBar.swift`), as `undo-removes-only-its-delta` asks of an Undo notice. Another write on this device ends that Undo. The notice then keeps its place with no controls, so the cards below do not move. A tab change, a restore or a Reset drops every notice. Notices that share a place keep the cards' order.
 
-The Clear ask names one card in the singular ("Tap again to clear 1 check-in"), as the stamp ask does.
+The Clear ask names one card in the singular ("Tap Again to Clear 1 Check-in"), as the stamp ask does.
 
 A control that cannot apply, such as Mark all once every card is in, keeps its slot, hidden, so the other control never moves under the thumb (`no-layout-shift-under-pointer`). The web removes it and lets the row reflow. The invariant answers this, so it was not put to the owner (orchestrator, 2026-10-29 00:27 CDT).
 
