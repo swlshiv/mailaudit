@@ -12,4 +12,4 @@ The Clear ask names one card in the singular ("Tap again to clear 1 check-in"), 
 
 A control that cannot apply, such as Mark all once every card is in, keeps its slot, hidden, so the other control never moves under the thumb (`no-layout-shift-under-pointer`). The web removes it and lets the row reflow. The invariant answers this, so it was not put to the owner (orchestrator, 2026-10-29 00:27 CDT).
 
-**Status:** open on the guard each control takes. The web runs both on one tap, with no ask and no Undo. Pick (a), Clear asks with two taps and Mark all offers Undo, is built meanwhile. Waiting item 41, `stamp-bulk-guard`.
+**Status:** open: no record holds the owner's chosen guard. Waiting item 41, `stamp-bulk-guard`, closed; its receipt is dated 2026-11-08. The web runs both controls on one tap, with no ask and no Undo. Native has pick (a): Clear asks with two taps and Mark all offers Undo.
