@@ -38,7 +38,6 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `orphaned-reach-unpinned` — Re-import, Backup and Reset on Orphaned have no test.
 - `panels-overlay-unbuilt` — Disclosure panels still push the list.
 - `order-id-visible-unbuilt` — The Tally order id has no narrow-width rule.
-- `tcgplayer-link-opens-history-list` — Closed by the owner: the link opens the exact order.
 - `header-gestures-unmeasured` — Header gestures are unmeasured.
 - `ios-touch-adjust-unmeasured` — iOS touch adjustment near the order id link is unmeasured.
 - `discard-keeps-draft` — Discard does not end a composer draft.
