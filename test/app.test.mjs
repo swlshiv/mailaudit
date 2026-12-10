@@ -909,7 +909,7 @@ await boot(
 );
 await goTo("orphaned");
 await openHistory();
-ok(!!btn(/Backup \+ photos/), "19.1 photo backup offered only when photos exist");
+ok(!!btn(/Backup \+ Photos/), "19.1 photo backup offered only when photos exist");
 
 await click(btn(/^Backup$/), "plain backup");
 const smallText = await captured.text();
@@ -917,14 +917,14 @@ const small = JSON.parse(smallText);
 ok(!small.photos, "19.2 plain backup carries no images");
 eq(small.envelopes[0].photos, ["pho-3"], "19.3 but keeps the ids");
 
-await click(btn(/Backup \+ photos/), "photo backup");
+await click(btn(/Backup \+ Photos/), "photo backup");
 await act(async () => {
   await sleep(60);
 });
 const bigText = await captured.text();
 const big = JSON.parse(bigText);
 ok(!!big.photos?.["pho-3"], "19.4 photo backup inlines the image");
-ok(/^data:/.test(big.photos["pho-3"]), "19.5 as a data URL");
+ok(/^data:/.test(big.photos?.["pho-3"] ?? ""), "19.5 as a data URL");
 
 /* a restore drops the photo ids this device does not hold (owner ruling 2026-10-15). This
    device lacks the pho-3 blob, so the id goes. The cost accepted: another device that still
@@ -949,7 +949,7 @@ eq(photoKeys(), ["pho-3"], "19.8 the blob is back in the photo store");
 /* the file inlines pho-3, so this device holds it once the blob is written, and the id stays */
 await sleep(SAVE_WAIT);
 eq(saved().envelopes[0].photos, ["pho-3"], "19.9 and the envelope still points at it");
-eq(await getPhoto("pho-3").text(), "fake-jpeg-bytes", "19.10 image survived byte-for-byte");
+eq(await getPhoto("pho-3")?.text(), "fake-jpeg-bytes", "19.10 image survived byte-for-byte");
 
 /* ...but on a device that STILL HOLDS the blob, the id must survive. The rule
    used to be all-or-nothing on the payload's photo map, so restoring a plain
@@ -3481,7 +3481,7 @@ await closeFilters();
 await openHistory();
 await boot(withPhoto(["pho-g"]), [["pho-g", jpeg()]]);
 await openHistory();
-ok(!!btn(/Backup \+ photos/), "36.6 photos add the second cell, making two");
+ok(!!btn(/Backup \+ Photos/), "36.6 photos add the second cell, making two");
 eq(
   btn(/^Backup$/).style.gridColumn,
   "",
@@ -3520,7 +3520,7 @@ await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
 {
   const c = card(/Alpha Cards/);
   eq(
-    ["Claim filed", "Refunded", "Seller contacted", "Reshipped", "Partial refund", "Other"].filter(
+    ["Claim Filed", "Refunded", "Seller Contacted", "Reshipped", "Partial Refund", "Other"].filter(
       (l) => !!inCard(c, new RegExp(`^${l}$`))
     ).length,
     6,
@@ -3528,7 +3528,7 @@ await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
   );
   ok(inCard(c, /^Save$/)?.disabled, "37.4 and Save waits for a kind to be picked");
   ok(!inCard(c, /Remove Stamp/), "37.5 with nothing to remove yet");
-  await click(inCard(c, /^Claim filed$/), "pick Claim filed");
+  await click(inCard(c, /^Claim Filed$/), "pick Claim Filed");
   await type(noteInput(c), "case 123, they said ten days");
   await click(inCard(c, /^Save$/), "save");
 }
@@ -3669,7 +3669,7 @@ await fresh();
 await fresh();
 {
   await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor for a chip and a note");
-  await click(inCard(card(/Alpha Cards/), /^Seller contacted$/), "pick Seller contacted");
+  await click(inCard(card(/Alpha Cards/), /^Seller Contacted$/), "pick Seller Contacted");
   await type(noteInput(card(/Alpha Cards/)), "left a message");
   await click(inCard(card(/Alpha Cards/), /^Save$/), "save the chip with its note");
   await sleep(SAVE_WAIT);
@@ -3682,7 +3682,7 @@ await fresh();
 
 /* the filter sits ON TOP of Showing, not beside it */
 await fresh();
-await stampPkg(/Beta Games/, "Seller contacted", "asked for tracking");
+await stampPkg(/Beta Games/, "Seller Contacted", "asked for tracking");
 await click(inCard(card(/Beta Games/), /^Mark All Received$/), "receive all of Beta");
 ok(!card(/Beta Games/), "37.26 a fully received package hides under Unreceived, stamped or not");
 eq(await stampedValue(), "1", "37.27 the Stamped row still counts it");
@@ -3699,7 +3699,7 @@ ok(
 
 /* and on top of Find, which now reads the stamp too */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "usps 9400");
+await stampPkg(/Alpha Cards/, "Claim Filed", "usps 9400");
 await toggleStamped("filter on");
 await type(search(), "Gamma");
 ok(!card(/Alpha Cards/), "37.30 Find still narrows the stamped list");
@@ -3792,7 +3792,7 @@ ok(
 
 /* the five sites of invariant saved-state-shape */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "reload me");
+await stampPkg(/Alpha Cards/, "Claim Filed", "reload me");
 await sleep(SAVE_WAIT);
 await boot(saved());
 ok(
@@ -3815,7 +3815,7 @@ ok(
   !/undefined/.test(text()) && (await stampedValue()) === null && !!inCard(card(/Alpha Cards/), /^Stamp$/),
   "37.49 a blob written before stamps shipped loads clean, with nothing stamped"
 );
-await stampPkg(/Alpha Cards/, "Claim filed", "");
+await stampPkg(/Alpha Cards/, "Claim Filed", "");
 await sleep(SAVE_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
@@ -3828,7 +3828,7 @@ ok(
 );
 
 await boot({ items: ITEMS, received: {} }, null, { syncKey: "device-37-key" });
-await stampPkg(/Alpha Cards/, "Claim filed", "pushed");
+await stampPkg(/Alpha Cards/, "Claim Filed", "pushed");
 /* re-pointed (the switch): the Worker POST carries the stamps, with no GitHub write */
 await wakeWorker();
 await drain();
@@ -3844,7 +3844,7 @@ ok(
 /* Re-pointed to the History path (the retired 37.53 drove Pull from GitHub):
    a version restore is a full replace, and the version carries the stamps. */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "keep me");
+await stampPkg(/Alpha Cards/, "Claim Filed", "keep me");
 await sleep(SAVE_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
@@ -4033,7 +4033,7 @@ await sleep(SAVE_WAIT);
    from `rangedItems`, which excludes refunds on its own) — only the envelope
    candidates went wrong, offering a package nothing is expected from. */
 await fresh();
-await stampPkg(/Delta Cards/, "Partial refund", "$50 back");
+await stampPkg(/Delta Cards/, "Partial Refund", "$50 back");
 await goTo("orphaned");
 await record(["Urza's Saga"]);
 ok(
@@ -8115,7 +8115,7 @@ await stampPkg(/Alpha Cards/, "Reshipped");
 await click(bandOf(card(/Alpha Cards/)), "open Alpha's stamp");
 await click(inCard(card(/Alpha Cards/), /^Remove Stamp$/), "remove, first tap");
 const removeAskL1 = inCard(card(/Alpha Cards/), /Tap Again to Remove/);
-ok(!!removeAskL1 && /\d+ cards?/.test(removeAskL1.textContent), "61.11 the Remove ask names the cards the package holds");
+ok(!!removeAskL1 && /\d+ Cards?/.test(removeAskL1.textContent), "61.11 the Remove ask names the cards the package holds");
 ok(focusedL1() === "Cancel", "61.12 Remove puts first focus on Cancel");
 await tapL1(/^Cancel$/, "cancel the removal");
 await sleep(SAVE_WAIT);
@@ -8778,7 +8778,7 @@ eq(popoverState(), "false", "63b.11 a tap on the page background shuts it too");
 
 /* rows per tab: Packages holds Showing, Sorted by, Orders from, then Stamped
    once a package is stamped; Tally holds the first three and never Stamped */
-await stampPkg(/Alpha Cards/, "Claim filed");
+await stampPkg(/Alpha Cards/, "Claim Filed");
 await click(filterButton(), "open Filters on Packages");
 {
   /* Showing and Stamped are buttons; Sorted by and Orders from are plain heads */
@@ -8976,7 +8976,7 @@ eq(popoverState(), "false", "63b.40 and the popover is shut");
 
 /* no ruled row on Packages or Tally: the canceled and stamped counts moved */
 await boot({ items: withCanceled(CANCEL_TWO), received: {} });
-await stampPkg(/Gamma Cards/, "Claim filed");
+await stampPkg(/Gamma Cards/, "Claim Filed");
 const ruledRow = () => buttons().some((b) => /\d+ (canceled|stamped)\b/.test(b.textContent.trim()));
 ok(!ruledRow(), "63b.41 Packages has no ruled canceled or stamped row");
 await goTo("tally");
