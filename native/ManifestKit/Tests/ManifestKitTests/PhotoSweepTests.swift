@@ -7,19 +7,8 @@
 // checked again after the 2000 ms wait. A ledger that did not load, or a photo folder that cannot be
 // read, removes nothing.
 //
-// The sweeper under test is `Sweeper`, the stale stub in PhotoSweeperStale.swift. Cases that go red on
-// it name what it lacks. Cases that stay green are controls: a sweep that removes only what is unused
-// passes them.
-//
-// Contract the tests name (the planned PhotoSweeper):
-//   @MainActor public final class PhotoSweeper {
-//       public init(photos: PhotoStore, ledger: LedgerStore, model: OrphanedModel,
-//                   syncing: @escaping @MainActor () -> Bool, sleep: @escaping @Sendable (Int) async -> Void)
-//       /// Checks the guards, waits 2000 ms through `sleep`, checks them again, then sweepNow().
-//       public func schedule() async
-//       /// Removes each stored blob that the keep set does not hold.
-//       public func sweepNow() async
-//   }
+// The sweeper under test is `Sweeper`, which is PhotoSweeper in the app's Sources. Cases that stay green
+// are controls: a sweep that removes only what is unused passes them.
 
 import Foundation
 import XCTest
@@ -33,7 +22,7 @@ final class SweepWaitSpy: @unchecked Sendable {
 @MainActor
 final class PhotoSweepTests: XCTestCase {
     typealias Kit = PhotoTestKit
-    typealias Sweeper = PhotoSweeperStale
+    typealias Sweeper = PhotoSweeper
 
     private let jpeg = PhotoBlob(data: Data([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]), mime: "image/jpeg")
 
