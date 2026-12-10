@@ -657,7 +657,7 @@ function checkDuo(input) {
   const jobOf = (name) => (isMap(wf?.jobs) && isMap(wf.jobs[name]) ? wf.jobs[name] : null);
   const jobMiss = (name) => fail(`${WORKFLOW_PATH} has no job ${name}`);
 
-  const vars = readVars(input.makefile, ["DUO_UI_TESTS", "DUO_CLOSED_TESTS"]);
+  const vars = readVars(input.makefile, ["DUO_UI_TESTS", "DUO_CLOSED_TESTS", "DUO_STACKED_TESTS"]);
   const varWords = (name) => {
     if (vars.error) return { error: vars.error };
     const v = vars.vars[name];
@@ -779,11 +779,14 @@ function checkDuo(input) {
     if (want.error) return fail(want.error);
     return compareSets(flagsIn(flatRun.out, ONLY_FLAG), want.words, "the flat pass", "DUO_UI_TESTS");
   });
-  check("d4c", "make -n ui-duo-flat passes -skip-testing for exactly the DUO_CLOSED_TESTS ids", () => {
+  // The flat pass skips the closed ids, which run in the closed pose, and the stacked classes, which run in the stacked pose.
+  check("d4c", "make -n ui-duo-flat passes -skip-testing for exactly the DUO_CLOSED_TESTS ids and the DUO_STACKED_TESTS classes", () => {
     if (!flatRun.ok) return fail("make -n ui-duo-flat did not run, so it passes no flags");
-    const want = varWords("DUO_CLOSED_TESTS");
-    if (want.error) return fail(want.error);
-    return compareSets(flagsIn(flatRun.out, SKIP_FLAG), want.words, "the flat pass skip", "DUO_CLOSED_TESTS");
+    const closed = varWords("DUO_CLOSED_TESTS");
+    if (closed.error) return fail(closed.error);
+    const stacked = varWords("DUO_STACKED_TESTS");
+    if (stacked.error) return fail(stacked.error);
+    return compareSets(flagsIn(flatRun.out, SKIP_FLAG), [...closed.words, ...stacked.words], "the flat pass skip", "DUO_CLOSED_TESTS and DUO_STACKED_TESTS");
   });
   check("d4d", "make -n ui-duo-closed passes -only-testing for exactly the DUO_CLOSED_TESTS ids", () => {
     if (!closedRun.ok) return fail(`make -n ui-duo-closed failed: ${closedRun.err}`);
@@ -1122,10 +1125,12 @@ const MAKEFILE = (closedIds) =>
     "UI_TEST ?= sim-test",
     "APP := Manifest",
     "NATIVE := native",
-    "DUO_UI_TESTS := DuoHandUITests DuoSpreadUITests DuoShellUITests",
+    "DUO_UI_TESTS := DuoHandUITests DuoSpreadUITests DuoShellUITests DuoStackedUITests",
     "DUO_CLOSED_TESTS := " + closedIds.join(" "),
+    "DUO_STACKED_TESTS := DuoStackedUITests",
     "DUO_FLAT_ONLY := $(addprefix -only-testing:ManifestUITests/,$(DUO_UI_TESTS))",
     "DUO_FLAT_SKIP := $(addprefix -skip-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))",
+    "DUO_FLAT_SKIP_STACKED := $(addprefix -skip-testing:ManifestUITests/,$(DUO_STACKED_TESTS))",
     "DUO_CLOSED_ONLY := $(addprefix -only-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))",
     "",
     "ui-a:",
@@ -1135,7 +1140,7 @@ const MAKEFILE = (closedIds) =>
     "\tcd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO",
     "",
     "ui-duo-flat:",
-    "\tcd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(DUO_FLAT_ONLY) $(DUO_FLAT_SKIP)",
+    "\tcd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(DUO_FLAT_ONLY) $(DUO_FLAT_SKIP) $(DUO_FLAT_SKIP_STACKED)",
     "",
     "ui-duo-closed:",
     "\tcd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(DUO_CLOSED_ONLY)",
@@ -1401,6 +1406,7 @@ const MUTANTS = [
   ["a closed test loses its call in Swift", "d3b", onSwift("DuoSpreadUITests.swift", ".closed", ".flat")],
   ["the flat pass -only-testing lists part of DUO_UI_TESTS", "d4b", onMk("$(addprefix -only-testing:ManifestUITests/,$(DUO_UI_TESTS))", "$(addprefix -only-testing:ManifestUITests/,DuoHandUITests DuoSpreadUITests)")],
   ["the flat pass -skip-testing names one closed id only", "d4c", onMk("$(addprefix -skip-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))", "$(addprefix -skip-testing:ManifestUITests/,DuoShellUITests/testBracesInBody)")],
+  ["the flat pass drops the stacked skip", "d4c", onMk("$(DUO_FLAT_SKIP_STACKED)", ""), "DuoStackedUITests"],
   ["the closed pass -only-testing names one closed id only", "d4d", onMk("$(addprefix -only-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))", "$(addprefix -only-testing:ManifestUITests/,DuoShellUITests/testBracesInBody)")],
   ["the flat target is renamed", "d4a", onMk("ui-duo-flat:", "ui-duo-flat-old:")],
   ["the flat pass's script drops -retry-tests-on-failure", "d5a", (g) => ({ ...SCRIPT_INPUT, script: mutate(SCRIPT_GOOD, " -retry-tests-on-failure", "") })],
@@ -1544,12 +1550,13 @@ const tryParse = (text) => {
 //   st2  make -n ui-a, a milestone pass, skips every DUO_STACKED_TESTS class;
 //   st3  the classes of the Duo test methods that call requirePose(.stacked) are exactly DUO_STACKED_TESTS;
 //   st4  duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, in a step after the stacked pose step;
-//   st5  a duo-ui step sets the stacked pose: hinge half, then hinge orient portrait;
+//   st5  duo-ui runs scripts/ci-sim.sh pose stacked, and that pose's arm runs hinge half, then hinge orient portrait;
 //   st6  duo-ui reads the stacked result with check-results as nonzero.
 {
   const STACKED_CALL = /\brequirePose\s*\(\s*\.stacked\s*\)/;
   const STACKED_RUN = /\bmake\s+ui-duo-stacked(?![\w-])/;
   const STACKED_READ = /check-results\s+"\$RESULT_BUNDLE"\s+duo-stacked\s+nonzero\b/;
+  const STACKED_POSE = /\bscripts\/ci-sim\.sh\s+pose\s+stacked\b/;
   const mk = readRepo("Makefile") ?? "";
   const sv = readVars(mk, ["DUO_STACKED_TESTS"]);
   const stackedSet =
@@ -1585,7 +1592,11 @@ const tryParse = (text) => {
   const duoSteps = duo ? stepsOf(duo) : [];
   const textOf = (s) => (typeof s.run === "string" ? runText(s.run, envOf(doc, duo, s)) : "");
   const passIdx = duoSteps.findIndex((s) => STACKED_RUN.test(textOf(s)));
-  const poseIdx = duoSteps.findIndex((s) => /\bhalf\b/.test(s.run ?? "") && /\borient\s+portrait\b/.test(s.run ?? "") && /HINGE/.test(s.run ?? ""));
+  // The pose step runs scripts/ci-sim.sh pose stacked. The pose's own arm in the script holds the hinge calls.
+  const poseIdx = duoSteps.findIndex((s) => STACKED_POSE.test(textOf(s)));
+  const scriptText = readRepo(SCRIPT_PATH) ?? "";
+  const poseArm = /^\s*stacked\)([\s\S]*?);;/m.exec(scriptText);
+  const armOk = poseArm !== null && /\bhalf\b/.test(poseArm[1]) && /orient\s+portrait\b/.test(poseArm[1]);
   expect(
     "st4 duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, after the stacked pose step",
     wfOk && passIdx >= 0 && poseIdx >= 0 && poseIdx < passIdx && (() => {
@@ -1598,9 +1609,11 @@ const tryParse = (text) => {
     !wfOk ? `${WORKFLOW_PATH} does not parse or has no ${DUO_JOB} job` : passIdx < 0 ? `no ${DUO_JOB} step runs make ui-duo-stacked` : poseIdx < 0 ? `no ${DUO_JOB} step sets the stacked pose before it` : `the stacked pass step lacks the xcodebuild pass flags`
   );
   expect(
-    "st5 a duo-ui step sets the stacked pose with hinge half, then hinge orient portrait",
-    poseIdx >= 0,
-    `no ${DUO_JOB} step runs hinge half and hinge orient portrait`
+    "st5 duo-ui runs scripts/ci-sim.sh pose stacked, and its stacked arm runs hinge half, then hinge orient portrait",
+    poseIdx >= 0 && armOk,
+    poseIdx < 0
+      ? `no ${DUO_JOB} step runs scripts/ci-sim.sh pose stacked`
+      : `${SCRIPT_PATH} pose has no stacked arm that runs hinge half and hinge orient portrait`
   );
   expect(
     "st6 duo-ui reads the stacked result with check-results as nonzero",
