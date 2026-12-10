@@ -1,1 +1,0 @@
-- native-photo-edit-drops-non-strings: An edit saves only the string photo ids of a damaged list, while a capture keeps every entry; no blob is lost. Governing: `orphan-sweep-drops-unused-photos`. Seen: 2026-12-10 x1
