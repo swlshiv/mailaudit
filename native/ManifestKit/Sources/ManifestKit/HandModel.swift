@@ -9,6 +9,21 @@ public struct HandOffer: Equatable, Sendable {
     public let heldCopies: Int
 }
 
+/// A normalized card name and the copies held of it (owner item 76 a: the held line is a list). The shape is a
+/// matchEnvelope entry. The box and chip words live here so a test can pin them.
+public struct HeldName: Codable, Equatable, Sendable {
+    public let name: String
+    public let qty: Int
+
+    public init(name: String, qty: Int) {
+        self.name = name
+        self.qty = qty
+    }
+
+    public static func boxLine(_ held: [HeldName]) -> String { "" }
+    public static func chipText(_ held: [HeldName]) -> String { "" }
+}
+
 /// One envelope of today's pile: copies in over copies ordered, over the whole envelope and not today's alone.
 public struct HandDayRow: Equatable, Sendable {
     public let gk, seller: String
@@ -42,7 +57,8 @@ public final class HandModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
     /// normName of a held card. After a post it is whatever the rules reply still holds; New envelope makes it a stray.
-    public private(set) var held: String?
+    private var heldName: String?
+    public var held: [HeldName] { heldName.map { [HeldName(name: $0, qty: 1)] } ?? [] }
     /// Names newEnvelope released. They are shown, never checked in, and decide nothing.
     public private(set) var strays: [String] = []
     public private(set) var hits: [String] = []
@@ -72,7 +88,7 @@ public final class HandModel {
     /// so a later card reads the held name an earlier one left. A write that lands while a call reads outdates
     /// its reply, so the same text is read again in the same slot: a post never has a held name brought back. A
     /// New envelope or a close that lands first drops the reply, so a card typed before it never reaches the next envelope.
-    public func type(_ name: String) async throws {
+    public func type(_ name: String, replacing: String? = nil) async throws {
         let endedAtType = ended
         let before = queue
         let run = Task { await before.value; try await self.read(name, endedAtType) }
@@ -82,14 +98,14 @@ public final class HandModel {
 
     private func read(_ name: String, _ endedAtType: Int) async throws {
         while true {
-            let (gen, heldAtStart) = (store.generation, held)
+            let (gen, heldAtStart) = (store.generation, heldName)
             // LiveItems already drops refunded packages, so the rules get an empty refunded set.
             let items = try await LiveItems.of(store.items(), stamps: store.stamps(), engine: engine)
             let got = try LiveItems.json(store.received())
             let none = "{\"$set\":[]}"
             let typed = try LiveItems.json(name)
             let found = try await engine.call("handHits", "[\(items),\(typed),\(got),\(none)]")
-            let out = try await engine.call("handStep", "[\(items),\(got),\(none),\(try LiveItems.json(held ?? NSNull())),\(typed)]")
+            let out = try await engine.call("handStep", "[\(items),\(got),\(none),\(try LiveItems.json(heldName ?? NSNull())),\(typed)]")
             let step = try JSONDecoder().decode(Step.self, from: Data(out.utf8))
             let hitList = try JSONDecoder().decode([String].self, from: Data(found.utf8))
             var names = Set<String>()
@@ -111,7 +127,7 @@ public final class HandModel {
                 offerNames = names
             } else {
                 offer = nil
-                held = step.held
+                heldName = step.held
             }
             return
         }
@@ -131,16 +147,18 @@ public final class HandModel {
         }
         store.postsSaved += 1
         offer = nil
-        held = heldAfterPost
+        heldName = heldAfterPost
         hits = []
         strays.removeAll { offerNames.contains($0) }
     }
 
+    public func endCard() {}
+
     /// The envelope the held card waited on has ended. Nothing is saved. The matches go too: they were read for the
     /// ended envelope's card, so a tie left behind would contradict "It no longer decides an envelope".
     public func newEnvelope() {
-        if let h = held, !strays.contains(h) { strays.append(h) }
-        held = nil
+        if let h = heldName, !strays.contains(h) { strays.append(h) }
+        heldName = nil
         offer = nil
         hits = []
         ended += 1

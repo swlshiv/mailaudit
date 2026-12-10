@@ -169,7 +169,7 @@ struct HandScreen: View {
                     Text(e).font(.cochin(13, relativeTo: .footnote)).foregroundStyle(Parchment.red).accessibilityIdentifier("hand-error")
                 }
                 matches
-                if let h = hand.held { notice(id: "hand-held", title: "held", line: h.localizedCapitalized, foot: "Not checked in.") }
+                if let h = hand.held.first?.name { notice(id: "hand-held", title: "held", line: h.localizedCapitalized, foot: "Not checked in.") }
                 if !hand.strays.isEmpty {
                     notice(id: "hand-strays", title: "Released, not checked in",
                            line: hand.strays.map(\.localizedCapitalized).joined(separator: ", "),
@@ -222,10 +222,10 @@ struct HandScreen: View {
     /// viewer shows it large on a long press. The boxes below still scale in full.
     @ViewBuilder private var heldChip: some View {
         let released = hand.strays.count
-        let text = [hand.held == nil ? nil : "1 held", released == 0 ? nil : "\(released) released"]
+        let text = [hand.held.isEmpty ? nil : "1 held", released == 0 ? nil : "\(released) released"]
             .compactMap { $0 }.joined(separator: " \u{00B7} ")
         if !text.isEmpty {
-            let spoken = [hand.held.map { "Held: \($0.localizedCapitalized)." },
+            let spoken = [hand.held.first.map { "Held: \($0.name.localizedCapitalized)." },
                           released == 0 ? nil : "Released: \(hand.strays.map(\.localizedCapitalized).joined(separator: ", ")).",
                           "Not checked in."].compactMap { $0 }.joined(separator: " ")
             Text(text).font(.mono(12, relativeTo: .caption)).lineLimit(1).fixedSize()
