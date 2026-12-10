@@ -2621,8 +2621,8 @@ async function tallyOrderIdCheck(browser, width) {
       return;
     }
     await page.locator("button", { hasText: "Lightning Bolt" }).first().click({ timeout: 3000 });
-    await page.waitForTimeout(250);
     const row = page.getByRole("button", { name: `Show the whole order ${id}` });
+    await row.waitFor({ state: "attached", timeout: 3000 }).catch(() => {});
     if ((await row.count()) !== 1) {
       fail(name, `want one source row for the long order id, found ${await row.count()}`);
       return;
