@@ -167,6 +167,16 @@ final class HandModelTests: XCTestCase {
         ]
     }
 
+    /// Island and Island Sanctuary, each in S1 and S2: one name contains the other, and both are shared, so both are held.
+    static func islands() -> [[String: Any]] {
+        [
+            item("S1", "Alpha Cards", 3, "Island", date: "2026-07-01"),
+            item("S2", "Beta Games", 1, "Island", date: "2026-07-02"),
+            item("S1", "Alpha Cards", 4, "Island Sanctuary", date: "2026-07-01"),
+            item("S2", "Beta Games", 2, "Island Sanctuary", date: "2026-07-02"),
+        ]
+    }
+
     /// A ledger folder in this run's folder, loaded, with a model over it. The folder is removed at teardown.
     func makeHand(extra: [[String: Any]] = [], bundle: URL = RulesGoldenTests.bundleURL) async throws -> HandFixture {
         let dir = try PhotoTestKit.tempDir("hand")
@@ -487,6 +497,30 @@ final class HandModelTests: XCTestCase {
         try await h.model.type("Command Tower", replacing: "Arcane Signet")
         XCTAssertEqual(h.model.held, [HeldName(name: "lightning bolt", qty: 1), HeldName(name: "command tower", qty: 1)],
                        "the setup is real: Arcane Signet was never read, so the new name joins the held bolt")
+    }
+
+    /// The typed card is a full name already read and held, and the first tap is on a match that contains it. The tap
+    /// reports the typed name as replaced, so one copy of the card is held, not two.
+    func testFirstTapOnAContainingMatchLeavesOneCopy() async throws {
+        let h = try await makeHand(extra: Self.islands())
+        try await h.model.type("Island")
+        XCTAssertEqual(h.model.held, [HeldName(name: "island", qty: 1)], "the setup is real: Island is held, shared by two open envelopes")
+        let replaced = HandModel.replacedByTap(pending: nil, chosen: nil, typed: "Island")
+        try await h.model.type("Island Sanctuary", replacing: replaced)
+        XCTAssertEqual(h.model.held, [HeldName(name: "island sanctuary", qty: 1)],
+                       "Island is still held beside Island Sanctuary: the first tap did not report Island as replaced, so one card is held twice")
+    }
+
+    /// A typed prefix that is no card name is never the card a tap replaces. A first tap passes the typed prefix as the name it
+    /// replaces, and the held Island stays held beside Island Sanctuary: the prefix drops nothing.
+    func testTypedPrefixThatIsNoCardNameChangesNothing() async throws {
+        let h = try await makeHand(extra: Self.islands())
+        try await h.model.type("Island")
+        try await h.model.type("Isla")
+        XCTAssertEqual(h.model.held, [HeldName(name: "island", qty: 1)], "the setup is real: the prefix Isla names no card, so Island stays held")
+        try await h.model.type("Island Sanctuary", replacing: "Isla")
+        XCTAssertEqual(h.model.held, [HeldName(name: "island", qty: 1), HeldName(name: "island sanctuary", qty: 1)],
+                       "the prefix Isla replaced Island: it is no card name, so Island must stay held beside Island Sanctuary")
     }
 
     /// New envelope releases every held name to the strays, and holds none.
@@ -1047,5 +1081,28 @@ final class HandModelTests: XCTestCase {
         XCTAssertTrue(HandModel.nameHolds("Lightning Bolt", typed: "ning"), "the piece ning, in the middle of the name, does not hold Lightning Bolt")
         XCTAssertTrue(HandModel.nameHolds("Lightning Bolt", typed: "olt"), "the piece olt, at the end of the name, does not hold Lightning Bolt")
         XCTAssertFalse(HandModel.nameHolds("Lightning Bolt", typed: "exile"), "the query exile holds Lightning Bolt, which does not contain it")
+    }
+
+    // The match tap's replaced name, inline. The tapped match "Wrath of God" contains the typed name "Wrath", so one
+    // name is held inside the other.
+
+    /// The first tap reports the typed text as the name it replaces. "Wrath" is a full card name the read held, and the
+    /// tapped match "Wrath of God" contains it, so the tap must drop the held Wrath.
+    func testFirstTapReportsTheTypedTextAsReplaced() {
+        XCTAssertEqual(HandModel.replacedByTap(pending: nil, chosen: nil, typed: "Wrath"), "Wrath",
+                       "the first tap on Wrath of God reported no replaced name, so Wrath stays held beside it: one card held twice")
+    }
+
+    /// A replaced name still waiting for its read wins over the chosen match. The first tap on Wrath of God has not been
+    /// read when a second tap lands, so the card the read replaces is still Wrath, not Wrath of God.
+    func testPendingReplacedNameWinsOverChosen() {
+        XCTAssertEqual(HandModel.replacedByTap(pending: "Wrath", chosen: "Wrath of God", typed: "Wrath of God"), "Wrath",
+                       "the pending name Wrath lost to the chosen Wrath of God: the read would replace the wrong card")
+    }
+
+    /// Once the first tap's read has run, a later tap replaces the chosen match: Wrath of God is the card the read held.
+    func testLaterTapReplacesTheChosenMatch() {
+        XCTAssertEqual(HandModel.replacedByTap(pending: nil, chosen: "Wrath of God", typed: "Wrath of God"), "Wrath of God",
+                       "a later tap did not replace the chosen Wrath of God: the held card would stay beside the new match")
     }
 }
