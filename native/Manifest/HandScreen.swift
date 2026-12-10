@@ -272,11 +272,9 @@ struct HandScreen: View {
 
     /// The card names still owed in the packages the typed text hits, to tap instead of typing the rest.
     private var hitNames: [String] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return [] }
         var seen = Set<String>()
         return hand.hits.compactMap { gk in packages.liveRows.first { $0.gk == gk } }.flatMap(\.items)
-            .filter { (packages.received[$0.key] ?? 0) < $0.qty && $0.name.lowercased().contains(q) }
+            .filter { (packages.received[$0.key] ?? 0) < $0.qty && HandModel.nameHolds($0.name, typed: query) }
             .map(\.name).filter { seen.insert($0).inserted }
     }
 
@@ -374,14 +372,28 @@ struct HandScreen: View {
     /// From AX3 up the head draws the seller alone, so the lines keep room (owner item 105 a, 2026-11-19); the sender line and
     /// the order date move into the head's VoiceOver label. hand-who keeps the seller as its label for the UI tests, and its
     /// value (HandPostBar.headValue) carries the rest, so one VoiceOver stop reads "seller, the sender, ordered D" (the container label alone is not a stop).
+    /// "Still owed here" ends the order line (owner item 78 a), and the slim head speaks it in that value. From xxLarge it
+    /// takes a row of its own under the date. The type size alone decides that, never the figure's width, so a check-in
+    /// cannot change the head's height and move the lines (no-layout-shift-under-pointer).
     @ViewBuilder private func head(_ pkg: Package) -> some View {
         let slim = typeSize >= .accessibility3
+        let pill = packages.pills[pkg.gk]
+        let figure = HandPostBar.owedFigure(pill: pill)
+        let stacked = typeSize >= .xxLarge
+        let orderLine = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         let stack = VStack(alignment: .leading, spacing: 8) {
             if !slim { micro("It came from") }
             Text(pkg.seller).font(.cochin(22, relativeTo: .title2).weight(.bold)).foregroundStyle(Parchment.ink)
                 .accessibilityIdentifier("hand-who")
-                .accessibilityValue(slim ? HandPostBar.headValue(date: pkg.date) : "")
-            if !slim { Text("ordered \(pkg.date)").font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft) }
+                .accessibilityValue(slim ? HandPostBar.headValue(date: pkg.date, owed: figure) : "")
+            if !slim {
+                orderLine {
+                    Text("ordered \(pkg.date)").font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft)
+                    stillOwed(figure, complete: pill == nil).frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
+                }
+            }
         }
         .padding(.horizontal, 16).padding(.top, slim ? 8 : 16).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
         .background(Parchment.paper)
@@ -393,6 +405,18 @@ struct HandScreen: View {
         }
     }
 
+    /// The outstanding figure and its title, one VoiceOver stop.
+    private func stillOwed(_ figure: String, complete: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(HandPostBar.owedTitle).font(.cochin(12, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft).lineLimit(1)
+            Text(figure).font(.mono(11, relativeTo: .caption).weight(.bold))
+                .foregroundStyle(complete ? Parchment.ink : Parchment.red).fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(HandPostBar.owedTitle).accessibilityValue(figure)
+        .accessibilityIdentifier("hand-owed")
+    }
+
     private func lines(_ pkg: Package) -> some View {
         VStack(spacing: 0) {
             ForEach(pkg.items, id: \.key) { item in line(item) }
@@ -402,8 +426,11 @@ struct HandScreen: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Parchment.line, lineWidth: 1))
     }
 
+    /// One line of the envelope. The typed card's line takes an accent bar and the selected trait (owner item 77 a), done or
+    /// not. The bar sits in ItemLine's 4 pt leading pad, 1 pt in so the card's border does not cover it, and no text moves.
     private func line(_ item: LedgerItem) -> some View {
-        ItemLine(
+        let isTyped = HandModel.nameHolds(item.name, typed: query)
+        return ItemLine(
             state: LineState(got: packages.received[item.key] ?? 0, qty: item.qty), name: item.name, title: item.name,
             detail: packages.details[item.key] ?? "", price: item.price, readout: packages.readouts[item.key],
             checkInValue: packages.labels[item.key] ?? "", checkInID: "hand-checkin:\(item.key)",
@@ -418,6 +445,10 @@ struct HandScreen: View {
                 await packages.step(key: item.key, by: delta)
                 await masthead.finished(failed: packages.checkInError != nil)
             })
+            .overlay(alignment: .leading) {
+                if isTyped { Rectangle().fill(Parchment.accent).frame(width: 3).padding(.leading, 1) }
+            }
+            .accessibilityAddTraits(isTyped ? .isSelected : [])
     }
 
     /// The foot of the page: the Post offer for a held card, or after a Post its receipt. The receipt holds the offer's height
