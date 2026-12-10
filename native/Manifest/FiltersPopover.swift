@@ -1,6 +1,5 @@
 import ManifestKit
 import SwiftUI
-import UIKit
 
 /// What the Filters popover shows and does on one tab. Packages and Tally each build one from their model.
 struct FilterRows {
@@ -77,6 +76,8 @@ struct FiltersPopover: View {
 
     private var options: ViewOptions { rows.options }
     private var filter: DateFilter { options.dateFilter }
+    /// The scrolling body's height: the card's, up to the room under the heading.
+    private var height: CGFloat { max(0, min(content, room - Self.heading)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -92,12 +93,13 @@ struct FiltersPopover: View {
                     card.padding(.horizontal, 8).padding(.bottom, 8)
                         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { content = $0 }
                 }
-                .frame(height: max(0, min(content, room - Self.heading)))
+                .frame(height: height)
                 .scrollBounceBehavior(.basedOnSize)
                 .onScrollGeometryChange(for: Bool.self, of: { $0.contentOffset.y > 0.5 }) { scrolled = $1 }
-                // The keys took room from the card: bring the day box back into sight.
-                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                    if typingDays { withAnimation { proxy.scrollTo(Self.daysRow) } }
+                // The keys take room from the card: keep the day box in sight, once the body has its new height.
+                .onChange(of: height) { _, _ in
+                    guard typingDays else { return }
+                    DispatchQueue.main.async { withAnimation { proxy.scrollTo(Self.daysRow, anchor: .bottom) } }
                 }
             }
         }
