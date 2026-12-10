@@ -48,13 +48,7 @@ final class DuoStackedUITests: XCTestCase {
         let bar = app.tabBars.firstMatch
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "the system tab bar is missing in the stacked pose")
         XCTAssertFalse(app.duoBar.exists, "the custom duo-tab-bar shows in the stacked pose; the system bar belongs at the bottom")
-        let packages = bar.buttons["Packages"]
-        XCTAssertTrue(packages.waitForExistence(timeout: 5), "the Packages button is missing from the system tab bar")
-        packages.tap()
-
-        let opener = app.element("hand-open")
-        XCTAssertTrue(opener.waitForExistence(timeout: 5), "hand-open is missing in the stacked pose, so Card in Hand cannot open over the stacked pages")
-        opener.tap()
+        openStackedCardInHand(app)
 
         expectStacked(app.element("hand-answer"), on: .top, in: app, "the answer page of Card in Hand")
         expectStacked(app.element("hand-query"), on: .bottom, in: app, "the query field of Card in Hand")
@@ -99,5 +93,16 @@ final class DuoStackedUITests: XCTestCase {
         let win = app.window.frame
         XCTAssertGreaterThan(card.frame.width, win.width * 0.9, "the Orphaned envelope card is not full width, so Orphaned is not one page: \(card.frame)")
         XCTAssertFalse(app.element("orphaned-detail-title").exists, "a second Orphaned page shows when stacked; Orphaned stays one page")
+    }
+
+    /// Taps Packages in the system tab bar, then hand-open, so Card in Hand opens over the stacked pages. The caller checks the bar first.
+    private func openStackedCardInHand(_ app: XCUIApplication) {
+        let packages = app.tabBars.firstMatch.buttons["Packages"]
+        XCTAssertTrue(packages.waitForExistence(timeout: 5), "the Packages button is missing from the system tab bar")
+        packages.tap()
+
+        let opener = app.element("hand-open")
+        XCTAssertTrue(opener.waitForExistence(timeout: 5), "hand-open is missing in the stacked pose, so Card in Hand cannot open over the stacked pages")
+        opener.tap()
     }
 }
