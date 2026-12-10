@@ -37,7 +37,6 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `armed-reset-mistap-unmeasured` — A mis-tap beside the armed Reset box is unmeasured.
 - `orphaned-reach-unpinned` — Re-import, Backup and Reset on Orphaned have no test.
 - `panels-overlay-unbuilt` — Disclosure panels still push the list.
-- `tcgplayer-link-opens-history-list` — Closed by the owner: the link opens the exact order.
 - `header-gestures-unmeasured` — Header gestures are unmeasured.
 - `ios-touch-adjust-unmeasured` — iOS touch adjustment near the order id link is unmeasured.
 - `discard-keeps-draft` — Discard does not end a composer draft.
