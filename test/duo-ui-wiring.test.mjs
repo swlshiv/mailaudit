@@ -32,6 +32,8 @@
 // The fixtures prove the checker: a good set passes, each mutant fails its named check, and the
 // scanners get the comment-opener, multi-line string and lone-quote cases.
 //
+//   st1 to st6  the stacked pose pass (laptop: hinge half, held portrait): its make target, the milestone skip, its class,
+//       its step after the pose step, and its result read. Live files only, at the end of this file;
 //   kr5  duo-ui.yml sets KNOWN_RED=1 on PRO_A_CMD, PRO_B_CMD, PRO_C_CMD and PRO_D_CMD, the four pro shards;
 //   kr6  KNOWN_RED appears on no workflow line but those four pro command lines, in any workflow file (comment lines aside);
 // The workflow reader is a copy of the subset reader in test/ci-wiring.test.mjs. That file runs its
@@ -291,9 +293,9 @@ const CLASS_DECL = /\bclass\s+(\w+)\s*:\s*\w+/g;
 const TEST_FUNC = /\bfunc\s+(test\w*)\s*\(\s*\)[^{]*\{/g;
 const CLOSED_CALL = /\brequirePose\s*\(\s*\.closed\s*\)/;
 
-// The Class/method ids of the Duo test methods whose body calls requirePose(.closed). Only files named
+// The Class/method ids of the Duo test methods whose body matches `call`. Only files named
 // Duo*UITests.swift are read, and each method belongs to the last class declared before it.
-function swiftClosedIds(files) {
+function swiftIdsCalling(files, call) {
   const ids = [];
   for (const name of Object.keys(files).sort()) {
     if (!DUO_FILE.test(name)) continue;
@@ -302,13 +304,14 @@ function swiftClosedIds(files) {
     for (const m of code.matchAll(TEST_FUNC)) {
       const open = m.index + m[0].length - 1;
       const body = code.slice(open, matchBrace(code, open) + 1);
-      if (!CLOSED_CALL.test(body)) continue;
+      if (!call.test(body)) continue;
       const cls = classes.filter((c) => c.index < m.index).pop();
       ids.push(`${cls ? cls[1] : "?"}/${m[1]}`);
     }
   }
   return ids;
 }
+const swiftClosedIds = (files) => swiftIdsCalling(files, CLOSED_CALL);
 
 // Runs make with a Makefile given on stdin. The UI_TEST variable of the caller's environment is
 // removed, so only the arguments set it.
@@ -1532,6 +1535,78 @@ const tryParse = (text) => {
 {
   const doc = tryParse("run: |\n  echo ok\n  # ${{ github.sha }}\n");
   expect("yaml: a # line inside a block scalar stays in its text", String(doc.run).includes("# ${{ github.sha }}"), `got ${show(doc.run)}`);
+}
+
+// The stacked pose pass (decision duo-card-in-hand, item 28; debt duo-stacked-poses-unbuilt). The laptop pose is hinge half
+// (90 degrees) with the device held portrait, so the fold runs across the window and the pages stack. DuoStackedUITests
+// runs in that pose and in no other pass. These checks read the live files, as kr5 and kr6 do.
+//   st1  make -n ui-duo-stacked passes -only-testing for exactly the DUO_STACKED_TESTS classes;
+//   st2  make -n ui-a, a milestone pass, skips every DUO_STACKED_TESTS class;
+//   st3  the classes of the Duo test methods that call requirePose(.stacked) are exactly DUO_STACKED_TESTS;
+//   st4  duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, in a step after the stacked pose step;
+//   st5  a duo-ui step sets the stacked pose: hinge half, then hinge orient portrait;
+//   st6  duo-ui reads the stacked result with check-results as nonzero.
+{
+  const STACKED_CALL = /\brequirePose\s*\(\s*\.stacked\s*\)/;
+  const STACKED_RUN = /\bmake\s+ui-duo-stacked(?![\w-])/;
+  const STACKED_READ = /check-results\s+"\$RESULT_BUNDLE"\s+duo-stacked\s+nonzero\b/;
+  const mk = readRepo("Makefile") ?? "";
+  const sv = readVars(mk, ["DUO_STACKED_TESTS"]);
+  const stackedSet =
+    sv.vars?.DUO_STACKED_TESTS?.origin === "file" ? words(sv.vars.DUO_STACKED_TESTS.value) : null;
+  const stackedRun = makeRun(mk, ["-n", "ui-duo-stacked", "UI_TEST=echo"]);
+  const stackedFlags = stackedRun.ok ? flagsIn(stackedRun.out, ONLY_FLAG) : [];
+
+  const st1 = !stackedRun.ok
+    ? `make -n ui-duo-stacked failed: ${stackedRun.err}`
+    : stackedSet === null
+      ? "DUO_STACKED_TESTS is not set in the Makefile"
+      : compareSets(stackedFlags, stackedSet, "the stacked pass", "DUO_STACKED_TESTS").detail ?? "";
+  const st1Ok = stackedRun.ok && stackedSet !== null && compareSets(stackedFlags, stackedSet, "the stacked pass", "DUO_STACKED_TESTS").ok;
+  expect("st1 make -n ui-duo-stacked passes -only-testing for exactly the DUO_STACKED_TESTS classes", st1Ok, st1);
+
+  const milestone = makeRun(mk, ["-n", "ui-a", "UI_TEST=echo"]);
+  const skipped = milestone.ok ? flagsIn(milestone.out, SKIP_FLAG) : [];
+  const unskipped = (stackedSet ?? []).filter((c) => !skipped.includes(c));
+  expect(
+    "st2 make -n ui-a skips every DUO_STACKED_TESTS class, so the milestone pass leaves the stacked class out",
+    milestone.ok && stackedSet !== null && stackedSet.length > 0 && unskipped.length === 0,
+    !milestone.ok ? `make -n ui-a failed: ${milestone.err}` : stackedSet === null ? "DUO_STACKED_TESTS is not set" : `not skipped by ui-a: ${unskipped.join(", ") || "nothing listed"}`
+  );
+
+  const callers = [...new Set(swiftIdsCalling(readSwift(), STACKED_CALL).map((id) => id.split("/")[0]))];
+  const st3 = stackedSet === null ? "DUO_STACKED_TESTS is not set" : compareSets(callers, stackedSet, "the classes that call requirePose(.stacked)", "DUO_STACKED_TESTS").detail ?? "";
+  const st3Ok = stackedSet !== null && compareSets(callers, stackedSet, "the classes that call requirePose(.stacked)", "DUO_STACKED_TESTS").ok;
+  expect("st3 the classes that call requirePose(.stacked) are exactly DUO_STACKED_TESTS", st3Ok && callers.length > 0, st3 || "no Duo test calls requirePose(.stacked)");
+
+  const doc = tryParse(readRepo(WORKFLOW_PATH) ?? "");
+  const wfOk = doc && !doc.error && isMap(doc.jobs) && isMap(doc.jobs[DUO_JOB]);
+  const duo = wfOk ? doc.jobs[DUO_JOB] : null;
+  const duoSteps = duo ? stepsOf(duo) : [];
+  const textOf = (s) => (typeof s.run === "string" ? runText(s.run, envOf(doc, duo, s)) : "");
+  const passIdx = duoSteps.findIndex((s) => STACKED_RUN.test(textOf(s)));
+  const poseIdx = duoSteps.findIndex((s) => /\bhalf\b/.test(s.run ?? "") && /\borient\s+portrait\b/.test(s.run ?? "") && /HINGE/.test(s.run ?? ""));
+  expect(
+    "st4 duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, after the stacked pose step",
+    wfOk && passIdx >= 0 && poseIdx >= 0 && poseIdx < passIdx && (() => {
+      const s = duoSteps[passIdx];
+      const env = envOf(doc, duo, s);
+      const text = [Object.values(env).join("\n"), typeof s.run === "string" ? s.run : ""].join("\n");
+      const lines = text.split("\n").filter((l) => l.includes("xcodebuild test-without-building"));
+      return lines.some((l) => PASS_FLAGS.every((f) => l.includes(f)));
+    })(),
+    !wfOk ? `${WORKFLOW_PATH} does not parse or has no ${DUO_JOB} job` : passIdx < 0 ? `no ${DUO_JOB} step runs make ui-duo-stacked` : poseIdx < 0 ? `no ${DUO_JOB} step sets the stacked pose before it` : `the stacked pass step lacks the xcodebuild pass flags`
+  );
+  expect(
+    "st5 a duo-ui step sets the stacked pose with hinge half, then hinge orient portrait",
+    poseIdx >= 0,
+    `no ${DUO_JOB} step runs hinge half and hinge orient portrait`
+  );
+  expect(
+    "st6 duo-ui reads the stacked result with check-results as nonzero",
+    wfOk && duoSteps.some((s) => STACKED_READ.test(typeof s.run === "string" ? s.run : "")),
+    `no ${DUO_JOB} step runs check-results "$RESULT_BUNDLE" duo-stacked nonzero`
+  );
 }
 
 if (failures) {
