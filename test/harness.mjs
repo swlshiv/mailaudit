@@ -996,6 +996,11 @@ const valueSetter = Object.getOwnPropertyDescriptor(
   "value"
 ).set;
 export const type = async (input, value) => {
+  /* a missing field is a failed case, as a missing control is for click: the run goes on */
+  if (!input || typeof input.dispatchEvent !== "function") {
+    fails.push(`no input to type into: ${JSON.stringify(value)}`);
+    return;
+  }
   await act(async () => {
     valueSetter.call(input, value);
     input.dispatchEvent(new win.Event("input", { bubbles: true }));
@@ -1217,12 +1222,18 @@ export const saveGitHubKey = async (token = "github_pat_testtoken") => {
    the type tracks the extension. */
 export const dropFile = async (name, contents) => {
   const type = /\.csv$/i.test(name) ? "text/csv" : "application/json";
+  /* no open drop zone is a failed case, as a missing control is for click: the run goes on */
+  const zone = document.querySelector('div[style*="dashed"]');
+  if (!zone) {
+    fails.push(`no drop zone open to drop ${name} on`);
+    return;
+  }
   await act(async () => {
     const ev = new win.Event("drop", { bubbles: true });
     Object.defineProperty(ev, "dataTransfer", {
       value: { files: [new win.File([contents], name, { type })] },
     });
-    document.querySelector('div[style*="dashed"]').dispatchEvent(ev);
+    zone.dispatchEvent(ev);
   });
   await act(async () => {
     await sleep(80); // FileReader is async
@@ -1393,12 +1404,12 @@ export const choose = async (labelRe, value) => {
 };
 
 
-/** Record an envelope, tapping suggestions where they exist. */
+/** Record an Envelope, tapping suggestions where they exist. */
 export async function record(names, note) {
   /* the envelope form lives on the Orphaned tab; a test may arrive from the
      Ledger tab (openHistory leaves the app there) */
-  if (!btn(/Record an envelope/)) await goTo("orphaned");
-  await click(btn(/Record an envelope/), "new envelope");
+  if (!btn(/Record an Envelope/)) await goTo("orphaned");
+  await click(btn(/Record an Envelope/), "new envelope");
   for (const n of names) {
     await type(cardInput(), n.slice(0, 9));
     const sug = buttons().find(
@@ -1415,12 +1426,12 @@ export async function record(names, note) {
       document.querySelector('input[aria-label="Envelope note"]'),
       note
     );
-  await click(btn(/Save envelope/), "save envelope");
+  await click(btn(/Save Envelope/), "save envelope");
 }
 
 /** One-tap assign against the Nth candidate. Undo is the way back, not a second tap. */
 export async function assign(n = 0) {
-  await click(allBtns(/^This one$/)[n], `candidate ${n}`);
+  await click(allBtns(/^This One$/)[n], `candidate ${n}`);
 }
 
 export const envelopeCount = () => allBtns(/^Discard$/).length;
