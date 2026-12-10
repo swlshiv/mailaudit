@@ -378,7 +378,7 @@ struct HandScreen: View {
     @ViewBuilder private func head(_ pkg: Package) -> some View {
         let slim = typeSize >= .accessibility3
         let pill = packages.pills[pkg.gk]
-        let figure = HandPostBar.owedFigure(pill: pill)
+        let figure = HandPostBar.owedFigure(pill: pill, owed: owed(pkg))
         let stacked = typeSize >= .xxLarge
         let orderLine = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
