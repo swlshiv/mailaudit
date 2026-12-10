@@ -65,6 +65,8 @@ Packages does not spread on the open Duo. It keeps the web's one-page layout. De
 
 Stacked, Card in Hand puts the answer page above the fold and the query page below it, over the system tab bar (item 28 a). Tally and Orphaned keep one page when stacked. Default, not owner.
 
+Stacked, while the keys are up the answer page shrinks and is clipped at the fold, so the query page keeps 180 pt above the keys' drawn top (`DuoSpread.stackedPages`). Departs from: the mockup's laptop pose. Default, not owner.
+
 Card in Hand opens from a `hand-open` control in Packages. The control is ruled, item 35 a (see Ruled). Default, not owner: the control sits at the top of Packages, on two pages only, side by side or stacked, and covers both pages. The mockup (its index page at commit b8d11e7, in the archive `origin/archive/design/duo-round2` at head 441b4e46) makes Card in Hand the Packages tab itself, which is not chosen.
 
 A unique name shows its envelope with a check-in tap on each line. Post shows only when a held card came with the typed one, and it never runs by itself. Default, not owner.

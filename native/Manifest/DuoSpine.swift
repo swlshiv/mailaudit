@@ -42,7 +42,9 @@ struct DuoPages<Left: View, Right: View>: View {
     private var stacked: some View {
         let split = spread.stackedPages(keyboardTop: keyboardTop) ?? (top: pages.right, bottom: pages.left)
         return VStack(spacing: 0) {
-            right.frame(height: max(0, split.top.maxY - top))
+            // Clipped at the fold in every keyboard state, and kept in one view tree as the keys come and go, so the query field
+            // keeps its focus. Content taller than the page runs off its bottom, never its head.
+            right.frame(height: max(0, split.top.maxY - top), alignment: .top).clipped()
             Color.clear.frame(height: split.bottom.minY - split.top.maxY)
             // The rest, which the keys shorten from below. The system bar is under this page, so it keeps the safe area.
             left.frame(maxHeight: .infinity)
