@@ -651,34 +651,33 @@ export function handHits(items, query, received, refundedGks) {
   return groupPackages(openItems(items, received, refundedGks).filter((it) => lineHit(it, q))).map((p) => p.gk);
 }
 
-/* handStep: {action: post|hold|none, gk, plan, held}. A name two open envelopes share is held
-   until the next card names one envelope that also holds it. */
+/* handStep: {action: post|hold|none, gk, plan, held, card, heldCopies}. held is a list of {name, qty}, normNames and
+   copies, the shape of a matchEnvelope entry; null is read as []. card is the typed name when it names an open envelope.
+   A name two or more open envelopes share joins the list. A name one envelope holds posts that envelope: the typed card
+   and every held name the envelope still owes. The rest stay held. */
 export function handStep(items, received, refundedGks, held, typed) {
   const open = openItems(items, received, refundedGks);
-  const envelopesOf = (nk) => groupPackages(open.filter((it) => normName(it.name) === nk));
-  /* the envelope with all its open lines, not only the ones that name the typed card */
-  const whole = (p) => groupPackages(open).find((q) => q.gk === p.gk);
   const nk = normName(typed);
-  const hk = held ? normName(held) : null;
-  const hold = (h) => ({ action: "hold", gk: null, plan: null, held: h });
-  const post = (pkg, entries, h) => ({
+  const list = held || [];
+  const mine = nk ? groupPackages(open.filter((it) => normName(it.name) === nk)) : [];
+  const none = { gk: null, plan: null, card: null, heldCopies: null };
+  if (!mine.length) return { ...none, action: list.length ? "hold" : "none", held: list };
+  /* the typed card joins its own entry, so each name is one entry (matchEnvelope needs unique names) */
+  const entries = list.some((h) => h.name === nk)
+    ? list.map((h) => (h.name === nk ? { name: nk, qty: h.qty + 1 } : h))
+    : [...list, { name: nk, qty: 1 }];
+  if (mine.length >= 2) return { ...none, action: "hold", held: entries, card: nk };
+  /* the envelope with all its open lines, not only the ones that name the typed card */
+  const whole = groupPackages(open).find((q) => q.gk === mine[0].gk);
+  const { plan, perEntry } = matchEnvelope(entries, whole, received);
+  return {
     action: "post",
-    gk: pkg.gk,
-    plan: matchEnvelope(entries, whole(pkg), received).plan,
-    held: h,
-  });
-  if (!nk) return hk ? hold(hk) : { action: "none", gk: null, plan: null, held: null };
-  const mine = envelopesOf(nk);
-  if (!hk || hk === nk) {
-    if (mine.length >= 2) return hold(nk);
-    if (mine.length === 0) return hk ? hold(hk) : { action: "none", gk: null, plan: null, held: null };
-    /* a held name typed again is two cards; matchEnvelope caps it at the copies out */
-    return post(mine[0], [{ name: typed, qty: hk ? 2 : 1 }], null);
-  }
-  if (mine.length !== 1) return hold(hk);
-  const pkg = mine[0];
-  if (!envelopesOf(hk).some((p) => p.gk === pkg.gk)) return post(pkg, [{ name: typed, qty: 1 }], hk);
-  return post(pkg, [{ name: held, qty: 1 }, { name: typed, qty: 1 }], null);
+    gk: whole.gk,
+    plan,
+    held: entries.map((h) => ({ name: h.name, qty: h.qty - (perEntry[h.name] || 0) })).filter((h) => h.qty > 0),
+    card: nk,
+    heldCopies: plan.reduce((n, step) => n + step.take, 0) - 1,
+  };
 }
 
 /* pastTransit: untracked, unreceived, unstamped packages at 14+ days, oldest last */

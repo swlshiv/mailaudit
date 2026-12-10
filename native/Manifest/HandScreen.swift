@@ -58,6 +58,8 @@ struct HandScreen: View {
     /// row in its place and marks the chosen one; the next keystroke clears both (no-layout-shift-under-pointer).
     @State private var heldNames: [String]?
     @State private var chosen: String?
+    /// The chosen name a tap on another match took the place of, until the next read passes it on (HandModel.type).
+    @State private var replacing: String?
     /// The envelope the answer page shows. A post leaves it, so the lines you checked in stay under your finger until the next card.
     @State private var shown: String?
     @State private var pastTransit = false
@@ -125,7 +127,7 @@ struct HandScreen: View {
                     Spacer(minLength: 8)
                     Text("\(counts.inCount) in \u{00B7} \(counts.out) out").font(.mono(12, relativeTo: .caption))
                         .foregroundStyle(Parchment.inkSoft).accessibilityIdentifier("hand-count")
-                    Button { heldNames = nil; chosen = nil; hand.close(); close() } label: { MiniLabel(title: "Close") }.buttonStyle(.plain).accessibilityIdentifier("hand-close")
+                    Button { heldNames = nil; chosen = nil; replacing = nil; hand.close(); close() } label: { MiniLabel(title: "Close") }.buttonStyle(.plain).accessibilityIdentifier("hand-close")
                 }
                 // The chip sits in the field's fixed 48 pt box, above the keys at every text size and match count, so it appears,
                 // changes and goes without moving a row or New envelope (no-layout-shift-under-pointer).
@@ -137,13 +139,19 @@ struct HandScreen: View {
                         // The field fills the box's full height, so a tap on its top or bottom band reaches it.
                         .frame(minHeight: 48).contentShape(Rectangle()).focused($fieldFocused)
                         // A tap sets the query to the chosen name, which keeps the hold. Any other text is a keystroke: it ends the hold.
-                        .onChange(of: query) { _, text in if text != chosen { heldNames = nil; chosen = nil } }
+                        // A blank field ends the card. This is not debounced, so a fast clear and retype still ends it.
+                        .onChange(of: query) { _, text in
+                            if text != chosen { heldNames = nil; chosen = nil; replacing = nil }
+                            if text.trimmingCharacters(in: .whitespaces).isEmpty { hand.endCard() }
+                        }
                         // The typed text settles for 150 ms before it is read, so a name typed letter by letter is read once, not once
                         // per letter. Each read still applies in order (HandModel.type).
                         .task(id: query) {
                             try? await Task.sleep(for: .milliseconds(150))
                             guard !Task.isCancelled else { return }
-                            try? await hand.type(query)
+                            let replaced = replacing
+                            replacing = nil
+                            try? await hand.type(query, replacing: replaced)
                             guard !Task.isCancelled else { return }
                             receipt = nil
                             shown = hand.hits.count == 1 ? hand.hits.first : nil
@@ -162,14 +170,14 @@ struct HandScreen: View {
                     Spacer(minLength: 8)
                     // The typed card belonged to the ended envelope: clearing it with its hold and shown envelope leaves the
                     // answer page on its empty state, and the query's .task then reads "" once, to hits = [].
-                    Button { heldNames = nil; chosen = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New envelope") }
+                    Button { heldNames = nil; chosen = nil; replacing = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New envelope") }
                         .buttonStyle(.plain).accessibilityIdentifier("hand-new-envelope")
                 }
                 if let e = hand.error {
                     Text(e).font(.cochin(13, relativeTo: .footnote)).foregroundStyle(Parchment.red).accessibilityIdentifier("hand-error")
                 }
                 matches
-                if let h = hand.held.first?.name { notice(id: "hand-held", title: "held", line: h.localizedCapitalized, foot: "Not checked in.") }
+                if !hand.held.isEmpty { notice(id: "hand-held", title: "held", line: HeldName.boxLine(hand.held), foot: "Not checked in.") }
                 if !hand.strays.isEmpty {
                     notice(id: "hand-strays", title: "Released, not checked in",
                            line: hand.strays.map(\.localizedCapitalized).joined(separator: ", "),
@@ -200,6 +208,8 @@ struct HandScreen: View {
                 let isChosen = name == chosen
                 Button {
                     if heldNames == nil { heldNames = names }
+                    // A second tap before the first one was read still replaces the card that was read.
+                    replacing = replacing ?? chosen
                     chosen = name
                     query = name
                 } label: {
@@ -222,10 +232,10 @@ struct HandScreen: View {
     /// viewer shows it large on a long press. The boxes below still scale in full.
     @ViewBuilder private var heldChip: some View {
         let released = hand.strays.count
-        let text = [hand.held.isEmpty ? nil : "1 held", released == 0 ? nil : "\(released) released"]
-            .compactMap { $0 }.joined(separator: " \u{00B7} ")
+        let text = [HeldName.chipText(hand.held), released == 0 ? "" : "\(released) released"]
+            .filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         if !text.isEmpty {
-            let spoken = [hand.held.first.map { "Held: \($0.name.localizedCapitalized)." },
+            let spoken = [hand.held.isEmpty ? nil : "Held: \(hand.held.map(\.label).joined(separator: ", ")).",
                           released == 0 ? nil : "Released: \(hand.strays.map(\.localizedCapitalized).joined(separator: ", ")).",
                           "Not checked in."].compactMap { $0 }.joined(separator: " ")
             Text(text).font(.mono(12, relativeTo: .caption)).lineLimit(1).fixedSize()

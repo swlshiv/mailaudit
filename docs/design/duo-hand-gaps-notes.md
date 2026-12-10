@@ -91,17 +91,17 @@ None of the eight parts lives in PackagesView, TallyView, OrphanedView or RootVi
    - Test 3: with nothing short and nothing past 14 days, `hand-not-normal` reads "All is well.".
 
 8. **Suspense ranks the accounts it fits.** Carried over.
-   - Source: round 2 mockup index.html:286 to :312. Today `HandModel.held` is one name with no count (`native/ManifestKit/Sources/ManifestKit/HandModel.swift:21`). `handStep` keeps the first held name when a second shared name is typed.
-   - What: the Suspense line holds several names with copies. The right page ranks accounts by named copies with the bundle's `rankCandidates`, the rule Orphaned uses, so no second ranker is built. The top account's "Post N cards here" is filled. When the top two rank equal, the tie of part 6 shows instead. Post checks in only the cards an account ordered. The rest stay on the line.
+   - Source: round 2 mockup index.html:286 to :312.
+   - What: the right page ranks accounts by named copies with the bundle's `rankCandidates`, the rule Orphaned uses, so no second ranker is built. The top account's "Post N cards here" is filled. When the top two rank equal, the tie of part 6 shows instead. Post checks in only the cards an account ordered. The rest stay on the line.
    - Departs from: round 2 "Leave in Suspense", which is left out. Doing nothing already leaves the cards on the line (`ux-control-earns-place`).
-   - Model need: a multi-name held list. See Owner grant item 1.
+   - Model need: the multi-name held list (`HandModel.held`), built. See Owner grant item 1.
    - Each row reads OrphanedView's fit line, the words Orphaned uses for the same rank.
    - Test 1: three held copies rank Low Tide, "explains all 3 · nothing left over", above Tinpot, "2 of 3 cards · 2 more still owed", and only the top button is filled.
    - Test 2: posting the second account leaves one Arcane Signet on the line.
 
 ## Owner grant items
 
-1. **A Suspense line of several names.** Parts 5 and 8, and part 7's Hold in Suspense, hold more than one name at once. `new-envelope-ends-an-envelope` rules on "a name held", and `HandModel` holds one. The round 2 mockup draws several, and the decision's Suspense concept implies several. It needed the owner's word because it widens the held rule the model enforces. Owner ruling: several names (waiting page item 76, option a, 2026-11-09 21:17 CST). The Suspense line holds a list of names with copies, and New envelope clears it.
+1. **A Suspense line of several names.** Parts 5 and 8, and part 7's Hold in Suspense, hold more than one name at once. `new-envelope-ends-an-envelope` rules on each held name. The round 2 mockup draws several, and the decision's Suspense concept implies several. It needed the owner's word because it widens the held rule the model enforces. Owner ruling: several names (waiting page item 76, option a, 2026-11-09 21:17 CST). The Suspense line holds a list of names with copies, and New envelope clears it. Built.
    - Gain: an envelope with no sender can be checked in, and parts 5 and 8 work.
    - Loss: more held state to show and to release on New envelope.
 
