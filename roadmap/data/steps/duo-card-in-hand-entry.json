@@ -1,10 +1,10 @@
 {
   "title": "Duo: where Card in Hand opens on the open Duo",
-  "status": "todo",
+  "status": "done",
   "phase": "duo",
   "order": 7,
   "why": "Is Card in Hand the Packages tab, or one tap inside it?",
-  "note": "Waits on page item 35. The Duo lane's hand fixes landed in PRs #217 to #220, so this is its next item once item 35 is answered.",
+  "note": "Item 35 a (2026-11-18 23:17 CST): keep Packages, add a Card in Hand control. The control (hand-open, PackagesView.swift) is on main; decision duo-card-in-hand holds the ruling.",
   "ask": "",
-  "updatedAt": "2026-11-08T03:50:00Z"
+  "updatedAt": "2026-12-10T04:37:48Z"
 }

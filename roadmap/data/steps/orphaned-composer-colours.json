@@ -1,10 +1,10 @@
 {
-  "title": "Clear the Orphaned composer's contrast reds: waits on page item 84",
+  "title": "Clear the Orphaned composer contrast reds",
   "status": "todo",
   "phase": "native",
   "order": 5,
   "why": "testAccessibilityAuditOrphanedComposerReady fails contrast on 2 of 2 tries in duo-ui run 42653870499, job pro-ui-a: the '1 card' text (no id) and the ready Save envelope button (orphaned-save). The disabled Save and Cancel are skipped by ruling; these two are not.",
-  "note": "Waits on page item 84 (orphaned-composer-skip). The lane pro-ui-main-reds designer measured both pairs from the tokens as clear: Save is card on ink at 12.17:1, the count is inkSoft on card at 5.24:1, so the flag is likely the audit's pixel sampling (debt tally-audit-contrast-flags). Item 84 asks whether to add two named skips (a) or leave both red until a measured fix exists (b). Debt orphaned-composer-contrast.",
+  "note": "Item 84 closed as replaced by item 116 (debt orphaned-composer-contrast). The fix merged by PR 431 on 2026-12-03. Left: a green audit run, which retires the debt.",
   "ask": "",
-  "updatedAt": "2026-11-09T18:15:00Z"
+  "updatedAt": "2026-12-10T04:37:48Z"
 }

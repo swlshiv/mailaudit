@@ -4,7 +4,7 @@
   "phase": "native-pins",
   "order": 8,
   "why": "Seven ManifestKit rules have no test that pins them, so a Swift change can break sync or restore unseen.",
-  "note": "Four of seven debts are on main: native-pull-generation-unpinned, native-version-names-unpinned, native-photo-ids-kept-uncalled (PR #205) and native-removal-rule-is-swift (PR #216). Left: native-milestone-needed-unpinned waits on page item 44, native-restore-keeps-old-times waits on page item 43, then native-sync-glue-unpinned. No simulator: swift test --package-path native/ManifestKit proves each.",
+  "note": "Debts native-milestone-needed-unpinned and native-restore-keeps-old-times are gone from main. Left: native-sync-glue-unpinned. swift test --package-path native/ManifestKit proves it.",
   "ask": "Lane pins started 2026-11-06 by the coordinator.",
-  "updatedAt": "2026-11-08T03:50:00Z"
+  "updatedAt": "2026-12-10T04:37:48Z"
 }
