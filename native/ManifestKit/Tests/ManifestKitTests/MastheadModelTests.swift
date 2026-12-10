@@ -379,7 +379,8 @@ final class MastheadModelTests: XCTestCase {
         await assertLines(m, packages: 4, items: 8, envelopes: 1)
     }
 
-    // MARK: no key in view state (the-token-is-a-credential, debt native-key-scan-skips-views)
+    // MARK: no key in the masthead model or its cells (the-token-is-a-credential). The Mirror scan reads what the model
+    // holds, not the views' @State; test/native-key-state.test.mjs reads the view source for that.
 
     /// A key stored through KeyIntake must not reach the masthead model or its cells.
     func testNoKeyInTheMastheadModel() async throws {
