@@ -27,7 +27,7 @@ struct OptionPanel<Extra: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 8) {
             Grid(horizontalSpacing: 1, verticalSpacing: 1) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     GridRow {

@@ -1,5 +1,6 @@
 import ManifestKit
 import SwiftUI
+import UIKit
 
 /// What the Filters popover shows and does on one tab. Packages and Tally each build one from their model.
 struct FilterRows {
@@ -68,6 +69,7 @@ struct FiltersPopover: View {
     @State private var content: CGFloat = 0
     @State private var scrolled = false
     @State private var openDate: DateEnd?
+    @State private var steps = 0
     @FocusState private var typingDays: Bool
 
     private enum DateEnd: String { case from, to }
@@ -201,13 +203,14 @@ struct FiltersPopover: View {
             .overlay(Capsule().strokeBorder(typingDays ? Parchment.accent : Parchment.line, lineWidth: typingDays ? 2 : 1))
             smallLabel("days")
         }
-        .padding(.top, 8)
+        .sensoryFeedback(.selection, trigger: steps)
         .id(Self.daysRow)
     }
 
     private func dayStep(_ glyph: String, _ label: String, _ by: Int) -> some View {
         Button {
             typingDays = false
+            steps += 1
             rows.bumpDays(by)
         } label: {
             Text(glyph).font(.mono(15, relativeTo: .body)).foregroundStyle(Parchment.ink)
@@ -225,7 +228,7 @@ struct FiltersPopover: View {
                 smallLabel("Month")
                 Rectangle().fill(Parchment.line).frame(height: 1)
             }
-            .padding(.top, 12).padding(.bottom, 8)
+            .padding(.top, 4).padding(.bottom, 8)
             Wrap(column: 4, row: 4) {
                 ForEach(options.months, id: \.key) { month in
                     let on = options.monthKey == month.key
@@ -279,8 +282,9 @@ struct FiltersPopover: View {
             HStack {
                 Text(title).font(.cochin(15, relativeTo: .body)).foregroundStyle(Parchment.ink)
                 Spacer(minLength: 8)
-                Text(date?.formatted(date: .abbreviated, time: .omitted) ?? "\u{2014}")
-                    .font(.mono(13, relativeTo: .callout)).foregroundStyle(Parchment.accent)
+                // An empty end reads as words in soft ink, apart from the accent dash that shuts Exact dates.
+                Text(date?.formatted(date: .abbreviated, time: .omitted) ?? "Not set")
+                    .font(.mono(13, relativeTo: .callout)).foregroundStyle(date == nil ? Parchment.inkSoft : Parchment.accent)
             }
             .frame(minHeight: 44).contentShape(Rectangle())
         }
@@ -290,12 +294,11 @@ struct FiltersPopover: View {
         .accessibilityValue(date?.formatted(date: .abbreviated, time: .omitted) ?? "none")
         .accessibilityIdentifier("filters-\(end.rawValue)")
         if openDate == end {
-            DatePicker(title, selection: Binding(get: { date ?? Date() }, set: { picked in
+            DayCalendar(picked: date) { picked in
                 var next = filter
                 if end == .from { next.from = Self.iso.string(from: picked) } else { next.to = Self.iso.string(from: picked) }
                 rows.setRange(next)
-            }), displayedComponents: .date)
-            .datePickerStyle(.graphical).labelsHidden().tint(Parchment.accent)
+            }
         }
     }
 
@@ -307,6 +310,58 @@ struct FiltersPopover: View {
         f.dateFormat = "yyyy-MM-dd"
         return f
     }()
+}
+
+/// A month grid that marks no day until one is picked, so today can be picked too. SwiftUI's graphical `DatePicker` always
+/// marks a day, and reports no tap on it.
+private struct DayCalendar: UIViewRepresentable {
+    let picked: Date?
+    let pick: (Date) -> Void
+
+    private static let gregorian = Calendar(identifier: .gregorian)
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UICalendarView {
+        let view = UICalendarView()
+        view.calendar = Self.gregorian
+        view.tintColor = UIColor(Parchment.accent)
+        view.selectionBehavior = UICalendarSelectionSingleDate(delegate: context.coordinator)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        if let picked { view.visibleDateComponents = day(picked) }
+        return view
+    }
+
+    func updateUIView(_ view: UICalendarView, context: Context) {
+        context.coordinator.pick = pick
+        guard let selection = view.selectionBehavior as? UICalendarSelectionSingleDate else { return }
+        let now = picked.map(day)
+        let shown = selection.selectedDate
+        if shown?.day != now?.day || shown?.month != now?.month || shown?.year != now?.year {
+            selection.setSelected(now, animated: false)
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UICalendarView, context: Context) -> CGSize? {
+        guard let width = proposal.width else { return nil }
+        let fitted = uiView.systemLayoutSizeFitting(CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+                                                    withHorizontalFittingPriority: .required,
+                                                    verticalFittingPriority: .fittingSizeLevel)
+        return CGSize(width: width, height: fitted.height)
+    }
+
+    private func day(_ date: Date) -> DateComponents {
+        Self.gregorian.dateComponents([.calendar, .year, .month, .day], from: date)
+    }
+
+    final class Coordinator: NSObject, UICalendarSelectionSingleDateDelegate {
+        var pick: (Date) -> Void = { _ in }
+
+        /// A second tap on the picked day reports nil, and the day stays.
+        func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate components: DateComponents?) {
+            if let components, let date = Calendar(identifier: .gregorian).date(from: components) { pick(date) }
+        }
+    }
 }
 
 /// The number of days under "Last…". It holds its own text, so a list read that lands late never rewrites what is being typed.

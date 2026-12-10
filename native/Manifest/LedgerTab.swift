@@ -50,11 +50,13 @@ struct LedgerTab: View {
     private var ledger: some View {
         MastheadScreen(masthead: masthead, tab: .ledger) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Ledger").textCase(.uppercase).font(.mono(12, relativeTo: .caption)).tracking(3.6)
-                    .foregroundStyle(paint(.title)).frame(maxWidth: .infinity)
-                    .padding(.top, masthead == nil ? 16 : 0)
-                    .accessibilityAddTraits(.isHeader)
-                if hasItems { canceledCard.padding(.top, 16) }
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Ledger").textCase(.uppercase).font(.mono(12, relativeTo: .caption)).tracking(3.6)
+                        .foregroundStyle(paint(.title)).frame(maxWidth: .infinity)
+                        .padding(.top, masthead == nil ? 16 : 0)
+                        .accessibilityAddTraits(.isHeader)
+                    if hasItems { canceledCard }
+                }
                 groupLabel("Data", id: "ledger-group-data")
                 VStack(alignment: .leading, spacing: 0) {
                     if let sync { syncRow(sync) }
