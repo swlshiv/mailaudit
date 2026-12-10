@@ -23,7 +23,9 @@
 //   ledger-find-group     the Find group label on the Ledger tab, after the Data group. ledger-keep-typing sits under it.
 //   ledger-group-view     the View group label. It must not exist on the Ledger tab.
 //   canceled-card         the Canceled card at the top of the Ledger tab. canceled-count is its count text.
-//   canceled-page         the Canceled page, a section labelled "Canceled orders". canceled-back is its "‹ Ledger" button.
+//   canceled-page         the Canceled page, a section labelled "Canceled orders".
+//   BackButton            the system back button on the Canceled page, labelled "Ledger". iOS names it so and ignores the
+//                         app's id, so the case queries it by that name and checks its label first.
 //
 // Every key here is fake. No request leaves the process.
 
@@ -81,10 +83,14 @@ final class FilterPopoverUITests: XCTestCase {
         XCTAssertTrue(ScreenKit.el(app, "filters-popover").exists, "a sort pick shut the popover")
         ScreenKit.tap(app, "filters-range:30", .button)
         XCTAssertTrue(ScreenKit.el(app, "filters-popover").exists, "a range pick shut the popover")
+        // 30 days hides every May to July seed row, so the last pick is All time, which leaves the rows to tap.
+        ScreenKit.tap(app, "filters-range:all", .button)
+        XCTAssertTrue(ScreenKit.el(app, "filters-popover").exists, "a range pick shut the popover")
 
         let card = ScreenKit.el(app, "filters-popover")
-        let row = app.descendants(matching: .other).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))
-            .allElementsBoundByIndex.first { $0.exists && !$0.frame.intersects(card.frame) }
+        let rows = app.descendants(matching: .other).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "scope: All time shows no package row to tap")
+        let row = rows.allElementsBoundByIndex.first { $0.exists && !$0.frame.intersects(card.frame) }
         let outside = try XCTUnwrap(row, "scope: no package row lies outside the popover, so no tap outside can reach one")
         let slot = outside.identifier.replacingOccurrences(of: "package-row:", with: "card-slot:")
         let before = ScreenKit.el(app, slot).value as? String
@@ -168,7 +174,10 @@ final class FilterPopoverUITests: XCTestCase {
         ScreenKit.tap(app, "canceled-card")
         XCTAssertTrue(ScreenKit.el(app, "canceled-page").waitForExistence(timeout: 5), "the Canceled card did not open its page")
         XCTAssertFalse(ScreenKit.el(app, FindPillID.pill).exists, "the Canceled page holds a Find pill")
-        ScreenKit.tap(app, "canceled-back", .button)
+        let back = ScreenKit.el(app, "BackButton", .button)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "scope: the Canceled page has no system back button")
+        XCTAssertEqual(back.label, "Ledger", "the back button on the Canceled page is not labelled Ledger")
+        ScreenKit.tap(app, "BackButton", .button)
         XCTAssertFalse(ScreenKit.el(app, "canceled-page").exists, "‹ Ledger did not leave the Canceled page")
         XCTAssertTrue(app.tabBars.buttons["Ledger"].isSelected, "the Ledger tab is not current after ‹ Ledger")
     }
