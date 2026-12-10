@@ -229,6 +229,12 @@ public final class HandModel {
         return !q.isEmpty && name.lowercased().contains(q)
     }
 
+    /// The name the next read replaces (`type(_:replacing:)`) after a tap on a match: the one already `pending` from a tap
+    /// not read yet, else the match `chosen` before this tap. nil replaces nothing.
+    public nonisolated static func replacedByTap(pending: String?, chosen: String?) -> String? {
+        pending ?? chosen
+    }
+
     // MARK: end of mail day (duo-card-in-hand, owner ruling item 79 a)
 
     /// The envelopes with a copy checked in since local midnight of `now`: a line whose count is above 0 and whose stamp

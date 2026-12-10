@@ -210,7 +210,7 @@ struct HandScreen: View {
                 Button {
                     if heldNames == nil { heldNames = names }
                     // A second tap before the first one was read still replaces the card that was read.
-                    replacing = replacing ?? chosen
+                    replacing = HandModel.replacedByTap(pending: replacing, chosen: chosen)
                     chosen = name
                     query = name
                 } label: {
