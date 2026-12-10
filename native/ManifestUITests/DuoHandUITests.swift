@@ -56,6 +56,12 @@
 //             starts "<N> envelope"). A red row (30 days from the order date) shows no "claim by" in any of its texts.
 //   Keys      With the system keys up, hand-post lies wholly above the keys' drawn top (keyboardDrawnAbove, 44 pt above the keyboard
 //             frame), with no scroll by the user. The Post button's bottom sits 4 pt (the bar's foot) above that drawn top.
+//   Typed line  hand-line:<key> of the typed card carries the .isSelected trait: its accent bar (owner item 77 a). The typed card
+//             is a line whose name holds the typed text and is still owed (HandScreen hitNames). Its envelope-mates carry no
+//             trait, and a query that names the envelope by seller, set or order id marks no line.
+//   Still owed  hand-owed is "Still owed here" on the order line of the pinned head (owner item 78 a). Its label or value holds
+//             packages.pills[gk], the text card-pill:<gk> shows on Packages, or "complete" when nothing is owed. From AX3 up the
+//             figure moves into hand-who's value (item 105 a), so hand-owed need not exist there.
 //   Bar       hand-offer-bar is the pinned Post bar while a held card offers: its whole frame, the 1 pt hairline included. The bar
 //             tests read its height and expect 53 pt.
 //   Receipt   A saved Post leaves hand-receipt in the same slot: "Posted." and "N cards checked in · M was held", one row, 53 pt tall.
@@ -105,6 +111,10 @@ final class DuoHandUITests: XCTestCase {
     static let gammaGk = "C1::Gamma Cards"
     static let swords = "C1|2|pSwordstoPlowshares"
     static let boltOfAlpha = "A1|0|pLightningBolt"
+    static let ponder = "C1|3|pPonder"
+    static let preordain = "C1|4|pPreordain"
+    /// The five lines of Gamma Cards (C1), in the seed's order. Each is one copy, so one check-in makes a line done.
+    static let gammaLines = [bolt, path, swords, ponder, preordain]
     /// The late packages in the seed, oldest last: dated 2026-07-29, 2026-07-01 and 2026-05-01. The last two are 30 days or more on any clock the page needs.
     static let lateMail = ["B1::Beta Games", "A1::Alpha Cards", "D1::Delta Cards"]
 
@@ -270,6 +280,29 @@ final class DuoHandUITests: XCTestCase {
         openHand(app)
     }
 
+    /// The Packages pill of `gk` ("N left · $X", card-pill:<gk>), read on Packages with Card in Hand closed. It is the text packages.pills[gk]
+    /// gives, so the figure "Still owed here" shows must equal it. Taps Packages and reveals the row; the caller's Card in Hand is closed first.
+    func packagesPill(_ app: XCUIApplication, _ gk: String) -> String {
+        let bar = need(app, "duo-tab-bar", "the custom tab bar of the open Duo")
+        bar.buttons["Packages"].tap()
+        let row = need(app, "package-row:\(gk)", "the envelope \(gk) on Packages")
+        app.reveal(row, whole: true)
+        let pill = need(app, "card-pill:\(gk)", "the pill of \(gk) on Packages")
+        return pill.label
+    }
+
+    /// The text "Still owed here" carries: its label and its value, joined, so a case does not care which of the two holds the figure.
+    func owedText(_ el: XCUIElement) -> String {
+        [el.label, el.value as? String ?? ""].joined(separator: " ")
+    }
+
+    /// Waits until the figure's label or value holds `text`. The pill refreshes after a save, so a frame settle is not enough: two
+    /// pills of the same width can differ, and a read can land between the check-in's label and the refreshed figure.
+    func waitForOwed(_ el: XCUIElement, containing text: String, _ message: String) {
+        let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text), object: el)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, "\(message); the figure reads \"\(owedText(el))\"")
+    }
+
     // MARK: the cases
 
     /// Pose: flat. Card in Hand opens: the query on the left page, the answer on the right, the bar under the right page
@@ -312,6 +345,43 @@ final class DuoHandUITests: XCTestCase {
         XCTAssertEqual(app.element("hand-checkin:\(Self.path)").label, "Check in Path to Exile", "typing checked the card in")
         XCTAssertEqual(app.element("hand-count").label, count, "typing changed the count: it saved something")
         keepShot(app, "hand-envelope")
+    }
+
+    /// The frames of the envelope's lines `keys`, once the page has stopped moving.
+    func lineFramesOf(_ app: XCUIApplication, _ keys: [String]) -> [String: CGRect] {
+        let rows = keys.map { need(app, "hand-line:\($0)", "a line of the envelope") }
+        waitUntilStill(rows)
+        return Dictionary(uniqueKeysWithValues: zip(keys, rows.map(\.frame)))
+    }
+
+    /// Pose: flat. The typed card's line carries the accent bar, read as the selected trait (owner item 77 a, 2026-11-09 19:19 CST).
+    /// Its envelope-mates carry none. A query that names the envelope by its seller alone marks no line, and the mark moves no
+    /// line: each line keeps its top with the mark and without it. The seller-only query runs first, so the red is the mark alone.
+    func testTypedLineCarriesTheSelectedTraitAndNoOtherLineDoes() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+
+        typeCard(app, "Gamma")
+        _ = need(app, "hand-who", "the envelope the seller names")
+        for key in Self.gammaLines {
+            let line = need(app, "hand-line:\(key)", "a line of Gamma Cards")
+            XCTAssertFalse(line.isSelected, "hand-line:\(key) is selected under a query that names the envelope by its seller: the mark goes to every line of the envelope, not only to a line whose name holds the typed text")
+        }
+        let plain = lineFramesOf(app, Self.gammaLines)
+
+        typeCard(app, "Path to")
+        let typed = need(app, "hand-line:\(Self.path)", "the typed card's line")
+        XCTAssertTrue(typed.isSelected, "hand-line:\(Self.path) lacks the selected trait: the typed card's line carries no accent bar (owner item 77 a)")
+        for key in Self.gammaLines where key != Self.path {
+            let mate = need(app, "hand-line:\(key)", "an envelope-mate of the typed card")
+            XCTAssertFalse(mate.isSelected, "hand-line:\(key) is selected, but its name does not hold the typed text \"Path to\"")
+        }
+        let marked = lineFramesOf(app, Self.gammaLines)
+        for key in Self.gammaLines {
+            guard let was = plain[key], let now = marked[key] else { return XCTFail("hand-line:\(key) has no frame") }
+            XCTAssertEqual(now.minY, was.minY, accuracy: 1, "hand-line:\(key) moved \(now.minY - was.minY) pt when the mark came: its frame was \(was) and is \(now)")
+        }
     }
 
     /// Pose: flat. A name three envelopes share is held. No envelope is named, the tie shows, no post is offered, and nothing is saved.
@@ -686,7 +756,9 @@ final class DuoHandUITests: XCTestCase {
     }
 
     /// Pose: flat, launched at AccessibilityXL. The text the size hides is spoken twice: one element's label holds "It came from", the seller
-    /// and the order date ("ordered ..."), and hand-who's value holds the sender and the order date. Labels and values only.
+    /// and the order date ("ordered ..."), and hand-who's value holds the sender and the order date. From AX3 the order line drops, so the
+    /// "Still owed here" figure (owner item 78 a) moves into that value too; it is read from the Packages pill after the hand closes.
+    /// Labels and values only.
     func testHeadSpeaksItsFullTextAtAccessibilityXL() {
         let app = XCUIApplication.launchedOnSeed(extra: ["-UIPreferredContentSizeCategoryName", Self.accessibilityXL])
         guard app.requirePose(.flat) else { return }
@@ -700,6 +772,86 @@ final class DuoHandUITests: XCTestCase {
         let who = need(app, "hand-who", "the seller of the envelope the held card came from")
         let value = who.value as? String ?? ""
         XCTAssertTrue(value.contains("ordered") && value.contains(Self.gammaDate), "hand-who's value is \"\(value)\", not the sender and the order date \"\(Self.gammaDate)\": the slim head's spoken value is dropped (decision duo-card-in-hand)")
+        // The Packages figure is read after the hand closes, as the figure case above does, so the Packages scroll never moves the hand's Open.
+        need(app, "hand-close", "the Close control of Card in Hand").tap()
+        let figure = packagesPill(app, Self.gammaGk)
+        XCTAssertTrue(value.contains(figure), "hand-who's value is \"\(value)\", not carrying the figure \"\(figure)\" that Still owed here shows: from AccessibilityXL the order line drops, so the figure moves into this value (owner items 78 a and 105 a)")
+    }
+
+    /// Pose: flat, normal text size, Gamma's five lines. "Still owed here" is the figure packages.pills[gk] gives (the Packages pill, read
+    /// after the hand closes), drawn with its title on the order line of the pinned head, beside "ordered" (owner item 78 a, 2026-11-18 23:22 CST).
+    func testStillOwedHereSpeaksThePackagesFigureOnTheOrderLine() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+
+        let owed = need(app, "hand-owed", "Still owed here, on the order line of the pinned head")
+        let text = owedText(owed)
+        let title = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Still owed here")).firstMatch
+        XCTAssertTrue(title.exists, "\"Still owed here\" is not drawn on the head: the figure has no title (decision duo-card-in-hand, item 78 a)")
+        let ordered = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ordered")).firstMatch
+        XCTAssertTrue(ordered.waitForExistence(timeout: 5), "the head's order line \"ordered ...\" is missing")
+        XCTAssertEqual(owed.frame.midY, ordered.frame.midY, accuracy: 8, "hand-owed, frame \(owed.frame), is not on the order line of the head, frame \(ordered.frame): it sits under the lines or the keys, not at the trailing end of \"ordered\" (owner item 78 a)")
+        onRightPage(owed, app, "Still owed here")
+
+        // The Packages figure is read after the hand closes, so the hand's own page never has to scroll Packages (openHandWithStampedFilterOn's order).
+        need(app, "hand-close", "the Close control of Card in Hand").tap()
+        let figure = packagesPill(app, Self.gammaGk)
+        XCTAssertTrue(figure.hasPrefix("5 left"), "control: Packages reads \"\(figure)\" for Gamma Cards at rest, not 5 copies owed")
+        XCTAssertTrue(text.contains(figure), "hand-owed reads \"\(text)\", not the Packages figure \"\(figure)\" (packages.pills[gk]): the head shows a second formatter or a stale figure")
+    }
+
+    /// Pose: flat, system keys up, Gamma's five lines. "Still owed here" lies wholly above the keys' drawn top, read from the keyboard
+    /// frame and never a fixed y, so an envelope of five lines does not push it under the keys (owner item 78 a).
+    func testStillOwedHereClearsTheKeysWithFiveLines() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+        for key in Self.gammaLines { _ = need(app, "hand-line:\(key)", "a line of Gamma Cards, the five-line case") }
+        let owed = need(app, "hand-owed", "Still owed here, with five lines under it")
+        let keys = requireKeysUp(app)
+        waitUntilStill([owed, app.keyboards.firstMatch])
+
+        let f = owed.frame, keysTop = keys.minY - Self.keyboardDrawnAbove
+        XCTAssertLessThanOrEqual(f.maxY, keysTop, "hand-owed, frame \(f), ends at y \(f.maxY), under the keys' drawn top at y \(keysTop) (the keyboard frame starts at y \(keys.minY), drawn \(Self.keyboardDrawnAbove) pt higher) with five lines: the figure is hidden under the keys")
+    }
+
+    /// Pose: flat. A line tap on Gamma's Lightning Bolt checks it in: "Still owed here" moves from 5 left to 4 left, and no line under the
+    /// envelope moves (owner item 78 a). The figure is read again after the save, so it follows the write and not the tap.
+    func testStillOwedHereFollowsALineTapAndMovesNoLine() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+        let owed = need(app, "hand-owed", "Still owed here, on the order line of the pinned head")
+        XCTAssertTrue(owedText(owed).contains("5 left"), "control: hand-owed reads \"\(owedText(owed))\" before any check-in, not 5 left")
+        let before = lineFrames(app)
+
+        let check = need(app, "hand-checkin:\(Self.bolt)", "the check-in control of Lightning Bolt")
+        check.tap()
+        waitForLabel(check, startingWith: "Undo check in", "the line tap did not check Lightning Bolt in")
+        waitForOwed(owed, containing: "4 left", "after one card came in, Still owed here does not follow the figure of packages.pills[gk]")
+        assertLinesStayPut(app, before, after: "after a line tap on Still owed here")
+    }
+
+    /// Pose: flat, Gamma's five lines, all checked in. Nothing is owed, so there is no pill and "Still owed here" reads "complete" in ink
+    /// (owner item 78 a: the nil pill shows "complete").
+    func testStillOwedHereReadsCompleteWhenNothingIsOwed() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+        for key in Self.gammaLines {
+            let check = need(app, "hand-checkin:\(key)", "the check-in control of \(key)")
+            check.tap()
+            waitForLabel(check, startingWith: "Undo check in", "the line \(key) did not check in")
+        }
+
+        let owed = need(app, "hand-owed", "Still owed here, with nothing owed")
+        waitForOwed(owed, containing: "complete", "with nothing owed, Still owed here does not say complete (owner item 78 a: the nil pill shows complete)")
+        XCTAssertFalse(owedText(owed).contains("left"), "hand-owed reads \"\(owedText(owed))\" with nothing owed: it still counts copies left")
     }
 
     /// Pose: flat, system keys up. A held name's held box shows, and the one match row must clear the keys. A box above
