@@ -1,0 +1,1 @@
+- key-state-flags-any-string: `test/native-key-state.test.mjs` fails on any string in an `.onOpenURL` handler, so a log line there is a false alarm. Seen: 2026-12-09 x1 Decision: `native-key-via-url-scheme`.

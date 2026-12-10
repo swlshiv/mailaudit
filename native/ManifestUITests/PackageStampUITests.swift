@@ -54,7 +54,7 @@
 //     the bundle half (lostMail takes done || stamped).
 //   - The band's note ellipsis and the Save reason VoiceOver reads ("Pick a stamp or type a note first."): XCUITest reads neither a
 //     child of a one-element button nor an accessibility hint.
-//   - First focus on Cancel in the armed ask: XCUITest cannot read VoiceOver focus (debt native-ask-has-no-cancel-focus).
+//   - First focus on Cancel in the armed ask: XCUITest cannot read VoiceOver focus; npm run test:ask-focus reads the source.
 //
 // The audits skip only what the owner ruled (audit-skips-measured-flags). No audit here takes the keyboard skip: the
 // editor is audited with its note field not focused, so no keyboard is up.

@@ -9,6 +9,21 @@ extension EnvironmentValues {
     @Entry var askLapse: Duration = .milliseconds(VersionsModel.defaultLapseMs)
 }
 
+extension View {
+    /// An ask's Cancel takes VoiceOver focus when the ask arms (armed-reset-takes-the-row).
+    func takesFirstFocus(armed: Bool) -> some View { modifier(FirstFocus(armed: armed)) }
+}
+
+private struct FirstFocus: ViewModifier {
+    let armed: Bool
+    @AccessibilityFocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        content.accessibilityFocused($focused)
+            .onChange(of: armed, initial: true) { if armed { focused = true } }
+    }
+}
+
 /// The two-tap ask of a destructive control (no-native-dialogs): Cancel, then the confirm button, in a panel. It is drawn as
 /// an overlay of the row it belongs to, hung below it by `hangingAsk`, so arming moves nothing. The stamp's Remove and the
 /// bulk Clear both draw it.
@@ -24,7 +39,7 @@ struct AskPanel: View {
         let panel = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
         return panel {
             Button(action: cancel) { MiniLabel(title: "Cancel", size: 11, vertical: 4, horizontal: 8) }
-                .buttonStyle(.plain).accessibilityIdentifier(cancelID)
+                .buttonStyle(.plain).accessibilityIdentifier(cancelID).takesFirstFocus(armed: true)
             Button(role: .destructive, action: confirm) {
                 MiniLabel(title: confirmTitle, size: 11, bold: true,
                           text: paint(.askText), fill: paint(.askFill), border: paint(.askFill), vertical: 4, horizontal: 8)

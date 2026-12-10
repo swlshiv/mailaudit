@@ -516,8 +516,8 @@ function ItemRow({
           )}
           {meta || "—"}
         </div>
-        {/* order ids are long; on its own line it never loses the tail to
-            ellipsis, and it's the key for chasing a refund. In the Tally view
+        {/* order ids are long; on its own line, wrapping, so it never loses the
+            tail to ellipsis, and it's the key for chasing a refund. In the Tally view
             it is also the way out: this copy is one line of a real order, and
             the question it raises — "what else was in that envelope?" — has no
             other answer here. Tapping opens that whole order in Packages.
@@ -551,14 +551,11 @@ function ItemRow({
                 cursor: "pointer",
               }}
             >
-              {/* ellipsis has to sit on the text child of a flex row, and the
-                  child needs min-width 0 or it refuses to shrink */}
+              {/* the child needs min-width 0 or it refuses to shrink and wrap */}
               <span
                 style={{
                   minWidth: 0,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
+                  overflowWrap: "anywhere",
                   textDecoration: "underline",
                   textUnderlineOffset: 2,
                 }}
@@ -574,9 +571,7 @@ function ItemRow({
                 fontFamily: mono,
                 fontSize: 10.5,
                 color: C.inkSoft,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
+                overflowWrap: "anywhere",
               }}
               title={item.orderId}
             >

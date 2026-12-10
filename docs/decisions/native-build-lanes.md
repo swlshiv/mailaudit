@@ -183,7 +183,6 @@ Other risks live in the record for their lane:
 
 - The native History version row lacks the web's detail line. Debt: `native-ledger-tab-unbuilt`.
 - The native job runs ST only. Debt: `native-ui-tests-not-in-ci`.
-- The key scan skips SwiftUI view state. Debt: `native-key-scan-skips-views`.
 - The native letterhead composes in one fade. Debt: `native-compose-is-one-fade`.
 - Native Backup holds no photos. Debt: `native-backup-has-no-photos`.
 - No UI test taps Backup. Debt: `native-backup-ui-unpinned`.
@@ -199,7 +198,6 @@ Other risks live in the record for their lane:
 - No test pins the native Discard arm. Debt: `native-discard-arm-unpinned`.
 - No test pins that a later Worker reply leaves a native restore in place. Debt: `native-restore-later-reply-unpinned`.
 - A Reset's effect on the Worker's copy is unmeasured. Debt: `reset-vs-worker-copy-unmeasured`.
-- The native ask does not move first focus to Cancel. Debt: `native-ask-has-no-cancel-focus`.
 
 ## See also
 

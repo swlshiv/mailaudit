@@ -449,6 +449,7 @@ struct AskRow: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(cancelID)
+                    .takesFirstFocus(armed: true)
                     .overlay(alignment: .leading) { Rectangle().fill(paint(.rowRule)).frame(width: 1) }
                 }
             }
@@ -474,6 +475,7 @@ struct AskRow: View {
             Button(action: cancel) { MiniLabel(title: "Cancel") }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(cancelID)
+                .takesFirstFocus(armed: armed)
                 .opacity(armed ? 1 : 0).allowsHitTesting(armed).accessibilityHidden(!armed)
                 .frame(minWidth: stacked ? 0 : cancelWidth, alignment: .trailing)
         }
