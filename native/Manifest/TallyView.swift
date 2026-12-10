@@ -121,7 +121,8 @@ struct TallyView: View {
     private var empty: some View {
         NoMatch(line: !model.query.isEmpty ? "No product matches this search."
                     : model.hideReceived && model.hasItems ? "Everything here has been checked in." : "Nothing to show.",
-                id: "tally", color: paint(.meta), finding: finding, clear: model.query.isEmpty ? nil : { text = "" })
+                id: "tally", color: paint(.meta), finding: finding, clear: model.query.isEmpty ? nil : { text = "" },
+                drawsClear: false)  // the pill's clear control is the one way to clear an empty search here
     }
 }
 

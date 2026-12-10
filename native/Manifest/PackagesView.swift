@@ -164,6 +164,8 @@ struct NoMatch: View {
     let finding: Bool
     /// nil with no search: nothing to clear, and the screen is not moved.
     let clear: (() -> Void)?
+    /// False where the list draws no Clear search of its own. The empty list is still raised above the keys.
+    var drawsClear = true
     @Environment(\.scrollTo) private var scrollTo
     private var row: String { "\(id)-no-match" }
 
@@ -173,7 +175,7 @@ struct NoMatch: View {
         VStack(spacing: 8) {
             Text(line)
                 .font(.cochin(14, relativeTo: .body)).foregroundStyle(color).multilineTextAlignment(.center)
-            if let clear {
+            if let clear, drawsClear {
                 Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
                     .accessibilityLabel("Clear search")
                     .accessibilityIdentifier("\(id)-clear")

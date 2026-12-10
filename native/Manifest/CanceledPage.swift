@@ -1,6 +1,5 @@
 import ManifestKit
 import SwiftUI
-import UIKit
 
 /// The Canceled page, a page of the Ledger tab (src/app.jsx, the `onCanceled` section; canceled-orders-leave-the-list): the
 /// orders their import marks canceled, each a dashed card. Reference only, for cross-checking refunds: it holds no control
@@ -23,7 +22,6 @@ struct CanceledPage: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Canceled orders")
         .accessibilityIdentifier("canceled-page")
-        .background { BackButtonIdentifier(id: "canceled-back") }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if pages == nil { ToolbarItem(placement: .principal) { title(size: 20, style: .title3) } }
@@ -118,37 +116,5 @@ struct CanceledPage: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Parchment.inkSoft, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("canceled-order:\(order.gk)")
-    }
-}
-
-/// Gives the system back button an id a UI test can find. iOS names that button "BackButton" and ignores the id on a back
-/// item of ours, and a button of our own in its place would lose the edge swipe back (design note 9). A bandaid: it looks the
-/// button up in the bar by iOS's own name, so a release that renames it only loses the id.
-private struct BackButtonIdentifier: UIViewControllerRepresentable {
-    let id: String
-
-    func makeUIViewController(context: Context) -> Probe { Probe(id: id) }
-    func updateUIViewController(_ probe: Probe, context: Context) {}
-
-    final class Probe: UIViewController {
-        private let id: String
-
-        init(id: String) {
-            self.id = id
-            super.init(nibName: nil, bundle: nil)
-            view.isUserInteractionEnabled = false
-        }
-
-        required init?(coder: NSCoder) { nil }
-
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            if let bar = navigationController?.navigationBar { name(in: bar) }
-        }
-
-        private func name(in view: UIView) {
-            if view.accessibilityIdentifier == "BackButton" { view.accessibilityIdentifier = id }
-            view.subviews.forEach(name(in:))
-        }
     }
 }
