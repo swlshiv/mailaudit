@@ -108,8 +108,9 @@ struct FiltersPopover: View {
             }
         }
         .background(Parchment.paper)
-        // A tap on the card, off every control, puts the number pad away: it has no Return key.
-        .onTapGesture { typingDays = false }
+        // A tap on the card, off every control, puts the number pad away: it has no Return key. The gesture is on only while
+        // the pad is up, or it would take the calendar's taps.
+        .gesture(TapGesture().onEnded { typingDays = false }, including: typingDays ? .all : .subviews)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Parchment.color("edge"), lineWidth: 1))
         .shadow(color: Parchment.shadow, radius: 12, y: 8)
