@@ -1,0 +1,60 @@
+{
+  "added": "2026-12-09T22:43:30-06:00",
+  "context": "Goal: restart every pick you made that was never built, without building one that no longer fits.\nProblem (rule): your 27 October ruling to label the Sync rows LEDGER, PHOTOS and KEY was never built, and the second row today shows the time of the last sync, which the word PHOTOS would mislabel, so only you can say what you want now.\nBased on (ruling): sync-particulars-ruled-values (2026-10-27), may be stale: the rows it renames now show other things.\nBased on (read): src/app.jsx:6775 the web's second row reads Last sync.\nDeparts from: main \u2014 the record says LEDGER, PHOTOS and KEY, and the screens show Server and Last sync; one of the two changes.\nWaiting on: this one pick is held, nothing else stops; the coordinator acts next.",
+  "home": "step restyle-10-sync-labels",
+  "kind": "decision",
+  "n": 173,
+  "options": [
+    {
+      "gain": "Each label matches the value beside it, and nothing needs building.",
+      "how": "The panel keeps Server and Last sync on web and phone, and the old ruling is retired.",
+      "id": "keep",
+      "key": "a",
+      "label": "Keep today's labels",
+      "lose": "Your 27 October wording is dropped."
+    },
+    {
+      "gain": "Part of your wording comes back with a small change.",
+      "how": "The first row reads LEDGER, and Last sync stays.",
+      "id": "rename-server",
+      "key": "b",
+      "label": "Rename Server to LEDGER only",
+      "lose": "One row names a thing and the other a time, and both apps still need a build."
+    },
+    {
+      "gain": "Your ruling is built as you gave it.",
+      "how": "The panel shows where the ledger and the photos each go, and the key, on web first and then phone.",
+      "id": "separate-rows",
+      "key": "c",
+      "label": "Bring back LEDGER, PHOTOS and KEY rows",
+      "lose": "The most work, and the phone has no key row today, so it would need one."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - C3",
+  "rank": 12,
+  "rankWhy": "It is the last of the missed picks that needs your word before it is restarted.",
+  "recommended": "a",
+  "ref": "Sync panel labels (your 27 October ruling, never built)",
+  "repo": "swlshiv/mailaudit",
+  "short": "Sync panel labels",
+  "shown": [
+    {
+      "id": "keep",
+      "key": "a",
+      "label": "Keep today's labels"
+    },
+    {
+      "id": "rename-server",
+      "key": "b",
+      "label": "Rename Server to LEDGER only"
+    },
+    {
+      "id": "separate-rows",
+      "key": "c",
+      "label": "Bring back LEDGER, PHOTOS and KEY rows"
+    }
+  ],
+  "status": "open",
+  "title": "Should the Sync panel still be relabelled LEDGER, PHOTOS and KEY?",
+  "why": "Today's labels say what the values are, and the old words no longer fit them."
+}

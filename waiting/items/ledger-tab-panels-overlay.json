@@ -1,11 +1,34 @@
 {
   "added": "2026-12-09T20:13:00-06:00",
   "context": "Goal: restart every pick you made that was never built, without building one that a later change replaced.\nProblem (rule): your 11 October ruling that an opened panel lies over the list was never built, and the only panels left (Sync and History in the Ledger tab) have no list under them, so only you can say if it still covers them.\nBased on (ruling): motion-disclosure-panels-arrive (2026-10-11), may be stale: the screen it was ruled for has since been reshaped.\nDeparts from: main \u2014 the record says panels lie over the list, and the web still pushes what is below an opened Sync or History panel; one of the two changes.\nWaiting on: this one pick is held, nothing else stops; the coordinator acts next.",
+  "designs": [
+    {
+      "file": "docs/design/design-churn/mockups/panels-overlay-informed-1.html",
+      "focus": "#focus-today",
+      "label": "Today: pushes the cards down",
+      "option": "a",
+      "slug": "panels-push"
+    },
+    {
+      "file": "docs/design/design-churn/mockups/panels-overlay-informed-1.html",
+      "focus": "#focus-laid",
+      "label": "Lies over the cards",
+      "option": "b",
+      "slug": "panels-over"
+    }
+  ],
   "home": "step restyle-9-motion",
   "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-10T05:35:15.481Z",
+    "choice": "none",
+    "note": "I'd need to see visuals"
+  },
+  "look": true,
   "n": 171,
   "options": [
     {
+      "design": "panels-push",
       "gain": "Nothing to build, and an opened panel hides no button.",
       "how": "Sync and History keep opening in place and pushing the cards below them down, as the web does today.",
       "id": "drop",
@@ -14,6 +37,7 @@
       "lose": "Your 11 October ruling no longer applies there. The cards below move when a panel opens."
     },
     {
+      "design": "panels-over",
       "gain": "The cards below stay still, as you first ruled.",
       "how": "Sync and History open on top of the cards below them, and nothing underneath moves.",
       "id": "build",
@@ -27,6 +51,8 @@
   "rankWhy": "It sits high because it is one of the missed picks you just asked to restart.",
   "recommended": "a",
   "ref": "Panels that lie over the list (ruled 11 October, never built)",
+  "replied": "2026-12-10T00:07:00-06:00",
+  "reply": "Both are now pictured, with Sync open, on each choice. The pictures are older than today's web screen: its View group has since moved to the filter popover.",
   "repo": "swlshiv/mailaudit",
   "short": "Ledger tab panels",
   "shown": [

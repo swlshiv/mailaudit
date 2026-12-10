@@ -1,0 +1,68 @@
+{
+  "added": "2026-12-10T01:23:30-06:00",
+  "context": "Goal: see what a sync changed without a row moving under your thumb.\nProblem (rule): drawn inside the list, the notice pushed rows on the open Duo, which breaks your rule that nothing moves under a finger, so only you can say whether floating it there is acceptable.\nBased on (read): docs/design/native-merge-notice-notes.md:27 on the open Duo's spread there is no scroll to move, so the notice floats at the foot of the left page.\nDeparts from: main \u2014 adds the merge notice to the phone app; the drawing showed it inside the list on the open Duo.\nWaiting on: nothing stopped; the lane keeps building the floating one and the coordinator acts next.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/native-merge-notice.html",
+      "focus": "[data-grid=\"overlay-foot\"]",
+      "label": "Floats at the foot of the left page",
+      "option": "a",
+      "slug": "mnotice-float"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/native-merge-notice.html",
+      "focus": "[data-grid=\"in-flow\"]",
+      "label": "Sits inside the list",
+      "option": "b",
+      "slug": "mnotice-list"
+    }
+  ],
+  "home": "step native-merge-notice-screen",
+  "kind": "decision",
+  "look": true,
+  "n": 174,
+  "options": [
+    {
+      "design": "mnotice-float",
+      "gain": "No row moves when the notice arrives.",
+      "how": "The notice sits over the bottom of the left page until you dismiss it, with spare room so every row can still be scrolled into view.",
+      "id": "float",
+      "key": "a",
+      "label": "Float it at the foot",
+      "lose": "It covers a row or two until you dismiss it."
+    },
+    {
+      "design": "mnotice-list",
+      "gain": "It covers nothing.",
+      "how": "The notice sits above the first row as drawn, and the lane has to find another way to keep the rows still.",
+      "id": "in-list",
+      "key": "b",
+      "label": "Put it inside the list",
+      "lose": "The way to hold the rows still is not found yet, so it takes longer and may not work."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - C3",
+  "rank": 13,
+  "rankWhy": "It sits after your other picks because the build goes on while you decide.",
+  "recommended": "a",
+  "ref": "Merge notice on the open Duo (the phone's message after a sync)",
+  "repo": "swlshiv/mailaudit",
+  "short": "Merge notice place",
+  "shown": [
+    {
+      "id": "float",
+      "key": "a",
+      "label": "Float it at the foot"
+    },
+    {
+      "id": "in-list",
+      "key": "b",
+      "label": "Put it inside the list"
+    }
+  ],
+  "status": "open",
+  "title": "On the open Duo, should the merge notice float at the foot of the list or sit inside it?",
+  "why": "It keeps your no-moving-rows rule today, and you can dismiss it in one tap."
+}
