@@ -10,7 +10,7 @@ On the web, the filter is the Stamped row of the Filters popover (owner, page it
 
 Refunded packages come back while this filter is on. `stampedPackages` reads `rangedActive`, which holds the in-range items before the refund exclusion. Each one shows a manila `N left · refunded` pill, in place of the red figure.
 
-The native Packages tab draws an `N stamped` cell in a ruled row of its own that is always there, even at 0 stamped. So the first stamp does not push the list down (`no-layout-shift-under-pointer`). The web has no ruled row: its Stamped row sits in the popover, which lies over the list, so it pushes nothing. The filter turns itself off when the count reaches 0, on both. Debt: `native-filter-popover-unbuilt`.
+Both clients keep the Stamped row in the Filters popover. The popover lies over the list, so the first stamp pushes nothing (`no-layout-shift-under-pointer`). The filter turns itself off when the count reaches 0, on both. It is not saved: each launch starts it off.
 
 This is the only place a refund can be found and un-stamped. `packageOrder` ranks whichever source is live. Otherwise a refunded package would sort last under every order.
 

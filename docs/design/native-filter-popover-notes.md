@@ -4,7 +4,7 @@ Mockup: `docs/design/native-filter-popover.html`. Designer kind: informed. Sampl
 
 The web is the model: `src/app.jsx` `.mdl-pop`, `.mdl-fbtn`, `.mdl-dot`, `LedgerRow`, `canceledOpen`, `.mdl-cx-top`.
 The owner's picks 153 b, 154 a, 155 a, 156 c, 157 and 158 a are settled. They are drawn as ruled, with no alternatives.
-Governing records: `ledger-tab-holds-options`, `canceled-orders-leave-the-list`, `find-refocus-after-check-in`, debt `native-filter-popover-unbuilt`.
+Governing records: `ledger-tab-holds-options`, `canceled-orders-leave-the-list`, `find-refocus-after-check-in`.
 
 ## Sizes
 
