@@ -1543,7 +1543,7 @@ const tryParse = (text) => {
   expect("yaml: a # line inside a block scalar stays in its text", String(doc.run).includes("# ${{ github.sha }}"), `got ${show(doc.run)}`);
 }
 
-// The stacked pose pass (decision duo-card-in-hand, item 28; debt duo-stacked-poses-unbuilt). The laptop pose is hinge half
+// The stacked pose pass (decision duo-card-in-hand, item 28). The laptop pose is hinge half
 // (90 degrees) with the device held portrait, so the fold runs across the window and the pages stack. DuoStackedUITests
 // runs in that pose and in no other pass. These checks read the live files, as kr5 and kr6 do.
 //   st1  make -n ui-duo-stacked passes -only-testing for exactly the DUO_STACKED_TESTS classes;
