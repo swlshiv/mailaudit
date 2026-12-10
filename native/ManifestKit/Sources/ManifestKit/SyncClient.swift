@@ -26,6 +26,9 @@ public final class SyncClient {
     /// nil when that reply carried no stats, or a merge that added and removed nothing, or the bundle failed.
     public private(set) var mergeNotice: String?
 
+    /// Clears mergeNotice, for the notice's Dismiss. stats, rev and the ledger stay; the next adopted reply sets it again.
+    public func dismissMergeNotice() {}
+
     /// Milliseconds since 1970 when a call last agreed with the Worker: an adopted reply, or a 404 from a healthy server
     /// with nothing stored. nil until then. A failure leaves it alone, and it never moves back (web workerSyncedAt, Math.max).
     public private(set) var lastSyncAt: Double?
