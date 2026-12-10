@@ -14,6 +14,7 @@ struct ManifestApp: App {
     @State private var notice: String?
     @State private var handKit: HandKit?
     @State private var photos: PhotoKit?
+    @State private var sweeper: PhotoSweeper?
     private let keys = KeyStore(service: "dev.shivinate.manifest", account: "device-key")
     @State private var engine: RulesEngine?
     @State private var sync: SyncClient?
@@ -37,6 +38,7 @@ struct ManifestApp: App {
             RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, options: options, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, onShowingChange: { await showingChanged() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
                 .environment(\.askLapse, .milliseconds(Self.askLapseMs ?? VersionsModel.defaultLapseMs))
                 .background { PressWatcher(gate: gate) }
+                .background { if let sweeper, let orphaned { SweepWatcher(sweeper: sweeper, model: orphaned, sync: sync) } }
                 .task { await boot() }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .background, let store { options.leftForeground(in: store) }
@@ -134,12 +136,15 @@ struct ManifestApp: App {
             if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { try? FileManager.default.removeItem(at: photoFolder) }
             let photoStore = PhotoStore(folder: photoFolder, engine: e)
             let kit = PhotoKit(store: photoStore, capture: PhotoCapture(store: photoStore, ledger: store))
-            startSync(engine: e, store: store, photos: kit, reload: {
+            let client = startSync(engine: e, store: store, photos: kit, reload: {
                 try? await m.load()
                 try? await t.load()
                 try? await o.load()
                 try? await mast.refresh()
             })
+            sweeper = PhotoSweeper(
+                photos: photoStore, ledger: store, model: o, syncing: { client?.syncing ?? false },
+                sleep: { try? await Task.sleep(for: .milliseconds($0)) })
             handKit = HandKit(hand: HandModel(engine: e, store: store), transit: PastTransitModel(engine: e, store: store))
             model = m
             tally = t
@@ -152,7 +157,7 @@ struct ManifestApp: App {
     }
 
     /// A UI test run without -ManifestUITestSyncStatus has no sync client, so it stays off the network.
-    private func startSync(engine: RulesEngine, store: LedgerStore, photos: PhotoKit, reload: @escaping @MainActor () async -> Void) {
+    private func startSync(engine: RulesEngine, store: LedgerStore, photos: PhotoKit, reload: @escaping @MainActor () async -> Void) -> SyncClient? {
         let sleep: @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }
         let client: SyncClient
         // The web pushes photos after each sync (pushPhotos in src/app.jsx). Nothing to push in a stubbed or seeded run.
@@ -162,7 +167,7 @@ struct ManifestApp: App {
                 baseURL: URL(string: "https://sync.test.invalid")!, session: StatusURLProtocol.session(status: status),
                 keys: .memory(holding: "ui-test-made-up-key"), store: store, engine: engine, sleep: sleep)
         } else if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") {
-            return
+            return nil
         } else {
             // Ephemeral: the Worker sends no Cache-Control, so a shared session would cache ledger replies on disk.
             client = SyncClient(baseURL: Self.workerURL, session: URLSession(configuration: .ephemeral), keys: keys, store: store, engine: engine, sleep: sleep)
@@ -192,6 +197,7 @@ struct ManifestApp: App {
             _ = await client.pull()
             await push()
         }
+        return client
     }
 
     /// Coming back after a real absence starts Showing over, and only Showing: the query and the reveals stay
@@ -252,5 +258,25 @@ struct ManifestApp: App {
             try Data(#"{"mailday":1,"items":[]}"#.utf8).write(to: url)
         }
         return url
+    }
+}
+
+/// Runs the photo sweep where the web's sweep effect re-runs (src/app.jsx): at load, and when a composer
+/// closes, an Undo ends, a sync finishes or the ledger's photos change. Each change cancels the wait before it.
+private struct SweepWatcher: View {
+    let sweeper: PhotoSweeper
+    let model: OrphanedModel
+    let sync: SyncClient?
+
+    private struct Key: Equatable {
+        let photos: [String]
+        let undo, composing, syncing: Bool
+    }
+
+    var body: some View {
+        let key = Key(
+            photos: model.envelopes.flatMap(\.photos), undo: model.undo != nil,
+            composing: model.composing != nil, syncing: sync?.syncing ?? false)
+        Color.clear.task(id: key) { await sweeper.schedule() }
     }
 }

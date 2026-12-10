@@ -179,6 +179,9 @@ public final class OrphanedModel {
         var d = draft(for: target); d.note = text; drafts[target] = d
     }
 
+    /// The photos every draft holds, open or closed, so the sweep keeps them.
+    var draftPhotoIDs: Set<String> { Set(drafts.values.flatMap(\.photos)) }
+
     /// Only the draft changes; the record gets the ids at Save.
     public func addPhoto(_ id: String, for target: ComposerTarget) {
         var d = draft(for: target); d.photos.append(id); drafts[target] = d

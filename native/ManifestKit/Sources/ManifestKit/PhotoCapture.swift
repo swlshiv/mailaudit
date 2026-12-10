@@ -6,6 +6,11 @@ public final class PhotoCapture {
     private let store: PhotoStore
     private let ledger: LedgerStore
     private static var seq = 0
+    /// Ids a stage call is writing or has written, and has not handed back. No draft or envelope can name one
+    /// yet, so the sweep keeps them. A caller puts the id on its draft or envelope with no await in between.
+    private(set) static var inFlight: Set<String> = []
+    /// Runs between the blob's write and stage's return, so a test can sweep right there. The app sets none.
+    var afterWrite: (@MainActor () async -> Void)?
 
     public init(store: PhotoStore, ledger: LedgerStore) {
         self.store = store
@@ -33,7 +38,10 @@ public final class PhotoCapture {
     public func stage(_ data: Data) async throws -> String {
         let blob = await Task.detached { PhotoDownscale.shrink(data) }.value
         let id = Self.newID()
+        Self.inFlight.insert(id)
+        defer { Self.inFlight.remove(id) }
         try await store.put(id: id, blob: blob)
+        await afterWrite?()
         return id
     }
 }

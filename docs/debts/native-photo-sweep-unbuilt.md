@@ -1,7 +1,13 @@
-# The native client has no photo sweep
+# The native photo sweep is built and not pinned
 
-**What.** Nothing on native removes a blob that no envelope or draft uses. `PhotoStore.remove` exists, and it has no caller. A discard already empties an envelope's photo ids with `discardEnvelope` and leaves the blobs on disk. A blob whose id could not be saved stays too, because `PhotoCapture.add` leaves it for the sweep. The web sweep in `orphan-sweep-drops-unused-photos` holds off while an undo is live or a composer is open. The gap closes when a native sweep exists with those two guards, and tests pin it.
+**What.** `PhotoSweeper` removes a blob that no envelope or draft uses, and `ManifestApp` runs it. No test in the repo pins it yet:
 
-**Status:** open. No lane owns it. The owner names the lane.
+- The cases in `PhotoSweepTests.swift` still run on `PhotoSweeperStale`, a test-only stub, so 8 of them are red.
+- No case sweeps while `PhotoCapture.stage` has written a blob and not returned. `PhotoCapture.afterWrite` is the seam for one.
+- No case drives the app's triggers (`SweepWatcher` in `ManifestApp.swift`).
+
+The gap closes when the sweep cases run on `PhotoSweeper`, the stub is gone, and a case holds the staged blob.
+
+**Status:** open. The product code is built. A test-author owes the cases.
 
 **Decision:** `orphan-sweep-drops-unused-photos`.
