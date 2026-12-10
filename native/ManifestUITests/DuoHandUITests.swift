@@ -56,9 +56,9 @@
 //             starts "<N> envelope"). A red row (30 days from the order date) shows no "claim by" in any of its texts.
 //   Keys      With the system keys up, hand-post lies wholly above the keys' drawn top (keyboardDrawnAbove, 44 pt above the keyboard
 //             frame), with no scroll by the user. The Post button's bottom sits 4 pt (the bar's foot) above that drawn top.
-//   Typed line  hand-line:<key> of the typed card carries the .isSelected trait: its accent bar (owner item 77 a). The typed card
-//             is a line whose name holds the typed text and is still owed (HandScreen hitNames). Its envelope-mates carry no
-//             trait, and a query that names the envelope by seller, set or order id marks no line.
+//   Typed line  hand-line:<key> of the typed card carries the .isSelected trait: its accent bar (owner item 77 a). The accent bar
+//             shows on a done line too. The typed card is a line whose name holds the typed text, done or still owed (HandModel.nameHolds,
+//             as HandScreen's line calls it). Its envelope-mates carry no trait, and a query that names the envelope by seller, set or order id marks no line.
 //   Still owed  hand-owed is "Still owed here" on the order line of the pinned head (owner item 78 a). Its label or value holds
 //             packages.pills[gk], the text card-pill:<gk> shows on Packages, or "complete" when nothing is owed. From AX3 up the
 //             figure moves into hand-who's value (item 105 a), so hand-owed need not exist there.
@@ -285,8 +285,10 @@ final class DuoHandUITests: XCTestCase {
     func packagesPill(_ app: XCUIApplication, _ gk: String) -> String {
         let bar = need(app, "duo-tab-bar", "the custom tab bar of the open Duo")
         bar.buttons["Packages"].tap()
-        let row = need(app, "package-row:\(gk)", "the envelope \(gk) on Packages")
-        app.reveal(row, whole: true)
+        // Packages is a lazy list: the row mounts only once the list has scrolled near it, so scroll toward it before any read.
+        let id = "package-row:\(gk)"
+        XCTAssertTrue(ScreenKit.mount(app, id, .other), "the envelope \(gk) does not scroll into the Packages list")
+        app.reveal(app.element(id), whole: true)
         let pill = need(app, "card-pill:\(gk)", "the pill of \(gk) on Packages")
         return pill.label
     }
