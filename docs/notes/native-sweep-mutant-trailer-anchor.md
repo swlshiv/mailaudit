@@ -1,0 +1,1 @@
+- native-sweep-mutant-trailer-anchor: The red-run trailer for the sync-during-the-wait case joins a two-line anchor with a space, so the command as written does not reproduce the mutant. Governing: `orphan-sweep-drops-unused-photos`. Seen: 2026-12-10 x1
