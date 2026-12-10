@@ -15,46 +15,21 @@ extension EnvironmentValues {
 }
 
 extension DuoSpread {
-    /// The two pages side by side when `tab` spreads, else nil. Tally, Orphaned and the Packages list ask here, so held tall
-    /// they keep one page. Card in Hand, which also stacks, asks `pageRects(for:)`.
+    /// The two pages when `tab` spreads on pages side by side, else nil and the tab draws its one page.
+    /// Default, not owner: stacked pages (held tall) keep one page. Pose 9 of the mockup draws the side-by-side spread only.
     func pages(for tab: DuoTab) -> (left: CGRect, right: CGRect)? {
-        guard case .sideBySide = self else { return nil }
-        return pageRects(for: tab)
+        guard DuoSpread.spreads(tab: tab), case let .sideBySide(left, right) = self else { return nil }
+        return (left, right)
     }
 }
 
-/// A tab's two pages with the fold strip between them empty. Side by side each page is as wide as the spread says.
-/// Stacked, `right` is above the fold and `left` below it.
+/// A tab's two pages with the fold strip between them empty. Each page is as wide as the spread says.
 struct DuoPages<Left: View, Right: View>: View {
     let pages: (left: CGRect, right: CGRect)
     @ViewBuilder let left: Left
     @ViewBuilder let right: Right
-    /// This view's top in window points, the space of `pages`: stacked, the top page ends at the fold, not a page height down.
-    @State private var top: CGFloat = 0
-    @Environment(\.duoSpread) private var spread
-    /// The keys' reported top in window points, nil with the keys down.
-    @State private var keyboardTop: CGFloat?
 
     var body: some View {
-        if pages.right.maxY <= pages.left.minY { stacked } else { sideBySide }
-    }
-
-    private var stacked: some View {
-        let split = spread.stackedPages(keyboardTop: keyboardTop) ?? (top: pages.right, bottom: pages.left)
-        return VStack(spacing: 0) {
-            // Clipped at the fold in every keyboard state, and kept in one view tree as the keys come and go, so the query field
-            // keeps its focus. Content taller than the page runs off its bottom, never its head.
-            right.frame(height: max(0, split.top.maxY - top), alignment: .top).clipped()
-            Color.clear.frame(height: split.bottom.minY - split.top.maxY)
-            // The rest, which the keys shorten from below. The system bar is under this page, so it keeps the safe area.
-            left.frame(maxHeight: .infinity)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY }) { top = $0 }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { keyboardTop = $0.keysTop }
-    }
-
-    private var sideBySide: some View {
         HStack(spacing: 0) {
             // The bar sits under the right page only, and its inset lives inside each tab (DuoSystemBar), so the left page takes it back.
             // .container only: the keyboard region stays as SwiftUI sets it.
@@ -63,18 +38,6 @@ struct DuoPages<Left: View, Right: View>: View {
             right.frame(width: pages.right.width)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-
-extension Notification {
-    /// A keyboard notification's reported keys' top in window points, nil when they are down. The frame arrives in screen points.
-    @MainActor var keysTop: CGFloat? {
-        guard let end = (userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
-              let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
-                .flatMap(\.windows).first(where: \.isKeyWindow)
-        else { return nil }
-        let top = window.convert(end, from: window.screen.coordinateSpace).minY
-        return top < window.bounds.maxY ? top : nil
     }
 }
 

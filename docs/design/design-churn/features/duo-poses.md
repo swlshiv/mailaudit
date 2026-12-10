@@ -4,6 +4,7 @@
 **Mockups:** docs/design/design-churn/mockups/duo-poses-blind-1.html, docs/design/design-churn/mockups/duo-poses-blind-1-notes.md, docs/design/design-churn/mockups/duo-poses-blind-2.html, docs/design/design-churn/mockups/duo-poses-blind-2-notes.md, docs/design/design-churn/mockups/duo-poses-directed-1.html, docs/design/design-churn/mockups/duo-poses-directed-1-notes.md, docs/design/design-churn/mockups/duo-poses-directed-2.html, docs/design/design-churn/mockups/duo-poses-directed-2-notes.md, docs/design/design-churn/mockups/duo-poses-informed-1.html, docs/design/design-churn/mockups/duo-poses-informed-1-notes.md
 **Already ruled or built:**
 - `duo-card-in-hand`: on the iPhone Duo, Card in Hand checks cards in by name (ruled 2026-10-27). Its item 28 sets the stacked poses, laptop and held tall.
+- `duo-stacked-poses-unbuilt` (debt, not a ruling): nothing builds the stacked poses yet.
 - `phone-nav-is-bottom-bar`: phone navigation is a floating bottom bar with four tabs (ruled 2026-10-11). F9 departs from it.
 - `lost-mail-flags-use-order-date`: the lost-mail flags are at 14 and 30 days from the order date. F10 proposes 21 days.
 

@@ -55,28 +55,6 @@ public enum DuoSpread: Equatable, Sendable {
         }
     }
 
-    /// The two stacked pages while the keys' reported top is at `keyboardTop`, in window points, nil with the keys down. nil
-    /// unless the spread is stacked. The keys draw 44 pt above the reported top (duo-fold-and-keyboard). Where the bottom
-    /// page would keep under 180 pt above that, its top moves up to keep 180, the fold keeps its height and the top page
-    /// ends at the fold.
-    public func stackedPages(keyboardTop: CGFloat?) -> (top: CGRect, bottom: CGRect)? {
-        guard case let .stacked(t, b) = self else { return nil }
-        guard let keyboardTop else { return (t, b) }
-        let y = keyboardTop - 44 - 180
-        guard y < b.minY else { return (t, b) }
-        let fold = b.minY - t.maxY
-        return (CGRect(x: t.minX, y: t.minY, width: t.width, height: max(0, y - fold - t.minY)),
-                CGRect(x: b.minX, y: y, width: b.width, height: b.maxY - y))
-    }
-
-    /// The two pages `tab` draws, else nil and the tab draws its one page. Side by side every spreading tab has two.
-    /// Stacked, Card in Hand alone does (decision duo-card-in-hand, item 28 a).
-    public func pageRects(for tab: DuoTab) -> (left: CGRect, right: CGRect)? {
-        guard DuoSpread.spreads(tab: tab) else { return nil }
-        if case .stacked = self, tab != .cardInHand { return nil }
-        return pageRects
-    }
-
     /// The Ledger tab holds options and stays full width. Packages keeps the web's one page until Card in Hand is built
     /// (decision duo-card-in-hand, Defaults). The other tabs spread over both pages.
     public static func spreads(tab: DuoTab) -> Bool {

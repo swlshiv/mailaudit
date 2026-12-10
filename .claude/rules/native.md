@@ -100,6 +100,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-fold-change-unpinned` — No test folds the Duo while the app runs.
 - `duo-tab-items-twice` — The Duo tab bar repeats the tab titles in RootView.
 - `duo-bar-dynamic-type-clips` — The Duo tab bar labels clip at every accessibility text size.
+- `duo-stacked-poses-unbuilt` — The Duo has no stacked poses.
 - `duo-hand-mockup-gaps` — Parts of the Card in Hand mockup are not built.
 - `duo-post-bar-unmeasured-s-m` — The pinned Post bar is unmeasured at S, M and AX3, and its refused receipt is unforced; its offer word is ruled "held" (`duo-card-in-hand`).
 - `hand-stale-checkin-error` — A good post leaves an old check-in error showing.

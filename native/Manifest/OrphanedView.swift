@@ -315,7 +315,7 @@ private struct ComposerView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { _ in if !onSpread { keepSaveClear() } }
         .onChange(of: focused) { _, f in if f != nil { bringSaveUp() } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-            gauge.keysTop = note.keysTop
+            gauge.keysTop = Self.keysTop(note)
             keysRoom = onSpread ? 0 : Self.keysHeight(note)
             if !onSpread { keepSaveClear() }
         }
@@ -344,9 +344,19 @@ private struct ComposerView: View {
 
     /// How far the keys rise from the window's bottom edge, 0 when they are down.
     private static func keysHeight(_ note: Notification) -> CGFloat {
-        guard let top = note.keysTop, let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+        guard let top = keysTop(note), let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
                 .flatMap(\.windows).first(where: \.isKeyWindow) else { return 0 }
         return max(0, window.bounds.maxY - top)
+    }
+
+    /// The keys' reported top in window points, nil when they are down. The frame arrives in screen points.
+    private static func keysTop(_ note: Notification) -> CGFloat? {
+        guard let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
+              let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .flatMap(\.windows).first(where: \.isKeyWindow)
+        else { return nil }
+        let top = window.convert(end, from: window.screen.coordinateSpace).minY
+        return top < window.bounds.maxY ? top : nil
     }
 
     /// A bare glyph in a 44pt hit frame, as the web stepper draws it.
