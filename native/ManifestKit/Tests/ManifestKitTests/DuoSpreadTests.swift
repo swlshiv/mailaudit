@@ -17,6 +17,8 @@ import XCTest
 //       public static func layout(window: CGSize, folds: [CGRect], hinge: DuoHinge) -> DuoSpread
 //       public var pageRects: (left: CGRect, right: CGRect)? { get }   // nil on one page
 //       public static func spreads(tab: DuoTab) -> Bool
+//       public func pageRects(for tab: DuoTab) -> (left: CGRect, right: CGRect)?
+//           // the tab's two pages: side by side for the spreading tabs; stacked for .cardInHand only; nil on one page
 //   }
 //   public enum DuoTab: Equatable, Sendable { case ledger, tally, orphaned, cardInHand, packages }  // the enum may hold more cases
 //     .packages is the Packages tab as it is today (lane duo-tabs-spread): one page, the web's layout. It is not .cardInHand.
@@ -124,5 +126,39 @@ final class DuoSpreadTests: XCTestCase {
     // When Card in Hand lands as the open Duo's Packages tab, that lane re-points this test (outcomes-tests-are-statements).
     func testPackagesFullWidth() {
         XCTAssertFalse(DuoSpread.spreads(tab: .packages), "the Packages tab keeps one page on the open Duo until Card in Hand is built")
+    }
+
+    // Card in Hand is the one tab that spreads on a stacked spread too (decision duo-card-in-hand, round 2 item 28 a).
+    // pageRects(for:) is the one home of a tab's two pages: side by side for the spreading tabs, stacked for .cardInHand
+    // only, and nil on one page. The answer page is right; stacked, it is the top page (testStackedPutsAnswerOnTop).
+    // The builder lands it first as a stub with the old behaviour, which gives nil for a stacked Card in Hand. These run
+    // red there (an XCTUnwrap, a named cause), and the green controls beside them pass on that stub.
+    func testCardInHandPagesWhenStacked() throws {
+        let stacked = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
+        let rects = try XCTUnwrap(stacked.pageRects(for: .cardInHand), "Card in Hand has two pages when stacked")
+        XCTAssertEqual(rects.right, CGRect(x: 0, y: 0, width: 669, height: 455.5), "the answer page is right, and stacked it is the top page")
+        XCTAssertEqual(rects.left, CGRect(x: 0, y: 495.5, width: 669, height: 455.5), "stacked, the query page is left, below the answer")
+    }
+
+    func testOtherTabsStayOnePageWhenStacked() {
+        let stacked = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
+        for tab in [DuoTab.tally, .orphaned, .packages, .ledger] {
+            XCTAssertNil(stacked.pageRects(for: tab), "\(tab) stays one page when stacked")
+        }
+    }
+
+    func testCardInHandPagesSideBySide() throws {
+        let spread = DuoSpread.layout(window: window, folds: [fold], hinge: .halfOpen)
+        let rects = try XCTUnwrap(spread.pageRects(for: .cardInHand), "Card in Hand has two pages side by side")
+        XCTAssertEqual(rects.left, leftPage, "the query page is left, side by side")
+        XCTAssertEqual(rects.right, rightPage, "the answer page is right, side by side")
+        XCTAssertEqual(spread.pageRects(for: .tally)?.right, rightPage, "Tally spreads side by side")
+        XCTAssertNil(spread.pageRects(for: .packages), "Packages keeps one page side by side")
+    }
+
+    func testNoCardInHandPagesOnOnePage() {
+        XCTAssertNil(DuoSpread.single.pageRects(for: .cardInHand), "one page has no pages for Card in Hand")
+        let closed = DuoSpread.layout(window: window, folds: [fold], hinge: .closed)
+        XCTAssertNil(closed.pageRects(for: .cardInHand), "a closed device has no pages for Card in Hand")
     }
 }
