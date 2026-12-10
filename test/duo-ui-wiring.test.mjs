@@ -1551,11 +1551,13 @@ const tryParse = (text) => {
 //   st3  the classes of the Duo test methods that call requirePose(.stacked) are exactly DUO_STACKED_TESTS;
 //   st4  duo-ui runs make ui-duo-stacked with the xcodebuild pass flags, in a step after the stacked pose step;
 //   st5  duo-ui runs scripts/ci-sim.sh pose stacked, and that pose's arm runs hinge half, then hinge orient landscape-left;
-//   st6  duo-ui reads the stacked result with check-results as nonzero.
+//   st6  duo-ui reads the stacked result with check-results as an exact count, exact:$DUO_STACKED_EXPECTED, as the flat and closed reads do;
+//   st7  scripts/ci-sim.sh duo-counts writes DUO_STACKED_EXPECTED to GITHUB_ENV, the count st6 names.
 {
   const STACKED_CALL = /\brequirePose\s*\(\s*\.stacked\s*\)/;
   const STACKED_RUN = /\bmake\s+ui-duo-stacked(?![\w-])/;
-  const STACKED_READ = /check-results\s+"\$RESULT_BUNDLE"\s+duo-stacked\s+nonzero\b/;
+  const STACKED_READ = /check-results\s+"\$RESULT_BUNDLE"\s+duo-stacked\s+"?exact:\$\{?DUO_STACKED_EXPECTED\b/;
+  const STACKED_READ_ANY = /check-results\s+"\$RESULT_BUNDLE"\s+duo-stacked\b/;
   const STACKED_POSE = /\bscripts\/ci-sim\.sh\s+pose\s+stacked\b/;
   const mk = readRepo("Makefile") ?? "";
   const sv = readVars(mk, ["DUO_STACKED_TESTS"]);
@@ -1616,10 +1618,23 @@ const tryParse = (text) => {
       ? `no ${DUO_JOB} step runs scripts/ci-sim.sh pose stacked`
       : `${SCRIPT_PATH} pose has no stacked arm that runs hinge half and hinge orient landscape-left`
   );
+  const stackedReadRuns = duoSteps.map((s) => (typeof s.run === "string" ? s.run : "")).filter((r) => STACKED_READ_ANY.test(r));
   expect(
-    "st6 duo-ui reads the stacked result with check-results as nonzero",
+    'st6 duo-ui reads the stacked result with check-results as an exact count, exact:$DUO_STACKED_EXPECTED',
     wfOk && duoSteps.some((s) => STACKED_READ.test(typeof s.run === "string" ? s.run : "")),
-    `no ${DUO_JOB} step runs check-results "$RESULT_BUNDLE" duo-stacked nonzero`
+    !wfOk
+      ? `${WORKFLOW_PATH} does not parse or has no ${DUO_JOB} job`
+      : stackedReadRuns.length === 0
+        ? `no ${DUO_JOB} step runs check-results "$RESULT_BUNDLE" duo-stacked`
+        : `the stacked read does not check an exact count: want "exact:$DUO_STACKED_EXPECTED"`
+  );
+  // The count the stacked read names comes from duo-counts, which writes the flat and closed counts to GITHUB_ENV the same way.
+  const countsFn = /^duo_counts\(\) \{([\s\S]*?)^\}/m.exec(scriptText);
+  const st7Ok = countsFn !== null && /\becho\s+"DUO_STACKED_EXPECTED=/.test(countsFn[1]) && />>\s*"\$GITHUB_ENV"/.test(countsFn[1]);
+  expect(
+    "st7 scripts/ci-sim.sh duo-counts writes DUO_STACKED_EXPECTED to GITHUB_ENV, the count st6 names",
+    st7Ok,
+    countsFn === null ? `${SCRIPT_PATH} has no duo_counts function` : "duo_counts does not write DUO_STACKED_EXPECTED to GITHUB_ENV"
   );
 }
 

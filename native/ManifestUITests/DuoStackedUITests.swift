@@ -18,7 +18,8 @@
 //   hand-answer       the answer page, the top page of the stacked pages.
 //   hand-query        the query field, on the bottom page.
 //   tally-row:<name>  Tally keeps one page: the row spans the window. tally-detail-title, the right page's heading, is absent.
-//   orphaned-cell:<id>  Orphaned keeps one page: the cell spans the window. orphaned-detail-title is absent.
+//   envelope:<id>      Orphaned keeps one page: the envelope card spans the window. orphaned-detail-title is absent.
+//                       The list cell orphaned-cell:<id> exists only on the two-page spread, never when stacked.
 //
 // Every key here is fake. Launch with -ManifestUITestSeed only (XCUIApplication.launchedOnSeed). Do not pass
 // -ManifestUITestWidth: it frames the root to 375 pt.
@@ -81,7 +82,7 @@ final class DuoStackedUITests: XCTestCase {
         XCTAssertFalse(app.element("tally-detail-title").exists, "a second Tally page shows when stacked; Tally stays one page")
     }
 
-    /// Pose: stacked. Orphaned keeps one page: a cell spans the window, and no right page of the spread shows.
+    /// Pose: stacked. Orphaned keeps one page: an envelope card spans the window, and no right page of the spread shows.
     func testStackedOrphanedStaysOnePage() {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.stacked) else { return }
@@ -93,10 +94,10 @@ final class DuoStackedUITests: XCTestCase {
         orphaned.tap()
         app.recordEnvelope([("urza", "Urza's Saga")])  // the seed holds no orphaned envelopes; record one, as DuoSpreadUITests does
 
-        let cell = app.firstElement(prefix: "orphaned-cell:")
-        XCTAssertTrue(cell.waitForExistence(timeout: 5), "no Orphaned cell shows in the stacked pose")
+        let card = app.firstElement(prefix: "envelope:")
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "no Orphaned envelope card shows in the stacked pose")
         let win = app.window.frame
-        XCTAssertGreaterThan(cell.frame.width, win.width * 0.9, "the Orphaned cell is not full width, so Orphaned is not one page: \(cell.frame)")
+        XCTAssertGreaterThan(card.frame.width, win.width * 0.9, "the Orphaned envelope card is not full width, so Orphaned is not one page: \(card.frame)")
         XCTAssertFalse(app.element("orphaned-detail-title").exists, "a second Orphaned page shows when stacked; Orphaned stays one page")
     }
 }
