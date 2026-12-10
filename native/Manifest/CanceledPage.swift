@@ -8,11 +8,6 @@ import SwiftUI
 struct CanceledPage: View {
     let options: ViewOptions
     @Environment(\.duoSpread) private var spread
-    // The bar sets a title leading where the status items share its row (the folded Duo), so the title is padded over to
-    // the page's middle. Where the bar centres it, the pad stays 0.
-    @State private var pageMiddle: CGFloat = 0
-    @State private var titleMiddle: CGFloat = 0
-    @State private var titlePad: CGFloat = 0
 
     private var pages: (left: CGRect, right: CGRect)? {
         if case let .sideBySide(left, right) = spread { (left, right) } else { nil }
@@ -27,25 +22,13 @@ struct CanceledPage: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Canceled orders")
         .accessibilityIdentifier("canceled-page")
-        .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).midX }) { pageMiddle = $0; centre() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if pages == nil {
-                ToolbarItem(placement: .principal) {
-                    title(size: 20, style: .title3).fixedSize()
-                        .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).midX }) { titleMiddle = $0; centre() }
-                        .padding(.leading, titlePad)
-                }
-            }
+            if pages == nil { ToolbarItem(placement: .principal) { title(size: 20, style: .title3) } }
         }
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(Parchment.paper, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-    }
-
-    private func centre() {
-        guard pageMiddle > 0, titleMiddle > 0, abs(pageMiddle - titleMiddle) > 0.5 else { return }
-        titlePad = max(0, titlePad + pageMiddle - titleMiddle)
     }
 
     private var column: some View {
