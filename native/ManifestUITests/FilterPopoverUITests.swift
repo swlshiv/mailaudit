@@ -2,7 +2,8 @@
 // date-filter-spans-ledger-views, package-sort-swaps-with-view, stamped-filter-on-the-pipeline, find-refocus-after-check-in;
 // design docs/design/native-filter-popover-notes.md, owner picks 153 b to 158 a).
 //
-// Red-first, and NOT RUN by the test-author: no simulator is booted here, so this file is compiled only. Each case fails on a
+// Red-first. Only testAPickKeepsThePopoverOpenAndATapOutsideShutsItWithoutReachingARow has run on a simulator (green on the
+// iPhone 18 Pro); the other cases are compiled only. Each case fails on a
 // missing identifier on the current code, the convention LedgerSyncUITests states. The builder runs them red, then green.
 //
 // Contract the tests name (the builder implements it):
@@ -92,14 +93,42 @@ final class FilterPopoverUITests: XCTestCase {
         let card = ScreenKit.el(app, "filters-popover")
         let rows = app.descendants(matching: .other).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "scope: All time shows no package row to tap")
-        let row = rows.allElementsBoundByIndex.first { $0.exists && !$0.frame.intersects(card.frame) }
-        let outside = try XCTUnwrap(row, "scope: no package row lies outside the popover, so no tap outside can reach one")
-        let slot = outside.identifier.replacingOccurrences(of: "package-row:", with: "card-slot:")
+        guard let pick = outsideRowPoint(app, card: card.frame) else { return }
+        let (row, point) = pick
+        let slot = row.identifier.replacingOccurrences(of: "package-row:", with: "card-slot:")
         let before = ScreenKit.el(app, slot).value as? String
-        outside.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        let window = app.windows.firstMatch
+        let frame = window.frame
+        window.coordinate(withNormalizedOffset: CGVector(dx: (point.x - frame.minX) / frame.width,
+                                                          dy: (point.y - frame.minY) / frame.height)).tap()
         XCTAssertFalse(ScreenKit.el(app, "filters-popover").exists, "a tap outside the popover did not shut it")
         XCTAssertEqual(ScreenKit.el(app, slot).value as? String, before,
                        "the tap outside the popover reached the package row: its card slot changed")
+    }
+
+    /// A point on screen, inside a package row and outside the popover's card, the find row and the tab bar, for the outside
+    /// tap. A row is inset 16 pt each side, as the card is, so no strip lies beside the card. The point sits in the gap between
+    /// the card and the find row, or in the band above the card. Nil, with a failure that names the frames, when neither holds.
+    func outsideRowPoint(_ app: XCUIApplication, card: CGRect) -> (XCUIElement, CGPoint)? {
+        let window = app.windows.firstMatch.frame
+        let bar = app.tabBars.firstMatch.frame
+        let findRow = ScreenKit.el(app, "packages-find-row").frame
+        let floor = bar.isEmpty ? window.maxY : min(window.maxY, bar.minY)
+        let rows = app.descendants(matching: .other).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))
+            .allElementsBoundByIndex
+        let gap = (lo: card.maxY, hi: findRow.isEmpty ? floor : min(findRow.minY, floor))
+        let band = (lo: window.minY, hi: card.minY)
+        for (lo, hi) in [gap, band] {
+            for row in rows where row.exists && !row.frame.isEmpty {
+                let f = row.frame
+                let top = max(lo, f.minY), bottom = min(hi, f.maxY)
+                if bottom - top >= 4 { return (row, CGPoint(x: f.midX, y: (top + bottom) / 2)) }
+            }
+        }
+        let seen = rows.prefix(5).map { "\($0.identifier) \($0.frame)" }.joined(separator: ", ")
+        XCTFail("scope: no on-screen point of a package row lies outside the popover, the find row and the tab bar; "
+                + "window \(window), card \(card), find row \(findRow), tab bar \(bar), rows \(seen)")
+        return nil
     }
 
     /// The button reads plain Filters at the load defaults. Showing does not count, and Orders from counts only off All time
