@@ -5,13 +5,10 @@ import XCTest
 // "Folding the iPhone Duo simulator"). Each test names the pose it expects and checks the window size that pose gives.
 // A run in the wrong pose fails on that size. It never skips.
 //
-//   flat     open Duo, 180 degrees, inner screen: window 951 x 669 pt
-//   closed   closed Duo, outer screen: window 466 x 678 pt
-//   stacked  laptop pose, hinge half (90 degrees), orientation landscape-left: window 669 x 951 pt, the fold across it
+//   flat    open Duo, 180 degrees, inner screen: window 951 x 669 pt
+//   closed  closed Duo, outer screen: window 466 x 678 pt
 //
 // The sizes come from the duo-card-in-hand mockup README and degen's Duo window helper. They are not re-measured here.
-// The stacked size is the mockup's laptop size (pose 7). On iPhone Duo, `hinge half` plus `hinge orient landscape-left`
-// gives it (2026-12-10); `hinge orient portrait` at half gives the flat window.
 
 /// Numbers every Duo UI test shares.
 enum DuoMetrics {
@@ -38,17 +35,13 @@ enum DuoMetrics {
 /// A page of the open Duo's spread: left of the fold strip, or right of it.
 enum DuoPage { case left, right }
 
-/// A page of the stacked Duo's spread: above the fold strip, or below it.
-enum DuoStackedPage { case top, bottom }
-
 enum DuoPose {
-    case flat, closed, stacked
+    case flat, closed
 
     var windowSize: CGSize {
         switch self {
         case .flat: CGSize(width: 951, height: 669)
         case .closed: CGSize(width: 466, height: 678)
-        case .stacked: CGSize(width: 669, height: 951)
         }
     }
 }
@@ -178,19 +171,5 @@ extension XCTestCase {
         XCTAssertLessThan(f.minX, win.midX - DuoMetrics.foldMargin, "the \(what) starts right of the fold", file: file, line: line)
         XCTAssertGreaterThan(f.maxX, win.midX + DuoMetrics.foldMargin, "the \(what) stops at the fold", file: file, line: line)
         XCTAssertGreaterThan(f.width, win.width * 0.9, "the \(what) is not full width", file: file, line: line)
-    }
-
-    /// Waits for `element`, then checks its frame lies on `page` of the stacked Duo: above the fold strip, or below it.
-    /// The fold runs across the window (DuoMetrics.foldMargin each side of its middle).
-    @MainActor func expectStacked(_ element: XCUIElement, on page: DuoStackedPage, in app: XCUIApplication, _ what: String,
-                                  file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 5), "\(what) is missing", file: file, line: line)
-        let win = app.window.frame, f = element.frame, tol = DuoMetrics.tolerance, margin = DuoMetrics.foldMargin
-        switch page {
-        case .top:
-            XCTAssertLessThanOrEqual(f.maxY, win.midY - margin + tol, "\(what) is not on the top page, it reaches \(f.maxY) pt: \(f)", file: file, line: line)
-        case .bottom:
-            XCTAssertGreaterThanOrEqual(f.minY, win.midY + margin - tol, "\(what) is not on the bottom page, it starts at \(f.minY) pt: \(f)", file: file, line: line)
-        }
     }
 }

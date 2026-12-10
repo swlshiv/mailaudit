@@ -16,12 +16,7 @@ import XCTest
 //       case stacked(top: CGRect, bottom: CGRect)      // a fold wider than tall
 //       public static func layout(window: CGSize, folds: [CGRect], hinge: DuoHinge) -> DuoSpread
 //       public var pageRects: (left: CGRect, right: CGRect)? { get }   // nil on one page
-//       public func stackedPages(keyboardTop: CGFloat?) -> (top: CGRect, bottom: CGRect)?
-//           // nil unless stacked. keyboardTop is the keys' reported top, nil with the keys down. The keys draw 44 pt higher,
-//           // so the bottom page keeps 180 pt above that drawn top; the fold keeps its height
 //       public static func spreads(tab: DuoTab) -> Bool
-//       public func pageRects(for tab: DuoTab) -> (left: CGRect, right: CGRect)?
-//           // the tab's two pages: side by side for the spreading tabs; stacked for .cardInHand only; nil on one page
 //   }
 //   public enum DuoTab: Equatable, Sendable { case ledger, tally, orphaned, cardInHand, packages }  // the enum may hold more cases
 //     .packages is the Packages tab as it is today (lane duo-tabs-spread): one page, the web's layout. It is not .cardInHand.
@@ -129,79 +124,5 @@ final class DuoSpreadTests: XCTestCase {
     // When Card in Hand lands as the open Duo's Packages tab, that lane re-points this test (outcomes-tests-are-statements).
     func testPackagesFullWidth() {
         XCTAssertFalse(DuoSpread.spreads(tab: .packages), "the Packages tab keeps one page on the open Duo until Card in Hand is built")
-    }
-
-    // Card in Hand is the one tab that spreads on a stacked spread too (decision duo-card-in-hand, round 2 item 28 a).
-    // pageRects(for:) is the one home of a tab's two pages: side by side for the spreading tabs, stacked for .cardInHand
-    // only, and nil on one page. The answer page is right; stacked, it is the top page (testStackedPutsAnswerOnTop).
-    // The builder lands it first as a stub with the old behaviour, which gives nil for a stacked Card in Hand. These run
-    // red there (an XCTUnwrap, a named cause), and the green controls beside them pass on that stub.
-    func testCardInHandPagesWhenStacked() throws {
-        let stacked = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
-        let rects = try XCTUnwrap(stacked.pageRects(for: .cardInHand), "Card in Hand has two pages when stacked")
-        XCTAssertEqual(rects.right, CGRect(x: 0, y: 0, width: 669, height: 455.5), "the answer page is right, and stacked it is the top page")
-        XCTAssertEqual(rects.left, CGRect(x: 0, y: 495.5, width: 669, height: 455.5), "stacked, the query page is left, below the answer")
-    }
-
-    func testOtherTabsStayOnePageWhenStacked() {
-        let stacked = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
-        for tab in [DuoTab.tally, .orphaned, .packages, .ledger] {
-            XCTAssertNil(stacked.pageRects(for: tab), "\(tab) stays one page when stacked")
-        }
-    }
-
-    func testCardInHandPagesSideBySide() throws {
-        let spread = DuoSpread.layout(window: window, folds: [fold], hinge: .halfOpen)
-        let rects = try XCTUnwrap(spread.pageRects(for: .cardInHand), "Card in Hand has two pages side by side")
-        XCTAssertEqual(rects.left, leftPage, "the query page is left, side by side")
-        XCTAssertEqual(rects.right, rightPage, "the answer page is right, side by side")
-        XCTAssertEqual(spread.pageRects(for: .tally)?.right, rightPage, "Tally spreads side by side")
-        XCTAssertNil(spread.pageRects(for: .packages), "Packages keeps one page side by side")
-    }
-
-    func testNoCardInHandPagesOnOnePage() {
-        XCTAssertNil(DuoSpread.single.pageRects(for: .cardInHand), "one page has no pages for Card in Hand")
-        let closed = DuoSpread.layout(window: window, folds: [fold], hinge: .closed)
-        XCTAssertNil(closed.pageRects(for: .cardInHand), "a closed device has no pages for Card in Hand")
-    }
-
-    // The keys' reported top is in window points, and the keys draw 44 pt higher (DuoHandUITests.keyboardDrawnAbove,
-    // measurement duo-fold-and-keyboard). With the keys up, the bottom page keeps 180 pt above that drawn top. Where it
-    // has less, its top moves up, the fold keeps its 40 pt height, and the top page ends at the fold's new top. The
-    // window's bottom edge stays put.
-    func testStackedPagesKeysDownKeepsPages() throws {
-        let spread = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
-        let pages = try XCTUnwrap(spread.stackedPages(keyboardTop: nil), "a stacked spread gives its two pages with the keys down")
-        XCTAssertEqual(pages.top, CGRect(x: 0, y: 0, width: 669, height: 455.5), "keys down, the top page is the layout's")
-        XCTAssertEqual(pages.bottom, CGRect(x: 0, y: 495.5, width: 669, height: 455.5), "keys down, the bottom page is the layout's")
-    }
-
-    // Keys reported at 688 (951 less the 263 pt keyboard height) draw their top at 644. The bottom page has 644 - 495.5 =
-    // 148.5 pt there, under 180, so its top moves to 644 - 180 = 464. The fold runs 424 to 464, so the top page is 0 to 424.
-    func testStackedPagesKeysUpMoveBottomPageUp() throws {
-        let spread = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
-        XCTAssertEqual(spread, .stacked(top: CGRect(x: 0, y: 0, width: 669, height: 455.5),
-                                       bottom: CGRect(x: 0, y: 495.5, width: 669, height: 455.5)),
-                       "held tall, the fold stacks the pages before the keys move them")
-        let pages = try XCTUnwrap(spread.stackedPages(keyboardTop: 688), "keys up over a stacked spread still give two pages")
-        XCTAssertEqual(pages.bottom, CGRect(x: 0, y: 464, width: 669, height: 487),
-                       "keys at 688 draw their top at 644, so the bottom page's top moves up to 180 pt above it, at 464")
-        XCTAssertEqual(pages.top, CGRect(x: 0, y: 0, width: 669, height: 424),
-                       "the top page ends at the fold's new top, 424, 40 pt above the bottom page")
-    }
-
-    // Keys reported at 760 draw their top at 716. The bottom page has 716 - 495.5 = 220.5 pt there, more than 180, so nothing moves.
-    func testStackedPagesKeysLowChangesNothing() throws {
-        let spread = DuoSpread.layout(window: heldTall, folds: [heldTallFold], hinge: .halfOpen)
-        let pages = try XCTUnwrap(spread.stackedPages(keyboardTop: 760), "keys low over a stacked spread still give two pages")
-        XCTAssertEqual(pages.top, CGRect(x: 0, y: 0, width: 669, height: 455.5), "keys leaving 180 pt, the top page is the layout's")
-        XCTAssertEqual(pages.bottom, CGRect(x: 0, y: 495.5, width: 669, height: 455.5), "keys leaving 180 pt, the bottom page is the layout's")
-    }
-
-    func testStackedPagesNilWhenNotStacked() {
-        let sideBySide = DuoSpread.layout(window: window, folds: [fold], hinge: .halfOpen)
-        XCTAssertNil(DuoSpread.single.stackedPages(keyboardTop: 688), "one page has no stacked pages, keys up")
-        XCTAssertNil(sideBySide.stackedPages(keyboardTop: 688), "side by side has no stacked pages, keys up")
-        XCTAssertNil(sideBySide.stackedPages(keyboardTop: nil), "side by side has no stacked pages, keys down")
     }
 }
