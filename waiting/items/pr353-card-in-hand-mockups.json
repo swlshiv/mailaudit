@@ -1,8 +1,16 @@
 {
   "added": "2026-12-06T07:12:00Z",
+  "closed": "2026-12-08T06:28:40Z",
   "context": "Goal: no stale draft pull requests, and no lost mockups.\nProblem (goal): PR 353 holds two pictures for how Card in Hand opens on the open Duo; you answered that question on 18 Nov, so the pictures decide nothing now, and only you can say whether they are worth keeping.\nBased on (ruling): your answer of 18 Nov 2026 23:17 CST to keep Packages and add a Card in Hand control; the live app already builds it that way.\nBased on (notes): the coordinator's audit of all never-merged pull requests called this one pending; the page shows the question answered and closed. No checks ran on it.\nDeparts from: main has no pictures for this entry \u2014 option b adds them to the design folder; option a closes the draft and adds nothing.\nWaiting on: your answer; nothing is stopped, and the coordinator acts next.",
   "home": "PR 353 (draft, open since 19 Nov)",
   "kind": "decision",
+  "lane": "close-old-mockup-prs",
+  "lastAnswer": {
+    "at": "2026-12-08T06:28:01.691Z",
+    "choice": "a",
+    "note": "ii know for a fact the pictures need to live somehwere, is the question basically do they come into the live repo vs just get archived in git?",
+    "optionId": "close-353"
+  },
   "n": 168,
   "options": [
     {
@@ -25,6 +33,8 @@
   "owner": "Mailaudit Coordinator - Outlook",
   "recommended": "a",
   "ref": "PR 353",
+  "replied": "2026-12-08T06:28:40Z",
+  "reply": "Answered a: close it. The coordinator pushes PR 353's branch to an archive copy first, so the two pictures stay in git, then closes the draft with a short comment saying your 18 Nov answer is already recorded. Main does not get the pictures.",
   "repo": "swlshiv/mailaudit",
   "short": "Old mockup PR 353",
   "shown": [
@@ -39,7 +49,7 @@
       "label": "Merge the pictures as a record of what you chose between"
     }
   ],
-  "status": "open",
+  "status": "closed",
   "title": "A draft pull request from 19 Nov still holds two mockups for a question you already answered. Close it, or merge the pictures as a record?",
   "why": "The question is answered and built, so the pictures decide nothing and the draft only adds clutter."
 }

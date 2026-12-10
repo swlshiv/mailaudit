@@ -1,0 +1,92 @@
+{
+  "added": "2026-12-09T20:17:34-06:00",
+  "context": "Goal: see on your phone whether new orders came in, or whether the pull broke.\nProblem (goal): you approved the plan on 8 November, but it names no app and no screen shape, and you never culled the mockups drawn for it, so only you can say what to build.\nBased on (read): docs/debts/orders-job-unbuilt.md:13 the status screen does not exist yet.\nBased on (read): docs/design/design-churn/features/orders-job.md:4 five mockup sets are drawn, shown above the options.\nDeparts from: main \u2014 adds an order status screen.\nWaiting on: the screen is held, nothing else stops; the coordinator acts next.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/orders-job-informed-1.html",
+      "label": "Set 1: the page with a plain answer and fix",
+      "slug": "orders-job-informed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/orders-job-directed-1.html",
+      "label": "Set 2: answer page and a masthead lamp",
+      "slug": "orders-job-directed-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/orders-job-directed-2.html",
+      "label": "Set 3: pushed screen with a run log",
+      "slug": "orders-job-directed-2"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/orders-job-blind-1.html",
+      "label": "Set 4: gauge and status line",
+      "slug": "orders-job-blind-1"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/design-churn/mockups/orders-job-blind-2.html",
+      "label": "Set 5: mail slot above the tab bar",
+      "slug": "orders-job-blind-2"
+    }
+  ],
+  "home": "step orders-cron",
+  "kind": "decision",
+  "n": 172,
+  "options": [
+    {
+      "gain": "The three parts that answer your question get built now, with no choosing from five sets.",
+      "how": "A row in the phone's Ledger tab opens a page that says whether new orders came in, says so when the helper is not answering, and gives the reason and fix when a pull fails. It is built after the filter popover merges.",
+      "id": "answer-page",
+      "key": "a",
+      "label": "Native page with the plain answer",
+      "lose": "No pull button on the phone, no run log, and the web app gets no screen."
+    },
+    {
+      "gain": "The screen holds exactly the parts you pick.",
+      "how": "You go through the five sets and tick the parts you want, then that gets built.",
+      "id": "cull",
+      "key": "b",
+      "label": "You cull the mockups first",
+      "lose": "It takes your time, and nothing is built until you finish."
+    },
+    {
+      "gain": "Nothing to build or check.",
+      "how": "No screen is built; the pull keeps reporting only on the computer.",
+      "id": "park",
+      "key": "c",
+      "label": "Leave it unbuilt for now",
+      "lose": "Your phone still cannot tell you whether orders came in."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - C3",
+  "rank": 11,
+  "rankWhy": "It is the second of the missed picks you just asked to restart, and nothing is built until you answer.",
+  "recommended": "a",
+  "ref": "Order status screen (plan approved 8 November, screen never chosen)",
+  "repo": "swlshiv/mailaudit",
+  "short": "Order status screen",
+  "shown": [
+    {
+      "id": "answer-page",
+      "key": "a",
+      "label": "Native page with the plain answer"
+    },
+    {
+      "id": "cull",
+      "key": "b",
+      "label": "You cull the mockups first"
+    },
+    {
+      "id": "park",
+      "key": "c",
+      "label": "Leave it unbuilt for now"
+    }
+  ],
+  "status": "open",
+  "title": "How should the screen that shows whether new orders came in get built?",
+  "why": "It builds the answer you need and leaves the larger extras for later."
+}
