@@ -3,6 +3,7 @@
 // Run: npm run test:key-state. Exits 1 on any failure.
 import { readFileSync, readdirSync } from "node:fs";
 import { matchBrace, swiftCode } from "./swift-code.mjs";
+import { failLine } from "./fail-line.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const APP = "native/Manifest";
@@ -39,8 +40,10 @@ function keyStore(src) {
 }
 
 let failed = 0;
+let total = 0;
 const check = (name, got, want) => {
   const ok = got.length > 0 === want;
+  total++;
   if (!ok) failed++;
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `: ${got.join("; ") || "no failure raised"}`}`);
 };
@@ -61,5 +64,7 @@ check(`the app's ${files.length} Swift files keep the key out of view state`, fi
 check("KeyStore.key() is internal", keyStore(read(KEY_STORE)), false);
 if (!files.some((n) => /\.onOpenURL\b/.test(swiftCode(read(`${APP}/${n}`))))) check("the app has a .onOpenURL to read", [], true);
 
-if (failed) process.exitCode = 1;
-console.log(failed ? `native-key-state: ${failed} failed` : "native-key-state: all green");
+if (failed) {
+  console.log(failLine(failed, total));
+  process.exitCode = 1;
+} else console.log("native-key-state: all green");
