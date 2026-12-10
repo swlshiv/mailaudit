@@ -6,20 +6,20 @@
 // so each fails on an assertion about an element that is not there.
 //
 // Contract the tests name (the builder implements all of it). Identifiers:
-//   orphaned-record        the "Record an envelope" button; it opens the composer
+//   orphaned-record        the "Record an Envelope" button; it opens the composer
 //   orphaned-input         the one card-name field of the composer; its value is the typed text
 //   suggestion:<name>      one suggestion row per outstanding card, e.g. "suggestion:Urza's Saga"
 //   orphaned-save          Save in the composer
 //   orphaned-cancel        Cancel in the composer; it closes the composer and keeps the draft
 //   envelope:<id>          one card per live envelope in the pile
-//   assign:<gk>            the "This one" button of a candidate row, gk = "orderId::seller"
+//   assign:<gk>            the "This One" button of a candidate row, gk = "orderId::seller"
 //   exact:<gk>             the "explains all" marker of a candidate; present only on an emphasized one
 //   orphaned-tie           the tie line; its label is the line
 //   orphaned-undo          the Undo button of the notice an assign leaves
 //   orphaned-undo-dismiss  the close button of that notice
 //   discard:<id>           the Discard button of an envelope card
 //   orphaned-empty         the empty-state text of an empty pile; its label is the line
-// Behaviour: assign is one tap (no "Tap again" ask anywhere). The composer is autofocused. A view
+// Behaviour: assign is one tap (no "Tap Again" ask anywhere). The composer is autofocused. A view
 // change keeps the draft, and returns to the composer that was open. A drag on the list hides the
 // composer's keys. The Undo notice survives a trip to Packages (web group 14). Every control has a hit
 // region of at least 44pt.
@@ -108,7 +108,7 @@ final class OrphanedUITests: XCTestCase {
 
     // MARK: assign
 
-    /// One tap on "This one" checks the card in and leaves an Undo. Nothing asks "Tap again".
+    /// One tap on "This One" checks the card in and leaves an Undo. Nothing asks "Tap Again".
     func testAssignIsOneTapWithUndoAndNoArm() throws {
         let app = launch()
         ScreenKit.showEverything(app, then: "Orphaned")  // Unreceived hides the package once its copy is checked in
@@ -124,7 +124,7 @@ final class OrphanedUITests: XCTestCase {
 
         XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: 5), "one tap leaves an Undo")
         XCTAssertEqual(
-            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Tap again")).count, 0,
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Tap Again")).count, 0,
             "assign asks for a second tap")
         XCTAssertEqual(count(app, prefix: "envelope:"), 0, "the assigned envelope left the pile")
         XCTAssertEqual(sagaLabel(app), "Undo check in Urza's Saga", "the one tap checked the card in")
@@ -455,13 +455,13 @@ final class OrphanedUITests: XCTestCase {
         for i in 0..<rows.count { assertHitRegion(rows.element(boundBy: i), "assign row \(i)") }
 
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "discard:")).firstMatch.tap()
-        assertHitRegion(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap again to discard")).firstMatch, "the discard ask")
+        assertHitRegion(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap Again to Discard")).firstMatch, "the discard ask")
         assertHitRegion(app.buttons["Cancel"].firstMatch, "the discard ask's Cancel")
     }
 
     // MARK: photos
 
-    /// The composer offers "Photo of the label", and a seed with no photos draws no tile or Remove mark in it. The control
+    /// The composer offers "Photo of the Label", and a seed with no photos draws no tile or Remove mark in it. The control
     /// is read first, so a missing control fails on its own line and not on the empty counts.
     func testComposerOffersThePhotoControlAndShowsNoTileWithoutPhotos() throws {
         let app = launch()
@@ -469,8 +469,8 @@ final class OrphanedUITests: XCTestCase {
         el(app, "orphaned-record").tap()
         XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: 5), "anchor: the composer did not open")
         let add = el(app, "orphaned-photo-add")
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "the composer has no Photo of the label control")
-        XCTAssertEqual(add.label, "Photo of the label", "the photo control reads a different label")
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "the composer has no Photo of the Label control")
+        XCTAssertEqual(add.label, "Photo of the Label", "the photo control reads a different label")
         XCTAssertEqual(count(app, prefix: "photo-tile:"), 0, "the composer with no photos shows a photo tile")
         XCTAssertEqual(count(app, prefix: "orphaned-photo-remove:"), 0, "the composer with no photos shows a Remove mark")
     }
