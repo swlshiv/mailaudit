@@ -55,6 +55,13 @@ public enum DuoSpread: Equatable, Sendable {
         }
     }
 
+    /// The two stacked pages while the keys' top is at `keyboardTop`, in window points, nil with the keys down. nil unless
+    /// the spread is stacked. `keyboardTop` is not read.
+    public func stackedPages(keyboardTop: CGFloat?) -> (top: CGRect, bottom: CGRect)? {
+        guard case let .stacked(t, b) = self else { return nil }
+        return (t, b)
+    }
+
     /// The two pages `tab` draws, else nil and the tab draws its one page. Side by side every spreading tab has two.
     /// Stacked, Card in Hand alone does (decision duo-card-in-hand, item 28 a).
     public func pageRects(for tab: DuoTab) -> (left: CGRect, right: CGRect)? {

@@ -31,20 +31,25 @@ struct DuoPages<Left: View, Right: View>: View {
     @ViewBuilder let right: Right
     /// This view's top in window points, the space of `pages`: stacked, the top page ends at the fold, not a page height down.
     @State private var top: CGFloat = 0
+    @Environment(\.duoSpread) private var spread
+    /// The keys' reported top in window points, nil with the keys down.
+    @State private var keyboardTop: CGFloat?
 
     var body: some View {
         if pages.right.maxY <= pages.left.minY { stacked } else { sideBySide }
     }
 
     private var stacked: some View {
-        VStack(spacing: 0) {
-            right.frame(height: max(0, pages.right.maxY - top))
-            Color.clear.frame(height: pages.left.minY - pages.right.maxY)
+        let split = spread.stackedPages(keyboardTop: keyboardTop) ?? (top: pages.right, bottom: pages.left)
+        return VStack(spacing: 0) {
+            right.frame(height: max(0, split.top.maxY - top))
+            Color.clear.frame(height: split.bottom.minY - split.top.maxY)
             // The rest, which the keys shorten from below. The system bar is under this page, so it keeps the safe area.
             left.frame(maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY }) { top = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { keyboardTop = $0.keysTop }
     }
 
     private var sideBySide: some View {
@@ -56,6 +61,18 @@ struct DuoPages<Left: View, Right: View>: View {
             right.frame(width: pages.right.width)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+extension Notification {
+    /// A keyboard notification's reported keys' top in window points, nil when they are down. The frame arrives in screen points.
+    @MainActor var keysTop: CGFloat? {
+        guard let end = (userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
+              let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .flatMap(\.windows).first(where: \.isKeyWindow)
+        else { return nil }
+        let top = window.convert(end, from: window.screen.coordinateSpace).minY
+        return top < window.bounds.maxY ? top : nil
     }
 }
 
