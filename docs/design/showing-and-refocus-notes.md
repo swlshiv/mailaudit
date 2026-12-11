@@ -76,7 +76,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
    - Already built on `origin/find-pill-skip`: the Kit's `Packages.filtered` passes `hideDone` and `sticky`, and `setHideReceived` and `setQuery` clear `sticky`. This lane's base has none of it (`Packages.swift` passes `hideDone: false`). The mockup tags it "Today on find-pill-skip".
    - Under Unreceived, a line that was received earlier is hidden.
    - A line just checked stays shown, in green, until Showing, the query, the range or the view changes.
-   - The built footer `PackagesView.revealFooter` now counts the hidden received lines too: "+N more lines in this order", then "show all" underlined.
+   - The built footer `PackagesView.revealFooter` now counts the hidden received lines too: "+N more lines in this order", then "Show All" underlined.
    - A check-in that completes the whole order removes the card at once, even when a line is sticky. That is web behaviour (`filterPackages`, the `hideDone` branch), and it moves the cards below the removed one. This lane keeps it (`building-port-keeps-behaviour`). A later ruling could keep the card until the view changes.
 
 8. **Empty list under Unreceived, with no query** (`#s=f-empty`).

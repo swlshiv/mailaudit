@@ -67,4 +67,4 @@ One figure went the other way. The open Sync panel grew from **357px to 419px at
 At 375px the three action cells measure 114.3px each. The grid's halves measure 161px. Re-check these fits if the type changes:
 
 - "SYNC · 09-02 ▾" in a third.
-- "Tap again to replace" in a half.
+- "Tap Again to Replace" in a half.
