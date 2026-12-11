@@ -240,7 +240,7 @@ struct LedgerTab: View {
                     if case .restore(let id, let cards) = model.ask, id == row.id { return VersionNotice.restoreAsk(cards: cards) }
                     return nil
                 }()
-                AskRow(kind: .restore, title: "Restore this version", ask: armed, id: "restore", cancelID: "restore-cancel",
+                AskRow(kind: .restore, title: "Restore This Version", ask: armed, id: "restore", cancelID: "restore-cancel",
                        press: { Task { await changing { model.pressRestore(row.id) } } }, cancel: { model.cancelAsk() })
                 if let e = model.error, e.site == .version(row.id) {
                     ErrorBox(text: e.message).accessibilityIdentifier("version-error")

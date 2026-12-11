@@ -116,7 +116,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Search on Packages | Name, set, seller, order id, stamp. | The Find pill, through the same shared rule. | Same | `search-filters-inside-package` |
-| "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Same | `search-filters-inside-package` |
+| "+N more lines" and the way back | A matched package can show all lines. | "Show All" and "Back to Matches" on a cut card. | Same | `search-filters-inside-package` |
 | No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
 | Search on Tally | Floating pill above the bar. One query for both views. | The Find pill at the foot, as on Packages, hidden on an empty ledger. Its own query, apart from Packages'. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |

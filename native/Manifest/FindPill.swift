@@ -63,7 +63,7 @@ struct FindPill: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Clear search")
+            .accessibilityLabel("Clear Search")
             .accessibilityIdentifier(FindPillID.clear)
         }
     }

@@ -176,8 +176,8 @@ struct NoMatch: View {
             Text(line)
                 .font(.cochin(14, relativeTo: .body)).foregroundStyle(color).multilineTextAlignment(.center)
             if let clear, drawsClear {
-                Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
-                    .accessibilityLabel("Clear search")
+                Button(action: clear) { MiniLabel(title: "Clear Search", vertical: 4, horizontal: 8) }
+                    .accessibilityLabel("Clear Search")
                     .accessibilityIdentifier("\(id)-clear")
             }
         }
@@ -271,7 +271,7 @@ struct PackageRow: View {
         let revealed = model.revealed.contains(pkg.gk)
         if pkg.hiddenByFilters > 0 || revealed {
             let n = pkg.hiddenByFilters
-            let verb = Text(revealed ? "back to matches" : "show all").underline()
+            let verb = Text(revealed ? "Back to Matches" : "Show All").underline()
             Button { Task { await model.toggleReveal(pkg.gk) } } label: {
                 Text(revealed ? "Showing the whole order \(verb)" : "+\(n) more line\(n == 1 ? "" : "s") in this order \(verb)")
                     .font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft)
