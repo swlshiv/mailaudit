@@ -8,11 +8,11 @@ public enum TallySort: String, CaseIterable, Sendable {
     /// ITEM_SORTS in src/app.jsx.
     public var label: String {
         switch self {
-        case .missing: "Most missing"
-        case .basis: "Cost basis"
-        case .ordered: "Most ordered"
-        case .value: "$ remaining"
-        case .rate: "Unit rate"
+        case .missing: "Most Missing"
+        case .basis: "Cost Basis"
+        case .ordered: "Most Ordered"
+        case .value: "$ Remaining"
+        case .rate: "Unit Rate"
         case .name: "Name A\u{2013}Z"
         }
     }
