@@ -30,6 +30,9 @@ struct TallyView: View {
     private var current: TallyRow? { pickedOrFirst(model.rows, picked: picked, id: \.name) }
     /// The room the find row covers at the foot of the one-page list; the row is drawn over the list (FindPill.swift).
     private var pillRoom: CGFloat { pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0 }
+    /// How far above the open Duo's page foot the merge notice floats: just above the find row, so it covers neither the row nor the
+    /// error bar below it. 0 with no row (no items) or on one page, where the notice is in the list.
+    private var noticeLift: CGFloat { pages != nil && model.hasItems ? FindPillMetrics.duoTop : 0 }
 
     private var filters: FilterRows {
         let options = model.options
@@ -80,7 +83,7 @@ struct TallyView: View {
     }
 
     private var list: some View {
-        MastheadScreen(masthead: masthead, tab: .tally, sync: sync, openSync: openSync, bottomRoom: pillRoom) {
+        MastheadScreen(masthead: masthead, tab: .tally, sync: sync, openSync: openSync, bottomRoom: pillRoom, noticeLift: noticeLift) {
             VStack(spacing: 0) {
                 RaiseFirstMatch(token: raise, target: model.rows.first?.name ?? "")
                 VStack(spacing: 12) {

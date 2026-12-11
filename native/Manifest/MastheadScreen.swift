@@ -18,6 +18,10 @@ struct MastheadScreen<Content: View>: View {
     /// (`scrollTo`) is aligned at the point `bottomRoom` above the foot, which puts its foot about that far up (a little less
     /// for a tall view), so the overlay does not sit over it.
     var bottomRoom: CGFloat = 0
+    /// How far above the open Duo's left page foot the floating merge notice stands: the reach of a row drawn over that foot (the find
+    /// row of Tally), so the notice clears it. The list's own bottom margin must hold that row, and the room kept for the notice sits
+    /// above the margin. 0 puts the notice at the foot. Not read on one page, where the notice is in the list.
+    var noticeLift: CGFloat = 0
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -54,10 +58,11 @@ struct MastheadScreen<Content: View>: View {
         // On the open Duo spread the scroll keeps no position binding and no offset tracking, so it scrolls as it did before scrollBy
         // existed. Whether the binding caused the spread's flat Orphaned failure is unproven.
         let offSpread = spread.pages(for: tab.duoTab) == nil
-        // How far this screen's bottom guide stands above its foot: the floating notice's height. TallyView and OrphanedView lay
-        // their error bar on that guide, so the bar sits above the notice and neither covers the other. DuoPages sets the guide
-        // back to the foot, or the page itself would move.
-        let raise = offSpread ? 0 : floatHeight
+        // How far this screen's bottom guide stands above its foot: the floating notice's height when the notice stands at the foot.
+        // TallyView and OrphanedView lay their error bar on that guide, so the bar sits above the notice and neither covers the
+        // other. A notice lifted above a find row (`noticeLift`) leaves the foot to the error bar, so the guide stays. DuoPages
+        // sets the guide back to the foot, or the page itself would move.
+        let raise = offSpread || noticeLift > 0 ? 0 : floatHeight
         // Two typed constants, not a ternary of two closure literals: a literal in a ternary is not inferred @MainActor @Sendable, which the
         // environment value needs, and the compiler then refuses the conversion.
         let scrollByReal: @MainActor @Sendable (CGFloat) -> Void = { dy in
@@ -98,7 +103,8 @@ struct MastheadScreen<Content: View>: View {
         .environment(\.scrollBy, offSpread ? scrollByReal : scrollByNone)
         // Pinned once the slot's top has passed the scroll view's top edge. A short tab never scrolls that far.
         .onScrollGeometryChange(for: Bool.self, of: { pinAt > 0 && $0.contentOffset.y + $0.contentInsets.top >= pinAt }) { pinned = $1 }
-        // On the open Duo's spread the notice floats at the foot of the left page, under the tabs' error bar, and no row moves.
+        // On the open Duo's spread the notice floats on the left page, at the foot or `noticeLift` above it, clear of the tab's error bar and
+        // find row, and no row moves.
         .overlay(alignment: .bottom) {
             if !offSpread {
                 MergeNoticeBar(source: noticeSource)
@@ -106,6 +112,7 @@ struct MastheadScreen<Content: View>: View {
                         floatHeight = $0
                         floatRoom = max(floatRoom, $0)
                     }
+                    .padding(.bottom, noticeLift)
             }
         }
         .overlay(alignment: .top) {
