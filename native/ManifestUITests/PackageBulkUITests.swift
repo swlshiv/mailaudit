@@ -58,6 +58,7 @@
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 @MainActor
@@ -124,8 +125,8 @@ final class PackageBulkUITests: XCTestCase {
     func openBrainstorm(alone: Bool = false) -> XCUIApplication {
         let app = ScreenKit.launch(tab: "Tally")
         if alone {
-            let search = el(app, "tally-search")
-            XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
+            let search = el(app, FindPillID.field)
+            XCTAssertTrue(search.waitForExistence(timeout: 5), "the Find field \(FindPillID.field) is missing on Tally")
             // The row is a container (TallyView: children .contain), so it is typed .other. The Tally list is not lazy, so the
             // row is on screen before the search: that control proves the type, and the gone-check reads the same query.
             let lightning = el(app, "tally-row:Lightning Bolt", .other)

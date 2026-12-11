@@ -5,7 +5,8 @@ import {
   parseItems, lostMail, normName, isUntracked, gkOf, groupPackages, rankCandidates,
   dateRange, inRange, dropCanceled, dropGks, canceledPackagesOf, stampedPackagesOf,
   tallyGroups, sortTally, sortPackages, filterPackages, stampTextOf, filterTally, RESUME_RESET_MS,
-  totalsOf, bulkApply, outstandingOf, packagePill, refundedPill, STAMP_KINDS, hasStamp, stampKindFor, isRefundStamp, nextStamp, stampBandText, itemDetail, tcgplayerOrderUrl, gotQty as gotQtyText, countLine, outstandingNames as outstandingNamesOf, packagesDone, salvageLedger, money, compact,
+  RANGES, PKG_SORTS, bumpDays as bumpDaysOf, monthKeysOf, spansOneYear, monthLabel as monthLabelOf, monthKeyOf, monthRange,
+  totalsOf,bulkApply, outstandingOf, packagePill, refundedPill, STAMP_KINDS, hasStamp, stampKindFor, isRefundStamp, nextStamp, stampBandText, itemDetail, tcgplayerOrderUrl, gotQty as gotQtyText, countLine, outstandingNames as outstandingNamesOf, packagesDone, salvageLedger, money, compact,
 } from "./view-rules.mjs";
 import { photoPlan } from "./photo-rules.mjs";
 import { shouldSnapshot } from "./version-rules.mjs";
@@ -1568,20 +1569,6 @@ const CTL_H = 34;
 const LETTERHEAD_PARTS =
   ".mdl-head .mdl-seal, .mdl-head .mdl-seal .mdl-shine, .mdl-rule i, .mdl-title, .mdl-house, .mdl-tallies";
 
-/* preset → label, module-level so the collapsed control and the expanded chips
-   cannot drift apart. The values are deliberately heterogeneous — "all", raw
-   numbers, "days", "custom" — because the numeric ones are used arithmetically
-   when the range is applied. Do not stringify them. */
-const RANGES = [
-  ["all", "All time"],
-  [30, "30 days"],
-  [45, "45 days"],
-  [60, "60 days"],
-  [90, "90 days"],
-  ["days", "Last…"],
-  ["custom", "By month"],
-];
-
 /* ---------- the ruled head ----------
    The masthead already establishes a vocabulary the control region used to
    ignore: hairline rules, ruled thirds, uppercase mono micro-labels over
@@ -1672,18 +1659,8 @@ const optCell = (on) => ({
   cursor: "pointer",
 });
 
-const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-/* sort vocabularies, one per view. Module-level so the panel and the collapsed
-   value in the head cannot drift apart — the same mistake the date range's
-   label made before RANGES was hoisted. */
-const PKG_SORTS = [
-  ["newest", "Newest"],
-  ["oldest", "Oldest"],
-  ["value", "$ remaining"],
-  ["rate", "Unit rate"],
-  ["seller", "Seller A–Z"],
-];
+/* sort vocabularies, one per view. PKG_SORTS and RANGES live in view-rules.mjs,
+   which the native client reads too. */
 const ITEM_SORTS = [
   ["missing", "Most missing"],
   ["basis", "Cost basis"],
@@ -5329,68 +5306,18 @@ export default function MailDayLedger() {
   const hiddenCount = liveItems.length - rangedItems.length;
 
   /* ---- the ruled head's derived values ----
-     Months are read off the orders that actually exist, newest first. That is
-     what lets the custom range be picked rather than typed: iOS's numeric
-     keypad has no hyphen key, so a masked date field is uncompletable on the
-     only device this ships to, and a month can never be 2026-02-31. */
-  const months = useMemo(() => {
-    const seen = new Set();
-    for (const it of items) {
-      /* Read the month off an ISO string directly. Going through Date and
-         local getters shifts it: Date.parse("2026-05-01") is UTC midnight, and
-         getMonth() in any behind-UTC zone rolls it back to April. Older
-         exports use M/D/YY, which parses as LOCAL midnight — so those want the
-         local getters, and only those. */
-      const iso = /^(\d{4})-(\d{2})/.exec(it.date || "");
-      if (iso) {
-        seen.add(`${iso[1]}-${iso[2]}`);
-        continue;
-      }
-      const t = Date.parse(it.date);
-      if (!t) continue;
-      const d = new Date(t);
-      seen.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-    }
-    return [...seen].sort().reverse();
-  }, [items]);
-
-  /* the year is only worth printing when the ledger spans more than one */
-  const oneYear = useMemo(
-    () => new Set(months.map((k) => k.slice(0, 4))).size <= 1,
-    [months]
-  );
-  const monthLabel = useCallback(
-    (k) => MON[+k.slice(5, 7) - 1] + (oneYear ? "" : ` ’${k.slice(2, 4)}`),
-    [oneYear]
-  );
-
-  /* a custom range that happens to be exactly one whole month is shown as that
-     month, so picking "Aug" reads back as "Aug" rather than as "Custom" */
-  const monthKey =
-    dateFilter.preset === "custom" &&
-    dateFilter.from &&
-    dateFilter.to &&
-    dateFilter.from.slice(0, 7) === dateFilter.to.slice(0, 7) &&
-    dateFilter.from.endsWith("-01")
-      ? dateFilter.from.slice(0, 7)
-      : null;
+     The month rules live in view-rules.mjs, which the native client reads too. */
+  const months = useMemo(() => monthKeysOf(items), [items]);
+  const oneYear = useMemo(() => spansOneYear(months), [months]);
+  const monthLabel = useCallback((k) => monthLabelOf(k, oneYear), [oneYear]);
+  const monthKey = monthKeyOf(dateFilter);
 
   const pickMonth = useCallback((k) => {
-    const [y, m] = k.split("-").map(Number);
-    const last = new Date(y, m, 0).getDate(); // day 0 of next month
-    setDateFilter((d) => ({
-      ...d,
-      preset: "custom",
-      from: `${k}-01`,
-      to: `${k}-${String(last).padStart(2, "0")}`,
-    }));
+    setDateFilter((d) => ({ ...d, preset: "custom", ...monthRange(k) }));
   }, []);
 
   const bumpDays = useCallback((by) => {
-    setDateFilter((d) => {
-      const n = Math.max(1, (parseInt(d.days, 10) || 21) + by);
-      return { ...d, preset: "days", days: String(n) };
-    });
+    setDateFilter((d) => bumpDaysOf(d, by));
   }, []);
 
   /* grouping + filtering */
