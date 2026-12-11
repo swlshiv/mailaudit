@@ -70,7 +70,7 @@ public final class OrphanedModel {
         return Envelope(
             id: id, createdAt: (rec["createdAt"] as? NSNumber)?.doubleValue ?? 0,
             updatedAt: (rec["updatedAt"] as? NSNumber)?.doubleValue ?? 0,
-            note: rec["note"] as? String ?? "", entries: entries(of: rec), photos: rec["photos"] as? [String] ?? [])
+            note: rec["note"] as? String ?? "", entries: entries(of: rec), photos: PhotoIds.strings(rec["photos"]))
     }
 
     private func liveRecords() -> [[String: Any]] { store.envelopeRecords().filter(Self.isLive) }
@@ -168,7 +168,7 @@ public final class OrphanedModel {
             return EnvelopeDraft(input: "", entries: [], note: "")
         }
         return EnvelopeDraft(input: "", entries: Self.entries(of: rec), note: rec["note"] as? String ?? "",
-                             photos: rec["photos"] as? [String] ?? [])
+                             photos: PhotoIds.strings(rec["photos"]))
     }
 
     public func setInput(_ text: String, for target: ComposerTarget) {
@@ -178,6 +178,9 @@ public final class OrphanedModel {
     public func setNote(_ text: String, for target: ComposerTarget) {
         var d = draft(for: target); d.note = text; drafts[target] = d
     }
+
+    /// The photos every draft holds, open or closed, so the sweep keeps them.
+    var draftPhotoIDs: Set<String> { Set(drafts.values.flatMap(\.photos)) }
 
     /// Only the draft changes; the record gets the ids at Save.
     public func addPhoto(_ id: String, for target: ComposerTarget) {

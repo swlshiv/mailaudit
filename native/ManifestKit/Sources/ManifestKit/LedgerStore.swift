@@ -284,7 +284,7 @@ public extension LedgerStore {
     /// Ids of live envelopes, each once, in envelope order. This is `referenced` for the photo plan.
     func photoIDs() -> [String] {
         var seen = Set<String>()
-        return liveEnvelopes().flatMap { $0["photos"] as? [String] ?? [] }.filter { seen.insert($0).inserted }
+        return liveEnvelopes().flatMap { PhotoIds.strings($0["photos"]) }.filter { seen.insert($0).inserted }
     }
 
     func hasLiveEnvelope(_ id: String) -> Bool { liveIndex(id) != nil }
@@ -295,7 +295,7 @@ public extension LedgerStore {
         guard let i = liveIndex(envelopeID) else { throw LedgerEditError.noLiveEnvelope(envelopeID) }
         let (oldDoc, oldGen) = (doc, generation)
         var list = doc["envelopes"] as? [[String: Any]] ?? []
-        list[i]["photos"] = (list[i]["photos"] as? [String] ?? []) + [id]
+        list[i]["photos"] = (list[i]["photos"] as? [Any] ?? []) + [id]  // every entry stays, whatever its type
         list[i]["updatedAt"] = now()
         doc["envelopes"] = list
         generation += 1

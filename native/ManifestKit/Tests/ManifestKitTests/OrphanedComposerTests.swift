@@ -223,21 +223,24 @@ final class OrphanedComposerTests: XCTestCase {
     // MARK: edit
 
     /// Editing keeps the id, createdAt, photos and any field the client does not name,
-    /// and it stamps a fresh updatedAt so the edit beats a stale copy in a merge.
+    /// and it stamps a fresh updatedAt so the edit beats a stale copy in a merge. A photos
+    /// array that holds a non-string beside a real id keeps that id through the edit.
     func testEditKeepsIdCreatedAtPhotosAndUnknownFields() async throws {
         let box = try makeOrphanedSandbox()
         let created = OrphanedSandbox.t0 - OrphanedSandbox.day
         try box.write(extra: ["envelopes": [
+            // A non-string entry sits beside the real photo id.
             OrphanedSandbox.env("e1", [("Lightning Bolt", 1)], created: created, updated: OrphanedSandbox.t0 - 1_000, note: "old",
-                        photos: ["pho-1"], extra: ["colour": "manila"]),
+                        extra: ["colour": "manila", "photos": [1, "pho-x"] as [Any]]),
         ]])
         let (model, _) = try await box.open()
+        XCTAssertEqual(model.envelopes.map(\.id), ["e1"], "the envelope is live, so the composer can edit it")
 
         model.open(.edit("e1"))
         XCTAssertEqual(
             model.draft(for: .edit("e1")),
-            EnvelopeDraft(input: "", entries: orphanedCards(("Lightning Bolt", 1)), note: "old", photos: ["pho-1"]),
-            "an edit composer starts on the saved envelope, photos included")
+            EnvelopeDraft(input: "", entries: orphanedCards(("Lightning Bolt", 1)), note: "old", photos: ["pho-x"]),
+            "an edit composer starts on the saved envelope, its string photo id included")
         try await model.addName("Counterspell", for: .edit("e1"))
         model.setNote("new", for: .edit("e1"))
         box.clock.t = OrphanedSandbox.t0 + 5_000
@@ -249,7 +252,8 @@ final class OrphanedComposerTests: XCTestCase {
         XCTAssertEqual(e["note"] as? String, "new")
         XCTAssertEqual(e["updatedAt"] as? Double, OrphanedSandbox.t0 + 5_000, "an edit stamps a fresh updatedAt")
         XCTAssertEqual(e["createdAt"] as? Double, created, "an edit keeps createdAt")
-        XCTAssertEqual(e["photos"] as? [String], ["pho-1"], "an edit keeps the photo ids")
+        XCTAssertEqual((e["photos"] as? [Any] ?? []).compactMap { $0 as? String }, ["pho-x"],
+                       "an edit keeps the string photo id beside the non-string entry")
         XCTAssertEqual(e["colour"] as? String, "manila", "an edit keeps a field the client does not name")
         XCTAssertEqual(model.envelopes.map(\.note), ["new"])
     }

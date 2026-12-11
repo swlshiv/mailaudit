@@ -1,7 +1,12 @@
-# The native client has no photo sweep
+# The native sweep triggers are unpinned, and drafts outlive a Reset
 
-**What.** Nothing on native removes a blob that no envelope or draft uses. `PhotoStore.remove` exists, and it has no caller. A discard already empties an envelope's photo ids with `discardEnvelope` and leaves the blobs on disk. A blob whose id could not be saved stays too, because `PhotoCapture.add` leaves it for the sweep. The web sweep in `orphan-sweep-drops-unused-photos` holds off while an undo is live or a composer is open. The gap closes when a native sweep exists with those two guards, and tests pin it.
+**What.** Two gaps stay in the native photo sweep:
 
-**Status:** open. No lane owns it. The owner names the lane.
+- No case drives the app's triggers (`SweepWatcher` in `ManifestApp.swift`).
+- Native keeps composer drafts across a Reset or a restore, where the web drops them. Only a save clears one draft in `OrphanedModel.drafts`. So a draft's photos outlive both, and an edit draft whose envelope is gone keeps its photos until the app quits.
+
+The gap closes when a case drives the triggers, and a Reset and a restore clear the drafts.
+
+**Status:** open.
 
 **Decision:** `orphan-sweep-drops-unused-photos`.

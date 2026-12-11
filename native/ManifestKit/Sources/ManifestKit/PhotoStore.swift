@@ -11,6 +11,11 @@ public enum PhotoIds {
         guard kind == .restore, let held else { return ids }
         return ids.filter(held.contains)
     }
+
+    /// The ids in an envelope's `photos`: each string entry. An entry of another type costs no id beside it.
+    static func strings(_ photos: Any?) -> [String] {
+        (photos as? [Any] ?? []).compactMap { $0 as? String }
+    }
 }
 
 /// Photo blobs, one file each, in the `photos` folder beside ledger.json (native-files-are-frozen).
@@ -72,12 +77,23 @@ public final class PhotoStore: Sendable {
     }
 
     public func heldIds() async -> Set<String>? {
+        await files().map { Set($0.map(\.id)) }
+    }
+
+    /// Each stored blob's id and file name. Nil, as heldIds is, for a folder that cannot be read. A file that
+    /// photoIdFromName cannot name is left out, so nothing acts on it.
+    func files() async -> [(id: String, name: String)]? {
         guard let names = Self.names(in: folder) else { return nil }
-        var ids = Set<String>()
+        var files: [(id: String, name: String)] = []
         for name in names {
-            if let id: String = try? await rule("photoIdFromName", [name]) { ids.insert(id) }
+            if let id: String = try? await rule("photoIdFromName", [name]) { files.append((id, name)) }
         }
-        return ids
+        return files
+    }
+
+    /// Removes one listed file without suspending, for the sweep: nothing can come between its checks and this.
+    func removeFile(named name: String) {
+        try? FileManager.default.removeItem(at: folder.appending(path: name))
     }
 
     /// An id not held is no error: a sweep may race a sync.
