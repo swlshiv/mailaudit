@@ -90,7 +90,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-runner-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
 - `native-job-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
 - `native-photo-sweep-unbuilt` — The native client has no photo sweep.
-- `merge-notice-rows-unpinned-mid-list` — The merge notice row hold is pinned at the top of a list only.
 - `native-photo-viewer-unpinned` — No test pins the photo viewer's traits or the Stop control.
 - `native-photo-strip-unpinned` — No UI test shows an envelope card's photo strip or the Stop bar.
 - `n11-device-check-not-run` — The owner's native device check has run in part.

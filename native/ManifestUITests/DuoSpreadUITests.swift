@@ -83,8 +83,9 @@ final class DuoSpreadUITests: XCTestCase {
 
     /// The open Duo on the seed, the custom bar up, and `tab` opened through the bar (the system bar is hidden on the open Duo).
     /// `anchor` is an identifier, or the start of one, that only the opened tab draws. nil when the pose is wrong: requirePose has already failed the test.
-    func openFlat(_ tab: String, anchor: String) -> XCUIApplication? {
-        let app = XCUIApplication.launchedOnSeed()
+    /// `extra` flags follow the seed flag (the merge notice cases pass MergeNotice.flags).
+    func openFlat(_ tab: String, anchor: String, extra: [String] = []) -> XCUIApplication? {
+        let app = XCUIApplication.launchedOnSeed(extra: extra)
         guard app.requirePose(.flat) else { return nil }
         let bar = app.duoBar
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "the custom tab bar duo-tab-bar is missing on the open Duo")
@@ -156,7 +157,7 @@ final class DuoSpreadUITests: XCTestCase {
     /// therefore read from the top-most part that exists before the first drag: it moves up with the list. Once it scrolls away
     /// it is off screen in one of two ways: a LazyVStack unloads it, so it no longer exists, or it stays loaded above the window,
     /// so its frame no longer meets the window. The lowest edge decides the end only while that part is still on screen.
-    func scrollToEnd(_ app: XCUIApplication, prefixes: [String]) -> Bool {
+    func scrollToEnd(_ app: XCUIApplication, prefixes: [String], velocity: XCUIGestureVelocity = .slow) -> Bool {
         func parts() -> [XCUIElement] { prefixes.flatMap { app.elements(prefix: $0) } }
         func lowest() -> CGFloat { parts().map { $0.frame.maxY }.max() ?? 0 }
         guard let top = parts().min(by: { $0.frame.minY < $1.frame.minY }) else { return false }
@@ -171,7 +172,7 @@ final class DuoSpreadUITests: XCTestCase {
         var moved = false
         for drag in 0..<12 {
             origin.withOffset(CGVector(dx: x, dy: startY))
-                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: 100)), withVelocity: .slow, thenHoldForDuration: 0.3)
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: 100)), withVelocity: velocity, thenHoldForDuration: 0.3)
             Thread.sleep(forTimeInterval: 0.5)
             let now = lowest()
             let fixed = app.byID(anchor)
@@ -539,5 +540,99 @@ final class DuoSpreadUITests: XCTestCase {
         XCTAssertLessThanOrEqual(f.maxY, drawnTop,
                                  "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard frame from y \(keys.minY))")
         XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard frame \(keys))")
+    }
+
+    // MARK: open Duo, the merge notice (native-reply-waits-generation; docs/design/native-merge-notice-notes.md item 2)
+    // On Tally and Orphaned the notice floats over the left page (MastheadScreen.noticeLift, FindPillMetrics.duoTop): it never moves a row.
+    // Packages is one page, so its notice sits in the list (DuoFindPillUITests has that case). Every case here waits for the notice before
+    // it reads a frame. One launch hook is NEW in the product and not yet built (MergeNotice.flags): a save that fails once the first reply is
+    // in. The cases that name it are red until it lands. The long-sentence case needs no hook: it sets the largest text (MergeNotice.largeText).
+
+    /// Pose: flat. Scrolled to the end, Tally's lowest row is the one a notice could move. The notice sits above the find row on the left page,
+    /// and neither its landing nor Dismiss moves that row. Red on 3dce0794: the notice stood at the page foot, below the find row, not above it.
+    func testFlatTallyNoticeSitsAboveTheFindRowAndMovesNoRow() {
+        assertTallyNotice(largeText: false)
+    }
+
+    /// Pose: flat, at the largest accessibility text, so the notice's sentence wraps to several lines. As above otherwise.
+    func testFlatTallyLongNoticeSitsAboveTheFindRowAndMovesNoRow() {
+        assertTallyNotice(largeText: true)
+    }
+
+    /// Pose: flat. Tally's notice and the check-in error from one failed save (NEW hook -ManifestUITestLedgerUnwritableAfterReply, not yet built)
+    /// share no area with the find row. Red on 3dce0794, once the hook is built there: the error bar rose into the find row.
+    func testFlatTallyNoticeAndCheckInErrorDoNotOverlap() {
+        guard let app = openFlat("Tally", anchor: "tally-row:Lightning Bolt",
+                                 extra: MergeNotice.flags(delayMs: 0, unwritableAfterReply: true)) else { return }
+        guard let notice = MergeNotice.landed(app, within: MergeNotice.slowWait) else {
+            return XCTFail("the merge notice did not land within \(Int(MergeNotice.slowWait)) s")
+        }
+        let copy = app.firstElement(prefix: "tally-checkin:")
+        XCTAssertTrue(copy.waitForExistence(timeout: 5), "the right page's copy has no check-in control (tally-checkin:<key>)")
+        copy.tap()
+        let error = app.element("checkin-error")
+        XCTAssertTrue(error.waitForExistence(timeout: 5),
+                      "the check-in did not fail: no checkin-error. The save should fail once the reply is in (-ManifestUITestLedgerUnwritableAfterReply is not built)")
+        let find = app.element("tally-find-row")
+        XCTAssertTrue(find.exists, "scope: the find row tally-find-row is missing on the open Duo's Tally")
+        MergeNotice.expectApart([
+            (name: "merge notice", frame: notice.frame),
+            (name: "check-in error", frame: error.frame),
+            (name: "find row", frame: find.frame),
+        ])
+    }
+
+    /// Pose: flat. Orphaned's notice and its error bar, from a Save whose write fails under the same hook, share no area. Orphaned draws no
+    /// find row. Guard on 3dce0794: Orphaned's notice and error bar were never moved by the find-row fix. The Save is the failing write:
+    /// the hook wrecks the ledger once the reply is in, and every Orphaned write reports its failure in the same bar.
+    func testFlatOrphanedNoticeAndErrorBarDoNotOverlap() {
+        let extra = MergeNotice.flags(delayMs: 0, unwritableAfterReply: true)
+        guard let app = openFlat("Orphaned", anchor: "orphaned-record", extra: extra) else { return }
+        guard let notice = MergeNotice.landed(app, within: MergeNotice.slowWait) else {
+            return XCTFail("the merge notice did not land within \(Int(MergeNotice.slowWait)) s")
+        }
+        app.byID("orphaned-record").tap()
+        app.addEnvelopeCard(typed: "urza", name: "Urza's Saga")
+        let save = app.byID("orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        save.tap()
+        let error = app.element("orphaned-error")
+        XCTAssertTrue(error.waitForExistence(timeout: 5),
+                      "the Save did not fail: no orphaned-error. The write should fail once the reply is in (-ManifestUITestLedgerUnwritableAfterReply)")
+        MergeNotice.expectApart([
+            (name: "merge notice", frame: notice.frame),
+            (name: "error bar", frame: error.frame),
+        ])
+    }
+
+    /// The shared Tally check. The reply lands at launch; the list is then scrolled to its end with the notice up, and the lowest row is read at
+    /// rest. The notice must sit above the find row, and Dismiss must move no row: the same row, read with the notice up and again with it
+    /// gone, holds its y, so the notice takes no room from the list. The move at the landing itself is pinned by the one-page cases in
+    /// MergeNoticeUITests, where a slow reply lets the row be read first.
+    private func assertTallyNotice(largeText: Bool) {
+        let extra = MergeNotice.flags(delayMs: 0) + (largeText ? MergeNotice.largeText : [])
+        guard let app = openFlat("Tally", anchor: "tally-row:Lightning Bolt", extra: extra) else { return }
+        guard let notice = MergeNotice.landed(app, within: MergeNotice.slowWait) else {
+            let seen = app.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS[c] 'notice' OR identifier CONTAINS[c] 'merge'")).allElementsBoundByIndex.map { $0.identifier }
+            return XCTFail("the merge notice did not land within \(Int(MergeNotice.slowWait)) s; notice-like ids on screen: \(seen)")
+        }
+        XCTAssertTrue(scrollToEnd(app, prefixes: ["tally-row:"], velocity: .default), "a drag on the left page did not move the list: the drag missed the scroll view")
+        guard let lowest = app.elements(prefix: "tally-row:").max(by: { $0.frame.maxY < $1.frame.maxY }) else {
+            return XCTFail("no Tally row is on the left page")
+        }
+        let rowID = lowest.identifier
+        let before = app.element(rowID).frame.minY
+        let find = app.element("tally-find-row")
+        XCTAssertTrue(find.waitForExistence(timeout: 5), "scope: the find row tally-find-row is missing on the open Duo's Tally")
+        expect(notice, on: .left, in: app, "the merge notice")
+        if largeText {
+            XCTAssertGreaterThan(notice.frame.height, MergeNotice.oneLineHeight,
+                                 "scope: the notice is one line at the largest text, so its wrap is not under test")
+        }
+        XCTAssertLessThanOrEqual(notice.frame.maxY, find.frame.minY + DuoMetrics.tolerance,
+                                 "the notice \(notice.frame) does not sit above the find row \(find.frame)")
+        MergeNotice.dismiss(app)
+        XCTAssertTrue(app.element(MergeNotice.id).waitForNonExistence(timeout: 5), "Dismiss did not remove the notice")
+        XCTAssertEqual(app.element(rowID).frame.minY, before, accuracy: 0.5, "the lowest row moved when Dismiss took the notice away")
     }
 }
