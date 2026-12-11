@@ -7,7 +7,7 @@ The ruled head replaced the native select and the chip disclosures. The harness 
 - `cell(re)` finds a ruled-head cell by its text.
 - `toggleShowing()` flips Showing.
 - `openRange()` opens the range panel. `pickSort(label)` picks a sort option by its visible label. No native select is left to drive with `choose()`.
-- Packages render expanded. So "Mark all received" matches several buttons. Reach into the specific card, not the first match on the page.
+- Packages render expanded. So "Mark All Received" matches several buttons. Reach into the specific card, not the first match on the page.
 - The key field is uncontrolled by design. Set it with `el.value = "…"`. Do not route it through `type()`, which exists for React-tracked inputs.
 
 ## See also

@@ -100,7 +100,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Item name | Two lines at most. | No line limit. | Gap | — |
 | Lost-mail flag | "may be lost" from 14 days, then "refund window closing". | Date only. | Missing | `native-card-lost-flags-unbuilt` |
 | Tracked or untracked mark | On the date line. | None. | Missing | `native-card-lost-flags-unbuilt` |
-| Mark all received, Clear check-ins | One tap, beside Stamp. | Own row. Clear takes two taps. Mark all offers Undo. | Open | `native-bulk-check-in` |
+| Mark All Received, Clear Check-ins | One tap, beside Stamp. | Own row. Clear takes two taps. Mark all offers Undo. | Open | `native-bulk-check-in` |
 | Stamp button, band, editor | Six kinds and a note. | Same. The note holds two lines. | Purpose | `stamp-band-opens-the-editor` |
 | Remove stamp | Two taps, in place, Cancel takes focus. | Two taps in a panel below. A reason is recorded, with no owner ruling. | Gap | `stamp-band-opens-the-editor` |
 | First focus on Cancel | Every armed ask. | Same. | Same | `armed-reset-takes-the-row` |
@@ -116,8 +116,8 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Search on Packages | Name, set, seller, order id, stamp. | The Find pill, through the same shared rule. | Same | `search-filters-inside-package` |
-| "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Same | `search-filters-inside-package` |
-| No-match message on Packages | "No cards match that search." with Clear search. | The same, scrolled above the keyboard. | Same | `search-filters-inside-package` |
+| "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Gap | `search-filters-inside-package`, `native-labels-sentence-case` |
+| No-match message on Packages | "No cards match that search." with Clear Search. | The same, scrolled above the keyboard, with "Clear search". | Gap | `search-filters-inside-package`, `native-labels-sentence-case` |
 | Search on Tally | Floating pill above the bar. One query for both views. | The Find pill at the foot, as on Packages, hidden on an empty ledger. Its own query, apart from Packages'. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
 | Keyboard after a check-in | No focus call. | Find takes the keys and selects the query, if the pill held the keys when the press saved. Keep typing turns it off. | Purpose | `find-refocus-after-check-in` |
@@ -153,7 +153,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Card name keyboard | No autocorrect, capital words. | System autocorrect. | Gap | `native-composer-input-rules` |
 | "Add as typed" | Hidden when the name matches after normalizing. | Compares raw text, so a smart quote shows it. | Gap | `native-composer-input-rules`, `envelope-names-match-normname` |
 | Note value | One line, trimmed. | Not trimmed. Return adds a line. | Gap | `native-composer-input-rules` |
-| Save button | "Save changes" on an edit. Says why it is off. | Always "Save envelope", no reason. | Gap | `native-composer-input-rules` |
+| Save button | "Save Changes" on an edit. Says why it is off. | Always "Save Envelope", no reason. | Gap | `native-composer-input-rules` |
 | Two-line name and note fields | One line. | Two lines. | Purpose | `composer-fields-two-lines` |
 | Drag on the list hides the keys | None. | Yes. | Purpose | `ux-house-rules-govern` |
 | Save row held above the keys | None. | Yes. | Purpose | `no-layout-shift-under-pointer` |

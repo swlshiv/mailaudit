@@ -23,7 +23,7 @@ Neither client has a View group. Keep typing is native only, in its own group, F
 - Sync. Shows when this device has a remote or a Worker.
 - History. Shows when the versions adapter or the remote exists.
 - Re-import CSV.
-- Backup. Backup + photos shows as well when photos exist.
+- Backup. Backup + Photos shows as well when photos exist.
 
 **Reset.** Sits last, in its own box, in red. It arms in place (`armed-reset-takes-the-row`). It shows on an empty ledger.
 
@@ -36,7 +36,7 @@ On both clients, Showing, Sorted by and Orders from are not on the Ledger tab. T
 - The panel is a popover (page item 153 b). It is a card 8px above the find row, with a tail on the button and a darker hairline, the `edge` token. It has no scrim and no Done. The button is lit while it is open, and shuts it. Escape and a change of tab shut it. A tap outside shuts it and never reaches a row. A pick keeps it open.
 - Rows, in order: Showing, Sorted by, Orders from, Stamped. The Sorted by and Orders from grids stay open under plain headings.
 - The popover is on Tally too, with no Stamped row, and Sorted by lists Tally's sorts (page item 155 a).
-- The button shows an accent dot while a filter is off its load default: Orders from not All time, or Stamped on. Showing and the sort never count (page item 154 a). Its label then says how many are on. Stamped counts on Packages only: it narrows nothing on Tally, though the filter stays on across the two tabs. The dot shows in forced colors.
+- The button shows an accent dot while a filter is off its load default: Orders from not All Time, or Stamped on. Showing and the sort never count (page item 154 a). Its label then says how many are on. Stamped counts on Packages only: it narrows nothing on Tally, though the filter stays on across the two tabs. The dot shows in forced colors.
 - Showing and Stamped are not saved: each launch starts Unreceived and Stamped off. Sorted by and Orders from are saved in the ledger. A merge never moves them, so each device keeps its own. Where the popover cannot fit above the find row, its body scrolls and the "Filters" heading stays put.
 
 ## The Sync group
@@ -45,7 +45,7 @@ The Sync group shows three things:
 
 - The server status, from the last Worker call.
 - The last sync time.
-- The device key box, with `Save sync key`.
+- The device key box, with `Save Sync Key`.
 
 It holds no GitHub control. It has no Pull, no Push, no Merge, and no armed ask.
 

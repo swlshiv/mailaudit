@@ -43,6 +43,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-composer-input-rules` — The native envelope composer differs on input.
 - `native-advisory-lines-short` — Native working screens show two sync advisory lines.
 - `native-motion-unbuilt` — Native check-in motion is not built.
+- `native-labels-sentence-case` — Some native button labels stay sentence case.
 - `native-apply-no-holds` — A native sync reply holds for a press only.
 - `native-packages-labels-stay-after-failed-refresh` — A failed Packages label refresh is not retried on the next tab return.
 - `native-task-sleep-abort-ci` — A `Task.sleep` in the lapse task aborted the CI native test process on Xcode 26.6.

@@ -14,7 +14,7 @@
 //   sync-server     the panel's Server value text. Its label is the web's serverStatus, for example "Sync key refused".
 //   sync-last       the panel's Last sync value text. Its label is "Not yet", or the short date and time.
 //   The panel also has a "Server" and a "Last sync" label (case does not matter). It has no key row: no text field,
-//   no secure field and no "Save sync key" button, because the key arrives by URL scheme.
+//   no secure field and no "Save Sync Key" button, because the key arrives by URL scheme.
 //   Sync and History close each other: opening one closes the other.
 //   version-when:<id>, version-label:<id>, version-figure:<id>   in an open History row, the time, the label and the
 //                   lines/checked figure on ONE line, left to right in that order.
@@ -186,7 +186,7 @@ final class LedgerSyncUITests: XCTestCase {
         }
         XCTAssertEqual(app.textFields.count, 0, "the panel has a text field, but the key arrives by URL")
         XCTAssertEqual(app.secureTextFields.count, 0, "the panel has a secure field, but the key arrives by URL")
-        XCTAssertFalse(app.buttons["Save sync key"].exists, "the panel has a Save sync key button")
+        XCTAssertFalse(app.buttons["Save Sync Key"].exists, "the panel has a Save Sync Key button")
     }
 
     /// A healthy server has agreed, so Last sync is a time and Server reads Connected.

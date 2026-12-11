@@ -42,7 +42,7 @@
 //   .isSelected trait        NEW. The picked cell has it and the other cell does not: orphaned-cell:<id> itself, and on Tally the
 //                            tally-toggle:<name> button or its tally-row:<name> container, either one.
 //   assign:<gk>              Orphaned, flat: a candidate's Assign button, on the right page.
-//   discard:<id>             Orphaned: Discard sits on the right page's card only, and arms an ask "Tap again to discard N card(s)"
+//   discard:<id>             Orphaned: Discard sits on the right page's card only, and arms an ask "Tap Again to Discard N card(s)"
 //                            that lapses by itself after 4 s. A pick starts the new envelope's card unarmed.
 //   discard-lapses           NEW. Value: the decimal count of Discard asks that lapsed by the app's 4 s timer since launch.
 //                            Only under -ManifestUITestSeed. A cancel, a re-tap or a pick that destroys the card never counts.
@@ -346,7 +346,7 @@ final class DuoSpreadUITests: XCTestCase {
         let app = two.app
         let upperCell = app.byID(two.ids[0]), lowerCell = app.byID(two.ids[1])
         let title = app.byID("orphaned-detail-title")
-        let ask = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap again to discard")).firstMatch
+        let ask = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap Again to Discard")).firstMatch
 
         /// The app's lapse count, or nil once a failure is recorded.
         func lapseCount() -> Int? {
@@ -380,14 +380,14 @@ final class DuoSpreadUITests: XCTestCase {
             XCTAssertTrue(discard.waitForExistence(timeout: 5), "the right page's card has no Discard (discard:<id>)")
 
             discard.tap()
-            XCTAssertTrue(ask.waitForExistence(timeout: 2), "a tap on Discard did not arm it: there is no 'Tap again to discard' button, so the test would prove nothing")
+            XCTAssertTrue(ask.waitForExistence(timeout: 2), "a tap on Discard did not arm it: there is no 'Tap Again to Discard' button, so the test would prove nothing")
             lowerCell.tap()
             XCTAssertTrue(waitUntil { title.label != shown }, "a tap on the lower cell left the right page on \(shown): no pick, so no carry-over to check")
             let carried = ask.exists  // read before the lapse count: an unchanged count means no lapse fired before the ask was read
             guard let after = lapseCount() else { return }
             if after != before { continue }  // the app's own lapse fired, so the absence proves nothing: re-arm and try again
 
-            XCTAssertFalse(carried, "Discard was armed on the envelope \(shown). A pick to \(title.label) kept the 'Tap again to discard' ask: the card's state carried over to the next envelope")
+            XCTAssertFalse(carried, "Discard was armed on the envelope \(shown). A pick to \(title.label) kept the 'Tap Again to Discard' ask: the card's state carried over to the next envelope")
             return
         }
         XCTFail("inconclusive twice: the app's own 4 s Discard lapse fired before the check on both attempts, so neither proves anything")
