@@ -17,7 +17,7 @@
 //     ledger-tab-holds-options, page item 155 a). Its six labels are buttons, and the chosen one reads isSelected.
 //   Search: no search field on Tally (tally-search is gone). The query is typed in the Find pill (FindPillID.field) on the
 //     find row, beside filters-button (tally-find-row, FilterPopoverUITests).
-//   Empty search: no row, and exactly one button whose label has "clear" in it, labelled "Clear search".
+//   Empty search: no row, and exactly one button whose label has "clear" in it, labelled "Clear Search".
 //     The Find pill's clear control counts, so a builder adding a second must not.
 //
 // testTextClippedAuditCanFail is a control, not a red-first case. It passes on main: the clipped-text audit does
@@ -31,7 +31,7 @@ import XCTest
 
 @MainActor
 final class TallyUITests: XCTestCase {
-    static let sortLabels = ["Most missing", "Cost basis", "Most ordered", "$ remaining", "Unit rate", "Name A\u{2013}Z"]
+    static let sortLabels = ["Most Missing", "Cost Basis", "Most Ordered", "$ Remaining", "Unit Rate", "Name A\u{2013}Z"]
     static let minHit: CGFloat = 44
 
     override func setUp() {
@@ -346,10 +346,10 @@ final class TallyUITests: XCTestCase {
         XCTAssertTrue(clear.firstMatch.waitForExistence(timeout: 5), "an empty search shows no Clear control")
         XCTAssertEqual(elements(app, prefix: "tally-row:").count, 0, "rows still show for a search with no hit")
         XCTAssertEqual(clear.count, 1, "an empty search shows \(clear.count) Clear controls: \(clear.allElementsBoundByIndex.map(\.label))")
-        XCTAssertEqual(clear.firstMatch.label, "Clear search")
+        XCTAssertEqual(clear.firstMatch.label, "Clear Search")
 
         clear.firstMatch.tap()
-        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5), "Clear search did not bring the rows back")
+        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5), "Clear Search did not bring the rows back")
         XCTAssertEqual(clearControls(app).count, 0, "a Clear control remains with the search empty")
     }
 
