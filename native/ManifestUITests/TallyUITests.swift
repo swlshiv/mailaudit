@@ -13,11 +13,12 @@
 //     the order id, the set and the day of the month.
 //   Copy control: "tally-checkin:<item key>", a 44pt hit region, labelled "Check in <name>" or
 //     "Undo check in <name>" (the Packages control, same wording).
-//   Sort: a menu button "tally-sort". Its label or value holds the current sort label. Its menu lists
-//     the six labels as buttons.
-//   Search: a text field "tally-search".
+//   Sort: no sort menu on Tally (tally-sort is gone). The sort is the Sorted by row of the Filters popover (filters-button,
+//     ledger-tab-holds-options, page item 155 a). Its six labels are buttons, and the chosen one reads isSelected.
+//   Search: no search field on Tally (tally-search is gone). The query is typed in the Find pill (FindPillID.field) on the
+//     find row, beside filters-button (tally-find-row, FilterPopoverUITests).
 //   Empty search: no row, and exactly one button whose label has "clear" in it, labelled "Clear search".
-//     The system clear button of a search field counts, so a builder using one must not add a second.
+//     The Find pill's clear control counts, so a builder adding a second must not.
 //
 // testTextClippedAuditCanFail is a control, not a red-first case. It passes on main: the clipped-text audit does
 // find clipped text in the existing screens at a very narrow width. That is all it shows. No Tally view exists,
@@ -25,6 +26,7 @@
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 @MainActor
@@ -109,9 +111,10 @@ final class TallyUITests: XCTestCase {
     func testAccessibilityAuditTallyScreenWithARowOpen() throws {
         let app = launch()
         openTally(app)
-        // Untyped: typed as a text view the field was not found (3 of 3 local tries, 2026-11-29).
-        let search = element(app, "tally-search")
-        XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
+        // The query is typed in the Find pill on the find row. Untyped: typed as a text view the field was not found (3 of 3
+        // local tries, 2026-11-29).
+        let search = element(app, FindPillID.field)
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "the Find field \(FindPillID.field) is missing on Tally")
         search.tap()
         search.typeText("Lightning\n")  // the return key closes the keyboard, so the tab bar shows
         // A row is a container (TallyView.swift:200-201), typed .other. The row list below reads the same type, and
@@ -234,29 +237,28 @@ final class TallyUITests: XCTestCase {
 
     // MARK: the sort label
 
-    /// Each of the six labels shows whole at 375pt: the control keeps to the frame, and the clipped-text audit
-    /// finds nothing on it.
+    /// Each of the six labels shows whole at 375pt in the Filters popover's Sorted by row: the option keeps to the frame, and the
+    /// clipped-text audit finds nothing on it. A pick keeps the popover open, and the chosen option reads isSelected.
     func testEverySortLabelFitsAt375pt() throws {
         let app = launch(width: 375)
         openTally(app)
-        let sort = element(app, "tally-sort")
-        XCTAssertTrue(sort.waitForExistence(timeout: 5), "the sort control tally-sort is missing")
+        ScreenKit.tap(app, "filters-button", .button)
+        let card = element(app, "filters-popover")
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "the Filters popover did not open on Tally")
         let inset = (app.windows.firstMatch.frame.width - 375) / 2
 
         for label in Self.sortLabels {
-            sort.tap()
             let option = app.buttons[label]
-            XCTAssertTrue(option.waitForExistence(timeout: 5), "the sort menu has no \(label) button")
+            XCTAssertTrue(option.waitForExistence(timeout: 5), "the Sorted by row has no \(label) option")
             option.tap()
-
-            let shown = [sort.label, sort.value as? String ?? ""].joined(separator: " ")
-            XCTAssertTrue(shown.contains(label), "after choosing \(label), the sort control reads \u{201C}\(shown)\u{201D}")
-            XCTAssertGreaterThanOrEqual(sort.frame.minX, inset - 1, "\(label): the sort control starts outside the 375pt frame")
-            XCTAssertLessThanOrEqual(sort.frame.maxX, inset + 375 + 1, "\(label): the sort control ends outside the 375pt frame")
+            XCTAssertTrue(card.exists, "choosing \(label) shut the popover")
+            XCTAssertTrue(option.isSelected, "after choosing \(label), that option does not read as the chosen sort")
+            XCTAssertGreaterThanOrEqual(option.frame.minX, inset - 1, "\(label): the option starts outside the 375pt frame")
+            XCTAssertLessThanOrEqual(option.frame.maxX, inset + 375 + 1, "\(label): the option ends outside the 375pt frame")
 
             var clipped: [String] = []
             try app.auditContrastFirst(for: .textClipped) { issue in
-                guard let frame = issue.element?.frame, frame.intersects(sort.frame) else { return true }
+                guard let frame = issue.element?.frame, frame.intersects(option.frame) else { return true }
                 clipped.append(issue.compactDescription)
                 return false
             }
@@ -335,8 +337,8 @@ final class TallyUITests: XCTestCase {
     func testEmptySearchShowsOneClearControl() throws {
         let app = launch()
         openTally(app)
-        let search = element(app, "tally-search")
-        XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
+        let search = element(app, FindPillID.field)
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "the Find field \(FindPillID.field) is missing on Tally")
         search.tap()
         search.typeText("zzzz")
 
@@ -351,8 +353,9 @@ final class TallyUITests: XCTestCase {
         XCTAssertEqual(clearControls(app).count, 0, "a Clear control remains with the search empty")
     }
 
-    /// Tally has no "Hide received" switch: Showing is the one choice on Ledger's View group, for Packages and Tally alike. The
-    /// scope is read first: the Tally tab must be the one on screen, or the absence would pass on any tab.
+    /// Tally has no "Hide received" switch: Showing is the one choice in the Filters popover, for Packages and Tally alike, and the
+    /// Ledger tab has no View group to hold it. The scope is read first: the Tally tab must be the one on screen, or the absence
+    /// would pass on any tab.
     func testTallyHasNoHideReceivedSwitch() throws {
         let app = launch()
         app.tabBars.buttons["Tally"].tap()

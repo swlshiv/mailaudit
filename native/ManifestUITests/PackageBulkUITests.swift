@@ -51,13 +51,14 @@
 //   - An accessibility audit with the ask armed: the audit runs about 5 s, longer than the app's real 4 s lapse (debt
 //     native-armed-audit-misses-ask). The ask's label, enabled state and 44pt frames are read from one snapshot instead.
 //   - First focus on Cancel, the hints ("Asks first. Clears N check-ins from <seller>") and the VoiceOver names: XCUITest
-//     reads neither focus nor a hint (debt native-ask-has-no-cancel-focus).
+//     reads neither focus nor a hint. npm run test:ask-focus reads the focus call in the source.
 //   - The vacated Undo notice (a filter drops the card on the tap): the native Packages list has no Unreceived filter yet.
 //   - The stacked row at an accessibility text size, and the open Duo's Packages page.
 //   - Clear's N across a filter's hidden copies on the Tally: TallyBulkModelTests pins that bulk reaches them, and V39.8 the N.
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 @MainActor
@@ -124,8 +125,8 @@ final class PackageBulkUITests: XCTestCase {
     func openBrainstorm(alone: Bool = false) -> XCUIApplication {
         let app = ScreenKit.launch(tab: "Tally")
         if alone {
-            let search = el(app, "tally-search")
-            XCTAssertTrue(search.waitForExistence(timeout: 5), "the search field tally-search is missing")
+            let search = el(app, FindPillID.field)
+            XCTAssertTrue(search.waitForExistence(timeout: 5), "the Find field \(FindPillID.field) is missing on Tally")
             // The row is a container (TallyView: children .contain), so it is typed .other. The Tally list is not lazy, so the
             // row is on screen before the search: that control proves the type, and the gone-check reads the same query.
             let lightning = el(app, "tally-row:Lightning Bolt", .other)

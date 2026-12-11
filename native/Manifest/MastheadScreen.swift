@@ -12,11 +12,9 @@ struct MastheadScreen<Content: View>: View {
     /// The advisory line's source and its way out to the Sync panel. nil draws no line.
     var sync: SyncClient?
     var openSync: () -> Void = {}
-    /// A ruled row of the tab's own between the running-head slot and the advisory line (Packages' stamped cell).
-    var ruledRow: AnyView?
     /// A drag on the scroll hides the keys at once (`.immediately`: `.interactively` waits for the finger to reach the keys). Off by default: only the Orphaned tab, whose composer's keys cover the tab bar, asks for it.
     var dismissesKeyboard = false
-    /// Room at the scroll's foot that an overlay of the tab covers (Packages' Find pill). A view the tab asks to keep in sight
+    /// Room at the scroll's foot that an overlay of the tab covers (the find row of Packages and Tally). A view the tab asks to keep in sight
     /// (`scrollTo`) is aligned at the point `bottomRoom` above the foot, which puts its foot about that far up (a little less
     /// for a tall view), so the overlay does not sit over it.
     var bottomRoom: CGFloat = 0
@@ -61,7 +59,6 @@ struct MastheadScreen<Content: View>: View {
                         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headHeight = $0 }
                     Color.clear.frame(height: Self.slot).accessibilityHidden(true)
                 }
-                if let ruledRow { ruledRow }
                 if let sync { SyncAdvisoryLine(sync: sync, open: openSync) }
                 content
             }

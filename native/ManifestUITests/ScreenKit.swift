@@ -153,15 +153,19 @@ enum ScreenKit {
         }
     }
 
-    /// Sets Showing to Everything on Ledger, then opens `tab`. Every load starts on Unreceived (ruled-head-showing-unreceived), so
-    /// a case that needs a completed card to stay on the list calls this first. A value already on Everything is left as it is.
+    /// Sets Showing to Everything in the Filters popover on Packages, shuts the popover, then opens `tab`. Showing is one choice
+    /// for Packages and Tally, and it lives in that popover (ledger-tab-holds-options). Every load starts on Unreceived
+    /// (ruled-head-showing-unreceived), so a case that needs a completed card to stay on the list calls this first. A value
+    /// already on Everything is left as it is.
     @MainActor static func showEverything(_ app: XCUIApplication, then tab: String = "Packages",
                                           file: StaticString = #filePath, line: UInt = #line) {
-        app.tabBars.buttons["Ledger"].tap()
-        let value = el(app, "ledger-showing-value")
-        XCTAssertTrue(value.waitForExistence(timeout: 5), "the Showing row's value is missing on Ledger", file: file, line: line)
-        if value.label.contains("Unreceived") { tap(app, "ledger-showing", file: file, line: line) }
+        app.tabBars.buttons["Packages"].tap()
+        tap(app, "filters-button", .button, file: file, line: line)
+        let value = el(app, "filters-showing-value")
+        XCTAssertTrue(value.waitForExistence(timeout: 5), "the Showing row's value is missing from the Filters popover", file: file, line: line)
+        if value.label.contains("Unreceived") { tap(app, "filters-showing", .button, file: file, line: line) }
         wait("label CONTAINS 'Everything'", for: value, "Showing did not change to Everything", file: file, line: line)
+        tap(app, "filters-button", .button, file: file, line: line)  // the lit button shuts the popover
         app.tabBars.buttons[tab].tap()
     }
 

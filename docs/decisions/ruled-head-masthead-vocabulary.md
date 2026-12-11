@@ -8,7 +8,7 @@ The control region uses the masthead's own vocabulary. It has hairline rules and
 
 **Holds while:** `src/app.jsx` renders Showing, Sorted by and Orders from as `LedgerRow` rows in the Filters popover, labels "Orders from" and shows a count of lines outside the range.
 
-On the web, the three controls are rows of the Filters popover on Tally and Packages (`ledger-tab-holds-options`, page item 158 a). The native app has no home for all three yet. Owner item 59 a, 2026-11-08, queued its build for the restyle lane, after step 10.
+On both clients, the three controls are rows of the Filters popover on Tally and Packages (`ledger-tab-holds-options`, page item 158 a).
 
 The rows report the state and say what changes it:
 
@@ -19,7 +19,5 @@ The rows report the state and say what changes it:
 ## See also
 
 - `ledger-tab-holds-options` — the record that holds the Filters popover.
-- `native-filter-popover-unbuilt` — the debt for the native popover that is not built.
-- `native-ledger-tab-unbuilt` — the debt for the native View group that is not built.
 - `head-panels-carry-paper-fill` — the same vocabulary applied to disclosure panels.
 - `ruled-head-one-advisory-entrance` — the one line that carries sync vocabulary instead.

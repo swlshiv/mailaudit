@@ -13,6 +13,8 @@
     "test:check-records": "node test/check-records.test.mjs",
     "test:ci-wiring": "node test/ci-wiring.test.mjs && node test/duo-ui-wiring.test.mjs",
     "test:duo-ui-wiring": "node test/duo-ui-wiring.test.mjs",
+    "test:key-state": "node test/native-key-state.test.mjs",
+    "test:ask-focus": "node test/native-ask-focus.test.mjs",
     "test:fail-line": "node test/fail-line.test.mjs",
     "test:tests-for": "node test/tests-for.test.mjs",
     "test:milestone-due": "node test/milestone-due.test.mjs",

@@ -10,13 +10,13 @@ The owner ruled on 2026-10-12, on GitHub sync: "i thought we are eliminating pus
 
 **Status:** built in L11b, commit `12e8721`, on `web/l11-bottom-bar`, and carried by L11c, commit `b62aebd`. The look of the Ledger screen is not ruled.
 
-**Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options", with no View group, and renders Showing, Sorted by and Orders from only inside the `dialog` labelled "Filters", which is shut until the Filters button opens it. The advisory line stays on the working screens. `native/Manifest/LedgerTab.swift` draws the native Showing and Keep typing rows only while the ledger holds items.
+**Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options", with no View group, and renders Showing, Sorted by and Orders from only inside the `dialog` labelled "Filters", which is shut until the Filters button opens it. The advisory line stays on the working screens. `native/Manifest/LedgerTab.swift` draws the Canceled card and the Find group (Keep typing) only while the ledger holds items, and no View group. The native Filters popover holds the same rows, with Stamped on Packages only.
 
 ## The Ledger tab
 
 **Canceled.** A card of its own under the heading. Shows when the ledger holds items. See `canceled-orders-leave-the-list`.
 
-The native View group holds Showing, then Keep typing, which is native only (`find-refocus-after-check-in`). It lacks Sorted by and Orders from (debt `native-ledger-tab-unbuilt`). The native Tally keeps its search field and its sort menu on its own screen.
+Neither client has a View group. Keep typing is native only, in its own group, Find, after Data (`find-refocus-after-check-in`).
 
 **Data.**
 
@@ -27,17 +27,17 @@ The native View group holds Showing, then Keep typing, which is native only (`fi
 
 **Reset.** Sits last, in its own box, in red. It arms in place (`armed-reset-takes-the-row`). It shows on an empty ledger.
 
-Find is not in the Ledger tab. It is a floating search field above the bar, as `phone-nav-is-bottom-bar` rules.
+The Find pill is not on the Ledger tab. It is a floating search field above the bar, as `phone-nav-is-bottom-bar` rules.
 
 ## The Filters popover
 
-On the web, Showing, Sorted by and Orders from are not on the Ledger tab. The owner ruled a filter button by the search pill (chat, 2026-12-03 23:29 and 23:32 CST), and chose to drop the View group (page item 158 a). The native app keeps its screens (debt `native-filter-popover-unbuilt`).
+On both clients, Showing, Sorted by and Orders from are not on the Ledger tab. The owner ruled a filter button by the search pill (chat, 2026-12-03 23:29 and 23:32 CST), and chose to drop the View group (page item 158 a). Native Tally has no top search field or sort menu. Its find row sits at the foot, as Packages' does.
 
 - The panel is a popover (page item 153 b). It is a card 8px above the find row, with a tail on the button and a darker hairline, the `edge` token. It has no scrim and no Done. The button is lit while it is open, and shuts it. Escape and a change of tab shut it. A tap outside shuts it and never reaches a row. A pick keeps it open.
 - Rows, in order: Showing, Sorted by, Orders from, Stamped. The Sorted by and Orders from grids stay open under plain headings.
 - The popover is on Tally too, with no Stamped row, and Sorted by lists Tally's sorts (page item 155 a).
 - The button shows an accent dot while a filter is off its load default: Orders from not All time, or Stamped on. Showing and the sort never count (page item 154 a). Its label then says how many are on. Stamped counts on Packages only: it narrows nothing on Tally, though the filter stays on across the two tabs. The dot shows in forced colors.
-- It is not saved. Where it cannot fit above the find row, its body scrolls and the "Filters" heading stays put.
+- Showing and Stamped are not saved: each launch starts Unreceived and Stamped off. Sorted by and Orders from are saved in the ledger. A merge never moves them, so each device keeps its own. Where the popover cannot fit above the find row, its body scrolls and the "Filters" heading stays put.
 
 ## The Sync group
 

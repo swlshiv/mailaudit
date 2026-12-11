@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Native Filters Popover</title>
+<style>
+/* Tokens: shared/tokens.json. The device frames always use the light names: the native app is held to light
+   (native/project.yml UIUserInterfaceStyle Light). Only this page's own chrome follows the theme switch. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --edge:#AB9D9B; --accent:#6F5CA6;
+  --green:#2B7358; --red:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --new:#2B7358; --today:#A8443C;
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+    --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; --new:#6DBB98; --today:#E3857B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+  --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; --new:#6DBB98; --today:#E3857B; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.4; }
+main { max-width:1100px; margin:0 auto; padding:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-family:var(--cochin); font-size:28px; line-height:1.15; margin:16px 0 4px; }
+h2 { font-family:var(--cochin); font-size:22px; margin:32px 0 4px; }
+.sub { color:var(--inkSoft); margin:0 0 12px; max-width:72ch; }
+.kind { font:13px var(--mono); color:var(--inkSoft); margin:0 0 8px; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+nav .lab { font:12px var(--mono); color:var(--inkSoft); min-width:72px; }
+nav a, nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"], nav button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+nav a:focus-visible, nav button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+figure { margin:24px 0 40px; }
+figure[hidden], section[hidden], .cell[hidden] { display:none; }
+figcaption { margin-top:8px; max-width:80ch; }
+figcaption b { font-family:var(--cochin); font-size:18px; }
+.pair { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+.cell { display:flex; flex-direction:column; gap:6px; }
+.cell > small { font-size:13px; color:var(--inkSoft); }
+.fit { overflow:hidden; }
+
+/* ---- device frames: 1 CSS px = 1 pt, always the light palette ---- */
+.dev { --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --edge:#AB9D9B; --accent:#6F5CA6;
+  --green:#2B7358; --greenSoft:#E6E7D7; --red:#A8443C; --redSoft:#F4E4D9; --wax:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --shadow:rgba(28,43,36,0.06); --new:#2B7358; --today:#A8443C;
+  /* system keyboard and glass: iOS chrome, not app colours */
+  --kb:#D2D0D6; --key:#FFFFFF; --keyInk:#111111; --glass:rgba(242,233,218,0.62);
+  position:relative; overflow:hidden; background:var(--paper); color:var(--ink); border:1px solid var(--ink); border-radius:16px;
+  font-family:-apple-system, system-ui, sans-serif; color-scheme:light; }
+.dev[data-device="iphone-duo-folded"] { width:466px; height:678px; }
+.dev[data-device="iphone-duo-unfolded"] { width:951px; height:669px; }
+.dev[data-device="iphone-regular"] { width:402px; height:874px; }
+.status { position:absolute; left:0; right:0; top:0; height:max(env(safe-area-inset-top), 20px); display:flex; justify-content:space-between;
+  align-items:center; padding:0 20px; font-size:12px; font-weight:600; z-index:20; background:var(--paper); }
+.scroll { position:absolute; left:0; right:0; top:max(env(safe-area-inset-top), 20px); bottom:0; overflow:hidden; }
+.track { position:absolute; left:16px; right:16px; display:flex; flex-direction:column; gap:8px; }
+
+/* masthead (estimates from MastheadView; Cochin words, Menlo numbers) */
+.mast { height:168px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-bottom:1px solid var(--line); }
+.seal { width:40px; height:40px; border-radius:50%; background:var(--wax); }
+.mast .title { font-family:var(--cochin); font-size:31px; letter-spacing:4px; line-height:36px; }
+.mast .house { font-family:var(--cochin); font-style:italic; font-size:14px; color:var(--inkSoft); }
+.mast .tallies { display:flex; gap:16px; font:12px var(--mono); color:var(--inkSoft); }
+.mast .tallies b { color:var(--ink); font-weight:600; }
+
+/* package card (PackagesView.swift PackageRow) */
+.mini { font:12px var(--mono); border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 10px; color:var(--ink); white-space:nowrap;
+  min-height:44px; display:inline-flex; align-items:center; }
+.card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 1px var(--shadow); flex:none; }
+.card .bar { position:absolute; left:0; right:0; top:0; height:3px; border-radius:8px 8px 0 0; background:var(--line); }
+.hd { display:flex; align-items:center; gap:8px; padding:12px 12px 0; height:44px; }
+.hd .who { flex:1; min-width:0; display:flex; flex-direction:column; }
+.hd .who b { font-family:var(--cochin); font-size:15px; line-height:18px; }
+.hd .who span { font:11px/14px var(--mono); color:var(--inkSoft); }
+.slot { font-family:var(--cochin); font-weight:700; font-size:12.5px; padding:4px 8px; border-radius:999px; background:var(--manila); color:var(--manilaInk); min-height:28px; display:inline-flex; align-items:center; }
+.oid { height:45px; display:flex; align-items:center; padding:0 12px; font:11px var(--mono); color:var(--inkSoft); text-decoration:underline; }
+.ctl { height:52px; display:flex; align-items:center; gap:8px; padding:0 12px; }
+.ctl.split { justify-content:space-between; }
+.lines { border-top:1px solid var(--line); border-radius:0 0 8px 8px; overflow:hidden; }
+.line { display:flex; gap:8px; height:64px; padding-left:4px; border-top:1px solid var(--line); }
+.line:first-child { border-top:0; }
+.line .box { flex:0 0 45px; height:45px; margin-top:9px; display:grid; place-items:center; }
+.line .box i { width:30px; height:30px; border:1.5px solid var(--inkSoft); border-radius:6px; display:block; }
+.line .t { flex:1; min-width:0; padding:12px 12px 12px 0; font-family:var(--cochin); }
+.line .t b { font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+.line .t b span { font:12px var(--mono); color:var(--inkSoft); font-weight:400; }
+.line .t small { font-size:12px; color:var(--inkSoft); display:block; margin-top:4px; }
+
+/* tally row (TallyView.swift TallyRowView) */
+.trow { display:flex; gap:8px; align-items:center; padding:12px; min-height:68px; }
+.trow .tri { font:10px var(--mono); color:var(--inkSoft); }
+.trow .nm { flex:1; min-width:0; display:flex; flex-direction:column; }
+.trow .nm b { font:700 15px/18px var(--cochin); }
+.trow .nm span { font:11px/15px var(--mono); color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.trow .fig { display:flex; flex-direction:column; align-items:flex-end; }
+.trow .fig b { font:700 15px var(--mono); }
+.trow .fig span { font:11.5px var(--mono); color:var(--inkSoft); }
+.trow .fig i { font:700 12px var(--cochin); font-style:normal; color:var(--red); }
+.trow.sel { outline:2px solid var(--accent); outline-offset:-2px; border-radius:8px; }
+.tdetail { padding:16px; display:flex; flex-direction:column; gap:8px; }
+.tdetail h4 { margin:0; font:700 20px var(--cochin); }
+.tdetail .across { font:10.5px var(--mono); color:var(--inkSoft); }
+.tsearch { height:48px; display:flex; align-items:center; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--card);
+  font:16px var(--cochin); color:var(--inkSoft); flex:1; min-width:0; }
+
+/* the find row: Filters button and Find pill (FindPill.swift: 48 pt, opaque paper, 1 pt line stroke) */
+.find { position:absolute; z-index:5; height:48px; display:flex; gap:8px; }
+.fbtn { position:relative; flex:none; width:48px; height:48px; border-radius:50%; background:var(--paper); border:1px solid var(--line);
+  display:grid; place-items:center; color:var(--inkSoft); }
+.fbtn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.fbtn.lit { border-color:var(--accent); color:var(--accent); background:var(--card); }
+.fbtn .dot { position:absolute; top:6px; right:6px; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2px var(--paper); }
+.pill { flex:1; min-width:0; height:48px; display:flex; align-items:center; gap:8px; padding:2px 6px 2px 16px; background:var(--paper);
+  border:1px solid var(--line); border-radius:999px; }
+.pill svg { flex:none; width:20px; height:20px; fill:none; stroke:var(--inkSoft); stroke-width:1.8; stroke-linecap:round; }
+.pill .field { flex:1; min-width:0; font:16px var(--cochin); color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pill .clear { flex:none; width:44px; height:44px; }
+
+/* the Filters popover: drawn by the app (see notes item 1), paper card, edge hairline, radius 16, tail on the button */
+.pop { position:absolute; z-index:12; background:var(--paper); border:1px solid var(--edge); border-radius:16px;
+  box-shadow:0 12px 32px var(--shadow), 0 2px 6px var(--shadow); overflow:hidden; display:flex; flex-direction:column; }
+.pop h3 { flex:none; height:44px; display:flex; align-items:center; padding:0 16px; margin:0; font:400 20px var(--cochin); color:var(--ink);
+  border-bottom:1px solid transparent; }
+.pop.scrolled h3 { border-bottom-color:var(--line); }
+.pop .pb { flex:1; min-height:0; overflow:hidden; position:relative; }
+.pop .pin { padding:0 8px 8px; }
+.pop .ind { position:absolute; right:3px; width:3px; border-radius:2px; background:rgba(51,46,63,0.35); z-index:2; }
+.tail { position:absolute; z-index:13; width:14px; height:14px; background:var(--paper); transform:rotate(45deg); }
+.tail.down { border-right:1px solid var(--edge); border-bottom:1px solid var(--edge); }
+.tail.up { border-left:1px solid var(--edge); border-top:1px solid var(--edge); }
+
+/* the group card and its rows (LedgerTab.swift Card and LedgerRow) */
+.lcard { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.lrow { display:flex; align-items:center; gap:12px; min-height:52px; padding:8px 16px; border-top:1px solid var(--line); }
+.lcard > :first-child { border-top:0; }
+.lrow .l { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.lrow .t { font:20px/1.15 var(--cochin); }
+.lrow .s { font:13.5px/1.3 var(--cochin); color:var(--inkSoft); }
+.lrow .v { font:14px var(--mono); color:var(--accent); text-align:right; white-space:nowrap; }
+.lrow .v.soft { color:var(--inkSoft); }
+.lrow .chev { font:22px/1 var(--cochin); color:var(--inkSoft); }
+.lrow.big { min-height:88px; padding:12px 16px; }
+.lrow.big .v { font:44px/1 var(--cochin); color:var(--ink); }
+.lrow.reset .t { color:var(--red); }
+.switch { flex:none; width:51px; height:31px; border-radius:999px; background:var(--accent); position:relative; }
+.switch::after { content:""; position:absolute; right:2px; top:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.panel { padding:4px 8px 12px; border-top:1px solid var(--line); background:var(--paper); }
+.grid { display:grid; gap:1px; background:var(--line); border:1px solid var(--line); margin-top:8px; }
+.opt { height:44px; display:flex; align-items:center; justify-content:center; background:var(--card); color:var(--ink); font:11.5px var(--mono); white-space:nowrap; }
+.opt.on { background:var(--accent); color:var(--card); }
+.lab { font:11px var(--cochin); letter-spacing:0.16em; text-transform:uppercase; color:var(--inkSoft); }
+.subrow { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.well { display:inline-flex; height:44px; border-radius:999px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); overflow:hidden; }
+.well span { width:44px; display:grid; place-items:center; font:15px var(--mono); }
+.well .num { width:52px; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line); }
+.well .num.focus { box-shadow:inset 0 0 0 2px var(--accent); }
+.well .num i { display:inline-block; width:2px; height:15px; background:var(--accent); vertical-align:-2px; margin-left:1px; }
+.subhead { display:flex; align-items:center; gap:8px; margin:12px 0 8px; }
+.subhead::after { content:""; flex:1; height:1px; background:var(--line); }
+.chips { display:flex; flex-wrap:wrap; gap:4px; }
+.chip { height:44px; padding:0 12px; display:flex; align-items:center; border:1px solid var(--line); background:var(--card); font:11.5px var(--mono); }
+.chip.on { background:var(--accent); color:var(--card); border-color:var(--accent); }
+.exact { height:44px; display:flex; align-items:center; gap:8px; margin-top:12px; font:11px var(--mono); color:var(--inkSoft); }
+.exact b { color:var(--accent); width:10px; font-weight:400; }
+.drow { display:flex; align-items:center; justify-content:space-between; min-height:44px; border-top:1px solid var(--line); font:15px var(--cochin); }
+.drow span { font:13px var(--mono); color:var(--accent); }
+.cal { padding:8px 0; }
+.cal .mh { display:flex; justify-content:space-between; font:600 15px -apple-system, system-ui, sans-serif; padding:4px 4px 8px; }
+.cal .mh span { color:var(--accent); }
+.cal .g { display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; font:15px -apple-system, system-ui, sans-serif; row-gap:2px; }
+.cal .g .w { font-size:11px; color:var(--inkSoft); font-weight:600; }
+.cal .g span { height:36px; display:grid; place-items:center; }
+.cal .g .d1 { color:var(--card); background:var(--accent); border-radius:50%; width:36px; margin:0 auto; }
+
+/* Ledger tab (LedgerTab.swift) */
+.lh { margin:16px 0 0; text-align:center; font:12px var(--mono); letter-spacing:.3em; text-transform:uppercase; color:var(--inkSoft); }
+.lg { margin:8px 4px 0; font:11px var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--inkSoft); }
+
+/* Canceled page */
+.navbar { position:absolute; left:0; right:0; z-index:6; height:44px; display:flex; align-items:center; background:var(--paper); border-bottom:1px solid var(--line); }
+.back { display:inline-flex; align-items:center; gap:2px; min-height:44px; min-width:44px; padding:0 8px; font-size:17px; color:var(--accent); }
+.back b { font-size:26px; font-weight:400; line-height:1; margin-top:-3px; }
+.navtitle { position:absolute; left:50%; transform:translateX(-50%); display:flex; align-items:baseline; gap:8px; font:20px var(--cochin); }
+.navtitle span, .ptitle span { font:13px var(--mono); color:var(--inkSoft); }
+.ptitle { display:flex; align-items:baseline; gap:8px; font:34px/41px var(--cochin); margin:8px 0 0; }
+.cap { font:11px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--inkSoft); }
+.cx { border:1px dashed var(--inkSoft); border-radius:8px; padding:8px 12px; opacity:.85; flex:none; }
+.cx .h { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.cx .h div { flex:1; min-width:0; }
+.cx .h b { display:block; font:700 14px var(--cochin); color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cx .h small { display:block; font:11px var(--mono); color:var(--inkSoft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cx .badge { font:700 11px var(--mono); letter-spacing:.1em; color:var(--red); border:1.5px solid var(--red); border-radius:4px; padding:0 8px; }
+.cx .it { display:flex; gap:8px; align-items:baseline; font:12.5px var(--cochin); color:var(--inkSoft); padding:4px 0; }
+.cx .it span:first-child { flex:1; min-width:0; }
+.cx .it span:last-child { font:11.5px var(--mono); }
+.empty { margin:24px auto 0; max-width:34ch; text-align:center; font:17px var(--cochin); color:var(--inkSoft); }
+
+/* tab bars: the system bar (folded Duo measured; 18 Pro estimated) and the open Duo's own bar (DuoSpine.swift DuoBar) */
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:83px; z-index:4; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border-top:1px solid var(--line); display:flex; align-items:flex-start; justify-content:space-around; padding:6px 8px 0; }
+.tab { width:72px; min-height:44px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--inkSoft); }
+.tab.on { color:var(--accent); }
+.tab svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.duobar { position:absolute; z-index:4; height:64px; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border:1px solid var(--line); box-shadow:0 4px 8px var(--shadow); display:flex; gap:4px; padding:4px; }
+.duobar .tab { flex:1; width:auto; justify-content:center; border-radius:999px; font-family:var(--cochin); font-size:12px; }
+.duobar .tab.on { background:color-mix(in srgb, var(--card) 90%, transparent); }
+.fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; z-index:3; background:color-mix(in srgb, var(--line) 55%, transparent); pointer-events:none; }
+.fold span { position:absolute; top:400px; left:50%; transform:translateX(-50%) rotate(-90deg); font:10.5px var(--mono); color:var(--inkSoft); letter-spacing:1.2px; white-space:nowrap; }
+
+/* the number pad */
+.keys { position:absolute; left:0; right:0; bottom:0; z-index:15; background:var(--kb); padding:8px 6px; display:grid; grid-template-columns:repeat(3, 1fr); gap:7px; align-content:start; }
+.keys .k { height:46px; background:var(--key); border-radius:6px; display:grid; place-items:center; font-size:24px; color:var(--keyInk); }
+.keys .k.blank { background:transparent; }
+
+/* guides */
+.guide { position:absolute; height:0; border-top:1px dashed var(--accent); z-index:18; pointer-events:none; }
+.guide span { position:absolute; top:-15px; font:10.5px var(--mono); color:var(--accent); background:var(--paper); padding:0 3px; white-space:nowrap; }
+.guide.r span { right:4px; } .guide.l span { left:4px; }
+
+/* tags: dashed outline on what main has today, and on what this lane adds */
+:where([data-tag]) { position:relative; }
+[data-tag]::before { content:attr(data-tag); position:absolute; right:6px; top:-9px; font:600 10.5px/14px -apple-system, system-ui, sans-serif; padding:0 4px;
+  background:var(--paper); z-index:19; white-space:nowrap; }
+.find[data-tag]::before { top:-17px; right:16px; }
+.pop[data-tag]::before { top:2px; right:12px; }
+.lcard[data-tag] { overflow:visible; }
+.back[data-tag]::before { top:auto; bottom:-14px; left:4px; right:auto; }
+.tag-new { outline:2px dashed var(--new); outline-offset:2px; } .tag-new::before { color:var(--new); }
+.tag-today { outline:2px dashed var(--today); outline-offset:2px; } .tag-today::before { color:var(--today); }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div class="banner">Sample. No seller, card, order, price or count on this page is real. Row, masthead and bar heights not marked measured are estimates from the code.</div>
+<h1>Filters popover and Canceled page, native</h1>
+<p class="kind">Designer kind: informed</p>
+<p class="sub">The web's shipped Filters popover and Canceled page (<code>src/app.jsx</code> <code>.mdl-pop</code>, <code>canceledOpen</code>), drawn for the SwiftUI app. The web is the model; each place iOS forced a change is tagged in the captions and listed in <code>native-filter-popover-notes.md</code>. Owner picks 153 b to 158 a are settled and drawn as ruled. Folded Duo first, then the open Duo, then the iPhone 18 Pro. Light only: the app is held to light.</p>
+
+<nav aria-label="Screens">
+  <span class="lab">Screen</span>
+  <a href="#">All</a>
+  <a href="#s=pk-open">Packages, open</a>
+  <a href="#s=pk-shut">Packages, shut, dot</a>
+  <a href="#s=pk-days">Last… day box</a>
+  <a href="#s=pk-keys">Day box, keys up</a>
+  <a href="#s=pk-month">By month</a>
+  <a href="#s=pk-exact">Exact dates</a>
+  <a href="#s=ta-open">Tally, open</a>
+  <a href="#s=ta-top">Tally, top button</a>
+  <a href="#s=ledger">Ledger tab</a>
+  <a href="#s=cx-list">Canceled page</a>
+  <a href="#s=cx-empty">Canceled, empty</a>
+</nav>
+<nav aria-label="Devices">
+  <span class="lab">Device</span>
+  <button type="button" data-d="all">All</button>
+  <button type="button" data-d="folded">Duo folded</button>
+  <button type="button" data-d="open">Duo open</button>
+  <button type="button" data-d="pro">18 Pro</button>
+</nav>
+<nav aria-label="Options and page theme">
+  <span class="lab">Options</span>
+  <button type="button" data-hide="tally-row">Hide: Tally find row</button>
+  <button type="button" data-hide="tally-top">Hide: Tally top button</button>
+  <span class="lab">Page</span>
+  <button type="button" data-t="auto">System theme</button>
+  <button type="button" data-t="light">Light</button>
+  <button type="button" data-t="dark">Dark</button>
+</nav>
+
+<!-- The frames are static shells, one per state and device; the script below fills each and adds its heading and caption. -->
+<div id="figs">
+<section data-state="pk-open">
+  <figure data-state="pk-open" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded pk-open"></div></figure>
+  <figure data-state="pk-open" data-dev="open"><div class="dev" data-device="iphone-duo-unfolded" data-fill="open pk-open"></div></figure>
+  <figure data-state="pk-open" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro pk-open"></div></figure>
+</section>
+<section data-state="pk-shut">
+  <figure data-state="pk-shut" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded pk-shut"></div></figure>
+  <figure data-state="pk-shut" data-dev="open"><div class="dev" data-device="iphone-duo-unfolded" data-fill="open pk-shut"></div></figure>
+  <figure data-state="pk-shut" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro pk-shut"></div></figure>
+</section>
+<section data-state="pk-days">
+  <figure data-state="pk-days" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded pk-days"></div></figure>
+  <figure data-state="pk-days" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro pk-days"></div></figure>
+</section>
+<section data-state="pk-keys">
+  <figure data-state="pk-keys" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded pk-keys"></div></figure>
+</section>
+<section data-state="pk-month">
+  <figure data-state="pk-month" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded pk-month"></div></figure>
+  <figure data-state="pk-month" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro pk-month"></div></figure>
+</section>
+<section data-state="pk-exact">
+  <figure data-state="pk-exact" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro pk-exact"></div></figure>
+</section>
+<section data-state="ta-open" data-option="tally-row">
+  <figure data-state="ta-open" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded ta-open"></div></figure>
+  <figure data-state="ta-open" data-dev="open"><div class="dev" data-device="iphone-duo-unfolded" data-fill="open ta-open"></div></figure>
+  <figure data-state="ta-open" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro ta-open"></div></figure>
+</section>
+<section data-state="ta-top" data-option="tally-top">
+  <figure data-state="ta-top" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded ta-top"></div></figure>
+</section>
+<section data-state="ledger">
+  <figure data-state="ledger" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded ledger"></div></figure>
+  <figure data-state="ledger" data-dev="open"><div class="dev" data-device="iphone-duo-unfolded" data-fill="open ledger"></div></figure>
+  <figure data-state="ledger" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro ledger"></div></figure>
+</section>
+<section data-state="cx-list">
+  <figure data-state="cx-list" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded cx-list"></div></figure>
+  <figure data-state="cx-list" data-dev="open"><div class="dev" data-device="iphone-duo-unfolded" data-fill="open cx-list"></div></figure>
+  <figure data-state="cx-list" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro cx-list"></div></figure>
+</section>
+<section data-state="cx-empty">
+  <figure data-state="cx-empty" data-dev="folded"><div class="dev" data-device="iphone-duo-folded" data-fill="folded cx-empty"></div></figure>
+  <figure data-state="cx-empty" data-dev="open"><div class="dev" data-device="iphone-duo-unfolded" data-fill="open cx-empty"></div></figure>
+  <figure data-state="cx-empty" data-dev="pro"><div class="dev" data-device="iphone-regular" data-fill="pro cx-empty"></div></figure>
+</section>
+</div>
+</main>
+
+<script>
+// Figure list: [state, device, caption]. Each device frame is filled by frame() from its state.
+const DEVICES = {
+  folded: { device:'iphone-duo-folded', name:'iPhone Duo, folded, 466 x 678 pt (measured)', W:466, H:678, bar:595 },
+  open:   { device:'iphone-duo-unfolded', name:'iPhone Duo, open, 951 x 669 pt (measured)', W:951, H:669, bar:593 },
+  pro:    { device:'iphone-regular', name:'iPhone 18 Pro, 402 x 874 pt (Apple point size, unmeasured)', W:402, H:874, bar:791 },
+};
+const TOP = 20;  // status bar foot: unmeasured, drawn at the 20 pt floor, as in find-pill-packages-duo
+const SECTIONS = [
+  ['pk-open', 'Packages: the popover open', 'Filters button left of the Find pill; the popover rises 8 pt above the find row with its tail on the button. Rows in order: Showing, Sorted by, Orders from, Stamped. Both grids stay open under plain headings. No scrim, no Done (153 b).', {
+    folded: 'Popover x 16 to 416, bottom y 531, tail on the button centre (x 40). 503 pt of room above the find row; the card wants about 553, so it opens at the top with Stamped out of sight below, and the body scrolls about 50 pt under the fixed "Filters" heading (scroll indicator at the right). Option cells are 44 pt, not the web\'s 34: iOS 44 pt targets.',
+    open: 'Packages is one page across the fold, and the find row sits on the right page (findPillOnDuo), so the button is at x 511.5 to 559.5 and the popover x 511.5 to 911.5 stays on the right page, clear of the fold (ends 495.5). A system popover would centre on its arrow and cross the fold: the reason the app draws its own (notes item 1). It scrolls about 50 pt.',
+    pro: 'Room for the whole card: no scroll. Popover y 174 to 727 (estimate, from an 83 pt bar).' }],
+  ['pk-shut', 'Packages: shut, with the accent dot', 'Orders from is 30 days, so the button carries the dot (154 a). The `N stamped` ruled cell under the masthead is gone: Stamped lives in the popover now. VoiceOver reads the button "Filters, 1 on".', {
+    folded: 'Dot 10 pt at the button\'s top right, with a 2 pt paper ring. The masthead runs straight into the cards: no ruled row.',
+    open: 'Same row on the right page.',
+    pro: 'Same row, 8 pt above the bar.' }],
+  ['pk-days', 'Orders from: "Last…" day box', 'Last… picked: the day box shows under the grid. The web\'s − / field / + well, at 44 pt per part. Its labels are Cochin 11, not the web\'s 10: iOS\'s 11 pt text floor.', {
+    folded: 'The body is scrolled to the day box, as a pick inside the card leaves it.',
+    pro: 'Fits whole.' }],
+  ['pk-keys', 'Day box with the number pad up', 'A tap on the number gives the number pad (the HIG pairs a stepper with a field for large changes). The pad has no Return key, so a tap anywhere else in the popover puts it away, and a tap outside shuts both. The find row lifts with the keys, and the popover with it.', {
+    folded: 'Pad drawn at 250 pt, the lower measured outer keyboard height; the number pad\'s own height is unmeasured. Find row y 372 to 420, popover 28 to 364: its body scrolls to keep the day box in sight.' }],
+  ['pk-month', 'Orders from: By month', 'Month chips from the orders that exist, then "+ Exact dates", as the web. Chips are 44 pt tall.', {
+    folded: 'The body is scrolled to the months.',
+    pro: 'With the month chips the card outgrows its 699 pt of room, so even here the body scrolls a little; drawn at the top.' }],
+  ['pk-exact', 'Exact dates open', 'The web\'s two date inputs become a From row and a To row. A tap opens an inline calendar in the card, one at a time. A compact system date picker would open a second popover over this one, which the HIG rules out.', {
+    pro: 'From is open. The calendar\'s size is the system\'s and is drawn for placement only. The body scrolls under the heading.' }],
+  ['ta-open', 'Tally: the popover', 'No Stamped row, and Sorted by lists Tally\'s six sorts (155 a). Native Tally gets the find row, as the web\'s Tally has: its top search field and sort menu go (notes item 4, Owner grant: yes).', {
+    folded: 'Same place and size as on Packages, so the button never moves between the two tabs. The card is one row shorter: it fits.',
+    open: 'Tally spreads on the open Duo: list on the left page, the picked name on the right. The find row filters the list, so it sits on the left page, at the same height as Packages\' row. The popover stays on the left page, x 16 to 416.',
+    pro: 'Fits whole.' }],
+  ['ta-top', 'Tally option: the button beside today\'s top search field', 'The other place for the button: keep Tally\'s own search field at the top and put the Filters button where the sort menu is. The popover then drops below it, tail up. Hide it with the Options row.', {
+    folded: 'It scrolls away with the list, and the popover gets 335 pt below the button, so it scrolls more. The button sits top right here and bottom left on Packages.' }],
+  ['ledger', 'Ledger tab', 'Canceled card at the top (156 c), shown at every count (157), then Data, then Keep typing in a group of its own, then Reset. The View group is gone (158 a).', {
+    folded: 'Drawn scrolled 160 pt, so every group shows. Keep typing keeps its switch, words and default. Its group is named Find, for the pill it acts on (notes item 2).',
+    open: 'Today\'s Ledger tab is one page across the fold (DuoSpread: Ledger does not spread), so the cards cross it. This lane changes nothing there; noted as a gap.',
+    pro: 'Same order.' }],
+  ['cx-list', 'Canceled page, with orders', 'A pushed page of the Ledger tab: the system bar holds "‹ Ledger", with the edge swipe back that a custom bar would lose. No masthead, no Find pill; the tab bar stays with Ledger current. Each order is a dashed card.', {
+    folded: 'Title "Canceled" with its count, centred in the bar, as the web\'s bar.',
+    open: 'Its own layout for the width: cards in two columns, one per page, so no card crosses the fold. The system bar would centre the title on the fold, so on this pose the title is the page\'s first line on the left page.',
+    pro: 'As folded.' }],
+  ['cx-empty', 'Canceled page, empty', 'The web\'s sentence, Cochin 17.', {
+    folded: 'Card count 0 on the Ledger tab leads here.',
+    open: 'The sentence sits on the left page, under the title.',
+    pro: 'As folded.' }],
+];
+
+const SAMPLE_CARDS = [
+  { seller:'Sample Seller One', date:'2026-11-18', order:'0000-AAAA-01', left:'3 left · $1.15',
+    lines:[['Sample Card A','Sample Set · NM','$0.42'],['Sample Card B','Sample Set · NM','$0.31'],['Sample Card C','Sample Set · LP','$0.55']] },
+  { seller:'Sample Seller Two', date:'2026-11-14', order:'0000-BBBB-02', left:'2 left · $0.85',
+    lines:[['Sample Card E','Sample Set · NM','$0.25'],['Sample Card F','Sample Set · NM','$0.60']] },
+  { seller:'Sample Seller Three', date:'2026-11-09', order:'0000-CCCC-03', left:'4 left · $0.67',
+    lines:[['Sample Card G','Sample Set · NM','$0.12'],['Sample Card H','Sample Set · MP','$0.20']] },
+];
+const TALLY = [
+  ['Sample Card A', '4 sellers · Sample Set', '1/4', '$0.38 ea', '3 left'],
+  ['Sample Card B', '3 sellers · Sample Set', '0/3', '$0.31 ea', '3 left'],
+  ['Sample Card C', '2 sellers · Sample Set, Other Set', '1/2', '$0.55 ea', '1 left'],
+  ['Sample Card D', '2 sellers · Sample Set', '0/2', '$0.18 ea', '2 left'],
+  ['Sample Card E', '1 seller · Sample Set', '0/1', '$0.25 ea', '1 left'],
+  ['Sample Card F', '1 seller · Sample Set', '0/1', '$0.60 ea', '1 left'],
+  ['Sample Card G', '1 seller · Other Set', '0/1', '$0.12 ea', '1 left'],
+];
+const CANCELED = [
+  { seller:'Sample Seller Four', meta:'2026-11-20 · 0000-DDDD-04', items:[['Sample Card J', 1, '$0.40'], ['Sample Card K', 2, '$0.36']] },
+  { seller:'Sample Seller Five', meta:'2026-11-02 · 0000-EEEE-05', items:[['Sample Card L', 1, '$1.10']] },
+  { seller:'Sample Seller Six', meta:'2026-10-21 · 0000-FFFF-06', items:[['Sample Card M', 1, '$0.22'], ['Sample Card N', 1, '$0.30'], ['Sample Card P', 1, '$0.15']] },
+  { seller:'Sample Seller Seven', meta:'2026-10-03 · 0000-GGGG-07', items:[['Sample Card Q', 1, '$0.75']] },
+];
+const PKG_SORTS = ['Newest', 'Oldest', '$ remaining', 'Unit rate', 'Seller A–Z'];
+const ITEM_SORTS = ['Most missing', 'Cost basis', 'Most ordered', '$ remaining', 'Unit rate', 'Name A–Z'];
+const RANGES = ['All time', '30 days', '45 days', '60 days', '90 days', 'Last…', 'By month'];
+const MONTHS = ['Dec', 'Nov', 'Oct', 'Sep', 'Aug', 'Jul', 'Jun'];
+
+const MAG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>';
+const FILTER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
+const ICON = {
+  ledger: '<circle cx="11" cy="11" r="3.5"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M5 17l2-2M15 7l2-2"/>',
+  orphaned: '<rect x="2.5" y="5" width="17" height="12" rx="1.5"/><path d="M3 6l8 6 8-6"/>',
+  tally: '<path d="M8 3l-2 16M16 3l-2 16M3.5 8h16M2.5 14h16"/>',
+  packages: '<path d="M11 2.5l8 4v9l-8 4-8-4v-9z"/><path d="M3 6.5l8 4 8-4M11 10.5v9"/>',
+};
+const TABS = [['ledger', 'Ledger'], ['orphaned', 'Orphaned'], ['tally', 'Tally'], ['packages', 'Packages']];
+
+// ---------- pieces ----------
+const mast = () => `<div class="mast"><div class="seal"></div><div class="title">MANIFEST</div><div class="house">C.H Postal Company</div>
+  <div class="tallies"><span><b>41</b> in</span><span><b>23</b> out</span><span><b>$18.40</b> owed</span></div></div>`;
+function pkgCard(c) {
+  const lines = c.lines.map(([n, d, p]) => `<div class="line"><span class="box"><i></i></span><span class="t"><b>${n}<span>${p}</span></b><small>${d}</small></span></div>`).join('');
+  return `<div class="card"><span class="bar"></span><div class="hd"><div class="who"><b>${c.seller}</b><span>${c.date}</span></div><span class="slot">${c.left}</span></div>
+    <div class="oid">${c.order}</div><div class="ctl"><span class="mini">Stamp</span></div>
+    <div class="ctl split"><span class="mini">Mark all received</span><span class="mini">Clear check&#8209;ins</span></div><div class="lines">${lines}</div></div>`;
+}
+const tallyRow = ([n, m, r, rate, left], sel) => `<div class="card"><div class="trow${sel ? ' sel' : ''}"><span class="tri">&#9654;</span>
+  <span class="nm"><b>${n}</b><span>${m}</span></span><span class="fig"><b>${r}</b><span>${rate}</span><i>${left}</i></span></div></div>`;
+function tabbar(on) {
+  return `<div class="tabbar">${TABS.map(([k, t]) => `<span class="tab${k === on ? ' on' : ''}"><svg viewBox="0 0 22 22">${ICON[k]}</svg>${t}</span>`).join('')}</div>`;
+}
+function duobar(on) {
+  return `<div class="duobar" style="left:519.5px;top:593px;width:408px">${TABS.map(([k, t]) => `<span class="tab${k === on ? ' on' : ''}"><svg viewBox="0 0 22 22">${ICON[k]}</svg>${t}</span>`).join('')}</div>`;
+}
+const fold = () => '<div class="fold"><span>FOLD x 455.5 to 495.5</span></div>';
+const g = (y, label, side = 'r', l = 0, r = 0) => `<div class="guide ${side}" style="top:${y}px;left:${l}px;right:${r}px"><span>${label}</span></div>`;
+
+function findRow({ x, y, w, lit, dot, id, tag }) {
+  const t = tag ? ` class="find tag-new" data-tag="${tag}"` : ' class="find"';
+  return `<div${t} id="${id}" style="left:${x}px;top:${y}px;width:${w}px">
+    <span class="fbtn${lit ? ' lit' : ''}" role="button" aria-label="${dot ? 'Filters, 1 on' : 'Filters'}" aria-expanded="${!!lit}">${FILTER}${dot ? '<span class="dot"></span>' : ''}</span>
+    <span class="pill">${MAG}<span class="field">Find card, set, seller, order</span><span class="clear"></span></span></div>`;
+}
+
+// The popover's card: the web's LedgerRow and option grids, at native sizes.
+function popCard(kind, v) {
+  const sorts = kind === 'tally' ? ITEM_SORTS : PKG_SORTS;
+  const sortGrid = sorts.map((s, i, a) => `<span class="opt${i === 0 ? ' on' : ''}"${a.length % 2 && i === a.length - 1 ? ' style="grid-column:1/-1"' : ''}>${s}</span>`).join('');
+  const pick = { grid: 0, shut: 1, days: 5, keys: 5, month: 6, exact: 6 }[v] ?? 0;
+  const rangeGrid = RANGES.map((r, i) => `<span class="opt${i === pick ? ' on' : ''}"${i === RANGES.length - 1 ? ' style="grid-column:span 2"' : ''}>${r}</span>`).join('');
+  let extra = '';
+  if (v === 'days' || v === 'keys') {
+    extra = `<div class="subrow" data-keep="24"><span class="lab">Last</span><span class="well"><span>&minus;</span><span class="num${v === 'keys' ? ' focus' : ''}">21${v === 'keys' ? '<i></i>' : ''}</span><span>+</span></span><span class="lab">days</span></div>`;
+  }
+  if (v === 'month' || v === 'exact') {
+    extra = `<div class="subhead" data-keep="150"><span class="lab">Month</span></div>
+      <div class="chips">${MONTHS.map((m, i) => `<span class="chip${i === 1 ? ' on' : ''}">${m}</span>`).join('')}</div>
+      <div class="exact"><b>${v === 'exact' ? '&ndash;' : '+'}</b>Exact dates</div>`;
+    if (v === 'exact') {
+      const days = Array.from({ length: 30 }, (_, i) => `<span class="${i === 0 ? 'd1' : ''}">${i + 1}</span>`).join('');
+      extra += `<div class="drow" data-keep="330">From<span>Nov 1, 2026</span></div>
+        <div class="cal"><div class="mh">November 2026<span>&lsaquo; &rsaquo;</span></div>
+        <div class="g">${['S','M','T','W','T','F','S'].map(d => `<span class="w">${d}</span>`).join('')}${'<span></span>'.repeat(0)}${days}</div></div>
+        <div class="drow">To<span>Nov 30, 2026</span></div>`;
+    }
+  }
+  const lines = { grid: '412 lines', days: '268 lines · 144 outside', keys: '268 lines · 144 outside', month: '61 lines · 351 outside', exact: '61 lines · 351 outside' }[v] || '412 lines';
+  const stamped = kind === 'tally' ? '' : `<div class="lrow"><span class="l"><span class="t">Stamped</span><span class="s">Only stamped packages</span></span><span class="v soft">&#9675; 30</span></div>`;
+  return `<div class="lcard">
+    <div class="lrow"><span class="l"><span class="t">Showing</span></span><span class="v">&#9679; Unreceived</span></div>
+    <div class="lrow"><span class="l"><span class="t">Sorted by</span></span></div>
+    <div class="panel"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${sortGrid}</div></div>
+    <div class="lrow"><span class="l"><span class="t">Orders from</span><span class="s">${lines}</span></span></div>
+    <div class="panel"><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${rangeGrid}</div>${extra}</div>
+    ${stamped}</div>`;
+}
+
+// The popover: anchored on the button, `gap` pt from it, heading fixed, body clipped and scrolled by fill().
+function popover({ x, w, edgeY, up, tailX, maxH, kind, v, id, scrollTo }) {
+  const pos = up ? `bottom:calc(100% - ${edgeY}px)` : `top:${edgeY}px`;
+  return `<div class="pop tag-new" id="${id}" role="dialog" aria-label="Filters" data-tag="New: Filters popover" data-scroll="${scrollTo || ''}"
+      style="left:${x}px;width:${w}px;${pos};max-height:${maxH}px">
+      <h3>Filters</h3><div class="pb"><div class="pin">${popCard(kind, v)}</div><span class="ind" hidden></span></div></div>
+    <span class="tail ${up ? 'down' : 'up'}" style="left:${tailX - 7}px;top:${edgeY - 7}px"></span>`;
+}
+
+function keypad(h) {
+  const k = ['1','2','3','4','5','6','7','8','9','','0','&#9003;'];
+  return `<div class="keys" style="height:${h}px">${k.map(c => `<span class="k${c ? '' : ' blank'}">${c}</span>`).join('')}</div>`;
+}
+
+// ---------- frames ----------
+function frame(dev, state) {
+  const D = DEVICES[dev];
+  const isOpen = dev === 'open';
+  let body = '', chrome = '', guides = '';
+  const status = '<div class="status"><span>9:41</span><span>100%</span></div>';
+  const bars = (on) => isOpen ? duobar(on) + fold() : tabbar(on);
+
+  if (state.startsWith('pk') || state.startsWith('ta')) {
+    const tally = state.startsWith('ta');
+    const keysUp = state === 'pk-keys';
+    const kb = 250;
+    // find row geometry: phone 8 pt above the bar (or the keys); open Duo 76 + 8 up from the window foot
+    let fx, fw, fy;
+    if (isOpen) {
+      fy = D.H - 76 - 8 - 48;
+      if (tally) { fx = 16; fw = 455.5 - 32; } else { fx = 511.5; fw = 951 - 511.5 - 16; }
+    } else {
+      fx = 16; fw = D.W - 32; fy = (keysUp ? D.H - kb : D.bar) - 8 - 48;
+    }
+    const open = state !== 'pk-shut';
+    const v = { 'pk-open': 'grid', 'pk-shut': 'shut', 'pk-days': 'days', 'pk-keys': 'keys', 'pk-month': 'month', 'pk-exact': 'exact', 'ta-open': 'grid', 'ta-top': 'grid' }[state];
+
+    // list content
+    if (tally) {
+      if (isOpen) {
+        body = `<div class="track" style="top:0;right:auto;width:${455.5 - 32}px">${mast()}${TALLY.map((r, i) => tallyRow(r, i === 0)).join('')}</div>
+          <div style="position:absolute;left:495.5px;right:0;top:0"><div class="tdetail"><h4>${TALLY[0][0]}</h4><div class="across">1 of 4 in · 4 sellers · $1.52 basis</div>
+          <div class="ctl split" style="padding:0"><span class="mini">Mark all received</span><span class="mini">Clear check&#8209;ins</span></div>
+          <div class="card"><div class="lines" style="border-top:0">${SAMPLE_CARDS[0].lines.map(([n, d, p]) => `<div class="line"><span class="box"><i></i></span><span class="t"><b>${n}<span>${p}</span></b><small>${d}</small></span></div>`).join('')}</div></div></div></div>`;
+      } else if (state === 'ta-top') {
+        body = `<div class="track" style="top:0">${mast()}
+          <div style="display:flex;gap:8px;align-items:center" id="tally-top-row"><span class="tsearch tag-today" data-tag="Today: search field">Find card, set, seller, order</span>
+          <span class="fbtn lit tag-new" data-tag="New: Filters" style="position:relative" id="tally-filters-top">${FILTER}</span></div>
+          ${TALLY.map(r => tallyRow(r)).join('')}</div>`;
+      } else {
+        body = `<div class="track" style="top:0">${mast()}${TALLY.map(r => tallyRow(r)).join('')}</div>`;
+      }
+    } else {
+      body = `<div class="track" style="top:0;${isOpen ? 'right:16px' : ''}">${mast()}${SAMPLE_CARDS.map(pkgCard).join('')}</div>`;
+    }
+
+    if (state !== 'ta-top') {
+      chrome += findRow({ x: fx, y: fy, w: fw, lit: open, dot: state === 'pk-shut' || (open && v !== 'grid'), id: tally ? `tally-filters-row-${dev}` : `find-${dev}-${state}`,
+        tag: state === 'pk-shut' || state === 'ta-open' ? `New: Filters button${tally ? ', and the Find pill on Tally' : ''}` : '' });
+    }
+    if (open && state !== 'ta-top') {
+      const w = Math.min(400, (isOpen ? 455.5 : D.W) - 32);
+      const edgeY = fy - 8;
+      chrome += popover({ x: fx, w, edgeY, up: true, tailX: fx + 24, maxH: edgeY - TOP - 8, kind: tally ? 'tally' : 'pk', v, id: `pop-${dev}-${state}`,
+        scrollTo: (v === 'days' || v === 'keys' || v === 'month') && dev !== 'pro' ? 'keep' : (v === 'exact' ? 'keep' : '') });
+    }
+    if (state === 'ta-top') {
+      // button at the end of the top row: mast 168 + 8 gap from the scroll top
+      const by = TOP + 168 + 8, bx = D.W - 16 - 48;
+      const edgeY = by + 48 + 8, w = 400;
+      chrome += popover({ x: D.W - 16 - w, w, edgeY, up: false, tailX: bx + 24, maxH: D.bar - 8 - edgeY, kind: 'tally', v: 'grid', id: 'tally-pop-top' });
+    }
+    if (keysUp) chrome += keypad(kb) + g(D.H - kb, `keys from y ${D.H - kb} (estimate)`, 'r');
+    else chrome += bars(tally ? 'tally' : 'packages');
+    if (state !== 'ta-top') guides += g(fy + 48, `find row y ${fy} to ${fy + 48}`, 'r', isOpen && !tally ? 511.5 : 0, isOpen && !tally ? 0 : (isOpen ? 495.5 : 0));
+  }
+
+  if (state === 'ledger') {
+    const ledger = `<h3 class="lh">Ledger</h3>
+      <div class="lcard tag-new" data-tag="New: Canceled card" id="canceled-card-${dev}"><div class="lrow big"><span class="l"><span class="t">Canceled</span><span class="s">Kept for cross-checking refunds</span></span><span class="v">7</span><span class="chev">&rsaquo;</span></div></div>
+      <div class="lg">Data</div>
+      <div class="lcard"><div class="lrow"><span class="l"><span class="t">Sync</span><span class="s">Synced 4 min ago</span></span><span class="v">On</span><span class="chev">&rsaquo;</span></div>
+        <div class="lrow"><span class="l"><span class="t">History</span></span><span class="v">Saved versions</span><span class="chev">&rsaquo;</span></div>
+        <div class="lrow"><span class="l"><span class="t">Backup</span></span></div></div>
+      <div class="lg">Find</div>
+      <div class="lcard tag-new" data-tag="New: own group, was in View" id="keep-typing-${dev}"><div class="lrow"><span class="l"><span class="t">Keep typing</span><span class="s">After a check-in, the keyboard stays up while the search has text. This device only.</span></span><span class="switch" role="switch" aria-checked="true"></span></div></div>
+      <div class="lcard" style="margin-top:12px"><div class="lrow reset"><span class="l"><span class="t">Reset</span></span></div></div>`;
+    // the folded frame is drawn scrolled 160 pt, so every group shows above the bar
+    body = `<div class="track" style="top:${dev === 'folded' ? -160 : 0}px">${mast()}${ledger}</div>`;
+    chrome += bars('ledger');
+  }
+
+  if (state === 'cx-list' || state === 'cx-empty') {
+    const empty = state === 'cx-empty';
+    const n = empty ? 0 : 7;
+    const cards = CANCELED.map(c => `<div class="cx"><div class="h"><div><b>${c.seller}</b><small>${c.meta}</small></div><span class="badge">CANCELED</span></div>
+      ${c.items.map(([nm, q, p]) => `<div class="it"><span>${q > 1 ? '×' + q + ' ' : ''}${nm}</span><span>${p}</span></div>`).join('')}</div>`);
+    const cap = `<div class="cap">${n} lines in 4 orders, for cross-checking refunds</div>`;
+    const sentence = '<p class="empty">No canceled orders. An order shows here when its import marks it canceled.</p>';
+    chrome += `<div class="navbar" style="top:${TOP}px"><span class="back tag-new" data-tag="New: system back" style="margin-left:${isOpen ? 8 : 8}px"><b>&lsaquo;</b>Ledger</span>
+      ${isOpen ? '' : `<span class="navtitle">Canceled<span>${n}</span></span>`}</div>`;
+    if (isOpen) {
+      const left = `<div class="ptitle">Canceled<span>${n}</span></div>${empty ? sentence : cap + cards.slice(0, 2).join('')}`;
+      const right = empty ? '' : `<div style="height:49px"></div>${cards.slice(2).join('')}`;
+      body = `<div class="track" style="top:44px;right:auto;width:${455.5 - 32}px">${left}</div>
+        <div class="track" style="top:44px;left:511.5px;right:16px">${right}</div>`;
+    } else {
+      body = `<div class="track" style="top:${44 + 12}px">${empty ? sentence : cap + cards.join('')}</div>`;
+    }
+    chrome += bars('ledger');
+  }
+
+  return `${status}<div class="scroll">${body}</div>${chrome}${guides}`;
+}
+
+// ---------- page ----------
+for (const [state, title, sub, caps] of SECTIONS) {
+  const sec = document.querySelector(`#figs section[data-state="${state}"]`);
+  sec.insertAdjacentHTML('afterbegin', `<h2>${title}</h2><p class="sub">${sub}</p>`);
+  sec.querySelectorAll('figure').forEach(f => {
+    const dev = f.dataset.dev, shell = f.querySelector('.dev');
+    const pair = document.createElement('div');
+    pair.className = 'pair';
+    pair.innerHTML = `<div class="cell"><small>${DEVICES[dev].name}</small><div class="fit"></div></div>`;
+    pair.querySelector('.fit').appendChild(shell);
+    f.appendChild(pair);
+    f.insertAdjacentHTML('beforeend', `<figcaption>${caps[dev] || ''}</figcaption>`);
+  });
+}
+document.querySelectorAll('[data-fill]').forEach(el => {
+  const [dev, state] = el.dataset.fill.split(' ');
+  el.innerHTML = frame(dev, state);
+});
+
+// Scroll each popover body where the state leaves it, and draw the iOS scroll indicator when the body overflows.
+function settle() {
+  document.querySelectorAll('.pop').forEach(p => {
+    const pb = p.querySelector('.pb'), pin = p.querySelector('.pin'), ind = p.querySelector('.ind');
+    pin.style.transform = '';
+    const over = pin.offsetHeight - pb.clientHeight;
+    if (over <= 1) { ind.hidden = true; p.classList.remove('scrolled'); return; }
+    // a popover opens at the top of its body; only a state that picked something lower is drawn scrolled
+    let shift = 0;
+    const keeps = pin.querySelectorAll('[data-keep]'), keep = keeps[keeps.length - 1];
+    if (p.dataset.scroll === 'keep' && keep) {
+      const kb = keep.offsetTop + keep.offsetHeight + Number(keep.dataset.keep);
+      shift = Math.max(0, Math.min(over, kb - pb.clientHeight));
+    }
+    pin.style.transform = `translateY(${-shift}px)`;
+    p.classList.toggle('scrolled', shift > 0);
+    const h = Math.max(24, pb.clientHeight * pb.clientHeight / pin.offsetHeight);
+    ind.hidden = false;
+    ind.style.height = h + 'px';
+    ind.style.top = (4 + (pb.clientHeight - h - 8) * (shift / over)) + 'px';
+  });
+}
+
+function fit() {
+  document.querySelectorAll('.fit').forEach(w => {
+    const d = w.firstElementChild;
+    d.style.zoom = 1;
+    const room = w.closest('.pair').clientWidth;
+    d.style.zoom = Math.min(1, room / (parseFloat(getComputedStyle(d).width) + 2));
+  });
+}
+
+// Deep links: s=<state>, d=folded|open|pro, t=light|dark, hide=<option>[,<option>].
+function route() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const s = h.get('s'), d = h.get('d'), t = h.get('t');
+  const hide = (h.get('hide') || '').split(',').filter(Boolean);
+  document.querySelectorAll('figure').forEach(f => { f.hidden = (!!s && f.dataset.state !== s) || (!!d && d !== 'all' && f.dataset.dev !== d); });
+  document.querySelectorAll('#figs section').forEach(sec => {
+    sec.hidden = ![...sec.querySelectorAll('figure')].some(f => !f.hidden) || hide.includes(sec.dataset.option);
+  });
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('nav a').forEach(a => {
+    const as = new URLSearchParams(a.getAttribute('href').slice(1)).get('s');
+    a.setAttribute('aria-current', String((as || null) === (s || null)));
+  });
+  document.querySelectorAll('nav button[data-d]').forEach(b => b.setAttribute('aria-pressed', String((d || 'all') === b.dataset.d)));
+  document.querySelectorAll('nav button[data-t]').forEach(b => b.setAttribute('aria-pressed', String((t || 'auto') === b.dataset.t)));
+  document.querySelectorAll('nav button[data-hide]').forEach(b => b.setAttribute('aria-pressed', String(hide.includes(b.dataset.hide))));
+  settle();
+  fit();
+}
+function setHash(mut) { const h = new URLSearchParams(location.hash.slice(1)); mut(h); location.hash = h.toString(); }
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const s = new URLSearchParams(a.getAttribute('href').slice(1)).get('s');
+  setHash(h => { if (s) h.set('s', s); else h.delete('s'); });
+}));
+document.querySelectorAll('nav button[data-d]').forEach(b => b.addEventListener('click', () => setHash(h => { if (b.dataset.d === 'all') h.delete('d'); else h.set('d', b.dataset.d); })));
+document.querySelectorAll('nav button[data-t]').forEach(b => b.addEventListener('click', () => setHash(h => { if (b.dataset.t === 'auto') h.delete('t'); else h.set('t', b.dataset.t); })));
+document.querySelectorAll('nav button[data-hide]').forEach(b => b.addEventListener('click', () => setHash(h => {
+  const set = new Set((h.get('hide') || '').split(',').filter(Boolean));
+  set.has(b.dataset.hide) ? set.delete(b.dataset.hide) : set.add(b.dataset.hide);
+  if (set.size) h.set('hide', [...set].join(',')); else h.delete('hide');
+})));
+addEventListener('hashchange', route); addEventListener('resize', fit); route();
+</script>
+</body>
+</html>

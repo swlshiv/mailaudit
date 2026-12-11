@@ -19,7 +19,7 @@ struct ManifestApp: App {
     @State private var engine: RulesEngine?
     @State private var sync: SyncClient?
     @State private var gate: PressGate?
-    /// Showing and "Keep typing", shared by the Packages and Tally models and the Ledger tab's View group.
+    /// Showing, Orders from and "Keep typing", shared by the Packages and Tally models and the Ledger tab.
     @State private var options: ViewOptions
     @Environment(\.scenePhase) private var scenePhase
     private let links = PendingKeyLinks()
@@ -35,7 +35,7 @@ struct ManifestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, options: options, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, onShowingChange: { await showingChanged() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
+            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, options: options, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
                 .environment(\.askLapse, .milliseconds(Self.askLapseMs ?? VersionsModel.defaultLapseMs))
                 .background { PressWatcher(gate: gate) }
                 .background { if let sweeper, let orphaned { SweepWatcher(sweeper: sweeper, model: orphaned, sync: sync) } }

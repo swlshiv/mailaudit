@@ -65,7 +65,7 @@ House UX rules that govern the screens. Read these before changing a screen.
 - `spacing-on-4px-grid` — Spacing moves to a 4px grid with an 8px card radius.
 - `phone-nav-is-bottom-bar` — Phone navigation is a bottom glass bar (built).
 - `phone-forms-and-mockup-size` — Three phone forms; new mockups are folded-Duo only (the new-only reading is open to the owner).
-- `ledger-tab-holds-options` — The options live in the Ledger tab and the Filters popover (built on the web; native lacks the popover, debt `native-filter-popover-unbuilt`).
+- `ledger-tab-holds-options` — The options live in the Ledger tab and the Filters popover (built on the web and native).
 
 ## The ruled head
 
@@ -136,6 +136,7 @@ Where the page holds its shape, and where every colour comes from.
 
 ## Measurements
 
+- `phone-form-widths` — Screen sizes of the iPhone 18 Pro and Pro Max simulators.
 - `card-reserved-geometry` — Card reserved geometry heights.
 - `masthead-foot-slot` — Masthead foot save-slot width.
 - `motion-timings` — Motion sheet durations and beats.

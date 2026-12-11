@@ -40,7 +40,8 @@ public final class LedgerStore {
     }
 
     /// Takes a server ledger the way a load takes the file: the mend, the kept copy, then a
-    /// save. If any step fails, the store goes back to what it was (native-ledger-is-raw-json).
+    /// save. If any step fails, the store goes back to what it was (native-ledger-is-raw-json). The view preferences stay
+    /// this device's own, as the web's merge keeps them (src/merge-rules.mjs mergeLedger).
     public func adopt(_ ledger: Data) throws {
         if let v = versions, loaded {
             guard let obj = try JSONSerialization.jsonObject(with: ledger) as? [String: Any] else { throw CocoaError(.fileReadCorruptFile) }
@@ -50,7 +51,12 @@ public final class LedgerStore {
                 try v.put(bytes, label: "before sync", kind: "milestone", lines: lines, checked: checked)
             }
         }
-        try adoptRaw(ledger)
+        let own = Self.preferenceKeys.map { ($0, doc[$0]) }
+        try adoptRaw(ledger) { mended in
+            var next = mended
+            for (key, value) in own { next[key] = value }
+            return next
+        }
     }
 
     /// `transform` runs on the mended ledger, after ingest and before the save, inside the rollback.

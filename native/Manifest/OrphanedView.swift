@@ -435,7 +435,7 @@ private struct EnvelopeCard: View {
                 if armed {
                     let panel = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
                     panel {
-                        Button { armed = false } label: { MiniLabel(title: "Cancel", size: 11, vertical: 4, horizontal: 8) }.buttonStyle(.plain)
+                        Button { armed = false } label: { MiniLabel(title: "Cancel", size: 11, vertical: 4, horizontal: 8) }.buttonStyle(.plain).takesFirstFocus(armed: true)
                         Button(role: .destructive) {
                             armed = false
                             Task { try? await model.discard(envelope: env.id); await onChange() }
