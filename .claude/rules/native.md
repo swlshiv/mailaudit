@@ -55,10 +55,9 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-kept-copy-has-no-route` — The native app has no route to the kept copy.
 - `native-dialog-ban-unpinned` — Nothing pins the ban on native dialogs.
 - `native-restore-pill-tap-unpinned` — No test taps the leading part of the native Restore pill.
-- `native-ledger-tab-unbuilt` — The native Ledger tab lacks Sorted by and Orders from; Showing and Keep typing are built.
-- `native-filter-popover-unbuilt` — The native app lacks the Filters popover and the Canceled page.
+- `native-ledger-tab-unbuilt` — The native History version row lacks the web's detail line.
 - `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
-- `native-filters-tally-only` — The native client has no date filter or package sort.
+- `native-filters-tally-only` — Native Packages and Tally search with separate Find queries.
 - `find-pill-hides-row-contrast` — The Find pill's contrast skip never checks row text under the pill.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
 - `native-orphaned-colours-unbuilt` — The native Orphaned composer audits flag text with no element.

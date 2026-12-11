@@ -208,8 +208,8 @@ final class OrphanedUITests: XCTestCase {
         app.dragToHideKeys()
         XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: 5), "the list drag did not hide the keys")
         tab(app, "Packages").tap()
-        // stamped-cell sits at the top of Packages at every count, so it shows the tab opened without a scroll.
-        XCTAssertTrue(el(app, "stamped-cell").waitForExistence(timeout: 5), "anchor: the Packages view opened")
+        // The Filters button sits in the find row on Packages at every count with items, so it shows the tab opened.
+        XCTAssertTrue(el(app, "filters-button").waitForExistence(timeout: 5), "anchor: the Packages view opened")
         tab(app, "Orphaned").tap()
 
         let back = el(app, "orphaned-input")

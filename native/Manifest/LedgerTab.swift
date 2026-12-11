@@ -7,8 +7,8 @@ private func paint(_ part: LedgerPaint.Part, armed: Bool = false) -> Color {
     LedgerPaint.token(part, armed: armed).map(Parchment.color) ?? .clear
 }
 
-/// The Ledger tab: the View group (Showing, Keep typing), shown only with items, the Data group (Sync, History, Backup)
-/// and the Reset box (ledger-tab-holds-options).
+/// The Ledger tab: the Canceled card, the Data group (Sync, History, Backup), the Find group (Keep typing) and the Reset
+/// box (ledger-tab-holds-options). The card and the Find group show only with items. The Canceled page is pushed over it.
 /// History and Reset read their stores whether or not the ledger opened (recovery-control-not-state-gated);
 /// Sync has no row when the ledger will not open, because the app then starts no sync client.
 /// An ask arms in place and has its own Cancel; no native dialog appears (no-native-dialogs). Sync and History close each other (history-sync-close-each-other).
@@ -16,18 +16,18 @@ struct LedgerTab: View {
     let masthead: MastheadModel?
     let store: LedgerStore?
     let versions: VersionsModel?
-    /// Showing and "Keep typing", shared with the Packages and Tally models.
+    /// The canceled orders and "Keep typing", shared with the Packages and Tally models.
     let options: ViewOptions
-    /// Whether the ledger holds any item: the View group is drawn only then.
+    /// Whether the ledger holds any item: the Canceled card and the Find group are drawn only then.
     let hasItems: Bool
-    /// Called after Showing changed, so both lists filter again.
-    let onShowingChange: () async -> Void
     /// nil when the app runs without a sync client: the Sync row is then not drawn.
     let sync: SyncClient?
     /// The photo run's line and its Stop bar sit at the top of the Sync panel, as the web puts photoSync and photoMsg.
     let photos: PhotoKit?
     /// Whether the Sync panel is open. The advisory line on a working screen opens it from outside.
     @Binding var syncOpen: Bool
+    /// Whether the Canceled page is pushed.
+    @Binding var canceledOpen: Bool
     /// Called after a reset or restore changed the ledger, so every tab reads it again.
     let onLedgerChange: () async -> Void
     @State private var shared: SharedFile?
@@ -37,20 +37,34 @@ struct LedgerTab: View {
     @State private var openRow: String?
 
     var body: some View {
+        // The one navigation stack of the app: the Canceled page takes the system bar and its edge swipe back.
+        NavigationStack {
+            ledger
+                .parchmentPaper()
+                .navigationTitle("Ledger")  // the pushed page's back button reads it; this screen draws no bar
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(isPresented: $canceledOpen) { CanceledPage(options: options).parchmentPaper() }
+        }
+    }
+
+    private var ledger: some View {
         MastheadScreen(masthead: masthead, tab: .ledger) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Ledger").textCase(.uppercase).font(.mono(12, relativeTo: .caption)).tracking(3.6)
-                    .foregroundStyle(paint(.title)).frame(maxWidth: .infinity)
-                    .padding(.top, masthead == nil ? 16 : 0)
-                    .accessibilityAddTraits(.isHeader)
-                if hasItems { viewGroup }
-                groupLabel("Data")
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Ledger").textCase(.uppercase).font(.mono(12, relativeTo: .caption)).tracking(3.6)
+                        .foregroundStyle(paint(.title)).frame(maxWidth: .infinity)
+                        .padding(.top, masthead == nil ? 16 : 0)
+                        .accessibilityAddTraits(.isHeader)
+                    if hasItems { canceledCard }
+                }
+                groupLabel("Data", id: "ledger-group-data")
                 VStack(alignment: .leading, spacing: 0) {
                     if let sync { syncRow(sync) }
                     if let versions { history(versions, first: sync == nil) }
                     backup(first: sync == nil && versions == nil)
                 }
-                .modifier(Card())
+                .modifier(LedgerCard())
+                if hasItems { findGroup }
                 if let versions { resetBox(versions).padding(.top, 20) }
             }
             .padding(.horizontal, 16)
@@ -67,33 +81,35 @@ struct LedgerTab: View {
         versions?.cancelAsk()
     }
 
-    private func groupLabel(_ title: String) -> some View {
+    private func groupLabel(_ title: String, id: String) -> some View {
         Text(title).textCase(.uppercase).font(.mono(11, relativeTo: .caption)).tracking(2.2)
             .foregroundStyle(paint(.groupLabel)).padding(.leading, 4).padding(.top, 16).padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier(id)
     }
 
-    // MARK: View
+    // MARK: Canceled and Find
 
-    /// Showing, as the web's View group (src/app.jsx), then "Keep typing", a setting of this device
-    /// (find-refocus-after-check-in).
-    private var viewGroup: some View {
+    /// The way into the canceled orders, shown at 0 too, so an import moves nothing (canceled-orders-leave-the-list).
+    private var canceledCard: some View {
+        LedgerRow(title: "Canceled", sub: "Kept for cross-checking refunds", value: "\(options.canceledCount)", open: false,
+                  id: "canceled-card", valueID: "canceled-count", first: true, big: true) {
+            canceledOpen = true
+        }
+        .modifier(LedgerCard())
+    }
+
+    /// "Keep typing", a setting of this device, in a group named for the Find pill it acts on (find-refocus-after-check-in).
+    private var findGroup: some View {
         VStack(alignment: .leading, spacing: 0) {
-            groupLabel("View")
-            VStack(alignment: .leading, spacing: 0) {
-                LedgerRow(title: "Showing", value: options.hideDone ? "\u{25CF} Unreceived" : "\u{25CB} Everything",
-                          id: "ledger-showing", valueID: "ledger-showing-value", first: true, pressed: options.hideDone) {
-                    options.hideDone.toggle()
-                    Task { await onShowingChange() }
-                }
-                LedgerRow(title: "Keep typing",
-                          sub: "After a check-in, the keyboard stays up while the search has text. This device only.",
-                          id: "ledger-keep-typing",
-                          isOn: Binding(get: { options.refocusAfterCheckIn }, set: { options.refocusAfterCheckIn = $0 })) {
-                    options.refocusAfterCheckIn.toggle()
-                }
+            groupLabel("Find", id: "ledger-find-group")
+            LedgerRow(title: "Keep typing",
+                      sub: "After a check-in, the keyboard stays up while the search has text. This device only.",
+                      id: "ledger-keep-typing", first: true,
+                      isOn: Binding(get: { options.refocusAfterCheckIn }, set: { options.refocusAfterCheckIn = $0 })) {
+                options.refocusAfterCheckIn.toggle()
             }
-            .modifier(Card())
+            .modifier(LedgerCard())
         }
     }
 
@@ -253,7 +269,7 @@ struct LedgerTab: View {
                 ErrorBox(text: e.message).padding(8).accessibilityIdentifier("reset-error")
             }
         }
-        .modifier(Card())
+        .modifier(LedgerCard())
     }
 
     /// Runs a press; if it changed the ledger, every other view reads it again.
@@ -265,7 +281,7 @@ struct LedgerTab: View {
 }
 
 /// The web's `.mdl-lcard`: the raised parchment, a 1pt line border, radius 8, clipped.
-private struct Card: ViewModifier {
+struct LedgerCard: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -289,26 +305,32 @@ private struct ErrorBox: View {
     }
 }
 
-/// One row of a group card (src/app.jsx LedgerRow): a Cochin title with an optional sub line, a mono value or a system
-/// switch at the right and a "›" on a row that opens something. The texts are drawn over a button that holds the hit region,
-/// so the value is an element of its own (the Sync value reads On, Set up or Check). The rule sits on top of every row but
-/// the first.
-private struct LedgerRow: View {
+/// One row of a group card or of the Filters popover (src/app.jsx LedgerRow): a Cochin title with an optional sub line, a
+/// mono value or a system switch at the right and a "›" on a row that opens something. The texts are drawn over a button that
+/// holds the hit region, so the value is an element of its own (the Sync value reads On, Set up or Check). The rule sits on
+/// top of every row but the first. With no action the row is a plain heading.
+struct LedgerRow: View {
     let title: String
     var sub: String?
     var value: String?
     var valueNeedsFix = false
+    /// The value of a choice that is off, in the soft ink.
+    var valueSoft = false
     /// nil for an action row, which has no "›"; else whether the row is open.
     var open: Bool?
     let id: String
     var valueID: String?
     var first = false
+    /// The web's `.mdl-big`: a taller row whose value is a large Cochin figure.
+    var big = false
     var expandedValue: String?
     /// For a one-tap choice such as Showing: whether it is on, spoken as selected (the web's aria-pressed).
     var pressed: Bool?
+    /// The button's spoken name, when it is not the title.
+    var label: String?
     /// For a setting that turns on or off: the switch the row draws. The row is then one switch to VoiceOver.
     var isOn: Binding<Bool>?
-    let action: () -> Void
+    var action: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -317,9 +339,10 @@ private struct LedgerRow: View {
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     private func valueText(_ value: String) -> some View {
-        Text(value).font(.mono(14, relativeTo: .callout)).multilineTextAlignment(stacked ? .leading : .trailing)
+        Text(value).font(big ? .cochin(44, relativeTo: .largeTitle) : .mono(14, relativeTo: .callout))
+            .multilineTextAlignment(stacked ? .leading : .trailing)
             .fixedSize(horizontal: false, vertical: stacked)
-            .foregroundStyle(paint(valueNeedsFix ? .rowValueAdvisory : .rowValue))
+            .foregroundStyle(big ? Parchment.ink : valueSoft ? Parchment.inkSoft : paint(valueNeedsFix ? .rowValueAdvisory : .rowValue))
             .accessibilityIdentifier(valueID ?? "\(id)-value")
     }
 
@@ -327,7 +350,8 @@ private struct LedgerRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.cochin(20, relativeTo: .title3)).lineSpacing(3).foregroundStyle(paint(.rowTitle))
-                    .accessibilityHidden(true)
+                    .accessibilityHidden(action != nil)  // the button says it
+                    .accessibilityAddTraits(action == nil ? .isHeader : [])
                 if let sub { Text(sub).font(.cochin(13.5, relativeTo: .footnote)).foregroundStyle(paint(.rowSub)) }
                 if stacked, let value { valueText(value) }
             }
@@ -339,16 +363,18 @@ private struct LedgerRow: View {
             }
             if let isOn { Toggle(title, isOn: isOn).labelsHidden().tint(Parchment.accent) }
         }
-        .padding(.vertical, 8).padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-        .allowsHitTesting(false)
+        .padding(.vertical, big ? 12 : 8).padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, minHeight: big ? 88 : 52, alignment: .leading)
+        .allowsHitTesting(action == nil)
         .background {
-            Button(action: action) { Color.clear.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(title)
-                .accessibilityValue(expandedValue ?? value ?? "")
-                .accessibilityAddTraits(pressed == true ? .isSelected : [])
-                .accessibilityIdentifier(id)
+            if let action {
+                Button(action: action) { Color.clear.contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(label ?? title)
+                    .accessibilityValue(expandedValue ?? (label == nil ? value ?? "" : ""))
+                    .accessibilityAddTraits(pressed == true ? .isSelected : [])
+                    .accessibilityIdentifier(id)
+            }
         }
         .overlay(alignment: .top) { if !first { Rule() } }
         .modifier(OneSwitch(title: title, hint: sub ?? "", id: id, isOn: isOn))

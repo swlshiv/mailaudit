@@ -17,7 +17,7 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 Each client draws its own screen. The logic has one home, see `rules-run-in-javascriptcore`.
 
 - Packages, Tally and Orphaned, and the bottom bar that switches between them (`phone-nav-is-bottom-bar`).
-- Search, Showing, the date filter, the six Tally sort keys and the package sort. Native has one Showing for Packages and Tally, on the Ledger tab, in the place of the Tally's own hide-received toggle; `PackagesShowingTests`, `PackagesShowingAPITests` and `TallyModelTests` test it. Native Tally has search and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
+- Search, Showing, the date filter, the six Tally sort keys and the package sort. Native has one Showing for Packages and Tally, in the Filters popover, in the place of the Tally's own hide-received toggle; `PackagesShowingTests`, `PackagesShowingAPITests` and `TallyModelTests` test it. Native has the date filter and the package sort in the same popover. Native Tally has its own search, in the Find pill at its foot, and the six sort keys, tested in `TallyModelTests` and `TallyUITests`. Native Packages has search, the Find pill, tested in `PackagesQueryTests` and `FindPillUITests`. Debt: `native-filters-tally-only`.
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
@@ -51,7 +51,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 
 ## Parity audit
 
-The web app is the default, and the Web column is the target. The table was read from the code at main `037cd591` on 2026-11-29 CST. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
+The web app is the default, and the Web column is the target. The table was read from the code at main commit `037cd591` on 2026-11-29 CST. The Filters popover, Find pill, Canceled, Stamped and sort rows were re-read on 2026-12-09 CST from the Filters popover build, which is not on main yet. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
 
 Classes:
 
@@ -104,9 +104,9 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Stamp button, band, editor | Six kinds and a note. | Same. The note holds two lines. | Purpose | `stamp-band-opens-the-editor` |
 | Remove stamp | Two taps, in place, Cancel takes focus. | Two taps in a panel below. A reason is recorded, with no owner ruling. | Gap | `stamp-band-opens-the-editor` |
 | First focus on Cancel | Every armed ask. | Same. | Same | `armed-reset-takes-the-row` |
-| Stamped filter | A row of the Filters popover, only while a stamp exists. | Always drawn, off at 0. | Purpose | `stamp-band-opens-the-editor`, `stamped-filter-on-the-pipeline` |
+| Stamped filter | A row of the Filters popover, only while a stamp exists. | The same row, on Packages only, only while a stamp exists. | Same | `stamp-band-opens-the-editor`, `stamped-filter-on-the-pipeline` |
 | Refunded package leaves the lists | Yes. | Yes. | Same | `a-refund-leaves-every-count` |
-| Canceled count and list | A Ledger card that opens a Canceled page. | None. On 238. | Missing | `native-filter-popover-unbuilt` |
+| Canceled count and list | A Ledger card that opens a Canceled page. | The same card, shown at 0 and hidden on an empty ledger, and the same page. | Same | `canceled-orders-leave-the-list` |
 | Failed check-in message | The save slot says it. | Save slot and a bar in the system font. | Gap | `checkin-error-bar-is-sans` |
 | Everything-received message | "Everything here has been checked in." | Same, from `PackagesModel.emptyLine`. | Same | `ruled-head-showing-unreceived` |
 | Card motion | Drawn tick, ordered card opening, gold sweep, landing stamps. | None. | Missing | `native-motion-unbuilt` |
@@ -118,15 +118,15 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Search on Packages | Name, set, seller, order id, stamp. | The Find pill, through the same shared rule. | Same | `search-filters-inside-package` |
 | "+N more lines" and the way back | A matched package can show all lines. | "show all" and "back to matches" on a cut card. | Gap | `search-filters-inside-package`, `native-labels-sentence-case` |
 | No-match message on Packages | "No cards match that search." with Clear Search. | The same, scrolled above the keyboard, with "Clear search". | Gap | `search-filters-inside-package`, `native-labels-sentence-case` |
-| Search on Tally | Floating pill above the bar. One query for both views. | A field in the scroll, Tally only, also on an empty ledger. | Gap | `native-filters-tally-only` |
+| Search on Tally | Floating pill above the bar. One query for both views. | The Find pill at the foot, as on Packages, hidden on an empty ledger. Its own query, apart from Packages'. | Gap | `native-filters-tally-only` |
 | Search keyboard on Tally | No special handling. | Return closes it. No autocorrect. | Gap | — |
 | Keyboard after a check-in | No focus call. | Find takes the keys and selects the query, if the pill held the keys when the press saved. Keep typing turns it off. | Purpose | `find-refocus-after-check-in` |
 | Hide received | Packages and Tally share one state. Starts on unreceived. | Same. | Same | `ruled-head-showing-unreceived` |
 | Showing resets after 60 s away | Yes, with the just-checked rows. | Same. | Same | `ruled-head-resume-is-reopening` |
 | Just-checked rows stay | Until the query, filter or view changes. | Same on Packages and Tally. A Tally bulk press has its own row below. | Same | `ruled-head-showing-unreceived` |
-| Orders from (date filter) | Seven ranges, months and exact dates. | None. On 238. | Missing | `native-filters-tally-only` |
-| Package sort | Five keys, saved, swaps with the view. | Fixed on newest. On 238. | Missing | `native-filters-tally-only` |
-| Tally sort keys | Six keys. | Six keys from a menu, not saved. On 238. | Gap | `tally-sort-keys-are-six`, `native-filters-tally-only` |
+| Orders from (date filter) | Seven ranges, months and exact dates. | The same, in the Filters popover, saved in the ledger. | Same | `date-filter-spans-ledger-views` |
+| Package sort | Five keys, saved, swaps with the view. | Five keys in the Filters popover, saved in the ledger. | Same | `package-sort-swaps-with-view` |
+| Tally sort keys | Six keys. | Six keys in the Filters popover, saved in the ledger. | Same | `tally-sort-keys-are-six` |
 
 ### Tally
 
@@ -199,7 +199,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Groups, History and Sync close each other | Yes. | Yes. | Same | `ledger-tab-holds-options` |
-| Showing, Sorted by, Orders from | In the Filters popover by the Find pill. | Showing on the Ledger tab, with Keep typing under it. No Sorted by or Orders from, and no popover. | Missing | `native-filter-popover-unbuilt` |
+| Showing, Sorted by, Orders from | In the Filters popover by the Find pill. | The same. Keep typing is on the Ledger tab, in the Find group. | Same | `ledger-tab-holds-options` |
 | CSV import and upload zone | Yes. | None. New orders arrive by sync. | Purpose | `csv-import-stays-web` |
 | Backup export | A file download. | The share sheet, same file. | Same | `native-backup-ui-unpinned`, `native-backup-web-restore-unrun` |
 | Restore from a file | Yes. | None. | Purpose | `native-parity-table` |

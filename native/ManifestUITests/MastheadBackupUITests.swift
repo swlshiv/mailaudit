@@ -351,14 +351,9 @@ final class MastheadBackupUITests: XCTestCase {
     /// The 46pt running head and its 1pt rule, held clear under the masthead (MastheadScreen).
     static let slot: CGFloat = 47
 
-    /// Copies of StampedRow in StampViews.swift: the 1pt rules that frame the row (:16 and :36) and its 16pt bottom
-    /// padding (:38). No element carries them, so stampedRowEdges adds them to the cell's frame.
-    static let ruleHeight: CGFloat = 1
-    static let stampedPadding: CGFloat = 16
-    /// Appended to each foot failure. A product change to StampViews.swift :16, :36 or :38 moves the foot, so it reads
-    /// here as a changed row, not as a moved list.
-    static let footNote = "The foot is the cell's bottom plus ruleHeight and stampedPadding, copied from StampedRow in StampViews.swift. "
-        + "A product change there reads here as a changed row, not a moved list."
+    /// Appended to each failure on Packages. Packages has no ruled row (ledger-tab-holds-options), so its first content is the
+    /// topmost package row, or the advisory above it.
+    static let footNote = "Packages' first content is the topmost package row, or the advisory above it (no ruled row)."
 
     /// Every package row that exists. Packages is a lazy list, so only the rows near the screen do.
     func packageRows(_ app: XCUIApplication) -> XCUIElementQuery {
@@ -372,31 +367,26 @@ final class MastheadBackupUITests: XCTestCase {
         return try XCTUnwrap(rows.allElementsBoundByIndex.min { $0.frame.minY < $1.frame.minY }, "Packages has no package row")
     }
 
-    /// The stamped row on Packages, the ruled row between the running-head slot and the list. It is drawn even at 0
-    /// stamped (decision `stamped-filter-on-the-pipeline`), so the cell is always there. Its only identifier is the cell
-    /// button, so the row's edges are read from the cell: the top rule sits 1pt above the cell, and the foot is the
-    /// cell's bottom, the 1pt bottom rule and the 16pt padding.
-    func stampedRowEdges(_ app: XCUIApplication) throws -> (top: CGFloat, foot: CGFloat) {
-        let cell = find(app, "stamped-cell")
-        _ = try XCTUnwrap(cell.waitForExistence(timeout: 5) ? cell : nil, "Packages has no stamped row (stamped-cell)")
-        let frame = cell.frame
-        return (frame.minY - Self.ruleHeight, frame.maxY + Self.ruleHeight + Self.stampedPadding)
+    /// The first content under the masthead on Packages: the topmost package row. The ruled "N stamped" row is gone
+    /// (ledger-tab-holds-options), so nothing sits between the running-head slot and the list. The row's top stands for both edges.
+    func firstRowEdges(_ app: XCUIApplication) throws -> (top: CGFloat, foot: CGFloat) {
+        let top = try topmostPackageRow(app).frame.minY
+        return (top, top)
     }
 
-    /// The top of the first element under the masthead on `tab`: the stamped row on Packages, its search box, its record
-    /// button or its title. The sync advisory, when it shows, is read by its identifier instead. Ledger's title has no
-    /// identifier, so it is found by its label, between the masthead and the tab bar. A `ledger-title` identifier would
-    /// be a product change.
+    /// The top of the first element under the masthead on `tab`: the topmost package row on Packages, the topmost tally row on
+    /// Tally, its record button on Orphaned or its title. The sync advisory, when it shows, is read by its identifier instead.
+    /// Ledger's title has no identifier, so it is found by its label, between the masthead and the tab bar. A `ledger-title`
+    /// identifier would be a product change.
     func firstContentTop(_ app: XCUIApplication, tab: String, below head: CGRect) throws -> CGFloat {
         switch tab {
         case "Orphaned": return try live(app, "orphaned-record", tab: tab).frame.minY
         case "Tally":
-            // `tally-search` reads the field's own frame. The field sits centred in a box of at least 44pt (TallyView's
-            // `frame(minHeight: 44)`) and is shorter than it, so it starts a few points below the box. The box is what
-            // the running head must clear, so read its top: the lesser of the field's top and 22pt above its middle.
-            let field = try live(app, "tally-search", tab: tab).frame
-            return min(field.minY, field.midY - Self.minHit / 2)
-        case "Packages": return try stampedRowEdges(app).top
+            // The Tally find row sits at the foot now (ledger-tab-holds-options), so the first content is the topmost tally row.
+            let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "tally-row:"))
+            _ = try XCTUnwrap(rows.firstMatch.waitForExistence(timeout: 5) ? rows.firstMatch : nil, "Tally has no tally row")
+            return try XCTUnwrap(rows.allElementsBoundByIndex.min { $0.frame.minY < $1.frame.minY }, "Tally has no tally row").frame.minY
+        case "Packages": return try firstRowEdges(app).top
         default:
             let bar = app.tabBars.firstMatch.frame.minY
             let titles = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", tab)).allElementsBoundByIndex
@@ -415,13 +405,7 @@ final class MastheadBackupUITests: XCTestCase {
             let head = try live(app, "masthead", tab: tab).frame
             let first = try firstContentTop(app, tab: tab, below: head)
             XCTAssertEqual(first - head.maxY, Self.slot, accuracy: 0.5,
-                           "\(tab) at \(width)pt: the first content is not one slot below the masthead")
-            if tab == "Packages" {
-                let foot = try stampedRowEdges(app).foot
-                let row = try topmostPackageRow(app)
-                XCTAssertEqual(row.frame.minY - foot, 0, accuracy: 0.5,
-                               "Packages at \(width)pt: the first package row is not directly under the stamped row. \(Self.footNote)")
-            }
+                           "\(tab) at \(width)pt: the first content is not one slot below the masthead. \(tab == "Packages" ? Self.footNote : "")")
         }
     }
 
@@ -429,21 +413,15 @@ final class MastheadBackupUITests: XCTestCase {
 
     func testTheFirstContentSitsOneSlotBelowTheMastheadAt320() throws { try assertTheFirstContentSitsOneSlotBelowTheMasthead(width: 320) }
 
-    /// With the advisory on, it is the first content on the three tabs that show it (Ledger has none), at the same slot.
-    /// On Packages the stamped row takes that slot, so the advisory sits under the row's foot instead.
+    /// With the advisory on, it is the first content on the three tabs that show it (Ledger has none), at the same slot. On
+    /// Packages there is no ruled row above it now, so it takes the slot itself (ledger-tab-holds-options).
     func testTheAdvisorySitsOneSlotBelowTheMasthead() throws {
         let app = launch(width: 375, syncStatus: 401)
         for tab in ["Orphaned", "Tally", "Packages"] {
             show(app, tab)
             let head = try live(app, "masthead", tab: tab).frame
             let advisory = try live(app, "sync-advisory", tab: tab)
-            if tab == "Packages" {
-                let edges = try stampedRowEdges(app)
-                XCTAssertEqual(edges.top - head.maxY, Self.slot, accuracy: 0.5, "Packages: the stamped row is not one slot below the masthead")
-                XCTAssertEqual(advisory.frame.minY - edges.foot, 0, accuracy: 0.5, "Packages: the advisory is not directly under the stamped row. \(Self.footNote)")
-            } else {
-                XCTAssertEqual(advisory.frame.minY - head.maxY, Self.slot, accuracy: 0.5, "\(tab): the advisory is not one slot below the masthead")
-            }
+            XCTAssertEqual(advisory.frame.minY - head.maxY, Self.slot, accuracy: 0.5, "\(tab): the advisory is not one slot below the masthead")
         }
     }
 
@@ -504,9 +482,8 @@ final class MastheadBackupUITests: XCTestCase {
         let running = find(app, "running-head")
         func gap(_ when: String) throws {
             settle(head)
-            let edges = try stampedRowEdges(app)
-            XCTAssertEqual(edges.top - head.frame.maxY, Self.slot, accuracy: 0.5, "the stamped row is not one slot below the masthead \(when)")
-            XCTAssertEqual(row.frame.minY - edges.foot, 0, accuracy: 0.5, "the first package row is not directly under the stamped row \(when). \(Self.footNote)")
+            XCTAssertEqual(row.frame.minY - head.frame.maxY, Self.slot, accuracy: 0.5,
+                           "the first package row is not one slot below the masthead \(when). \(Self.footNote)")
         }
         func unmounted(_ when: String) {
             let none = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: running)
