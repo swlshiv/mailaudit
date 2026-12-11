@@ -2,7 +2,7 @@
 
 The custom range uses a month picker. The months come from the orders that the ledger actually contains, newest first. The iOS numeric keypad has no hyphen key. So a masked `YYYY-MM-DD` field cannot be completed on the only device this app ships to.
 
-**Holds while:** `RANGES` in `src/app.jsx` lists seven options, and the file still shows an "Exact Dates" disclosure.
+**Holds while:** `RANGES` in `src/view-rules.mjs` lists seven options, and `src/app.jsx` still shows an "Exact Dates" disclosure.
 
 A month needs no keyboard. It cannot express 2026-02-31. It also makes the ~140px UA minimum width irrelevant. That width is what collapsed the date range in the first place. The native date pair survives behind an **Exact Dates** disclosure, for the rare precise case.
 
