@@ -1,4 +1,4 @@
-// Mark all received and Clear check-ins on the Packages card and the open Tally row, on screen (step 7,
+// Mark All Received and Clear Check-ins on the Packages card and the open Tally row, on screen (step 7,
 // undo-removes-only-its-delta, recent-checks-can-be-undone, no-layout-shift-under-pointer, no-native-dialogs,
 // stamp-band-opens-the-editor, rules-run-in-javascriptcore).
 //
@@ -22,11 +22,11 @@
 //                               editor is closed. A new id: the slot had none.
 //   bulk-row:<gk>               the bulk action row, one container under the stamp slot: only the two bulk slots, no Stamp.
 //                               Its frame is the row's, the ask's top hangs below its bottom.
-//   bulk-mark:<gk>              Mark all received. Only while a line is owed. 44pt each way.
-//   bulk-undo:<gk>              Undo mark all, in Mark all's own slot (same frame), from the press until the next write
+//   bulk-mark:<gk>              Mark All Received. Only while a line is owed. 44pt each way.
+//   bulk-undo:<gk>              Undo Mark All, in Mark all's own slot (same frame), from the press until the next write
 //                               on this device. Not there after a hand check-in, a Clear or a stamp.
-//   bulk-clear:<gk>             Clear check-ins. Only while a copy is in. 44pt each way. The first tap arms it.
-//   bulk-clear-confirm:<gk>     the armed ask's second tap. Its label is "Tap again to clear N check-ins", N the copies in
+//   bulk-clear:<gk>             Clear Check-ins. Only while a copy is in. 44pt each way. The first tap arms it.
+//   bulk-clear-confirm:<gk>     the armed ask's second tap. Its label is "Tap Again to Clear N Check-ins", N the copies in
 //                               now (not the lines in, not the card's total). 44pt each way.
 //   bulk-clear-cancel:<gk>      Cancel in the ask. Its label is "Cancel". 44pt each way.
 //   tally-bulk-row:<name>, tally-bulk-mark:<name>, tally-bulk-undo:<name>, tally-bulk-clear:<name>,
@@ -40,7 +40,7 @@
 //   - The seed is the shared fixture: A1 / Alpha Cards holds Lightning Bolt (1), Counterspell (1) and Brainstorm (2), four
 //     cards. Brainstorm is two lines of qty 2 on the Tally (A1 and B1), the Tally copies of A1 and B1 each qty 2.
 //   - The ask reads Brainstorm alone in on A1: N is 2 copies, where the lines in are 1 and the card's total is 4. The three
-//     readings differ, so the label tells which one the build counts. N = 1 reads "Tap again to clear 1 check-in", singular,
+//     readings differ, so the label tells which one the build counts. N = 1 reads "Tap Again to Clear 1 Check-in", singular,
 //     as the stamp ask reads "1 card" (coordinator, 2026-10-29); D1 / Delta Cards has the one line of qty 1 for it.
 //   - The armed ask is live for its lapse from the tap, so it is read once, in one snapshot (ScreenKit.snapshot), right after
 //     it appears; the cases launch with a 30 s lapse so a slow runner's reads do not outlast it. The lapse by itself is timed only in its own case, which launches with the app's 4 s.
@@ -142,7 +142,7 @@ final class PackageBulkUITests: XCTestCase {
     // MARK: sizes
 
     /// Every control the owner taps has a hit region of at least 44pt each way, at 375 and at the 320 stress width, where
-    /// the labels wrap: Mark all, Clear, Undo mark all, and the armed ask's two buttons. They sit inside the card and in
+    /// the labels wrap: Mark all, Clear, Undo Mark All, and the armed ask's two buttons. They sit inside the card and in
     /// the bulk row, and no two frames overlap. The ask is read from one snapshot right after its tap.
     func testEveryBulkControlHasA44ptHitRegionInsideItsCard() throws {
         for width in [320, 375] {
@@ -152,7 +152,7 @@ final class PackageBulkUITests: XCTestCase {
             checkIn(app, Self.bolt)  // one copy in: Mark all and Clear both apply
             let mark = el(app, "bulk-mark:\(gk)", .button), clear = el(app, "bulk-clear:\(gk)", .button)
             assertHitRegion(mark, "Mark all at \(width)pt")
-            assertHitRegion(clear, "Clear check-ins at \(width)pt")
+            assertHitRegion(clear, "Clear Check-ins at \(width)pt")
 
             let cardEl = el(app, "package-row:\(gk)", .other), rowEl = el(app, "bulk-row:\(gk)", .other)
             XCTAssertTrue(cardEl.waitForExistence(timeout: 5) && rowEl.waitForExistence(timeout: 5), "the card or its bulk row is missing at \(width)pt")
@@ -184,7 +184,7 @@ final class PackageBulkUITests: XCTestCase {
             wait("exists == false", for: confirm, "Cancel did not disarm at \(width)pt", timeout: 10)
 
             tap(app, "bulk-mark:\(gk)", .button)
-            assertHitRegion(el(app, "bulk-undo:\(gk)", .button), "Undo mark all at \(width)pt")
+            assertHitRegion(el(app, "bulk-undo:\(gk)", .button), "Undo Mark All at \(width)pt")
             app.terminate()
         }
     }
@@ -192,7 +192,7 @@ final class PackageBulkUITests: XCTestCase {
     // MARK: Mark all and its Undo
 
     /// Mark all is one tap, with no ask: every line of the card goes in, the masthead and the card follow, and the Mark all
-    /// slot reads Undo mark all. Undo is one tap too: the card is back where it was, and the check-in made before the press
+    /// slot reads Undo Mark All. Undo is one tap too: the card is back where it was, and the check-in made before the press
     /// stays in. Brainstorm reads 0 of 2 again.
     func testMarkAllChecksInTheWholeCardAndUndoTakesBackOnlyThat() throws {
         let app = launch()
@@ -212,7 +212,7 @@ final class PackageBulkUITests: XCTestCase {
         wait("value == 'Received'", for: el(app, "card-slot:\(gk)", .other), "the card's status slot does not read Received")
         let undo = el(app, "bulk-undo:\(gk)", .button)
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "Mark all offers no Undo")
-        XCTAssertEqual(undo.label, "Undo mark all", "the Undo's label")
+        XCTAssertEqual(undo.label, "Undo Mark All", "the Undo's label")
         XCTAssertFalse(el(app, "bulk-mark:\(gk)", .button).exists, "Mark all stays beside its own Undo")
         // bulk-clear-confirm stays untyped: this test never finds it, so a typed absence check could pass on a wrong type.
         XCTAssertFalse(el(app, "bulk-clear-confirm:\(gk)").exists, "Mark all asked first: it takes one tap")
@@ -271,7 +271,7 @@ final class PackageBulkUITests: XCTestCase {
               let held = armed["checkin:\(Self.brain)"] else {
             return XCTFail("the ask, its Cancel, the row or Brainstorm is missing from the snapshot taken after the first tap: the ask had gone")
         }
-        XCTAssertEqual(ask.label, "Tap again to clear 2 check-ins", "the ask's label: N is the copies in now")
+        XCTAssertEqual(ask.label, "Tap Again to Clear 2 Check-ins", "the ask's label: N is the copies in now")
         XCTAssertEqual(cancel.label, "Cancel", "the ask's Cancel label")
         XCTAssertTrue(ask.isEnabled && cancel.isEnabled, "an ask button reports disabled")
         assertBox(ask.frame, "the ask's second tap")
@@ -331,7 +331,7 @@ final class PackageBulkUITests: XCTestCase {
         tap(app, "bulk-clear:\(gk)")
         XCTAssertTrue(el(app, "bulk-clear-confirm:\(gk)").waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
         let armed = snap(app)
-        XCTAssertEqual(armed["bulk-clear-confirm:\(gk)"]?.label, "Tap again to clear 1 check-in", "the ask's label for one copy in")
+        XCTAssertEqual(armed["bulk-clear-confirm:\(gk)"]?.label, "Tap Again to Clear 1 Check-in", "the ask's label for one copy in")
     }
 
     // MARK: nothing moves
@@ -352,7 +352,7 @@ final class PackageBulkUITests: XCTestCase {
         wait("exists == true", for: el(app, "bulk-undo:\(gk)"), "no Undo after Mark all")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Mark all was tapped", prefixes: Self.framed)
         let afterMark = ScreenKit.relative(frames(snap(app)), to: anchor)
-        assertSame(afterMark["bulk-undo:\(gk)"], rest["bulk-mark:\(gk)"], "Undo mark all is not in Mark all's slot")
+        assertSame(afterMark["bulk-undo:\(gk)"], rest["bulk-mark:\(gk)"], "Undo Mark All is not in Mark all's slot")
 
         tap(app, "bulk-undo:\(gk)")
         wait("exists == true", for: el(app, "bulk-mark:\(gk)"), "no Mark all after Undo")
@@ -471,11 +471,11 @@ final class PackageBulkUITests: XCTestCase {
         tap(app, "tally-bulk-mark:\(name)")
         wait("exists == true", for: el(app, "tally-bulk-undo:\(name)"), "no Undo after Mark all on the Tally row")
         XCTAssertTrue(isIn(app, Self.brainA, prefix: "tally-checkin:") && isIn(app, Self.brainB, prefix: "tally-checkin:"), "Mark all did not check in both copies")
-        XCTAssertEqual(el(app, "tally-bulk-undo:\(name)").label, "Undo mark all", "the Tally Undo's label")
+        XCTAssertEqual(el(app, "tally-bulk-undo:\(name)").label, "Undo Mark All", "the Tally Undo's label")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Mark all was tapped on the Tally row", prefixes: Self.tallyFramed, minimum: 5)
         assertSame(ScreenKit.relative(frames(snap(app, tally: true)), to: anchor)["tally-bulk-undo:\(name)"], rest["tally-bulk-mark:\(name)"],
                    "the Tally Undo is not in Mark all's slot")
-        assertHitRegion(el(app, "tally-bulk-undo:\(name)"), "the Tally row's Undo mark all")
+        assertHitRegion(el(app, "tally-bulk-undo:\(name)"), "the Tally row's Undo Mark All")
 
         tap(app, "tally-bulk-undo:\(name)")
         wait("label BEGINSWITH 'Check in'", for: el(app, "tally-checkin:\(Self.brainB)"), "Undo did not take back the second copy")
@@ -501,7 +501,7 @@ final class PackageBulkUITests: XCTestCase {
               let held = armed["tally-checkin:\(Self.brainA)"] else {
             return XCTFail("the ask, its Cancel, the row or the copy is missing from the snapshot taken after the first tap: the ask had gone")
         }
-        XCTAssertEqual(ask.label, "Tap again to clear 2 check-ins", "the Tally ask's label: one copy of qty 2 is in")
+        XCTAssertEqual(ask.label, "Tap Again to Clear 2 Check-ins", "the Tally ask's label: one copy of qty 2 is in")
         XCTAssertEqual(cancel.label, "Cancel", "the Tally ask's Cancel label")
         assertBox(ask.frame, "the Tally ask's second tap")
         assertBox(cancel.frame, "the Tally ask's Cancel")
@@ -552,7 +552,7 @@ final class PackageBulkUITests: XCTestCase {
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
-    /// The Packages screen with Undo mark all in Mark all's slot. Seeded and checked as above.
+    /// The Packages screen with Undo Mark All in Mark all's slot. Seeded and checked as above.
     func testAccessibilityAuditPackagesWithTheUndo() throws {
         let app = launch(seed: ScreenKit.twoOrdersSeed)
         ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it

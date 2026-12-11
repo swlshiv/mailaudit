@@ -245,8 +245,8 @@ struct PhotoAddButton: View {
             Button("Choose from Library", systemImage: "photo.on.rectangle") { library = true }
         } label: {
             ZStack {
-                MiniLabel(title: "Photo of the label").hidden()
-                MiniLabel(title: busy ? "Adding\u{2026}" : "Photo of the label")
+                MiniLabel(title: "Photo of the Label").hidden()
+                MiniLabel(title: busy ? "Adding\u{2026}" : "Photo of the Label")
             }
             .opacity(busy ? 0.6 : 1)
         } primaryAction: {

@@ -575,7 +575,7 @@ final class MastheadBackupUITests: XCTestCase {
         let reset = try need(app, "reset")
         app.reveal(reset)
         reset.tap()
-        wait(reset, "label BEGINSWITH %@", "Tap again", "the Reset never armed")
+        wait(reset, "label BEGINSWITH %@", "Tap Again", "the Reset never armed")
         reset.tap()
         wait(reset, "label == %@", "Reset", "the second tap did not perform the Reset")
 

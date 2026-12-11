@@ -227,7 +227,7 @@ const headBar = () => document.querySelector(".mdl-sticky");
 /* from group 23 */
 const opts = () =>
   buttons().filter((b) =>
-    /^(All time|30 days|45 days|60 days|90 days|Last…|By month)$/.test(
+    /^(All Time|30 Days|45 Days|60 Days|90 Days|Last…|By Month)$/.test(
       b.textContent.trim()
     )
   );
@@ -403,7 +403,7 @@ const cancelBtn0 = () => buttons().find((b) => b.textContent.trim() === "Cancel"
 await fresh();
 await onLedger();
 await click(btn(/^Reset$/), "arm reset for the order check");
-const armedAt = buttons().findIndex((b) => /Tap again to clear/.test(b.textContent));
+const armedAt = buttons().findIndex((b) => /Tap Again to Clear/.test(b.textContent));
 const cancelAt = buttons().findIndex((b) => b.textContent.trim() === "Cancel");
 ok(armedAt >= 0 && cancelAt > armedAt, "65.8 an armed Reset keeps its place, and Cancel sits after it");
 await click(cancelBtn0(), "cancel");
@@ -473,7 +473,7 @@ ok(
 await fresh();
 await goTo("orphaned");
 ok(/Nothing waiting/.test(text()), "1.1 empty pile shows its empty state");
-ok(!!btn(/Record an envelope/), "1.2 record button present");
+ok(!!btn(/Record an Envelope/), "1.2 record button present");
 ok(!/Orders from/.test(text()), "1.3 date filter hidden — it applies to nothing here");
 ok(
   !document.querySelector('input[aria-label^="Search cards"]'),
@@ -496,7 +496,7 @@ eq(saved().received, {}, "2.6 no check-ins written");
 
 /* ── 3. candidates rank, they never decide (invariant orphaned-mail-never-decides) ───────────────── */
 
-const cands = allBtns(/^This one$/);
+const cands = allBtns(/^This One$/);
 ok(cands.length >= 1, "3.1 at least one candidate offered");
 const best = cands[0].parentElement.textContent;
 ok(/Gamma Cards/.test(best), "3.2 best candidate is the 4-of-4 package");
@@ -541,7 +541,7 @@ await goTo("orphaned");
 await record(["Brainstorm", "Brainstorm"]); // only Alpha/Beta carry it, identically
 ok(/×2 Brainstorm/.test(text()), "6.1 re-tapping the same card bumps qty");
 ok(/2 packages fit these cards equally well/.test(text()), "6.2 the tie is surfaced");
-const tied = allBtns(/^This one$/);
+const tied = allBtns(/^This One$/);
 eq(tied.length, 2, "6.3 both tied packages offered");
 ok(/2 of 2 cards/.test(tied[0].parentElement.textContent), "6.4 each explains the whole envelope");
 ok(/2 more still owed/.test(tied[0].parentElement.textContent), "6.5 and reports its own leftover");
@@ -569,7 +569,7 @@ eq(after.note, "USPS 9400 test", "7.8 keeps its note");
 
 await fresh();
 await goTo("orphaned");
-await click(btn(/Record an envelope/));
+await click(btn(/Record an Envelope/));
 await type(cardInput(), "Urza’s Sag"); // curly, as an iPhone produces
 ok(
   buttons().some((b) => /Urza/.test(b.textContent) && /out ·/.test(b.textContent)),
@@ -591,7 +591,7 @@ await boot({
   ],
 });
 await goTo("orphaned");
-const curly = allBtns(/^This one$/);
+const curly = allBtns(/^This One$/);
 eq(curly.length, 1, "8.3 an entry STORED with the curly form still matches");
 ok(/Delta Cards/.test(curly[0].parentElement.textContent), "8.4 the right package");
 ok(!/no outstanding copy/.test(text()), "8.5 not treated as unmatched");
@@ -634,7 +634,7 @@ await sleep(SAVE_WAIT);
 eq(saved().envelopes.length, 1, "10.1 envelope saved before reset");
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await sleep(800); // past the debounce, which is when a stale value would reappear
 eq(saved().envelopes ?? [], [], "10.2 envelopes gone and NOT rewritten by the debounce");
 eq(saved().items ?? [], [], "10.3 items gone");
@@ -644,17 +644,17 @@ eq(saved().items ?? [], [], "10.3 items gone");
 await fresh();
 await goTo("orphaned");
 await record(["Ponder"]);
-eq(allBtns(/^This one$/).length, 1, "11.1 Ponder's package offered");
+eq(allBtns(/^This One$/).length, 1, "11.1 Ponder's package offered");
 /* check that package off by hand elsewhere; packages render expanded, so reach
    into the right card rather than grabbing the first button on the page */
 await goTo("packages");
 const gamma = packageCard(/Gamma Cards/);
 await click(
-  [...gamma.querySelectorAll("button")].find((b) => /Mark all received/.test(b.textContent)),
+  [...gamma.querySelectorAll("button")].find((b) => /Mark All Received/.test(b.textContent)),
   "mark Gamma received"
 );
 await goTo("orphaned");
-eq(allBtns(/^This one$/).length, 0, "11.2 no longer offered once received elsewhere");
+eq(allBtns(/^This One$/).length, 0, "11.2 no longer offered once received elsewhere");
 ok(/No outstanding package accounts/.test(text()), "11.3 says so plainly");
 ok(/no outstanding copy/.test(text()), "11.4 and flags the entry");
 
@@ -775,7 +775,7 @@ ok(/Ponder/.test(ponderKey), "14.1 the envelope checked in Ponder");
 await goTo("packages");
 const gamma2 = packageCard(/Gamma Cards/);
 await click(
-  [...gamma2.querySelectorAll("button")].find((b) => /Mark all received/.test(b.textContent)),
+  [...gamma2.querySelectorAll("button")].find((b) => /Mark All Received/.test(b.textContent)),
   "mark Gamma received by hand"
 );
 ok(/cards\s*5\/14/.test(text()), "14.2 hand edit applied on top of the assignment");
@@ -797,7 +797,7 @@ eq(envelopeCount(), 2, "15.1 two envelopes pending");
 ok(/2 packages fit these cards equally well/.test(text()), "15.2 both ambiguous");
 await assign(0);
 ok(!/fit these cards equally well/.test(text()), "15.3 the survivor is no longer ambiguous");
-eq(allBtns(/^This one$/).length, 1, "15.4 exactly one candidate left for it");
+eq(allBtns(/^This One$/).length, 1, "15.4 exactly one candidate left for it");
 
 /* ── 16. only one two-tap confirm can be armed at a time ───────────────── */
 
@@ -805,13 +805,13 @@ await fresh();
 await goTo("orphaned");
 await record(["Ponder"]);
 await click(btn(/^Discard$/), "arm discard");
-ok(/Tap again to discard/.test(text()), "16.1 discard armed");
-await click(btn(/^This one$/), "arm assign");
-ok(!/Tap again to check in/.test(text()), "16.2 assign is not armed: one tap checks in");
+ok(/Tap Again to Discard/.test(text()), "16.1 discard armed");
+await click(btn(/^This One$/), "arm assign");
+ok(!/Tap Again to Check In/.test(text()), "16.2 assign is not armed: one tap checks in");
 /* 16.3 was decoration once assign became one tap: the envelope left the pile,
    so its armed Discard left with it. Now it asserts that no two-tap ask is
    still armed after the tap. */
-ok(!/Tap again to discard/.test(text()), "16.3 no two-tap ask is left armed after the tap");
+ok(!/Tap Again to Discard/.test(text()), "16.3 no two-tap ask is left armed after the tap");
 /* 16.4 re-pointed (ux-claims-are-true): assign is one tap now, so the card
    must land on that tap. The old count-of-envelopes check also passed when the
    tap fired nothing, which is why the card count is asserted too. */
@@ -853,7 +853,7 @@ await sleep(SWEEP_WAIT);
 eq(photoKeys(), ["pho-1"], "17.5 orphan swept, referenced blob kept");
 
 await click(btn(/^Discard$/), "arm discard");
-await click(btn(/Tap again to discard/), "confirm discard");
+await click(btn(/Tap Again to Discard/), "confirm discard");
 await sleep(SWEEP_WAIT);
 eq(photoKeys(), [], "17.6 discarding an envelope frees its photo");
 
@@ -877,7 +877,7 @@ await boot(
 );
 await goTo("orphaned");
 await click(btn(/^Edit$/), "edit envelope");
-await click(btn(/Save changes/), "save unchanged");
+await click(btn(/Save Changes/), "save unchanged");
 await sleep(SWEEP_WAIT);
 eq(photoKeys(), ["pho-2"], "18.1 a round-trip through Edit keeps the photo");
 eq(saved().envelopes[0].photos, ["pho-2"], "18.2 and its id");
@@ -885,7 +885,7 @@ eq(saved().envelopes[0].photos, ["pho-2"], "18.2 and its id");
 await reachFor(/^Reset$/);
 
 await click(btn(/^Reset$/), "reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await sleep(800);
 eq(photoKeys(), [], "18.3 reset clears the photo store too");
 
@@ -909,7 +909,7 @@ await boot(
 );
 await goTo("orphaned");
 await openHistory();
-ok(!!btn(/Backup \+ photos/), "19.1 photo backup offered only when photos exist");
+ok(!!btn(/Backup \+ Photos/), "19.1 photo backup offered only when photos exist");
 
 await click(btn(/^Backup$/), "plain backup");
 const smallText = await captured.text();
@@ -917,14 +917,14 @@ const small = JSON.parse(smallText);
 ok(!small.photos, "19.2 plain backup carries no images");
 eq(small.envelopes[0].photos, ["pho-3"], "19.3 but keeps the ids");
 
-await click(btn(/Backup \+ photos/), "photo backup");
+await click(btn(/Backup \+ Photos/), "photo backup");
 await act(async () => {
   await sleep(60);
 });
 const bigText = await captured.text();
 const big = JSON.parse(bigText);
 ok(!!big.photos?.["pho-3"], "19.4 photo backup inlines the image");
-ok(/^data:/.test(big.photos["pho-3"]), "19.5 as a data URL");
+ok(/^data:/.test(big.photos?.["pho-3"] ?? ""), "19.5 as a data URL");
 
 /* a restore drops the photo ids this device does not hold (owner ruling 2026-10-15). This
    device lacks the pho-3 blob, so the id goes. The cost accepted: another device that still
@@ -949,7 +949,7 @@ eq(photoKeys(), ["pho-3"], "19.8 the blob is back in the photo store");
 /* the file inlines pho-3, so this device holds it once the blob is written, and the id stays */
 await sleep(SAVE_WAIT);
 eq(saved().envelopes[0].photos, ["pho-3"], "19.9 and the envelope still points at it");
-eq(await getPhoto("pho-3").text(), "fake-jpeg-bytes", "19.10 image survived byte-for-byte");
+eq(await getPhoto("pho-3")?.text(), "fake-jpeg-bytes", "19.10 image survived byte-for-byte");
 
 /* ...but on a device that STILL HOLDS the blob, the id must survive. The rule
    used to be all-or-nothing on the payload's photo map, so restoring a plain
@@ -1004,13 +1004,13 @@ await boot(
 );
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await sleep(SAVE_WAIT);
 eq(photoKeys(), [], "19.13pre reset cleared the photo store, so pho-h is not held here");
 await openHistory();
 await click(btn(/before reset/), "expand that version");
-await click(btn(/Restore this version/), "arm restore");
-await click(btn(/Tap again to replace \d+ cards?/), "confirm restore");
+await click(btn(/Restore This Version/), "arm restore");
+await click(btn(/Tap Again to Replace \d+ Cards?/), "confirm restore");
 await sleep(SAVE_WAIT);
 eq(
   saved().envelopes?.find((e) => e.id === "env-h")?.photos ?? null,
@@ -1096,7 +1096,7 @@ eq(headBar().getAttribute("data-stuck"), "no",
 
 /* ── 22. Tally sorts by unit rate ──────────────────────────────────────── */
 
-/* Unit rate is basis ÷ copies, which genuinely disagrees with total basis in
+/* Unit Rate is basis ÷ copies, which genuinely disagrees with total basis in
    this fixture: Brainstorm's position is worth more than Ponder's (2.00 vs
    0.75) but each individual copy is cheaper (0.50 vs 0.75). The two orderings
    are therefore opposite — if this ever quietly sorts by basis again, 22.2
@@ -1104,13 +1104,13 @@ eq(headBar().getAttribute("data-stuck"), "no",
 await fresh();
 await goTo("tally");
 
-await pickSort("Cost basis");
+await pickSort("Cost Basis");
 ok(
   text().indexOf("Brainstorm") < text().indexOf("Ponder"),
   "22.1 by cost basis, Brainstorm outranks Ponder"
 );
 
-await pickSort("Unit rate");
+await pickSort("Unit Rate");
 ok(
   text().indexOf("Ponder") < text().indexOf("Brainstorm"),
   "22.2 by unit rate, Ponder outranks Brainstorm"
@@ -1167,7 +1167,7 @@ await openFilters();
 const rangeHead = () => filterHead(/^Orders from/) || { textContent: "", getAttribute: () => null };
 
 eq(opts().length, 7, "23.6 the range grid is open on load: all seven ranges show, with no tap");
-eq(pressedIn(rangeGrid()), "All time", "23.7 the pressed range option reads back the active range");
+eq(pressedIn(rangeGrid()), "All Time", "23.7 the pressed range option reads back the active range");
 ok(/12 lines/.test(rangeHead().textContent), "23.8 the Orders from head still says how many lines are in it");
 ok(
   !!filterHead(/^Orders from/) && rangeHead().getAttribute("aria-expanded") === null,
@@ -1185,31 +1185,31 @@ ok(
 /* state conveyed by colour alone is invisible to a screen reader; the view
    switch already sets aria-pressed, so these match it */
 eq(
-  opt("All time").getAttribute("aria-pressed"),
+  opt("All Time").getAttribute("aria-pressed"),
   "true",
   "23.12 the active range is marked pressed"
 );
 eq(
-  opt("30 days").getAttribute("aria-pressed"),
+  opt("30 Days").getAttribute("aria-pressed"),
   "false",
   "23.13 and the inactive ones are not"
 );
 
-await click(opt("30 days"), "pick 30 days");
-eq(pressedIn(rangeGrid()), "30 days", "23.14 picking a range moves the pressed option to it");
+await click(opt("30 Days"), "pick 30 Days");
+eq(pressedIn(rangeGrid()), "30 Days", "23.14 picking a range moves the pressed option to it");
 
 /* The custom range is picked from the months the ledger actually contains —
    no typing, because iOS's numeric keypad has no hyphen key, and no way to
    express 2026-02-31. */
 await openRange();
-await click(opt("By month"), "by month");
+await click(opt("By Month"), "by month");
 ok(monthChips().length > 0, "23.15 months are offered, derived from the orders present");
 ok(
   monthChips().every((b) => /Jul|Jun|May/.test(b.textContent)),
   "23.16 and only months the ledger actually has"
 );
 await click(monthChips()[0], "pick the newest month");
-/* the pressed By month cell comes first in the grid, so the read-back is the pressed month chip */
+/* the pressed By Month cell comes first in the grid, so the read-back is the pressed month chip */
 const pressedChip = monthChips().find((b) => b.getAttribute("aria-pressed") === "true");
 ok(/Jul/.test(pressedChip?.textContent ?? ""), "23.17 which reads back as that month on the pressed chip, not 'Custom'");
 ok(
@@ -1227,7 +1227,7 @@ await closeFilters();
    inverts. */
 await fresh();
 await goTo("packages");
-await pickSort("Unit rate");
+await pickSort("Unit Rate");
 
 const t24 = text();
 ok(
@@ -1445,7 +1445,7 @@ await fresh();
 await openSync();
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
-ok(/Tap again to clear \d+ cards?/.test(text()), "26.17 Reset arms");
+ok(/Tap Again to Clear \d+ Cards?/.test(text()), "26.17 Reset arms");
 
 /* ── 27. the adapter's two load-bearing decisions ──────────────────────── */
 
@@ -1773,7 +1773,7 @@ await drain();
 await sleep(PHOTO_WAIT30);
 await openSync();
 ok(
-  !btn(/^Tap again to/) && !/\bPush\b/.test(text()) && forbiddenIn().length === 0 && !GITHUB_STATE_TEXT.test(text()),
+  !btn(/^Tap Again to/) && !/\bPush\b/.test(text()) && forbiddenIn().length === 0 && !GITHUB_STATE_TEXT.test(text()),
   "30.11 a failed photo write arms no two-tap and puts no Push verb or GitHub state on screen"
 );
 ok(workerPosts().length > 0, "30.12 and the ledger POST still landed");
@@ -2248,7 +2248,7 @@ const search = () =>
   );
 const revealBtn = (c) =>
   [...c.querySelectorAll("button")].find((b) =>
-    /in this order|whole order/.test(b.textContent)
+    /in This Order|Whole Order/.test(b.textContent)
   );
 const orderBtn = (id) =>
   document.querySelector(`button[aria-label="Show the whole order ${id}"]`);
@@ -2256,13 +2256,13 @@ const orderBtn = (id) =>
 await fresh();
 await type(search(), "Lightning Bolt");
 eq(
-  allBtns(/more lines? in this order/).length,
+  allBtns(/More Lines? in This Order/).length,
   3,
   "32.1 every filtered card says how much of itself the search is hiding"
 );
 ok(
-  /\+4 more lines in this order/.test(card(/Gamma Cards/).textContent) &&
-    /\+2 more lines in this order/.test(card(/Alpha Cards/).textContent),
+  /\+4 More Lines in This Order/.test(card(/Gamma Cards/).textContent) &&
+    /\+2 More Lines in This Order/.test(card(/Alpha Cards/).textContent),
   "32.2 and the count is that package's own, not the page's"
 );
 ok(
@@ -2293,7 +2293,7 @@ ok(
 
 await type(search(), "");
 eq(
-  allBtns(/in this order/).length,
+  allBtns(/in This Order/).length,
   0,
   "32.8 nothing hidden, nothing offered — the control is the search's, not the card's"
 );
@@ -3190,13 +3190,13 @@ await boot({ items: ITEMS.slice(0, 3), received: { [ITEMS[0].key]: 1 } }, null, 
 });
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
-ok(/Tap again to clear \d+ cards?/.test(text()), "34.8 Reset arms");
+ok(/Tap Again to Clear \d+ Cards?/.test(text()), "34.8 Reset arms");
 setServerLedger(LAPTOP34);
 await backgroundFor(5 * 60_000);
 await drain();
 /* the gate holds: a merge does not run while Reset is armed, so Reset stays armed
    and the device's own ledger is not overwritten (armed-reset-takes-the-row) */
-ok(/Tap again to clear \d+ cards?/.test(text()), "34.9 a merge waits while Reset is armed, so Reset stays armed");
+ok(/Tap Again to Clear \d+ Cards?/.test(text()), "34.9 a merge waits while Reset is armed, so Reset stays armed");
 await sleep(SAVE_WAIT);
 eq(saved().items?.length ?? 0, 3, "34.10 and the device keeps its own ledger, not the merged one");
 
@@ -3435,7 +3435,7 @@ await boot({ items: ITEMS, received: {} }, null, { remote: OTHER_DEVICE });
 await openSync();
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
-ok(!!btn(/Tap again to clear \d+ cards?/), "36.1 an armed Reset takes the row");
+ok(!!btn(/Tap Again to Clear \d+ Cards?/), "36.1 an armed Reset takes the row");
 /* Retired (decision armed-reset-takes-the-row, owner ruling 2026-10-11, "Fix
    both"): the arm no longer steps the two neighbouring cells out. It arms in
    place, so the row does not move under a press. */
@@ -3473,7 +3473,7 @@ ok(!!cell(/^Sync/), "36.4b and the Sync cell stays on the Ledger tab once the ar
 await boot({ items: ITEMS, received: {} });
 await openRange();
 eq(
-  opt("By month").style?.gridColumn,
+  opt("By Month").style?.gridColumn,
   "span 2",
   "36.5 an odd last cell in the option grid spans the row"
 );
@@ -3481,7 +3481,7 @@ await closeFilters();
 await openHistory();
 await boot(withPhoto(["pho-g"]), [["pho-g", jpeg()]]);
 await openHistory();
-ok(!!btn(/Backup \+ photos/), "36.6 photos add the second cell, making two");
+ok(!!btn(/Backup \+ Photos/), "36.6 photos add the second cell, making two");
 eq(
   btn(/^Backup$/).style.gridColumn,
   "",
@@ -3520,15 +3520,15 @@ await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor");
 {
   const c = card(/Alpha Cards/);
   eq(
-    ["Claim filed", "Refunded", "Seller contacted", "Reshipped", "Partial refund", "Other"].filter(
+    ["Claim Filed", "Refunded", "Seller Contacted", "Reshipped", "Partial Refund", "Other"].filter(
       (l) => !!inCard(c, new RegExp(`^${l}$`))
     ).length,
     6,
     "37.3 the editor offers the six stamps, Other included"
   );
   ok(inCard(c, /^Save$/)?.disabled, "37.4 and Save waits for a kind to be picked");
-  ok(!inCard(c, /Remove stamp/), "37.5 with nothing to remove yet");
-  await click(inCard(c, /^Claim filed$/), "pick Claim filed");
+  ok(!inCard(c, /Remove Stamp/), "37.5 with nothing to remove yet");
+  await click(inCard(c, /^Claim Filed$/), "pick Claim Filed");
   await type(noteInput(c), "case 123, they said ten days");
   await click(inCard(c, /^Save$/), "save");
 }
@@ -3669,7 +3669,7 @@ await fresh();
 await fresh();
 {
   await click(inCard(card(/Alpha Cards/), /^Stamp$/), "open the stamp editor for a chip and a note");
-  await click(inCard(card(/Alpha Cards/), /^Seller contacted$/), "pick Seller contacted");
+  await click(inCard(card(/Alpha Cards/), /^Seller Contacted$/), "pick Seller Contacted");
   await type(noteInput(card(/Alpha Cards/)), "left a message");
   await click(inCard(card(/Alpha Cards/), /^Save$/), "save the chip with its note");
   await sleep(SAVE_WAIT);
@@ -3682,8 +3682,8 @@ await fresh();
 
 /* the filter sits ON TOP of Showing, not beside it */
 await fresh();
-await stampPkg(/Beta Games/, "Seller contacted", "asked for tracking");
-await click(inCard(card(/Beta Games/), /^Mark all received$/), "receive all of Beta");
+await stampPkg(/Beta Games/, "Seller Contacted", "asked for tracking");
+await click(inCard(card(/Beta Games/), /^Mark All Received$/), "receive all of Beta");
 ok(!card(/Beta Games/), "37.26 a fully received package hides under Unreceived, stamped or not");
 eq(await stampedValue(), "1", "37.27 the Stamped row still counts it");
 await toggleStamped("filter on");
@@ -3699,7 +3699,7 @@ ok(
 
 /* and on top of Find, which now reads the stamp too */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "usps 9400");
+await stampPkg(/Alpha Cards/, "Claim Filed", "usps 9400");
 await toggleStamped("filter on");
 await type(search(), "Gamma");
 ok(!card(/Alpha Cards/), "37.30 Find still narrows the stamped list");
@@ -3713,7 +3713,7 @@ await type(search(), "9400");
       /Brainstorm/.test(c.textContent),
     "37.31 a note match finds the order and shows every line of it"
   );
-  ok(!/more lines? in this order/.test(c.textContent), "37.32 with nothing for the search to be hiding");
+  ok(!/More Lines? in This Order/.test(c.textContent), "37.32 with nothing for the search to be hiding");
   ok(!card(/Beta Games/), "37.33 and only that order");
 }
 await stampPkg(/Alpha Cards/, null, "fedex 7700");
@@ -3729,7 +3729,7 @@ await type(search(), "");
 await stampPkg(/Gamma Cards/, "Reshipped", "");
 eq(await stampedValue(), "2", "37.36 two stamped orders");
 await openRange();
-await click(opt("By month"), "by month");
+await click(opt("By Month"), "by month");
 await click(monthChips().find((b) => /Jul/.test(b.textContent)), "pick July");
 /* The date range is picked in the Filters popover, and it filters the Packages
    view too (date-filter-spans-ledger-views). The Stamped row and the cards are
@@ -3743,7 +3743,7 @@ eq(
 await toggleStamped("filter on");
 ok(!!card(/Alpha Cards/) && !card(/Gamma Cards/), "37.38 and so does the list");
 await openRange();
-await click(opt("All time"), "all time");
+await click(opt("All Time"), "all time");
 await closeFilters();
 ok(
   (await stampedValue()) === "2" && !!card(/Gamma Cards/),
@@ -3760,14 +3760,14 @@ await stampPkg(/Alpha Cards/, "Refunded");
 
 /* removal: two-tap, and a tombstone rather than a hole */
 await click(bandOf(card(/Alpha Cards/)), "open Alpha's stamp");
-await click(inCard(card(/Alpha Cards/), /^Remove stamp$/), "remove, first tap");
+await click(inCard(card(/Alpha Cards/), /^Remove Stamp$/), "remove, first tap");
 ok(
-  !!inCard(card(/Alpha Cards/), /Tap again to remove/),
+  !!inCard(card(/Alpha Cards/), /Tap Again to Remove/),
   "37.41 Remove is two-tap, like every other destructive control"
 );
 await sleep(SAVE_WAIT);
 eq(saved().stamps?.[GK_A]?.kind, "refunded", "37.42 and one tap changes nothing");
-await click(inCard(card(/Alpha Cards/), /Tap again to remove/), "remove, second tap");
+await click(inCard(card(/Alpha Cards/), /Tap Again to Remove/), "remove, second tap");
 ok(!card(/Alpha Cards/), "37.43 un-stamped, Alpha drops out of the stamped list");
 eq(await stampedValue(), "1", "37.44 and the row counts one fewer");
 await sleep(SAVE_WAIT);
@@ -3782,8 +3782,8 @@ ok(
 );
 await toggleStamped("filter on again");
 await click(bandOf(card(/Gamma Cards/)), "open Gamma's stamp");
-await click(inCard(card(/Gamma Cards/), /^Remove stamp$/), "first tap");
-await click(inCard(card(/Gamma Cards/), /Tap again to remove/), "second tap");
+await click(inCard(card(/Gamma Cards/), /^Remove Stamp$/), "first tap");
+await click(inCard(card(/Gamma Cards/), /Tap Again to Remove/), "second tap");
 ok(
   (await stampedValue()) === null &&
     [/Alpha Cards/, /Beta Games/, /Gamma Cards/, /Delta Cards/].every((re) => !!card(re)),
@@ -3792,7 +3792,7 @@ ok(
 
 /* the five sites of invariant saved-state-shape */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "reload me");
+await stampPkg(/Alpha Cards/, "Claim Filed", "reload me");
 await sleep(SAVE_WAIT);
 await boot(saved());
 ok(
@@ -3815,11 +3815,11 @@ ok(
   !/undefined/.test(text()) && (await stampedValue()) === null && !!inCard(card(/Alpha Cards/), /^Stamp$/),
   "37.49 a blob written before stamps shipped loads clean, with nothing stamped"
 );
-await stampPkg(/Alpha Cards/, "Claim filed", "");
+await stampPkg(/Alpha Cards/, "Claim Filed", "");
 await sleep(SAVE_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await sleep(800); // past the debounce, which is when a stale value would reappear
 eq(saved().stamps ?? {}, {}, "37.50 Reset clears stamps and the debounce does not write them back");
 ok(
@@ -3828,7 +3828,7 @@ ok(
 );
 
 await boot({ items: ITEMS, received: {} }, null, { syncKey: "device-37-key" });
-await stampPkg(/Alpha Cards/, "Claim filed", "pushed");
+await stampPkg(/Alpha Cards/, "Claim Filed", "pushed");
 /* re-pointed (the switch): the Worker POST carries the stamps, with no GitHub write */
 await wakeWorker();
 await drain();
@@ -3844,16 +3844,16 @@ ok(
 /* Re-pointed to the History path (the retired 37.53 drove Pull from GitHub):
    a version restore is a full replace, and the version carries the stamps. */
 await fresh();
-await stampPkg(/Alpha Cards/, "Claim filed", "keep me");
+await stampPkg(/Alpha Cards/, "Claim Filed", "keep me");
 await sleep(SAVE_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await sleep(SAVE_WAIT);
 await openHistory();
 await click(btn(/before reset/), "expand that version");
-await click(btn(/Restore this version/), "arm restore");
-await click(btn(/Tap again to replace \d+ cards?/), "confirm restore");
+await click(btn(/Restore This Version/), "arm restore");
+await click(btn(/Tap Again to Replace \d+ Cards?/), "confirm restore");
 await settle();
 await sleep(SAVE_WAIT);
 await goTo("packages");
@@ -4033,7 +4033,7 @@ await sleep(SAVE_WAIT);
    from `rangedItems`, which excludes refunds on its own) — only the envelope
    candidates went wrong, offering a package nothing is expected from. */
 await fresh();
-await stampPkg(/Delta Cards/, "Partial refund", "$50 back");
+await stampPkg(/Delta Cards/, "Partial Refund", "$50 back");
 await goTo("orphaned");
 await record(["Urza's Saga"]);
 ok(
@@ -4280,7 +4280,7 @@ const realPut = win.versions.put;
 win.versions.put = async () => {
   throw new Error("QuotaExceededError");
 };
-await click(btn(/Mark all received/), "a change the store cannot save");
+await click(btn(/Mark All Received/), "a change the store cannot save");
 await settle();
 await openHistory();
 ok(
@@ -4381,7 +4381,7 @@ await toggleShowing();
    tab, and the per-package bulk buttons live on Packages. */
 await goTo("packages");
 
-await click(btn(/Mark all received/), "check the package in");
+await click(btn(/Mark All Received/), "check the package in");
 await settle();
 ok(
   !/No versions saved on this device yet/.test(text()),
@@ -4391,9 +4391,9 @@ ok(
 /* the gate: a mail day is hundreds of taps on a 500ms save debounce, and with
    no throttle the ring would be spent on a single package */
 const afterOne = versionMetas().filter((m) => m.kind !== "milestone").length;
-await click(btn(/Clear check-ins/), "clear them");
+await click(btn(/Clear Check-ins/), "clear them");
 await settle();
-await click(btn(/Mark all received/), "and check them in again");
+await click(btn(/Mark All Received/), "and check them in again");
 await settle();
 eq(
   versionMetas().filter((m) => m.kind !== "milestone").length,
@@ -4435,7 +4435,7 @@ await settle();
    back — and staying here proves it */
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await settle();
 await sleep(SAVE_WAIT);
 eq(saved().items?.length ?? 0, 0, "39.6 the Reset really did clear the ledger");
@@ -4465,14 +4465,14 @@ ok(
 ok(!!btn(/^History/), "39.10 History is reachable on the ledger a Reset emptied");
 await openHistory();
 await click(btn(/before reset/), "expand that version");
-await click(btn(/Restore this version/), "arm restore");
+await click(btn(/Restore This Version/), "arm restore");
 await settle();
 eq(
   saved().items?.length ?? 0,
   0,
   "39.11 one tap does not restore — invariant no-native-dialogs, it is a full replace"
 );
-await click(btn(/Tap again to replace \d+ cards?/), "confirm restore");
+await click(btn(/Tap Again to Replace \d+ Cards?/), "confirm restore");
 await settle();
 await sleep(SAVE_WAIT);
 eq(saved().items.length, 5, "39.12 two taps bring the destroyed ledger back");
@@ -4490,19 +4490,19 @@ ok(
    mis-tap — so the pair is tested in the direction it can actually happen. */
 await openHistory();
 await click(btn(/before reset/), "expand a version");
-await click(btn(/Restore this version/), "arm restore");
+await click(btn(/Restore This Version/), "arm restore");
 ok(
-  /Tap again to replace \d+ cards?/.test(text()),
+  /Tap Again to Replace \d+ Cards?/.test(text()),
   "39.14 a restore arms"
 );
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm Reset instead");
 ok(
-  /Tap again to clear \d+ cards?/.test(text()),
+  /Tap Again to Clear \d+ Cards?/.test(text()),
   "39.15 Reset arms, and takes the row"
 );
 ok(
-  !/Tap again to replace \d+ cards?/.test(text()),
+  !/Tap Again to Replace \d+ Cards?/.test(text()),
   "39.16 disarming the restore with it — never two primed at once"
 );
 
@@ -4588,12 +4588,12 @@ await boot(PHONE_STATE, null, { syncKey: KEY40 });
 await settle();
 await fireSyncRev(2, SERVER40);
 await goTo("orphaned");
-await click(btn(/Record an envelope/), "start an envelope");
+await click(btn(/Record an Envelope/), "start an envelope");
 await type(cardInput(), "Lightning");
 await backgroundFor(5 * 60_000);
 await settle();
 eq(saved().items.length, PHONE_STATE.items.length, "40.9 a half-built envelope holds the merge off");
-ok(!!btn(/Save envelope/), "40.10 and the envelope is still on screen, not swept away");
+ok(!!btn(/Save Envelope/), "40.10 and the envelope is still on screen, not swept away");
 
 /* the guard is the only thing holding it: finish the thought and the very next
    resume catches up. Without this, 40.9 would pass just as well if the merge
@@ -4665,9 +4665,9 @@ eq(
   0,
   "41.2 the branch history is not fetched just because the panel opened"
 );
-ok(!!btn(/Load older versions/), "41.3 but there is a way to ask for it");
+ok(!!btn(/Load Older Versions/), "41.3 but there is a way to ask for it");
 
-await click(btn(/Load older versions/), "ask for it");
+await click(btn(/Load Older Versions/), "ask for it");
 await settle();
 eq(
   remote.calls.filter((c) => c.op === "listVersions").length,
@@ -4683,14 +4683,14 @@ await click(
   buttons().find((b) => b.textContent.includes(older.message)),
   "expand the older commit"
 );
-await click(btn(/Restore this version/), "arm restore");
+await click(btn(/Restore This Version/), "arm restore");
 await settle();
 eq(
   saved().items?.length ?? 0,
   5,
   "41.5 one tap does not restore — invariant no-native-dialogs applies to a remote version too"
 );
-await click(btn(/Tap again to replace \d+ cards?/), "confirm");
+await click(btn(/Tap Again to Replace \d+ Cards?/), "confirm");
 await settle();
 await sleep(SAVE_WAIT);
 eq(saved().items?.length ?? 0, OLDER41.items.length, "41.6 two taps roll the ledger back to that commit");
@@ -4738,7 +4738,7 @@ const realSet = win.storage.set;
 win.storage.set = async () => {
   throw new Error("QuotaExceededError");
 };
-await click(btn(/Mark all received/), "a change the store cannot save");
+await click(btn(/Mark All Received/), "a change the store cannot save");
 await sleep(SAVE_WAIT);
 await settle();
 const worst = saveSlot().textContent;
@@ -4781,7 +4781,7 @@ await goTo("packages");
 await toggleShowing();
 const alpha = card(/Alpha Cards/);
 ok(!!alpha && !alpha.querySelector(".mdl-land"), "43.3 nothing has landed yet");
-await click(inCard(alpha, /^Mark all received$/), "complete Alpha");
+await click(inCard(alpha, /^Mark All Received$/), "complete Alpha");
 ok(
   !!card(/Alpha Cards/)?.querySelector(".mdl-land"),
   "43.4 completing a package lands its stamp"
@@ -4843,7 +4843,7 @@ const bar = (c) =>
   );
 const bulkRow = (c) =>
   c && [...c.children].find((k) =>
-    /Mark all received|Clear check-ins/.test(k.textContent)
+    /Mark All Received|Clear Check-ins/.test(k.textContent)
   );
 
 const alphaCard = () => card(/Alpha Cards/);
@@ -4875,12 +4875,12 @@ eq(
 eq(
   bulkRow(alphaCard())?.style.minHeight,
   restRow,
-  "44.4c the row's reservation does not move when Clear check-ins joins it"
+  "44.4c the row's reservation does not move when Clear Check-ins joins it"
 );
 
 /* the gate, and the reason for taking the bar out of flow rather than
    reserving it a slot */
-await click(inCard(alphaCard(), /^Mark all received$/), "complete Alpha");
+await click(inCard(alphaCard(), /^Mark All Received$/), "complete Alpha");
 ok(
   !!alphaCard() && !bar(alphaCard()),
   "44.5 completing the package unmounts the bar, so it never renders at 100%"
@@ -5555,7 +5555,7 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   await sleep(SAVE_WAIT);
   const liveCopy = saved(); /* the other device still holds the envelope */
   await click(btn(/^Discard$/), "discard");
-  await click(btn(/Tap again to discard/), "confirm discard");
+  await click(btn(/Tap Again to Discard/), "confirm discard");
   await sleep(SAVE_WAIT);
   ok(
     (saved().envelopes || []).some(
@@ -5616,7 +5616,7 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   await openHistory();
   await reachFor(/^Reset$/);
   await click(btn(/^Reset$/), "reset");
-  await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+  await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
   await sleep(800); /* past the debounce, when a stale value would come back */
   eq(saved().receivedAt ?? {}, {}, "49.C4 Reset clears receivedAt, and the debounce does not write it back");
 }
@@ -5679,7 +5679,7 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   await openHistory();
   await reachFor(/^Reset$/);
   await click(btn(/^Reset$/), "reset");
-  await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+  await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
   await sleep(800); /* past the debounce, when a stale value would come back */
   eq(saved().received ?? {}, {}, "86.6 scope: Reset cleared the counts");
   eq(saved().checkedInAt, {}, "86.6a Reset clears checkedInAt, and the debounce does not write it back");
@@ -5988,7 +5988,7 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   /* B: write sites that already stamp receivedAt */
   await freshKeyed49();
   await goTo("packages");
-  await click(allBtns(/^Mark all received$/)[0], "mark a package all received");
+  await click(allBtns(/^Mark All Received$/)[0], "mark a package all received");
   await sleep(SAVE_WAIT);
   const bulkKeys = Object.keys(saved().received);
   ok(
@@ -6177,7 +6177,7 @@ await saveGitHubKey("github_pat_SECRETVALUE");
 /* with a Worker key GitHub is a mirror that writes only what changed, so one
    check-in gives the mirror something to write */
 await goTo("packages");
-await click(btn(/Mark all received/), "check in a card for the mirror to write");
+await click(btn(/Mark All Received/), "check in a card for the mirror to write");
 await wakePush();
 await openHistory();
 await click(btn(/^Backup$/), "backup with a sync key set");
@@ -6272,7 +6272,7 @@ await settle();
     return real(ledger);
   };
   try {
-    await click(btn(/Mark all received/), "check in with a sync key");
+    await click(btn(/Mark All Received/), "check in with a sync key");
     /* the clock starts just after the click, so the debounce is timed from the
        moment the user's tap has landed. The tolerance is one second over the
        deadline, and the wait covers the whole tolerance so a POST inside it is
@@ -6401,7 +6401,7 @@ await boot({ items: ITEMS.slice(0, 3), received: {} }, null, { syncKey: KEY53 })
 await settle();
 eq((await win.sync.get()).code, "empty", "53.6a the store is empty before the first POST");
 ok(!ERROR_COPY_RE.test(advisory()), "53.6b and the advisory line shows no sync error on an empty store");
-await click(btn(/Mark all received/), "the first check-in seeds the store");
+await click(btn(/Mark All Received/), "the first check-in seeds the store");
 await sleep(POST_WAIT);
 eq((await win.sync.get()).code, "ok", "53.6c the first POST seeds the store");
 ok(!ERROR_COPY_RE.test(advisory()), "53.6d and the advisory line still shows no sync error");
@@ -6410,7 +6410,7 @@ ok(!ERROR_COPY_RE.test(advisory()), "53.6d and the advisory line still shows no 
    (the switch). Green on the switched code by design: this is a guard, not a red case. */
 await boot({ items: ITEMS.slice(0, 3), received: {} });
 await settle();
-await click(btn(/Mark all received/), "check in with no sync key");
+await click(btn(/Mark All Received/), "check in with no sync key");
 await sleep(POST_WAIT);
 ok(Object.keys(saved().received ?? {}).length === 3, "53.7a0 the check-in happened, so the next check means something");
 eq(postCount(), 0, "53.7a with no sync key, a check-in makes no POST");
@@ -6589,12 +6589,12 @@ await pageshow();
 await sleep(APPLY_WAIT);
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "arm reset while the wait is past");
-ok(/Tap again to clear \d+ cards?/.test(text()), "55.4 0 Reset is armed, so the hold means something");
+ok(/Tap Again to Clear \d+ Cards?/.test(text()), "55.4 0 Reset is armed, so the hold means something");
 await fireSyncRev(2, LEDGER55);
 await sleep(1000);
 eq(saved().items?.length ?? 0, 3, "55.4a an armed Reset holds the apply");
 await sleep(5000);
-ok(!/Tap again to clear \d+ cards?/.test(text()), "55.4b Reset has disarmed itself");
+ok(!/Tap Again to Clear \d+ Cards?/.test(text()), "55.4b Reset has disarmed itself");
 eq(saved().items?.length ?? 0, 4, "55.4c and the apply runs once the hold clears");
 
 /* 55.4d an open import notice does not hold the apply. Re-pointed (owner ruling 2026-10-20):
@@ -6699,7 +6699,7 @@ for (const [label, setFail] of [
   setFail(true);
   try {
     for (const re of CARDS56) {
-      await click(inCard(card(re), /^Mark all received$/), `check in ${re} (${label})`);
+      await click(inCard(card(re), /^Mark All Received$/), `check in ${re} (${label})`);
       await sleep(3500);
     }
     await sleep(6000); // the window closes 20 s after the first check-in
@@ -6744,7 +6744,7 @@ await boot({ items: ITEMS.slice(0, 3), received: {} }, null, {
   syncLedger: { mailday: 1, items: ITEMS, received: {}, envelopes: [] },
 });
 await settle();
-await click(inCard(card(/Alpha Cards/), /^Mark all received$/), "a change that sends a POST");
+await click(inCard(card(/Alpha Cards/), /^Mark All Received$/), "a change that sends a POST");
 await settle();
 await wakeWorker();
 await sleep(POST_WAIT);
@@ -6877,7 +6877,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   const release57 = holdSyncPosts();
   try {
-    await click(btn(/Mark all received/), "check in, so a POST goes out");
+    await click(btn(/Mark All Received/), "check in, so a POST goes out");
     await sleep(POST57);
     ok(count57("post") > 0, "57.N2a0 the POST is in flight, so the own-rev check means something");
     const gets57 = count57("get");
@@ -6896,7 +6896,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   setSyncKeyRefused(true);
   try {
-    await click(btn(/Mark all received/), "check in, so a POST is refused");
+    await click(btn(/Mark All Received/), "check in, so a POST is refused");
     await sleep(POST57);
     ok(count57("post") > 0, "57.N3a0 the POST was refused, so the stop means something");
     const posts57 = count57("post");
@@ -6913,7 +6913,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   setSyncNetFail(true);
   try {
-    await click(btn(/Mark all received/), "check in, so a POST fails");
+    await click(btn(/Mark All Received/), "check in, so a POST fails");
     await sleep(POST57);
   } finally {
     setSyncNetFail(false);
@@ -6930,7 +6930,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   setSyncTooBig(true);
   try {
-    await click(btn(/Mark all received/), "check in, so a POST is too big");
+    await click(btn(/Mark All Received/), "check in, so a POST is too big");
     await sleep(POST57);
   } finally {
     setSyncTooBig(false);
@@ -6969,7 +6969,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   setSyncTooBig(true);
   try {
-    await click(btn(/Mark all received/), "check in, so a POST is too big");
+    await click(btn(/Mark All Received/), "check in, so a POST is too big");
     await sleep(POST58);
   } finally {
     setSyncTooBig(false);
@@ -6987,10 +6987,10 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   const release58b = holdSyncPosts();
   try {
-    await click(allBtns(/^Mark all received$/)[0], "first check-in, POST 1 goes out");
+    await click(allBtns(/^Mark All Received$/)[0], "first check-in, POST 1 goes out");
     await sleep(POST58);
     /* the first package is complete and leaves the unreceived view, so Beta is now first */
-    await click(allBtns(/^Mark all received$/)[0], "second check-in, POST 2 goes out");
+    await click(allBtns(/^Mark All Received$/)[0], "second check-in, POST 2 goes out");
     await sleep(POST58);
     eq(count58("post"), 2, "58.F5a0 two POSTs are in flight, so the overlap means something");
     await fireSyncRevOnly(syncRev() + 3); /* above both replies, which give rev+1 and rev+2 */
@@ -7173,7 +7173,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
     const ledgerP5 = (items) => ({ mailday: 1, items, received: {}, envelopes: [] });
     await boot({ items: ITEMS.slice(0, 6), received: {} }, null, { syncKey: KEY58 });
     await settle();
-    await click(btn(/Mark all received/), "check in, so the mirror push is due");
+    await click(btn(/Mark All Received/), "check in, so the mirror push is due");
     await sleep(POST58);
     await settle();
     await sleep(AUTO58 - POST58 - 5000);
@@ -7228,7 +7228,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   };
   const pasteKey59 = async (key) => {
     if (field59()) await type(field59(), key);
-    if (btn(/^Save sync key$/)) await click(btn(/^Save sync key$/), "save the pasted key");
+    if (btn(/^Save Sync Key$/)) await click(btn(/^Save Sync Key$/), "save the pasted key");
     await sleep(1000);
     await settle();
   };
@@ -7258,7 +7258,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
     await settle();
     ok(!!field59(), "59.2a0 the sync key field opens from the entry");
     if (field59()) await type(field59(), KEY59);
-    if (btn(/^Save sync key$/)) await click(btn(/^Save sync key$/), "save the pasted key");
+    if (btn(/^Save Sync Key$/)) await click(btn(/^Save Sync Key$/), "save the pasted key");
     await sleep(1000);
     await settle();
     eq(spy2.calls.n, 1, "59.2a the valid key is passed to window.sync.setKey once");
@@ -7290,7 +7290,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
     await settle();
     ok(!!field59(), "59.3pre the field is reachable, so the refusal case means something");
     if (field59()) await type(field59(), BAD59);
-    if (btn(/^Save sync key$/)) await click(btn(/^Save sync key$/), "save a bad key");
+    if (btn(/^Save Sync Key$/)) await click(btn(/^Save Sync Key$/), "save a bad key");
     await sleep(1000);
     await settle();
     ok(!!field59() && spy3.calls.n === 0, "59.3a a key outside the alphabet is refused, and setKey is not called");
@@ -7405,9 +7405,9 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   const lastPost10 = syncCalls().filter((c) => c.op === "post").pop();
   const checkins10 = (c) => Object.keys(JSON.parse(c?.body ?? "{}").received ?? {}).length;
   await toggleShowing();
-  /* Mark all received is a package button: it lives on Packages, not the Ledger */
+  /* Mark All Received is a package button: it lives on Packages, not the Ledger */
   await goTo("packages");
-  await click(btn(/Mark all received/), "check in the cards");
+  await click(btn(/Mark All Received/), "check in the cards");
   await settle();
   /* the change POST waits SYNC_POST_MS after the last change (53.0 pins it), so
      the virtual clock runs past the deadline before the POST is read */
@@ -7483,9 +7483,9 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   ok(!/Drop your OrderWand CSV here/.test(text()), "59.14a a server ledger with check-ins applies and replaces the empty state");
   const posts14 = count59("post");
   await toggleShowing();
-  /* Mark all received is a package button: it lives on Packages, not the Ledger */
+  /* Mark All Received is a package button: it lives on Packages, not the Ledger */
   await goTo("packages");
-  await click(btn(/Mark all received/), "check in the cards");
+  await click(btn(/Mark All Received/), "check in the cards");
   await settle();
   await sleep(SR.SYNC_POST_MS + 300);
   await settle();
@@ -7543,10 +7543,10 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await settle();
   await openPanel59();
   if (field59()) await type(field59(), KEY59);
-  ok(!!btn(/^Save sync key$/), "59.15d0 the key is typed and Save is offered");
+  ok(!!btn(/^Save Sync Key$/), "59.15d0 the key is typed and Save is offered");
   await ptr("pointerdown");
   await ptr("pointerup");
-  await click(btn(/^Save sync key$/), "save the pasted key");
+  await click(btn(/^Save Sync Key$/), "save the pasted key");
   await sleep(300);
   ok(await win.sync.hasKey(), "59.15d1 the key was saved, so the reply below is the first one");
   ok(count59("get") > 0, "59.15d2 the cold-open path read the Worker");
@@ -7602,9 +7602,9 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await closePanel59();
   ok(!/no sync key/.test(text()), "59.17b after the apply and a close, no 'no sync key' line");
   await toggleShowing();
-  /* Mark all received is a package button: it lives on Packages, not the Ledger */
+  /* Mark All Received is a package button: it lives on Packages, not the Ledger */
   await goTo("packages");
-  await click(btn(/Mark all received/), "check in the cards");
+  await click(btn(/Mark All Received/), "check in the cards");
   await sleep(SR.SYNC_POST_MS + 300);
   await settle();
   ok(!/no sync key/.test(text()), "59.17c after a check-in POSTs, no 'no sync key' line");
@@ -7638,7 +7638,7 @@ eq(saved().items?.length ?? 0, 12, "56.7 a late GET reply with a lower rev never
   await boot(SEED59, null, { remoteKey: GH59, syncAdapter: true, remote: null });
   await settle();
   await openPanel59();
-  const slot19 = btn(/^Save sync key$/)?.nextElementSibling ?? null;
+  const slot19 = btn(/^Save Sync Key$/)?.nextElementSibling ?? null;
   ok(!!slot19, "59.19a the message slot exists beside the save button while the message is empty");
   eq(slot19?.textContent ?? null, "", "59.19b and holds no text");
   ok(slot19?.style.flexBasis === "100%", "59.19c and takes its own line");
@@ -8093,7 +8093,7 @@ ok(!/nothing here is replaced/.test(text()), "61.3 and it no longer says nothing
 await fresh();
 await onLedger(); /* Reset is a Ledger-tab control (L11b) */
 await tapL1(/^Reset$/, "arm reset");
-ok(!!btn(/Tap again to clear 14 cards/), "61.4 the Reset ask names the 14 cards it clears");
+ok(!!btn(/Tap Again to Clear 14 Cards/), "61.4 the Reset ask names the 14 cards it clears");
 ok(focusedL1() === "Cancel", "61.5 Reset puts first focus on Cancel");
 await tapL1(/^Cancel$/, "cancel the reset");
 ok(!!btn(/^Reset$/), "61.6 Cancel returns Reset to its rest label");
@@ -8104,18 +8104,18 @@ await fresh();
 await goTo("orphaned");
 await record(["Path to Exile", "Swords to Plowshares", "Ponder", "Lightning Bolt"]);
 await tapL1(/^Discard$/, "arm discard");
-ok(!!btn(/Tap again to discard 4 cards/), "61.8 the Discard ask names the 4 cards it drops");
+ok(!!btn(/Tap Again to Discard 4 Cards/), "61.8 the Discard ask names the 4 cards it drops");
 ok(focusedL1() === "Cancel", "61.9 Discard puts first focus on Cancel");
 await tapL1(/^Cancel$/, "cancel the discard");
 ok(/Envelope · .* 4 cards/.test(text()), "61.10 Cancel keeps the envelope, still 4 cards");
 
-/* A2, ask: Remove stamp names the cards the package holds, and Cancel keeps the stamp */
+/* A2, ask: Remove Stamp names the cards the package holds, and Cancel keeps the stamp */
 await fresh();
 await stampPkg(/Alpha Cards/, "Reshipped");
 await click(bandOf(card(/Alpha Cards/)), "open Alpha's stamp");
-await click(inCard(card(/Alpha Cards/), /^Remove stamp$/), "remove, first tap");
-const removeAskL1 = inCard(card(/Alpha Cards/), /Tap again to remove/);
-ok(!!removeAskL1 && /\d+ cards?/.test(removeAskL1.textContent), "61.11 the Remove ask names the cards the package holds");
+await click(inCard(card(/Alpha Cards/), /^Remove Stamp$/), "remove, first tap");
+const removeAskL1 = inCard(card(/Alpha Cards/), /Tap Again to Remove/);
+ok(!!removeAskL1 && /\d+ Cards?/.test(removeAskL1.textContent), "61.11 the Remove ask names the cards the package holds");
 ok(focusedL1() === "Cancel", "61.12 Remove puts first focus on Cancel");
 await tapL1(/^Cancel$/, "cancel the removal");
 await sleep(SAVE_WAIT);
@@ -8134,30 +8134,30 @@ const openVersionL1 = () =>
 await boot({ items: ITEMS, received: {} }, null, { versions: versionL1("{}") });
 await openHistory();
 await openVersionL1();
-await tapL1(/^Restore this version$/, "arm restore");
-ok(!!btn(/Tap again to replace 14 cards/), "61.14 the Restore ask names the 14 cards it replaces");
+await tapL1(/^Restore This Version$/, "arm restore");
+ok(!!btn(/Tap Again to Replace 14 Cards/), "61.14 the Restore ask names the 14 cards it replaces");
 ok(focusedL1() === "Cancel", "61.15 Restore puts first focus on Cancel");
 await tapL1(/^Cancel$/, "cancel the restore");
-ok(!!btn(/^Restore this version$/) && !btn(/Tap again to replace \d+ cards?/), "61.16 Cancel returns Restore to rest");
+ok(!!btn(/^Restore This Version$/) && !btn(/Tap Again to Replace \d+ Cards?/), "61.16 Cancel returns Restore to rest");
 
 /* A2, assign: one tap checks the envelope in, and Undo is the way back */
 await fresh();
 await goTo("orphaned");
 await record(["Ponder"]);
-await tapL1(/^This one$/, "check the candidate in, one tap");
-ok(!btn(/Tap again to check in/), "61.17 one tap checks in, with no second tap");
+await tapL1(/^This One$/, "check the candidate in, one tap");
+ok(!btn(/Tap Again to Check In/), "61.17 one tap checks in, with no second tap");
 ok(!!btn(/^Undo$/), "61.17b the one tap offers Undo");
 await tapL1(/^Undo$/, "undo the check-in");
 eq(envelopeCount(), 1, "61.18 Undo puts the envelope back");
 
-/* P4, ux-empty-one-action: the no-match state has one Clear search control */
+/* P4, ux-empty-one-action: the no-match state has one Clear Search control */
 await fresh();
 await goTo("packages");
 await type(document.querySelector('input[aria-label^="Search cards"]'), "zzz no such card");
 ok(/No cards match that search\./.test(text()), "61.19 the no-match state shows its sentence");
-eq(allBtns(/^Clear search$/).length, 1, "61.20 and exactly one Clear search control");
-await tapL1(/^Clear search$/, "clear the search");
-eq(document.querySelector('input[aria-label^="Search cards"]')?.value, "", "61.21 Clear search empties the Find box");
+eq(allBtns(/^Clear Search$/).length, 1, "61.20 and exactly one Clear Search control");
+await tapL1(/^Clear Search$/, "clear the search");
+eq(document.querySelector('input[aria-label^="Search cards"]')?.value, "", "61.21 Clear Search empties the Find box");
 ok(!/No cards match that search/.test(text()) && !!card(/Alpha Cards/), "61.22 and the cards come back");
 
 /* P4: no party emoji in the all-checked message */
@@ -8199,13 +8199,13 @@ eq(underFloorL1(), [], "61.32 no History label is under 10px");
 /* A3, ux-keep-what-was-made: the composer's draft survives a change of tab */
 await fresh();
 await goTo("orphaned");
-await tapL1(/Record an envelope/, "open the composer");
+await tapL1(/Record an Envelope/, "open the composer");
 await type(cardInput(), "Zyzzyva");
 await tapL1(/^Add “/, "add the card as typed");
 await type(document.querySelector('input[aria-label="Envelope note"]'), "keep this note");
 await goTo("packages");
 await goTo("orphaned");
-ok(!!btn(/Save envelope/), "61.33 the composer is still open after a tab change");
+ok(!!btn(/Save Envelope/), "61.33 the composer is still open after a tab change");
 eq(document.querySelector('input[aria-label="Envelope note"]')?.value, "keep this note", "61.34 and its note survives");
 ok(/Zyzzyva/.test(text()), "61.35 and so does the card it holds");
 await sleep(SAVE_WAIT);
@@ -8215,10 +8215,10 @@ eq(saved().envelopes?.length ?? 0, 0, "61.36 a draft is not written to the ledge
 await boot({ items: ITEMS, received: {} }, null, { versions: versionL1("") });
 await openHistory();
 await openVersionL1();
-const restoreBtnL1 = btn(/^Restore this version$/);
+const restoreBtnL1 = btn(/^Restore This Version$/);
 const restoreRowL1 = restoreBtnL1?.parentElement.parentElement;
-await tapL1(/^Restore this version$/, "arm restore");
-await tapL1(/Tap again to replace/, "confirm restore");
+await tapL1(/^Restore This Version$/, "arm restore");
+await tapL1(/Tap Again to Replace/, "confirm restore");
 await settle();
 const restoreErrL1 = leafL1(/could not be read from this device/);
 ok(!!restoreErrL1, "61.37 the version error is on screen");
@@ -8231,13 +8231,13 @@ const beforeL1 = new Set(
   [...document.querySelectorAll("div")].filter((d) => d.childElementCount === 0).map((d) => d.textContent)
 );
 remote.fail = "offline";
-await tapL1(/Load older versions/, "ask for the older versions");
+await tapL1(/Load Older Versions/, "ask for the older versions");
 await settle();
 const loadErrL1 = [...document.querySelectorAll("div")].find(
   (d) => d.childElementCount === 0 && !beforeL1.has(d.textContent) && /No connection/.test(d.textContent)
 );
 ok(!!loadErrL1, "61.39 the Load older error is on screen");
-const loadBtnL1 = btn(/Load older versions/);
+const loadBtnL1 = btn(/Load Older Versions/);
 ok(
   !!loadErrL1 && !!loadBtnL1 && loadBtnL1.parentElement !== loadBtnL1.closest(".mdl-panel") && loadBtnL1.parentElement.contains(loadErrL1),
   "61.40 and it shares a row with the control that failed"
@@ -8248,7 +8248,7 @@ remote.fail = null;
 await boot({ items: ITEMS, received: {} });
 await openHistory();
 remote.fail = "bad-response";
-await tapL1(/Load older versions/, "ask for the older versions when the reply is not a ledger");
+await tapL1(/Load Older Versions/, "ask for the older versions when the reply is not a ledger");
 await settle();
 const badRespL1 = leafL1(/^That isn’t a .+ ledger\. Nothing on this device was changed\.$/);
 ok(!!badRespL1, "61.39b the bad-response line is on screen, with its nothing-changed sentence");
@@ -8277,7 +8277,7 @@ await boot({
 });
 await onLedger(); /* Reset is a Ledger-tab control (L11b) */
 await tapL1(/^Reset$/, "arm reset with one envelope card and no ledger cards");
-eq(btn(/^Tap again to clear/)?.textContent.trim(), "Tap again to clear 1 card", "61.41 Reset counts the envelope card: exactly 1 card");
+eq(btn(/^Tap Again to Clear/)?.textContent.trim(), "Tap Again to Clear 1 Card", "61.41 Reset counts the envelope card: exactly 1 card");
 await tapL1(/^Cancel$/, "cancel the reset");
 
 await fresh();
@@ -8285,7 +8285,7 @@ await goTo("orphaned");
 await record(["Ponder"]);
 await onLedger(); /* Reset is a Ledger-tab control (L11b) */
 await tapL1(/^Reset$/, "arm reset with ledger cards and one envelope card");
-eq(btn(/^Tap again to clear/)?.textContent.trim(), "Tap again to clear 15 cards", "61.42 Reset counts the 14 ledger cards and the 1 envelope card");
+eq(btn(/^Tap Again to Clear/)?.textContent.trim(), "Tap Again to Clear 15 Cards", "61.42 Reset counts the 14 ledger cards and the 1 envelope card");
 await tapL1(/^Cancel$/, "cancel the reset");
 
 /* Discard arm: the arm changes its own label in place. It adds no element to
@@ -8313,18 +8313,18 @@ eq(headRowAfterL1?.childElementCount, headKidsBefore, "61.46 the arm adds no ele
    Only Discard or Save ends a draft. */
 await fresh();
 await goTo("orphaned");
-await tapL1(/Record an envelope/, "open the composer");
+await tapL1(/Record an Envelope/, "open the composer");
 await type(cardInput(), "Zyzzyva");
 await tapL1(/^Add “/, "add the card as typed");
 await type(document.querySelector('input[aria-label="Envelope note"]'), "cancel keeps this");
-const composerFootL1 = () => btn(/Save envelope/)?.parentElement;
+const composerFootL1 = () => btn(/Save Envelope/)?.parentElement;
 const composerCancelL1 = [...(composerFootL1()?.querySelectorAll("button") ?? [])].find(
   (b) => b.textContent.trim() === "Cancel"
 );
 ok(!!composerCancelL1, "61.47 the composer has its own Cancel");
 await click(composerCancelL1, "cancel the composer");
-ok(!btn(/Save envelope/), "61.48 Cancel closes the composer");
-await tapL1(/Record an envelope/, "reopen the composer");
+ok(!btn(/Save Envelope/), "61.48 Cancel closes the composer");
+await tapL1(/Record an Envelope/, "reopen the composer");
 eq(document.querySelector('input[aria-label="Envelope note"]')?.value, "cancel keeps this", "61.49 the reopened composer keeps its note");
 ok(/Zyzzyva/.test(text()), "61.50 and the card it held");
 await sleep(SAVE_WAIT);
@@ -8335,13 +8335,13 @@ eq(saved().envelopes?.length ?? 0, 0, "61.51 Cancel wrote no envelope");
 await fresh();
 await goTo("orphaned");
 await record(["Lightning Bolt"]);
-await tapL1(/Record an envelope/, "open the first composer, the new record");
+await tapL1(/Record an Envelope/, "open the first composer, the new record");
 await type(cardInput(), "Zyzzyva");
 await tapL1(/^Add “/, "add a card to the first composer");
 await type(document.querySelector('input[aria-label="Envelope note"]'), "first draft note");
 await tapL1(/^Edit$/, "open a second composer on the saved envelope");
 await type(document.querySelector('input[aria-label="Envelope note"]'), "second draft note");
-await tapL1(/Record an envelope/, "return to the first composer");
+await tapL1(/Record an Envelope/, "return to the first composer");
 eq(document.querySelector('input[aria-label="Envelope note"]')?.value, "first draft note", "61.52 the first composer's note is kept");
 await tapL1(/^Edit$/, "return to the second composer");
 eq(document.querySelector('input[aria-label="Envelope note"]')?.value, "second draft note", "61.53 and the second composer's note is kept");
@@ -8380,21 +8380,21 @@ await boot(
 await goTo("orphaned");
 await tapL1(/^Edit$/, "open the composer on the envelope that holds photo A");
 await type(document.querySelector('input[aria-label="Envelope note"]'), "draft holds photo A");
-const heldFootL1 = btn(/Save changes/)?.parentElement;
+const heldFootL1 = btn(/Save Changes/)?.parentElement;
 const heldCancelL1 = [...(heldFootL1?.querySelectorAll("button") ?? [])].find(
   (b) => b.textContent.trim() === "Cancel"
 );
 await click(heldCancelL1, "cancel the composer, keeping its draft");
-ok(!btn(/Save changes/), "61.55 the composer is closed, its draft is not");
+ok(!btn(/Save Changes/), "61.55 the composer is closed, its draft is not");
 await click(btn(/^Discard$/), "discard the envelope, so only the draft holds photo A");
-await click(btn(/Tap again to discard/), "confirm the discard");
+await click(btn(/Tap Again to Discard/), "confirm the discard");
 await sleep(SWEEP_WAIT);
 eq(photoKeys(), ["pho-held"], "61.56 a closed draft keeps its photo A; unused photo B is swept");
 
 /* An open composer still holds the sweep off, even with no photo at all. */
 await boot({ items: ITEMS, received: {} }, [["pho-loose", jpeg()]]);
 await goTo("orphaned");
-await tapL1(/Record an envelope/, "open a composer and leave it open");
+await tapL1(/Record an Envelope/, "open a composer and leave it open");
 await type(document.querySelector('input[aria-label="Envelope note"]'), "composer stays open");
 await sleep(SWEEP_WAIT);
 eq(photoKeys(), ["pho-loose"], "61.57 an open composer holds the sweep off an unreferenced blob");
@@ -8674,14 +8674,14 @@ ok(!!btn(/^Reset$/), "63.20 and Reset");
 await boot({ items: ITEMS, received: {} });
 await onLedger();
 await click(btn(/^Reset$/), "arm reset in place");
-ok(!!btn(/Tap again to clear 14 cards/), "63.21 an armed Reset names the 14 ledger cards");
+ok(!!btn(/Tap Again to Clear 14 Cards/), "63.21 an armed Reset names the 14 ledger cards");
 ok(
   !!btn(/Re-import CSV/) && !!cell(/^History/) && !!cell(/^Sync/),
   "63.22 and the other cells stay where they are"
 );
 ok(focusIsCancel(), "63.23 Cancel takes first focus");
 await click(cancelBtn(), "cancel the reset");
-ok(!btn(/Tap again to clear/) && !!btn(/^Reset$/), "63.24 Cancel disarms, and nothing is cleared");
+ok(!btn(/Tap Again to Clear/) && !!btn(/^Reset$/), "63.24 Cancel disarms, and nothing is cleared");
 ok(/Unreceived/.test(await showingText()), "63.25 the Showing row, read in the popover, is still Unreceived");
 
 /* History stays open under an armed Reset (history-sync-close-each-other) */
@@ -8778,7 +8778,7 @@ eq(popoverState(), "false", "63b.11 a tap on the page background shuts it too");
 
 /* rows per tab: Packages holds Showing, Sorted by, Orders from, then Stamped
    once a package is stamped; Tally holds the first three and never Stamped */
-await stampPkg(/Alpha Cards/, "Claim filed");
+await stampPkg(/Alpha Cards/, "Claim Filed");
 await click(filterButton(), "open Filters on Packages");
 {
   /* Showing and Stamped are buttons; Sorted by and Orders from are plain heads */
@@ -8804,7 +8804,7 @@ await click(filterButton(), "open Filters on Packages");
     "63b.12a the sort grid is open on load, with no tap: Seller A–Z and Newest are in it"
   );
   ok(
-    rangeOpts.length === 7 && rangeOpts.includes("All time") && rangeOpts.includes("By month"),
+    rangeOpts.length === 7 && rangeOpts.includes("All Time") && rangeOpts.includes("By Month"),
     "63b.12b and the range grid is open beside it: all seven ranges, with no tap"
   );
 }
@@ -8828,9 +8828,9 @@ eq(popoverState(), "true", "63b.14b and the pick back keeps it open");
 await click(filterRow(/^Showing/), "Showing, inside the popover");
 eq(popoverState(), "true", "63b.14c a pick on the Showing row keeps it open");
 await click(filterRow(/^Showing/), "Showing back, inside the popover");
-await click(opt("30 days"), "30 days, inside the popover");
+await click(opt("30 Days"), "30 Days, inside the popover");
 eq(popoverState(), "true", "63b.14d a range pick keeps it open");
-await click(opt("All time"), "All time, inside the popover");
+await click(opt("All Time"), "All Time, inside the popover");
 await click(
   [...(sortGrid()?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Seller A–Z"),
   "Seller A–Z, inside the popover"
@@ -8851,7 +8851,7 @@ ok(
 await closeFilters();
 
 /* the label carries N only for a filter off its load default. Showing and the
-   sort never count; Orders from not All time counts, and Stamped on counts */
+   sort never count; Orders from not All Time counts, and Stamped on counts */
 await goTo("packages");
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.17 the label is plain Filters at the load defaults");
 eq(filterDot(), "none", "63b.17a and no dot at the load defaults");
@@ -8865,10 +8865,10 @@ eq(filterDot(), "none", "63b.19a and a sort off its default shows no dot");
    range from today holds no fixture line and would hide the Stamped row, which 63b.21 and
    63b.21b need. The month is fixed in the fixture, so the pick does not move with the date. */
 await openRange();
-await click(opt("By month"), "by month");
+await click(opt("By Month"), "by month");
 await click(monthChips().find((b) => /Jul/.test(b.textContent)), "pick July");
 await closeFilters();
-eq(filterButton()?.getAttribute("aria-label"), "Filters, 1 on", "63b.20 Orders from off All time counts as one: Filters, 1 on");
+eq(filterButton()?.getAttribute("aria-label"), "Filters, 1 on", "63b.20 Orders from off All Time counts as one: Filters, 1 on");
 eq(filterDot(), "dot", "63b.20a and that filter shows the dot, hidden from assistive tech");
 await toggleStamped("filter on");
 eq(filterButton()?.getAttribute("aria-label"), "Filters, 2 on", "63b.21 and Stamped on makes two: Filters, 2 on");
@@ -8876,7 +8876,7 @@ eq(filterDot(), "dot", "63b.21a and the dot stays with both off their defaults")
 await toggleStamped("filter off");
 eq(filterDot(), "dot", "63b.21b and the dot stays while Orders from alone is off its default");
 await openRange();
-await click(opt("All time"), "all time");
+await click(opt("All Time"), "all time");
 await closeFilters();
 eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22 back at the defaults the label is plain again");
 eq(filterDot(), "none", "63b.22a and the dot goes with it");
@@ -8887,11 +8887,11 @@ eq(filterDot(), "none", "63b.22c and the dot goes when Stamped is back at its de
 /* Stamped narrows Packages only (page item 155 a), so on Tally the dot reflects Orders from only */
 await goTo("tally");
 await openRange();
-await click(opt("30 days"), "30 days on Tally");
+await click(opt("30 Days"), "30 Days on Tally");
 await closeFilters();
 eq(filterDot(), "dot", "63b.22d on Tally, with Stamped off, Orders from off its default shows the dot");
 await openRange();
-await click(opt("All time"), "All time on Tally");
+await click(opt("All Time"), "All Time on Tally");
 await closeFilters();
 eq(filterDot(), "none", "63b.22e and Tally's dot goes back to none at the default");
 /* a Stamped filter left on from Packages does not light the Tally dot or count on its label */
@@ -8899,7 +8899,7 @@ await goTo("packages");
 await toggleStamped("filter on");
 ok(await stampedOn(), "63b.22f precondition: the Stamped filter is on, set on Packages");
 await goTo("tally");
-eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22g on Tally, with Orders from at All time, a Stamped filter left on does not count: the label is plain Filters");
+eq(filterButton()?.getAttribute("aria-label"), "Filters", "63b.22g on Tally, with Orders from at All Time, a Stamped filter left on does not count: the label is plain Filters");
 eq(filterDot(), "none", "63b.22h and Tally shows no dot for it");
 await goTo("packages");
 
@@ -8976,7 +8976,7 @@ eq(popoverState(), "false", "63b.40 and the popover is shut");
 
 /* no ruled row on Packages or Tally: the canceled and stamped counts moved */
 await boot({ items: withCanceled(CANCEL_TWO), received: {} });
-await stampPkg(/Gamma Cards/, "Claim filed");
+await stampPkg(/Gamma Cards/, "Claim Filed");
 const ruledRow = () => buttons().some((b) => /\d+ (canceled|stamped)\b/.test(b.textContent.trim()));
 ok(!ruledRow(), "63b.41 Packages has no ruled canceled or stamped row");
 await goTo("tally");
@@ -8997,8 +8997,8 @@ const GITHUB_ASK_NAMES = [
   /^Pushed ✓$/,
   /Push anyway/,
   /Merge & push/,
-  /Tap again to replace/,
-  /Tap again to overwrite/,
+  /Tap Again to Replace/,
+  /Tap Again to Overwrite/,
 ];
 const hasAction = (re) => buttons().some((b) => re.test(b.textContent.trim()));
 
@@ -9007,7 +9007,7 @@ await settle();
 await openSync();
 await settle();
 ok(syncOpenNow(), "64.1 the Sync panel opens with the device key paste box");
-ok(!!btn(/Save sync key/), "64.2 and its Save sync key button");
+ok(!!btn(/Save Sync Key/), "64.2 and its Save Sync Key button");
 ok(!hasAction(/Pull from GitHub/), "64.3 the Sync panel offers no Pull from GitHub");
 ok(!hasAction(/^Push$/) && !hasAction(/^Pushed ✓$/), "64.4 nor Push");
 ok(!hasAction(/Merge & push/), "64.5 nor Merge & push, though the remote is ahead");
@@ -9073,7 +9073,7 @@ ok(!hasAction(/Pull from GitHub/), "64.8 and offers no Pull from GitHub to recov
   );
   await reachFor(/^Reset$/);
   await click(btn(/^Reset$/), "arm reset");
-  await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+  await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
   await sleep(SAVE_WAIT);
   await dropFile(
     "orders.csv",
@@ -9102,7 +9102,7 @@ ok(!hasAction(/Pull from GitHub/), "64.8 and offers no Pull from GitHub to recov
   /* an edit to the envelope the assign left behind moves its time, so the assign row reads CHANGED SINCE */
   await click(btn(/^Edit$/), "edit the envelope");
   await type(document.querySelector('input[aria-label="Envelope note"]'), "edited");
-  await click(btn(/^Save changes$/), "save the edit");
+  await click(btn(/^Save Changes$/), "save the edit");
   await sleep(SAVE_WAIT);
   await onLedger();
   if (recentCellOf()) await click(recentCellOf(), "open Recent");
@@ -9172,7 +9172,7 @@ const markGammaReceived = async () => {
   await goTo("packages");
   const gamma = packageCard(/Gamma Cards/);
   await click(
-    [...(gamma?.querySelectorAll("button") ?? [])].find((b) => /Mark all received/.test(b.textContent)),
+    [...(gamma?.querySelectorAll("button") ?? [])].find((b) => /Mark All Received/.test(b.textContent)),
     "mark Gamma received"
   );
   await sleep(SAVE_WAIT);
@@ -9259,7 +9259,7 @@ eq(
 eq(Object.keys(saved().received ?? {}).length, 0, "79.4b and the card is outstanding again");
 
 /* 79.5. an undo changes its row in place, adds no row, and the cell stays while the panel is open.
-   A package's Mark all received is one row, so this panel has exactly one row to undo. */
+   A package's Mark All Received is one row, so this panel has exactly one row to undo. */
 await fresh();
 await markGammaReceived();
 await onLedger();
@@ -9304,7 +9304,7 @@ await onLedger();
 ok(!!recentBtn(), "79.7pre the package row gives the cell before the Reset");
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
-await click(btn(/Tap again to clear \d+ cards?/), "confirm reset");
+await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
 await sleep(SAVE_WAIT);
 await goTo("orphaned");
 await onLedger();
@@ -9321,7 +9321,7 @@ ok(!recentBtn(), "79.7 after a Reset, the next Ledger visit hides the Recent cel
     await goTo("packages");
     const alpha = packageCard(/Alpha Cards/);
     await click(
-      [...(alpha?.querySelectorAll("button") ?? [])].find((b) => /Mark all received/.test(b.textContent)),
+      [...(alpha?.querySelectorAll("button") ?? [])].find((b) => /Mark All Received/.test(b.textContent)),
       "mark Alpha Cards all received"
     );
     await sleep(SAVE_WAIT);
@@ -9678,7 +9678,7 @@ const VERS67 = () => [
 const GOOD67 = { mailday: 1, items: ITEMS, received: {}, receivedAt: {}, envelopes: [], stamps: {} };
 const FIELDS67 = ["received", "receivedAt", "stamps", "envelopes"];
 /* Item keys by position. Alpha Cards holds 0 to 2, so the check-in below (Alpha's
-   "Mark all received") leaves the broken keys in Gamma (9, 10) and the good key in
+   "Mark All Received") leaves the broken keys in Gamma (9, 10) and the good key in
    Delta (11) alone. */
 const K67 = ITEMS.map((it) => it.key);
 const GK67_C = "C1::Gamma Cards";
@@ -9725,7 +9725,7 @@ const sane67 = (s) =>
 /* the check-in a mail day makes: Alpha Cards, the first package */
 const checkInAlpha67 = async () => {
   await goTo("packages");
-  await click(inCard(card(/Alpha Cards/), /^Mark all received$/), "check the Alpha Cards package in");
+  await click(inCard(card(/Alpha Cards/), /^Mark All Received$/), "check the Alpha Cards package in");
   await settle();
   await sleep(SAVE_WAIT);
 };
@@ -9934,8 +9934,8 @@ try {
   await sleep(SAVE_WAIT);
   await openHistory();
   await click(btn(new RegExp(MILESTONE67)), "expand the milestone");
-  await click(btn(/Restore this version/), "arm restore");
-  if (btn(/Tap again to replace/)) await click(btn(/Tap again to replace/), "confirm restore");
+  await click(btn(/Restore This Version/), "arm restore");
+  if (btn(/Tap Again to Replace/)) await click(btn(/Tap Again to Replace/), "confirm restore");
   await settle();
   await sleep(SAVE_WAIT);
   eq(saved().items?.length, ITEMS.length, "67.7 a History restore from a refused load brings the version's items back");
@@ -9976,8 +9976,8 @@ try {
   ok(FALLBACK67.test(text()), "68.1bpre the load is refused, so the History case means something");
   await openHistory();
   await click(btn(new RegExp(MILESTONE67)), "expand the milestone");
-  await click(btn(/Restore this version/), "arm restore on a refused load");
-  if (btn(/Tap again to replace/)) await click(btn(/Tap again to replace/), "confirm restore");
+  await click(btn(/Restore This Version/), "arm restore on a refused load");
+  if (btn(/Tap Again to Replace/)) await click(btn(/Tap Again to Replace/), "confirm restore");
   await settle();
   await sleep(SAVE_WAIT);
   eq(savedText(), RAW67, "68.1b a History restore whose copy of the refused text fails changes nothing");
@@ -10031,7 +10031,7 @@ try {
   await settle();
   setSyncBadShape(true);
   try {
-    await click(btn(/Mark all received/), "check in, so a POST is refused as a bad shape");
+    await click(btn(/Mark All Received/), "check in, so a POST is refused as a bad shape");
     await sleep(POST_WAIT);
     ok(syncBadShapeCount() > 0, "68.5pre a POST was refused with a 400, so the rest means something");
     const posts68 = postCount();
@@ -10085,7 +10085,7 @@ try {
   });
   await sleep(SAVE_WAIT);
   const posts68b0 = postCount();
-  await click(btn(/Mark all received/), "check in while the damaged copy is missing");
+  await click(btn(/Mark All Received/), "check in while the damaged copy is missing");
   await sleep(POST_WAIT);
   await foreground();
   await drain();
@@ -10103,8 +10103,8 @@ try {
   ok(FALLBACK67.test(text()), "68.7pre the load is refused, so the restore case means something");
   await openHistory();
   await click(btn(new RegExp(MILESTONE67)), "expand the milestone");
-  await click(btn(/Restore this version/), "arm restore on a refused load");
-  if (btn(/Tap again to replace/)) await click(btn(/Tap again to replace/), "confirm restore");
+  await click(btn(/Restore This Version/), "arm restore on a refused load");
+  if (btn(/Tap Again to Replace/)) await click(btn(/Tap Again to Replace/), "confirm restore");
   await settle();
   await sleep(SAVE_WAIT);
   ok(COPY68.test(text()), "68.7 a History restore whose copy cannot be saved shows the copy-failed line");
@@ -10123,11 +10123,11 @@ try {
   const H68 = "ledger: good version, from the branch";
   remote.history.push({ sha: "sha-68-branch", at: Date.now() - 3600_000, message: H68, text: VER67_TEXT });
   await openHistory();
-  await click(btn(/Load older versions/), "ask for the branch's versions");
+  await click(btn(/Load Older Versions/), "ask for the branch's versions");
   await settle();
   await click(buttons().find((b) => b.textContent.includes(H68)), "expand the branch version");
-  await click(btn(/Restore this version/), "arm restore of the branch version");
-  if (btn(/Tap again to replace/)) await click(btn(/Tap again to replace/), "confirm restore");
+  await click(btn(/Restore This Version/), "arm restore of the branch version");
+  if (btn(/Tap Again to Replace/)) await click(btn(/Tap Again to Replace/), "confirm restore");
   await settle();
   await sleep(SAVE_WAIT);
   ok(COPY68.test(text()), "68.8 a branch restore whose copy cannot be saved shows the copy-failed line");
@@ -10154,7 +10154,7 @@ try {
   await sleep(SAVE_WAIT);
   ok(postCount() > 0, "68.9pre the retry after the failed copy was a POST, not a read: the copy gate is past");
   const posts68b = postCount();
-  await click(btn(/Mark all received/), "check in with the Worker key");
+  await click(btn(/Mark All Received/), "check in with the Worker key");
   await drain();
   await wakeWorker();
   await drain();
@@ -10189,7 +10189,7 @@ try {
   await sleep(SAVE_WAIT);
   ok(syncCalls().filter((c) => c.op === "get").length > gets10a, "68.10apre the device read the emptied store, so the 404 is the reply it saw");
   const posts10a = postCount();
-  await click(btn(/Mark all received/), "check in with the store emptied");
+  await click(btn(/Mark All Received/), "check in with the store emptied");
   await sleep(POST_WAIT);
   ok(postCount() > posts10a, "68.10a with the store emptied, the next edit POSTs: a failed copy never holds sends");
 } catch (e) {
@@ -10214,7 +10214,7 @@ try {
   await settle();
   const gets10b = syncCalls().filter((c) => c.op === "get").length;
   await type(document.querySelector('input[aria-label="Sync key"]'), KEY68B);
-  await click(btn(/^Save sync key$/), "save a new sync key");
+  await click(btn(/^Save Sync Key$/), "save a new sync key");
   await sleep(SAVE_WAIT);
   ok(syncCalls().filter((c) => c.op === "get").length > gets10b, "68.10bpre the save read the Worker again");
   const posts10b = postCount();
@@ -10310,9 +10310,9 @@ const pasteKeyTwice69 = async () => {
   await openSync();
   await settle();
   await type(document.querySelector('input[aria-label="Sync key"]'), KEY69);
-  await click(btn(/^Save sync key$/), "paste the key: the first cold cycle");
+  await click(btn(/^Save Sync Key$/), "paste the key: the first cold cycle");
   await type(document.querySelector('input[aria-label="Sync key"]'), KEY69);
-  await click(btn(/^Save sync key$/), "paste the key again before the first GET settles");
+  await click(btn(/^Save Sync Key$/), "paste the key again before the first GET settles");
 };
 try {
   await boot({ items: ITEMS.slice(0, 3), received: HELD69 }, null, {
@@ -10448,7 +10448,7 @@ const sweepDisabled = (state) => {
 try {
   await boot({ items: ITEMS, received: {}, envelopes: [] });
   await goTo("orphaned");
-  await click(btn(/Record an envelope/), "new envelope");
+  await click(btn(/Record an Envelope/), "new envelope");
   sweepDisabled("the envelope composer with no card");
   await goTo("packages");
   await click(btn(/^Stamp$/), "stamp the first package");
@@ -10483,7 +10483,7 @@ const GITHUB_CALLS71 = new Set([
 const githubCalls71 = () => [
   ...new Set(remote.calls.filter((c) => GITHUB_CALLS71.has(c.op)).map((c) => c.op)),
 ];
-const checkIn71 = () => click(btn(/Mark all received/), "check in with a Worker key and a GitHub key");
+const checkIn71 = () => click(btn(/Mark All Received/), "check in with a Worker key and a GitHub key");
 
 /* 71.1 a check-in, the 90s mirror window, and a resume after an absence. The Worker
    answers, and GitHub holds a key. */
@@ -10685,20 +10685,20 @@ for (const [kind, c] of Object.entries(CASES72)) {
             text: JSON.stringify(LEDGER72(c.version)),
           });
           await openHistory();
-          await click(btn(/Load older versions/), "ask for the branch's versions");
+          await click(btn(/Load Older Versions/), "ask for the branch's versions");
           await settle();
           await click(
             buttons().find((b) => b.textContent.includes(`ledger 72 ${kind} version`)),
             "expand the version"
           );
-          await click(btn(/Restore this version/), "arm restore");
-          if (btn(/Tap again to replace/)) await click(btn(/Tap again to replace/), "confirm restore");
+          await click(btn(/Restore This Version/), "arm restore");
+          if (btn(/Tap Again to Replace/)) await click(btn(/Tap Again to Replace/), "confirm restore");
         } else {
           await reachFor(/Re-import CSV/);
           if (cell(/^Re-import CSV/)?.getAttribute("aria-expanded") !== "true")
             await click(btn(/Re-import CSV/), "open the upload zone");
           await dropFile("backup.json", JSON.stringify(LEDGER72(c.version)));
-          if (btn(/Tap again to replace/)) await click(btn(/Tap again to replace/), "confirm restore");
+          if (btn(/Tap Again to Replace/)) await click(btn(/Tap Again to Replace/), "confirm restore");
         }
         await settle();
         await sleep(SAVE_WAIT);

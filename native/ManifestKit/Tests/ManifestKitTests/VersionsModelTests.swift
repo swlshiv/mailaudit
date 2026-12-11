@@ -34,11 +34,11 @@ final class VersionsModelTests: XCTestCase {
 
     /// The web's own words (src/app.jsx cardsOf and the two asks), so the two clients read alike.
     func testTheAskCopyIsTheWebsAndCountsCardsInTheRightNumber() {
-        XCTAssertEqual(VersionNotice.resetAsk(cards: 14), "Tap again to clear 14 cards")
-        XCTAssertEqual(VersionNotice.resetAsk(cards: 1), "Tap again to clear 1 card")
-        XCTAssertEqual(VersionNotice.resetAsk(cards: 0), "Tap again to clear 0 cards")
-        XCTAssertEqual(VersionNotice.restoreAsk(cards: 14), "Tap again to replace 14 cards")
-        XCTAssertEqual(VersionNotice.restoreAsk(cards: 1), "Tap again to replace 1 card")
+        XCTAssertEqual(VersionNotice.resetAsk(cards: 14), "Tap Again to Clear 14 Cards")
+        XCTAssertEqual(VersionNotice.resetAsk(cards: 1), "Tap Again to Clear 1 Card")
+        XCTAssertEqual(VersionNotice.resetAsk(cards: 0), "Tap Again to Clear 0 Cards")
+        XCTAssertEqual(VersionNotice.restoreAsk(cards: 14), "Tap Again to Replace 14 Cards")
+        XCTAssertEqual(VersionNotice.restoreAsk(cards: 1), "Tap Again to Replace 1 Card")
         XCTAssertEqual(VersionNotice.unreadable, "That version could not be read from this device.")
         XCTAssertEqual(VersionNotice.corrupt, "That version could not be restored \u{2014} it looks corrupt.")
     }

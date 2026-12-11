@@ -183,9 +183,9 @@ extension LedgerStore {
 }
 
 public enum VersionNotice {
-    static func cards(_ n: Int) -> String { "\(n) card\(n == 1 ? "" : "s")" }
-    public static func resetAsk(cards n: Int) -> String { "Tap again to clear \(cards(n))" }
-    public static func restoreAsk(cards n: Int) -> String { "Tap again to replace \(cards(n))" }
+    static func cards(_ n: Int) -> String { "\(n) Card\(n == 1 ? "" : "s")" }
+    public static func resetAsk(cards n: Int) -> String { "Tap Again to Clear \(cards(n))" }
+    public static func restoreAsk(cards n: Int) -> String { "Tap Again to Replace \(cards(n))" }
     public static let unreadable = "That version could not be read from this device."
     public static let corrupt = "That version could not be restored \u{2014} it looks corrupt."
 }

@@ -11,9 +11,20 @@ public enum HandPostBar {
         "It came from \(seller), ordered \(date)."
     }
 
-    /// The slim head's spoken value on hand-who, after the seller its label: "seller, the sender, ordered D".
-    public static func headValue(date: String) -> String {
-        "the sender, ordered \(date)"
+    /// The title of the head's outstanding figure (owner item 78 a).
+    public static let owedTitle = "Still owed here"
+
+    /// The figure under that title. `owed` is the copies still owed on the package, from its lines and the ledger: 0 is
+    /// "complete" whatever pills the package holds. Else the package's `PackagesModel.refundPills` entry, else its `pills`
+    /// entry (the bundle's packagePill). With copies owed and neither, the money is unknown and the figure says so.
+    public static func owedFigure(pill: String?, refundPill: String?, owed: Int) -> String {
+        owed == 0 ? "complete" : refundPill ?? pill ?? "\(owed) left \u{00B7} cost unknown"
+    }
+
+    /// The slim head's spoken value on hand-who, after the seller its label: "seller, the sender, ordered D". The slim head
+    /// draws no order line, so the outstanding figure `owed` is spoken here too.
+    public static func headValue(date: String, owed: String? = nil) -> String {
+        "the sender, ordered \(date)" + (owed.map { ", \(owedTitle.lowercased()) \($0)" } ?? "")
     }
 
     /// The receipt's VoiceOver label: the visible long count may drop "Posted." at large sizes, but the label keeps both.

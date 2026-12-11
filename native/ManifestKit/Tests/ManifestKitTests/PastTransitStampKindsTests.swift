@@ -34,11 +34,11 @@ final class PastTransitStampKindsTests: XCTestCase {
         try await model.load()
         let offered = model.stampKinds.map { "\($0.kind)|\($0.label)" }
         XCTAssertEqual(offered, [
-            "claim|Claim filed",
+            "claim|Claim Filed",
             "refunded|Refunded",
-            "contacted|Seller contacted",
+            "contacted|Seller Contacted",
             "reshipped|Reshipped",
-            "partial|Partial refund",
+            "partial|Partial Refund",
             "other|Other",
         ], "the past-transit page offers the web's six stamp kinds, in the web's order, and no Lost kind")
     }

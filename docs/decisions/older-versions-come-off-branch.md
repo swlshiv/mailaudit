@@ -1,6 +1,6 @@
 # Older versions come from the branch
 
-Every push before the switch created a commit, so the frozen `data` branch holds a full archive of past ledgers. The missing part was a way to reach it without a laptop. Older versions come off the branch itself, behind a `Load older versions` tap. Nothing new is stored for them.
+Every push before the switch created a commit, so the frozen `data` branch holds a full archive of past ledgers. The missing part was a way to reach it without a laptop. Older versions come off the branch itself, behind a `Load Older Versions` tap. Nothing new is stored for them.
 
 **Holds while:** `listVersions` and `getVersion` in `src/entry.jsx` read the `ledger.json` history on the `data` branch, and `mailaudit-data` is PRIVATE on GitHub.
 

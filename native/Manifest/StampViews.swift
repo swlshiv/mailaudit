@@ -300,7 +300,7 @@ struct StampSection: View {
         return layout {
             if stamp != nil {
                 Button(role: .destructive) { armed.toggle() } label: {
-                    MiniLabel(title: "Remove stamp", text: paint(.removeText), fill: paint(.removeFill), border: paint(.removeBorder))
+                    MiniLabel(title: "Remove Stamp", text: paint(.removeText), fill: paint(.removeFill), border: paint(.removeBorder))
                 }
                 .buttonStyle(.plain).accessibilityIdentifier("stamp-remove:\(pkg.gk)")
             }
@@ -318,7 +318,7 @@ struct StampSection: View {
             .accessibilityIdentifier("stamp-save:\(pkg.gk)")
         }
         .hangingAsk(armed) {
-            AskPanel(confirmTitle: "Tap again to remove stamp from \(totalQty) card\(totalQty == 1 ? "" : "s")",
+            AskPanel(confirmTitle: "Tap Again to Remove Stamp from \(totalQty) Card\(totalQty == 1 ? "" : "s")",
                      cancelID: "stamp-ask-cancel:\(pkg.gk)", confirmID: "stamp-ask-confirm:\(pkg.gk)",
                      cancel: { armed = false }, confirm: { armed = false; Task { await remove() } })
         }

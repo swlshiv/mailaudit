@@ -6,7 +6,7 @@ The action row's buttons change on the same tap that changes the card. The row r
 
 ## Why the row reserves its tallest state
 
-The row is reserved at its tallest state, `BULK_ROW_H`, which is 46px of content. Its membership changes on the same tap. "Clear check-ins" joins "Stamp" and "Mark all received". At 375px those three want 60.6 + 143.7 + 129.9 plus two 8px gaps. That is **350px in the 313px a card gives them**. Both bulk labels wrap to a second line, and the row goes from 31px to 46px. It shrinks by the same 15px on the tap that *completes* a package, where "Mark all received" leaves. Reserving the tallest state pins both transitions at once.
+The row is reserved at its tallest state, `BULK_ROW_H`, which is 46px of content. Its membership changes on the same tap. "Clear Check-ins" joins "Stamp" and "Mark All Received". At 375px those three want 60.6 + 143.7 + 129.9 plus two 8px gaps. That is **350px in the 313px a card gives them**. Both bulk labels wrap to a second line, and the row goes from 31px to 46px. It shrinks by the same 15px on the tap that *completes* a package, where "Mark All Received" leaves. Reserving the tallest state pins both transitions at once.
 
 This is a counted constant, like the save slot's 13ch. It goes stale the same way: two lines of 11.5px mono plus `miniBtn`'s 8px padding.
 

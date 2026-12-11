@@ -35,7 +35,7 @@ Built in 6b1c668 (default 5). Its two gaps are closed at f956873. `REMOTE_SAYS` 
 
 Case 2 names the server. Its copy is `The sync server could not be reached — tap to fix`. The failure turns mirror mode off, so the plain GitHub path runs. Test 53.8b pins that the line names the server. A 413 reply does the same, and its copy is `The ledger is too big for the sync server — tap to fix`. Test 55.8 pins it. A 401 from the Worker shows the key-refused copy, and group 56 pins it.
 
-Case 4 is the entrance to the sync key field when no other line shows. The home-screen app keeps its own storage, so a key set in Safari does not reach it. Its copy is `This device has no sync key — tap to paste it`. The Sync group holds a masked key field and `Save sync key`. Group 59 pins the copy. See `sync-revamp-cloudflare`.
+Case 4 is the entrance to the sync key field when no other line shows. The home-screen app keeps its own storage, so a key set in Safari does not reach it. Its copy is `This device has no sync key — tap to paste it`. The Sync group holds a masked key field and `Save Sync Key`. Group 59 pins the copy. See `sync-revamp-cloudflare`.
 
 A Worker reply that waits for a press shows no line. Test 55.5 pins it.
 

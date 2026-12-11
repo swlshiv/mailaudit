@@ -9,6 +9,31 @@ public struct HandOffer: Equatable, Sendable {
     public let heldCopies: Int
 }
 
+/// A normalized card name and the copies held of it (owner item 76 a: the held line is a list). The shape is a
+/// matchEnvelope entry. The box and chip words live here so a test can pin them.
+public struct HeldName: Codable, Equatable, Sendable {
+    public let name: String
+    public let qty: Int
+
+    public init(name: String, qty: Int) {
+        self.name = name
+        self.qty = qty
+    }
+
+    /// The names in the order held, "×N" after a name held more than once. "" when nothing is held.
+    public static func boxLine(_ held: [HeldName]) -> String {
+        held.map(\.label).joined(separator: " \u{00B7} ")
+    }
+
+    /// The copies held, "3 held", as the Post title counts them. "" when nothing is held.
+    public static func chipText(_ held: [HeldName]) -> String {
+        held.isEmpty ? "" : "\(held.reduce(0) { $0 + $1.qty }) held"
+    }
+
+    /// One name as the box and the chip write it.
+    public var label: String { qty > 1 ? "\(name.localizedCapitalized) \u{00D7}\(qty)" : name.localizedCapitalized }
+}
+
 /// One envelope of today's pile: copies in over copies ordered, over the whole envelope and not today's alone.
 public struct HandDayRow: Equatable, Sendable {
     public let gk, seller: String
@@ -41,8 +66,9 @@ public struct HandNotNormal: Equatable, Sendable {
 public final class HandModel {
     @ObservationIgnored private let engine: RulesEngine
     @ObservationIgnored private let store: LedgerStore
-    /// normName of a held card. After a post it is whatever the rules reply still holds; New envelope makes it a stray.
-    public private(set) var held: String?
+    /// The held cards, each name once with its copies, in the order held. After a post it is what the rules reply
+    /// still holds; New envelope makes each name a stray.
+    public private(set) var held: [HeldName] = []
     /// Names newEnvelope released. They are shown, never checked in, and decide nothing.
     public private(set) var strays: [String] = []
     public private(set) var hits: [String] = []
@@ -51,8 +77,13 @@ public final class HandModel {
     public private(set) var error: String?
     /// The store generation the offer was planned at. A write since makes the plan stale.
     @ObservationIgnored private var offeredAt = -1
-    /// The held name the rules want once the offer posts: the old one, or none when the post named it.
-    @ObservationIgnored private var heldAfterPost: String?
+    /// The held list the rules want once the offer posts: less the copies the post takes.
+    @ObservationIgnored private var heldAfterPost: [HeldName] = []
+    /// normName of the card in hand: the last read that named an open envelope, until the card ends.
+    @ObservationIgnored private var card: String?
+    /// The held list as it stood before that card. A read of the same card runs against it, so a card read
+    /// twice (the 150 ms settle, a match tap) counts one copy.
+    @ObservationIgnored private var base: [HeldName] = []
 
     /// Typed-name reads in call order: each waits for the one before it.
     @ObservationIgnored private var queue: Task<Void, Never> = Task {}
@@ -61,54 +92,76 @@ public final class HandModel {
     /// Bumped when the envelope ends or the sheet closes, so a read begun before it drops its reply.
     @ObservationIgnored private var ended = 0
 
-    private struct Step: Decodable { let action: String; let gk: String?; let plan: [PlanStep]?; let held: String? }
+    private struct Step: Decodable {
+        let action: String; let gk: String?; let plan: [PlanStep]?
+        let held: [HeldName]; let card: String?; let heldCopies: Int?
+    }
 
     public init(engine: RulesEngine, store: LedgerStore) {
         self.engine = engine
         self.store = store
     }
 
-    /// Reads the held name and the typed text against the open packages. Writes nothing. Calls queue in call order,
-    /// so a later card reads the held name an earlier one left. A write that lands while a call reads outdates
+    /// Reads the held list and the typed text against the open packages. Writes nothing. `replacing` is the name a
+    /// match tap took the place of, so its card is this one. Calls queue in call order,
+    /// so a later card reads the held list an earlier one left. A write that lands while a call reads outdates
     /// its reply, so the same text is read again in the same slot: a post never has a held name brought back. A
     /// New envelope or a close that lands first drops the reply, so a card typed before it never reaches the next envelope.
-    public func type(_ name: String) async throws {
+    public func type(_ name: String, replacing: String? = nil) async throws {
         let endedAtType = ended
         let before = queue
-        let run = Task { await before.value; try await self.read(name, endedAtType) }
+        let run = Task { await before.value; try await self.read(name, replacing, endedAtType) }
         queue = Task { _ = await run.result }
         try await run.value
     }
 
-    private func read(_ name: String, _ endedAtType: Int) async throws {
+    private func normName(_ name: String) async throws -> String {
+        try JSONDecoder().decode(String.self, from: Data(try await engine.call("normName", "[\(try LiveItems.json(name))]").utf8))
+    }
+
+    private func read(_ name: String, _ replacing: String?, _ endedAtType: Int) async throws {
+        let typedName = try await normName(name)
+        var replacedName: String?
+        if let replacing { replacedName = try await normName(replacing) }
         while true {
-            let (gen, heldAtStart) = (store.generation, held)
+            let gen = store.generation
+            // The same card runs against the list from before it; a new card runs against the held list.
+            let same = card != nil && (typedName == card || replacedName == card)
+            let replaced = same && typedName != card
+            let input = same ? base : held
+            let before = held
             // LiveItems already drops refunded packages, so the rules get an empty refunded set.
             let items = try await LiveItems.of(store.items(), stamps: store.stamps(), engine: engine)
             let got = try LiveItems.json(store.received())
             let none = "{\"$set\":[]}"
             let typed = try LiveItems.json(name)
             let found = try await engine.call("handHits", "[\(items),\(typed),\(got),\(none)]")
-            let out = try await engine.call("handStep", "[\(items),\(got),\(none),\(try LiveItems.json(held ?? NSNull())),\(typed)]")
+            // An empty list crosses as null.
+            let list = input.isEmpty ? "null" : String(decoding: try JSONEncoder().encode(input), as: UTF8.self)
+            let out = try await engine.call("handStep", "[\(items),\(got),\(none),\(list),\(typed)]")
             let step = try JSONDecoder().decode(Step.self, from: Data(out.utf8))
             let hitList = try JSONDecoder().decode([String].self, from: Data(found.utf8))
             var names = Set<String>()
             if step.action == "post", let plan = step.plan {
                 for s in plan {
                     guard let n = store.items().first(where: { ($0["key"] as? String) == s.itemKey })?["name"] as? String else { continue }
-                    names.insert(try JSONDecoder().decode(String.self, from: Data(try await engine.call("normName", "[\(try LiveItems.json(n))]").utf8)))
+                    names.insert(try await normName(n))
                 }
             }
             guard ended == endedAtType else { hits = []; return }
             guard store.generation == gen else { continue }
             hits = hitList
+            if let named = step.card {
+                if !same { base = before }
+                card = named
+            }
             if step.action == "post", let gk = step.gk, let plan = step.plan {
-                // The held card came along when the post names it (step.held moved off it): the plan's copies beyond the typed one.
-                let carried = heldAtStart != nil && step.held != heldAtStart ? max(0, plan.reduce(0) { $0 + $1.take } - 1) : 0
-                offer = HandOffer(gk: gk, plan: plan, heldCopies: carried)
+                offer = HandOffer(gk: gk, plan: plan, heldCopies: step.heldCopies ?? 0)
                 offeredAt = gen
                 heldAfterPost = step.held
                 offerNames = names
+                // The tapped match took the replaced card's place, so that card's hold goes now, post or not.
+                if replaced { held = base }
             } else {
                 offer = nil
                 held = step.held
@@ -117,7 +170,7 @@ public final class HandModel {
         }
     }
 
-    /// Checks in the offered copies in one save, then lets go of the offer. The held name stays only if the post did not name it.
+    /// Checks in the offered copies in one save, then lets go of the offer. Held copies the post did not take stay held.
     public func post() async throws {
         guard let o = offer else { return }
         guard store.generation == offeredAt else {
@@ -132,15 +185,29 @@ public final class HandModel {
         store.postsSaved += 1
         offer = nil
         held = heldAfterPost
+        base = held
         hits = []
         strays.removeAll { offerNames.contains($0) }
     }
 
-    /// The envelope the held card waited on has ended. Nothing is saved. The matches go too: they were read for the
+    /// The typed card ends (the field is blank), so the next read is a new card. It queues behind the reads
+    /// already asked for. Writes nothing.
+    public func endCard() {
+        let before = queue
+        queue = Task {
+            await before.value
+            card = nil
+            base = held
+        }
+    }
+
+    /// The envelope the held cards waited on has ended. Nothing is saved. The matches go too: they were read for the
     /// ended envelope's card, so a tie left behind would contradict "It no longer decides an envelope".
     public func newEnvelope() {
-        if let h = held, !strays.contains(h) { strays.append(h) }
-        held = nil
+        for h in held where !strays.contains(h.name) { strays.append(h.name) }
+        held = []
+        base = []
+        card = nil
         offer = nil
         hits = []
         ended += 1
@@ -150,7 +217,23 @@ public final class HandModel {
     public func close() {
         offer = nil
         hits = []
+        card = nil
+        base = held
         ended += 1
+    }
+
+    /// Whether a card's name holds the typed text, case aside. Blank text is held by no name. Card in Hand offers its
+    /// matches by it and marks the typed card's lines by it (owner item 77 a).
+    public nonisolated static func nameHolds(_ name: String, typed: String) -> Bool {
+        let q = typed.trimmingCharacters(in: .whitespaces).lowercased()
+        return !q.isEmpty && name.lowercased().contains(q)
+    }
+
+    /// The name the next read replaces (`type(_:replacing:)`) after a tap on a match: the one already `pending` from a tap
+    /// not read yet, else the match `chosen` before this tap, else `typed`, the query as it stood before this tap (on a
+    /// first tap the card read may be the typed name). nil, from a blank `typed` alone, replaces nothing.
+    public nonisolated static func replacedByTap(pending: String?, chosen: String?, typed: String) -> String? {
+        pending ?? chosen ?? (typed.trimmingCharacters(in: .whitespaces).isEmpty ? nil : typed)
     }
 
     // MARK: end of mail day (duo-card-in-hand, owner ruling item 79 a)

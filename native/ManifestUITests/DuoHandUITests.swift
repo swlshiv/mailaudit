@@ -31,11 +31,12 @@
 //             speaks of a sheet. Either entry passes. Neither passes if hand-query never shows.
 //   Left page hand-query (the text field, placeholder "Type the card in hand"), hand-count (the "N in . M out" line;
 //             its label is the text), hand-held (the held box; present only while a name is held; its label starts with
-//             its title "held", then the held name, any case), hand-strays (the strays list; present only while a stray exists; its label holds
+//             its title "held", then the held names in the order they were held, joined by " · ", with "×N" after a name held N times
+//             above one, any case), hand-strays (the strays list; present only while a stray exists; its label holds
 //             each stray name, any case), hand-new-envelope (the New envelope button).
 //   Held chip hand-held-chip (inside the search field, on the left page; present while a card is held or released; its label
-//             is the spoken line "Held: <name>. Released: <names>. Not checked in.", which the chip cases read whole; the visible
-//             "1 held" text is not in the tree). hand-field (the search field's box, the 48 pt frame around the typed
+//             is the spoken line "Held: <names>. Released: <names>. Not checked in.", which the chip cases read whole; the visible
+//             "N held" text, which counts copies, is not in the tree). hand-field (the search field's box, the 48 pt frame around the typed
 //             text and the chip). hand-query is the text field alone, so the chip, which sits beside it, is not inside it.
 //   Right page hand-answer (the whole right page), hand-who (the envelope's seller; present only when one envelope is
 //             named; its label is the seller alone), hand-line:<key> (each line of that envelope, the typed card and
@@ -52,11 +53,17 @@
 //             "This envelope" row, whose New envelope button is hand-new-envelope: the list opens and shrinks as you type, and
 //             the row above it must not move under the pointer, no-layout-shift-under-pointer).
 //   Past transit   past-transit-page (the right page while it shows), past-transit-row:<gk> (one row per late package, a
-//             container whose children are reachable), and inside a row the buttons labelled "Claim filed" and "Refunded".
+//             container whose children are reachable), and inside a row the buttons labelled "Claim Filed" and "Refunded".
 //             There is no button labelled "Lost" (item 25, deferred). past-transit-summary (the page's count line; its label
 //             starts "<N> envelope"). A red row (30 days from the order date) shows no "claim by" in any of its texts.
 //   Keys      With the system keys up, hand-post lies wholly above the keys' drawn top (keyboardDrawnAbove, 44 pt above the keyboard
 //             frame), with no scroll by the user. The Post button's bottom sits 4 pt (the bar's foot) above that drawn top.
+//   Typed line  hand-line:<key> of the typed card carries the .isSelected trait: its accent bar (owner item 77 a). The accent bar
+//             shows on a done line too. The typed card is a line whose name holds the typed text, done or still owed (HandModel.nameHolds,
+//             as HandScreen's line calls it). Its envelope-mates carry no trait, and a query that names the envelope by seller, set or order id marks no line.
+//   Still owed  hand-owed is "Still owed here" on the order line of the pinned head (owner item 78 a). Its label or value holds
+//             packages.pills[gk], the text card-pill:<gk> shows on Packages, or "complete" when nothing is owed. From AX3 up the
+//             figure moves into hand-who's value (item 105 a), so hand-owed need not exist there.
 //   Bar       hand-offer-bar is the pinned Post bar while a held card offers: its whole frame, the 1 pt hairline included. The bar
 //             tests read its height and expect 53 pt.
 //   Receipt   A saved Post leaves hand-receipt in the same slot: "Posted." and "N cards checked in · M was held", one row, 53 pt tall.
@@ -106,6 +113,10 @@ final class DuoHandUITests: XCTestCase {
     static let gammaGk = "C1::Gamma Cards"
     static let swords = "C1|2|pSwordstoPlowshares"
     static let boltOfAlpha = "A1|0|pLightningBolt"
+    static let ponder = "C1|3|pPonder"
+    static let preordain = "C1|4|pPreordain"
+    /// The five lines of Gamma Cards (C1), in the seed's order. Each is one copy, so one check-in makes a line done.
+    static let gammaLines = [bolt, path, swords, ponder, preordain]
     /// The late packages in the seed, oldest last: dated 2026-07-29, 2026-07-01 and 2026-05-01. The last two are 30 days or more on any clock the page needs.
     static let lateMail = ["B1::Beta Games", "A1::Alpha Cards", "D1::Delta Cards"]
 
@@ -153,13 +164,18 @@ final class DuoHandUITests: XCTestCase {
     /// Replaces the query with `text`: a tap at the field's right end (the caret lands after the old text), the old text
     /// deleted, the new text typed. An empty field's value reads as its placeholder, so that is not text to delete.
     func typeCard(_ app: XCUIApplication, _ text: String) {
+        clearCard(app)
+        app.element("hand-query").typeText(text)
+    }
+
+    /// Empties the query without typing: the old text is deleted, so the card ends (HandModel.endCard, on a blank query).
+    func clearCard(_ app: XCUIApplication) {
         let query = app.element("hand-query")
         query.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let old = typedText(query)
         if !old.isEmpty {
             query.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
-        query.typeText(text)
     }
 
     /// The text in the query field, "" when the field is empty. An empty field's value reads as its placeholder.
@@ -244,7 +260,7 @@ final class DuoHandUITests: XCTestCase {
         onRightPage(page, app, "the past-transit page")
     }
 
-    /// Taps `kind` ("Claim filed" or "Refunded") on a late package's row of the past-transit page, then waits until the row no
+    /// Taps `kind` ("Claim Filed" or "Refunded") on a late package's row of the past-transit page, then waits until the row no
     /// longer offers it: the stamp is saved. It waits on the buttons going, not on the "Stamped <kind>" text, because the reload
     /// that follows the write can drop the row (PastTransitModel.load ends the sticky rows).
     func stampLate(_ app: XCUIApplication, _ gk: String, _ kind: String) {
@@ -255,12 +271,12 @@ final class DuoHandUITests: XCTestCase {
         waitGone(button, "the \(kind) stamp on \(gk) was not saved: the row still offers it")
     }
 
-    /// A1 stamped Claim filed from the past-transit page, the stamped filter turned on, and Card in Hand open again. A claim
+    /// A1 stamped Claim Filed from the past-transit page, the stamped filter turned on, and Card in Hand open again. A claim
     /// leaves A1 live, so the live ledger is the seed's and only the filter differs: the Packages list is A1 alone. It waits for
     /// B1, the newest package and the list's first card, to leave the list, so Card in Hand never opens on the list before the filter.
     func openHandWithStampedFilterOn(_ app: XCUIApplication) {
         openPastTransit(app)
-        stampLate(app, "A1::Alpha Cards", "Claim filed")
+        stampLate(app, "A1::Alpha Cards", "Claim Filed")
         need(app, "hand-close", "the Close control of Card in Hand").tap()
         need(app, "filters-button", "the Filters button of the Packages page, shown once Card in Hand is closed").tap()
         let cell = need(app, "filters-stamped", "the Stamped row of the Filters popover on the Packages page")
@@ -271,6 +287,31 @@ final class DuoHandUITests: XCTestCase {
         need(app, "filters-button", "the Filters button, to shut the popover over the list").tap()
         waitGone(newest, "the stamped filter did not narrow the Packages list to A1")
         openHand(app)
+    }
+
+    /// The Packages pill of `gk` ("N left · $X", card-pill:<gk>), read on Packages with Card in Hand closed. It is the text packages.pills[gk]
+    /// gives, so the figure "Still owed here" shows must equal it. Taps Packages and reveals the row; the caller's Card in Hand is closed first.
+    func packagesPill(_ app: XCUIApplication, _ gk: String, whole: Bool = true) -> String {
+        let bar = need(app, "duo-tab-bar", "the custom tab bar of the open Duo")
+        bar.buttons["Packages"].tap()
+        // Packages is a lazy list: the row mounts only once the list has scrolled near it, so scroll toward it before any read.
+        let id = "package-row:\(gk)"
+        XCTAssertTrue(ScreenKit.mount(app, id, .other), "the envelope \(gk) does not scroll into the Packages list")
+        app.reveal(app.element(id), whole: whole)
+        let pill = need(app, "card-pill:\(gk)", "the pill of \(gk) on Packages")
+        return pill.label
+    }
+
+    /// The text "Still owed here" carries: its label and its value, joined, so a case does not care which of the two holds the figure.
+    func owedText(_ el: XCUIElement) -> String {
+        [el.label, el.value as? String ?? ""].joined(separator: " ")
+    }
+
+    /// Waits until the figure's label or value holds `text`. The pill refreshes after a save, so a frame settle is not enough: two
+    /// pills of the same width can differ, and a read can land between the check-in's label and the refreshed figure.
+    func waitForOwed(_ el: XCUIElement, containing text: String, _ message: String) {
+        let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text), object: el)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, "\(message); the figure reads \"\(owedText(el))\"")
     }
 
     // MARK: the cases
@@ -315,6 +356,43 @@ final class DuoHandUITests: XCTestCase {
         XCTAssertEqual(app.element("hand-checkin:\(Self.path)").label, "Check in Path to Exile", "typing checked the card in")
         XCTAssertEqual(app.element("hand-count").label, count, "typing changed the count: it saved something")
         keepShot(app, "hand-envelope")
+    }
+
+    /// The frames of the envelope's lines `keys`, once the page has stopped moving.
+    func lineFramesOf(_ app: XCUIApplication, _ keys: [String]) -> [String: CGRect] {
+        let rows = keys.map { need(app, "hand-line:\($0)", "a line of the envelope") }
+        waitUntilStill(rows)
+        return Dictionary(uniqueKeysWithValues: zip(keys, rows.map(\.frame)))
+    }
+
+    /// Pose: flat. The typed card's line carries the accent bar, read as the selected trait (owner item 77 a, 2026-11-09 19:19 CST).
+    /// Its envelope-mates carry none. A query that names the envelope by its seller alone marks no line, and the mark moves no
+    /// line: each line keeps its top with the mark and without it. The seller-only query runs first, so the red is the mark alone.
+    func testTypedLineCarriesTheSelectedTraitAndNoOtherLineDoes() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+
+        typeCard(app, "Gamma")
+        _ = need(app, "hand-who", "the envelope the seller names")
+        for key in Self.gammaLines {
+            let line = need(app, "hand-line:\(key)", "a line of Gamma Cards")
+            XCTAssertFalse(line.isSelected, "hand-line:\(key) is selected under a query that names the envelope by its seller: the mark goes to every line of the envelope, not only to a line whose name holds the typed text")
+        }
+        let plain = lineFramesOf(app, Self.gammaLines)
+
+        typeCard(app, "Path to")
+        let typed = need(app, "hand-line:\(Self.path)", "the typed card's line")
+        XCTAssertTrue(typed.isSelected, "hand-line:\(Self.path) lacks the selected trait: the typed card's line carries no accent bar (owner item 77 a)")
+        for key in Self.gammaLines where key != Self.path {
+            let mate = need(app, "hand-line:\(key)", "an envelope-mate of the typed card")
+            XCTAssertFalse(mate.isSelected, "hand-line:\(key) is selected, but its name does not hold the typed text \"Path to\"")
+        }
+        let marked = lineFramesOf(app, Self.gammaLines)
+        for key in Self.gammaLines {
+            guard let was = plain[key], let now = marked[key] else { return XCTFail("hand-line:\(key) has no frame") }
+            XCTAssertEqual(now.minY, was.minY, accuracy: 1, "hand-line:\(key) moved \(now.minY - was.minY) pt when the mark came: its frame was \(was) and is \(now)")
+        }
     }
 
     /// Pose: flat. A name three envelopes share is held. No envelope is named, the tie shows, no post is offered, and nothing is saved.
@@ -508,7 +586,7 @@ final class DuoHandUITests: XCTestCase {
     }
 
     /// Pose: flat. The past-transit page lists the late mail, oldest last, on the right page. A tracked package is not
-    /// on it. Each row offers Claim filed and Refunded, and nothing offers Lost.
+    /// on it. Each row offers Claim Filed and Refunded, and nothing offers Lost.
     func testPastTransitListsLateMailOldestLast() {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.flat) else { return }
@@ -518,7 +596,7 @@ final class DuoHandUITests: XCTestCase {
         for gk in Self.lateMail {
             let row = need(app, "past-transit-row:\(gk)", "a late package")
             onRightPage(row, app, "the row \(gk)")
-            XCTAssertTrue(row.buttons["Claim filed"].exists, "the row \(gk) has no Claim filed button")
+            XCTAssertTrue(row.buttons["Claim Filed"].exists, "the row \(gk) has no Claim Filed button")
             XCTAssertTrue(row.buttons["Refunded"].exists, "the row \(gk) has no Refunded button")
             tops.append(row.frame.minY)
         }
@@ -689,7 +767,9 @@ final class DuoHandUITests: XCTestCase {
     }
 
     /// Pose: flat, launched at AccessibilityXL. The text the size hides is spoken twice: one element's label holds "It came from", the seller
-    /// and the order date ("ordered ..."), and hand-who's value holds the sender and the order date. Labels and values only.
+    /// and the order date ("ordered ..."), and hand-who's value holds the sender and the order date. From AX3 the order line drops, so the
+    /// "Still owed here" figure (owner item 78 a) moves into that value too; it is read from the Packages pill after the hand closes.
+    /// Labels and values only.
     func testHeadSpeaksItsFullTextAtAccessibilityXL() {
         let app = XCUIApplication.launchedOnSeed(extra: ["-UIPreferredContentSizeCategoryName", Self.accessibilityXL])
         guard app.requirePose(.flat) else { return }
@@ -703,6 +783,87 @@ final class DuoHandUITests: XCTestCase {
         let who = need(app, "hand-who", "the seller of the envelope the held card came from")
         let value = who.value as? String ?? ""
         XCTAssertTrue(value.contains("ordered") && value.contains(Self.gammaDate), "hand-who's value is \"\(value)\", not the sender and the order date \"\(Self.gammaDate)\": the slim head's spoken value is dropped (decision duo-card-in-hand)")
+        // The Packages figure is read after the hand closes, as the figure case above does, so the Packages scroll never moves the hand's Open.
+        need(app, "hand-close", "the Close control of Card in Hand").tap()
+        // whole: false, because the Packages row is taller than the free band at AccessibilityXL, so a whole reveal can never pass.
+        let figure = packagesPill(app, Self.gammaGk, whole: false)
+        XCTAssertTrue(value.contains(figure), "hand-who's value is \"\(value)\", not carrying the figure \"\(figure)\" that Still owed here shows: from AccessibilityXL the order line drops, so the figure moves into this value (owner items 78 a and 105 a)")
+    }
+
+    /// Pose: flat, normal text size, Gamma's five lines. "Still owed here" is the figure packages.pills[gk] gives (the Packages pill, read
+    /// after the hand closes), drawn with its title on the order line of the pinned head, beside "ordered" (owner item 78 a, 2026-11-18 23:22 CST).
+    func testStillOwedHereSpeaksThePackagesFigureOnTheOrderLine() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+
+        let owed = need(app, "hand-owed", "Still owed here, on the order line of the pinned head")
+        let text = owedText(owed)
+        let title = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Still owed here")).firstMatch
+        XCTAssertTrue(title.exists, "\"Still owed here\" is not drawn on the head: the figure has no title (decision duo-card-in-hand, item 78 a)")
+        let ordered = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ordered")).firstMatch
+        XCTAssertTrue(ordered.waitForExistence(timeout: 5), "the head's order line \"ordered ...\" is missing")
+        XCTAssertEqual(owed.frame.midY, ordered.frame.midY, accuracy: 8, "hand-owed, frame \(owed.frame), is not on the order line of the head, frame \(ordered.frame): it sits under the lines or the keys, not at the trailing end of \"ordered\" (owner item 78 a)")
+        onRightPage(owed, app, "Still owed here")
+
+        // The Packages figure is read after the hand closes, so the hand's own page never has to scroll Packages (openHandWithStampedFilterOn's order).
+        need(app, "hand-close", "the Close control of Card in Hand").tap()
+        let figure = packagesPill(app, Self.gammaGk)
+        XCTAssertTrue(figure.hasPrefix("5 left"), "control: Packages reads \"\(figure)\" for Gamma Cards at rest, not 5 copies owed")
+        XCTAssertTrue(text.contains(figure), "hand-owed reads \"\(text)\", not the Packages figure \"\(figure)\" (packages.pills[gk]): the head shows a second formatter or a stale figure")
+    }
+
+    /// Pose: flat, system keys up, Gamma's five lines. "Still owed here" lies wholly above the keys' drawn top, read from the keyboard
+    /// frame and never a fixed y, so an envelope of five lines does not push it under the keys (owner item 78 a).
+    func testStillOwedHereClearsTheKeysWithFiveLines() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+        for key in Self.gammaLines { _ = need(app, "hand-line:\(key)", "a line of Gamma Cards, the five-line case") }
+        let owed = need(app, "hand-owed", "Still owed here, with five lines under it")
+        let keys = requireKeysUp(app)
+        waitUntilStill([owed, app.keyboards.firstMatch])
+
+        let f = owed.frame, keysTop = keys.minY - Self.keyboardDrawnAbove
+        XCTAssertLessThanOrEqual(f.maxY, keysTop, "hand-owed, frame \(f), ends at y \(f.maxY), under the keys' drawn top at y \(keysTop) (the keyboard frame starts at y \(keys.minY), drawn \(Self.keyboardDrawnAbove) pt higher) with five lines: the figure is hidden under the keys")
+    }
+
+    /// Pose: flat. A line tap on Gamma's Lightning Bolt checks it in: "Still owed here" moves from 5 left to 4 left, and no line under the
+    /// envelope moves (owner item 78 a). The figure is read again after the save, so it follows the write and not the tap.
+    func testStillOwedHereFollowsALineTapAndMovesNoLine() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+        let owed = need(app, "hand-owed", "Still owed here, on the order line of the pinned head")
+        XCTAssertTrue(owedText(owed).contains("5 left"), "control: hand-owed reads \"\(owedText(owed))\" before any check-in, not 5 left")
+        let before = lineFrames(app)
+
+        let check = need(app, "hand-checkin:\(Self.bolt)", "the check-in control of Lightning Bolt")
+        check.tap()
+        waitForLabel(check, startingWith: "Undo check in", "the line tap did not check Lightning Bolt in")
+        waitForOwed(owed, containing: "4 left", "after one card came in, Still owed here does not follow the figure of packages.pills[gk]")
+        assertLinesStayPut(app, before, after: "after a line tap on Still owed here")
+    }
+
+    /// Pose: flat, Gamma's five lines, all checked in. Nothing is owed, so there is no pill and "Still owed here" reads "complete" in ink
+    /// (owner item 78 a: the nil pill shows "complete").
+    func testStillOwedHereReadsCompleteWhenNothingIsOwed() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Gamma")
+        for key in Self.gammaLines {
+            let check = need(app, "hand-checkin:\(key)", "the check-in control of \(key)")
+            check.tap()
+            waitForLabel(check, startingWith: "Undo check in", "the line \(key) did not check in")
+        }
+
+        let owed = need(app, "hand-owed", "Still owed here, with nothing owed")
+        waitForOwed(owed, containing: "complete", "with nothing owed, Still owed here does not say complete (owner item 78 a: the nil pill shows complete)")
+        XCTAssertFalse(owedText(owed).contains("left"), "hand-owed reads \"\(owedText(owed))\" with nothing owed: it still counts copies left")
     }
 
     /// Pose: flat, system keys up. A held name's held box shows, and the one match row must clear the keys. A box above
@@ -858,6 +1019,54 @@ final class DuoHandUITests: XCTestCase {
         let box = field.frame, f = chip.frame
         XCTAssertTrue(box.insetBy(dx: -Self.tolerance, dy: -Self.tolerance).contains(f), "the held chip, frame \(f), is outside the search field, frame \(box), at AccessibilityXXXL: the chip overflows its box")
         keepShot(app, "hand-chip-ax5")
+    }
+
+    /// Pose: flat. Two shared names held together: Lightning Bolt, then Brainstorm typed as a second card. The held box then lists
+    /// both and grows under the matches. New envelope keeps its frame through the change, so the button under the finger does not
+    /// move (no-layout-shift-under-pointer). The chosen match row is not compared across the change: the second card is a keystroke,
+    /// and a keystroke ends the frozen match list.
+    func testHeldBoxListsTwoNamesAndMovesNoButton() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        typeCard(app, "Lightning Bolt")
+        _ = needHeldBox(app, "the held box of Lightning Bolt, a shared name")
+        let newEnvelope = need(app, "hand-new-envelope", "the New envelope button")
+        waitUntilStill([newEnvelope])
+        let before = newEnvelope.frame
+
+        typeCard(app, "Brainstorm")
+        let held = needHeldBox(app, "the held box of Brainstorm, a second shared name, beside the held Lightning Bolt")
+        let label = held.label.lowercased()
+        XCTAssertTrue(label.contains("lightning bolt") && label.contains("brainstorm"), "the held box does not list both held names: \"\(held.label)\"")
+        waitUntilStill([held, newEnvelope])
+        let after = newEnvelope.frame
+        XCTAssertEqual(after.minY, before.minY, accuracy: 1, "New envelope moved \(after.minY - before.minY) pt while the held box grew to two names: from \(before) to \(after)")
+        keepShot(app, "hand-held-two-names")
+    }
+
+    /// Pose: flat, text at AccessibilityXXXL (AX5). Twelve copies of one held name: the chip reads two digits, "12 held", and must stay
+    /// inside the search field. Each copy is its own card: the field is cleared between reads, so the same name typed again counts one
+    /// more copy (HandModel.endCard). The count is read from the held box, since the chip's visible text is not in the tree.
+    func testTwoDigitHeldCountStaysInTheFieldAtAccessibilityXXXL() {
+        let app = XCUIApplication.launchedOnSeed(extra: ["-UIPreferredContentSizeCategoryName", Self.accessibilityXXXL])
+        guard app.requirePose(.flat) else { return }
+        openHand(app)
+        var heldLabel = ""
+        for copy in 1...12 {
+            typeCard(app, "Lightning Bolt")
+            let box = needHeldBox(app, "the held box of Lightning Bolt, copy \(copy)")
+            waitUntilStill([box])
+            heldLabel = box.label
+            clearCard(app)
+        }
+        XCTAssertTrue(heldLabel.contains("\u{00D7}12"), "the held box does not count twelve copies: \"\(heldLabel)\"")
+        let field = need(app, "hand-field", "the search field's box, which holds the typed text and the held chip")
+        let chip = need(app, "hand-held-chip", "the held chip in the search field, which shows while twelve copies are held")
+        waitUntilStill([field, chip])
+        let outer = field.frame, f = chip.frame
+        XCTAssertTrue(outer.insetBy(dx: -Self.tolerance, dy: -Self.tolerance).contains(f), "the held chip, frame \(f), is outside the search field, frame \(outer), with a two-digit count at AccessibilityXXXL")
+        keepShot(app, "hand-chip-ax5-two-digits")
     }
 
     /// Pose: flat, system keys up. A held card and two matches ("er"). A tap on a match row, then a New envelope press: neither moves the

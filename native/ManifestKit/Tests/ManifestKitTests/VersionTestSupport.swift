@@ -66,8 +66,8 @@
 //   preferred to a second copy in Swift. These tests hold under both.
 //
 //   public enum VersionNotice {                                  // pure copy, like LedgerNotice
-//       public static func resetAsk(cards: Int) -> String        // "Tap again to clear 14 cards"
-//       public static func restoreAsk(cards: Int) -> String      // "Tap again to replace 14 cards"
+//       public static func resetAsk(cards: Int) -> String        // "Tap Again to Clear 14 Cards"
+//       public static func restoreAsk(cards: Int) -> String      // "Tap Again to Replace 14 Cards"
 //       public static let unreadable: String                     // "That version could not be read from this device."
 //       public static let corrupt: String                        // "That version could not be restored \u{2014} it looks corrupt."
 //   }

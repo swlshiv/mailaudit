@@ -6,7 +6,7 @@ The Packages view groups lines by order and seller. Each group is one card. The 
 
 A card expands and collapses. Its progress bar draws along the card's top edge. See `card-the-bar-is-out-of-flow`.
 
-The action row holds "Mark all received" and "Clear check-ins". It keeps a reserved height. See `card-the-action-row-is-reserved`.
+The action row holds "Mark All Received" and "Clear Check-ins". It keeps a reserved height. See `card-the-action-row-is-reserved`.
 
 When every line is received, a rotated RECEIVED stamp replaces the count badge.
 

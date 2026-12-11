@@ -108,7 +108,7 @@
     "h": 35.890625,
     "pinned": false
    },
-   "5|button|+ Record an envelope": {
+   "5|button|+ Record an Envelope": {
     "x": 16,
     "y": 342.296875,
     "w": 370,
@@ -129,28 +129,28 @@
     "h": 23,
     "pinned": false
    },
-   "8|button|This one": {
+   "8|button|This One": {
     "x": 290.609375,
     "y": 553.296875,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "9|button|This one": {
+   "9|button|This One": {
     "x": 290.609375,
     "y": 621.296875,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "10|button|This one": {
+   "10|button|This One": {
     "x": 290.609375,
     "y": 689.296875,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "11|button|show 4 more candidates": {
+   "11|button|Show 4 More Candidates": {
     "x": 29,
     "y": 743.296875,
     "w": 145.703125,
@@ -308,7 +308,7 @@
     "h": 46,
     "pinned": false
    },
-   "9|button|Mark all received": {
+   "9|button|Mark All Received": {
     "x": 229.296875,
     "y": 513.296875,
     "w": 143.703125,
@@ -492,7 +492,7 @@
     "h": 46,
     "pinned": false
    },
-   "10|button|Mark all received": {
+   "10|button|Mark All Received": {
     "x": 229.296875,
     "y": 458.296875,
     "w": 143.703125,
@@ -534,7 +534,7 @@
     "h": 46,
     "pinned": false
    },
-   "16|button|Mark all received": {
+   "16|button|Mark All Received": {
     "x": 229.296875,
     "y": 763.078125,
     "w": 143.703125,
@@ -597,7 +597,7 @@
     "h": 46,
     "pinned": false
    },
-   "25|button|Mark all received": {
+   "25|button|Mark All Received": {
     "x": 229.296875,
     "y": 1170.75,
     "w": 143.703125,
@@ -660,7 +660,7 @@
     "h": 46,
     "pinned": false
    },
-   "34|button|Mark all received": {
+   "34|button|Mark All Received": {
     "x": 229.296875,
     "y": 1578.421875,
     "w": 143.703125,
@@ -709,7 +709,7 @@
     "h": 46,
     "pinned": false
    },
-   "41|button|Mark all received": {
+   "41|button|Mark All Received": {
     "x": 229.296875,
     "y": 1944.09375,
     "w": 143.703125,
@@ -751,7 +751,7 @@
     "h": 46,
     "pinned": false
    },
-   "47|button|Mark all received": {
+   "47|button|Mark All Received": {
     "x": 229.296875,
     "y": 2248.875,
     "w": 143.703125,
@@ -837,7 +837,7 @@
     "h": 16,
     "pinned": false
    },
-   "9|button|Claim filed": {
+   "9|button|Claim Filed": {
     "x": 29,
     "y": 478.296875,
     "w": 94.171875,
@@ -851,7 +851,7 @@
     "h": 34,
     "pinned": false
    },
-   "11|button|Seller contacted": {
+   "11|button|Seller Contacted": {
     "x": 204.5625,
     "y": 478.296875,
     "w": 128.78125,
@@ -865,7 +865,7 @@
     "h": 34,
     "pinned": false
    },
-   "13|button|Partial refund": {
+   "13|button|Partial Refund": {
     "x": 113.3125,
     "y": 524.296875,
     "w": 114.9375,
@@ -900,7 +900,7 @@
     "h": 32,
     "pinned": false
    },
-   "18|button|Mark all received": {
+   "18|button|Mark All Received": {
     "x": 229.296875,
     "y": 658.296875,
     "w": 143.703125,
@@ -956,7 +956,7 @@
     "h": 46,
     "pinned": false
    },
-   "26|button|Mark all received": {
+   "26|button|Mark All Received": {
     "x": 229.296875,
     "y": 1092.078125,
     "w": 143.703125,
@@ -1019,7 +1019,7 @@
     "h": 46,
     "pinned": false
    },
-   "35|button|Mark all received": {
+   "35|button|Mark All Received": {
     "x": 229.296875,
     "y": 1499.75,
     "w": 143.703125,
@@ -1068,7 +1068,7 @@
     "h": 46,
     "pinned": false
    },
-   "42|button|Mark all received": {
+   "42|button|Mark All Received": {
     "x": 229.296875,
     "y": 1865.421875,
     "w": 143.703125,
@@ -1110,7 +1110,7 @@
     "h": 46,
     "pinned": false
    },
-   "48|button|Mark all received": {
+   "48|button|Mark All Received": {
     "x": 229.296875,
     "y": 2170.203125,
     "w": 143.703125,
@@ -1182,7 +1182,7 @@
     "h": 36,
     "pinned": false
    },
-   "7|button|Photo of the label": {
+   "7|button|Photo of the Label": {
     "x": 29,
     "y": 468.296875,
     "w": 150.625,
@@ -1196,7 +1196,7 @@
     "h": 32,
     "pinned": false
    },
-   "9|button|Save envelope": {
+   "9|button|Save Envelope": {
     "x": 256.984375,
     "y": 512.296875,
     "w": 116.015625,
@@ -1217,28 +1217,28 @@
     "h": 23,
     "pinned": false
    },
-   "12|button|This one": {
+   "12|button|This One": {
     "x": 290.609375,
     "y": 726.296875,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "13|button|This one": {
+   "13|button|This One": {
     "x": 290.609375,
     "y": 794.296875,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "14|button|This one": {
+   "14|button|This One": {
     "x": 290.609375,
     "y": 862.296875,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "15|button|show 4 more candidates": {
+   "15|button|Show 4 More Candidates": {
     "x": 29,
     "y": 916.296875,
     "w": 145.703125,
@@ -1296,7 +1296,7 @@
     "h": 34,
     "pinned": false
    },
-   "7|button|Save sync key": {
+   "7|button|Save Sync Key": {
     "x": 260.984375,
     "y": 568.953125,
     "w": 116.015625,
@@ -1361,7 +1361,7 @@
     "h": 37,
     "pinned": true
    },
-   "4|button|+ Record an envelope": {
+   "4|button|+ Record an Envelope": {
     "x": 16,
     "y": 288.40625,
     "w": 370,
@@ -1382,28 +1382,28 @@
     "h": 23,
     "pinned": false
    },
-   "7|button|This one": {
+   "7|button|This One": {
     "x": 290.609375,
     "y": 563.40625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "8|button|This one": {
+   "8|button|This One": {
     "x": 290.609375,
     "y": 631.40625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "9|button|This one": {
+   "9|button|This One": {
     "x": 290.609375,
     "y": 699.40625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "10|button|show 4 more candidates": {
+   "10|button|Show 4 More Candidates": {
     "x": 29,
     "y": 753.40625,
     "w": 145.703125,
@@ -1521,7 +1521,7 @@
     "h": 35.890625,
     "pinned": false
    },
-   "5|button|+ Record an envelope": {
+   "5|button|+ Record an Envelope": {
     "x": 16,
     "y": 344.65625,
     "w": 408,
@@ -1542,28 +1542,28 @@
     "h": 23,
     "pinned": false
    },
-   "8|button|This one": {
+   "8|button|This One": {
     "x": 328.609375,
     "y": 538.65625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "9|button|This one": {
+   "9|button|This One": {
     "x": 328.609375,
     "y": 606.65625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "10|button|This one": {
+   "10|button|This One": {
     "x": 328.609375,
     "y": 674.65625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "11|button|show 4 more candidates": {
+   "11|button|Show 4 More Candidates": {
     "x": 29,
     "y": 728.65625,
     "w": 145.703125,
@@ -1721,7 +1721,7 @@
     "h": 46,
     "pinned": false
    },
-   "9|button|Mark all received": {
+   "9|button|Mark All Received": {
     "x": 267.296875,
     "y": 515.65625,
     "w": 143.703125,
@@ -1905,7 +1905,7 @@
     "h": 46,
     "pinned": false
    },
-   "10|button|Mark all received": {
+   "10|button|Mark All Received": {
     "x": 267.296875,
     "y": 460.65625,
     "w": 143.703125,
@@ -1947,7 +1947,7 @@
     "h": 46,
     "pinned": false
    },
-   "16|button|Mark all received": {
+   "16|button|Mark All Received": {
     "x": 267.296875,
     "y": 765.4375,
     "w": 143.703125,
@@ -2010,7 +2010,7 @@
     "h": 46,
     "pinned": false
    },
-   "25|button|Mark all received": {
+   "25|button|Mark All Received": {
     "x": 267.296875,
     "y": 1173.109375,
     "w": 143.703125,
@@ -2073,7 +2073,7 @@
     "h": 46,
     "pinned": false
    },
-   "34|button|Mark all received": {
+   "34|button|Mark All Received": {
     "x": 267.296875,
     "y": 1580.78125,
     "w": 143.703125,
@@ -2122,7 +2122,7 @@
     "h": 46,
     "pinned": false
    },
-   "41|button|Mark all received": {
+   "41|button|Mark All Received": {
     "x": 267.296875,
     "y": 1946.453125,
     "w": 143.703125,
@@ -2164,7 +2164,7 @@
     "h": 46,
     "pinned": false
    },
-   "47|button|Mark all received": {
+   "47|button|Mark All Received": {
     "x": 267.296875,
     "y": 2251.234375,
     "w": 143.703125,
@@ -2250,7 +2250,7 @@
     "h": 16,
     "pinned": false
    },
-   "9|button|Claim filed": {
+   "9|button|Claim Filed": {
     "x": 29,
     "y": 480.65625,
     "w": 94.171875,
@@ -2264,7 +2264,7 @@
     "h": 34,
     "pinned": false
    },
-   "11|button|Seller contacted": {
+   "11|button|Seller Contacted": {
     "x": 204.5625,
     "y": 480.65625,
     "w": 128.78125,
@@ -2278,7 +2278,7 @@
     "h": 34,
     "pinned": false
    },
-   "13|button|Partial refund": {
+   "13|button|Partial Refund": {
     "x": 113.3125,
     "y": 526.65625,
     "w": 114.9375,
@@ -2313,7 +2313,7 @@
     "h": 32,
     "pinned": false
    },
-   "18|button|Mark all received": {
+   "18|button|Mark All Received": {
     "x": 267.296875,
     "y": 660.65625,
     "w": 143.703125,
@@ -2369,7 +2369,7 @@
     "h": 46,
     "pinned": false
    },
-   "26|button|Mark all received": {
+   "26|button|Mark All Received": {
     "x": 267.296875,
     "y": 1094.4375,
     "w": 143.703125,
@@ -2432,7 +2432,7 @@
     "h": 46,
     "pinned": false
    },
-   "35|button|Mark all received": {
+   "35|button|Mark All Received": {
     "x": 267.296875,
     "y": 1502.109375,
     "w": 143.703125,
@@ -2481,7 +2481,7 @@
     "h": 46,
     "pinned": false
    },
-   "42|button|Mark all received": {
+   "42|button|Mark All Received": {
     "x": 267.296875,
     "y": 1867.78125,
     "w": 143.703125,
@@ -2523,7 +2523,7 @@
     "h": 46,
     "pinned": false
    },
-   "48|button|Mark all received": {
+   "48|button|Mark All Received": {
     "x": 267.296875,
     "y": 2172.5625,
     "w": 143.703125,
@@ -2595,7 +2595,7 @@
     "h": 36,
     "pinned": false
    },
-   "7|button|Photo of the label": {
+   "7|button|Photo of the Label": {
     "x": 29,
     "y": 470.65625,
     "w": 150.625,
@@ -2609,7 +2609,7 @@
     "h": 32,
     "pinned": false
    },
-   "9|button|Save envelope": {
+   "9|button|Save Envelope": {
     "x": 294.984375,
     "y": 514.65625,
     "w": 116.015625,
@@ -2630,28 +2630,28 @@
     "h": 23,
     "pinned": false
    },
-   "12|button|This one": {
+   "12|button|This One": {
     "x": 328.609375,
     "y": 711.65625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "13|button|This one": {
+   "13|button|This One": {
     "x": 328.609375,
     "y": 779.65625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "14|button|This one": {
+   "14|button|This One": {
     "x": 328.609375,
     "y": 847.65625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "15|button|show 4 more candidates": {
+   "15|button|Show 4 More Candidates": {
     "x": 29,
     "y": 901.65625,
     "w": 145.703125,
@@ -2709,7 +2709,7 @@
     "h": 34,
     "pinned": false
    },
-   "7|button|Save sync key": {
+   "7|button|Save Sync Key": {
     "x": 298.984375,
     "y": 571.3125,
     "w": 116.015625,
@@ -2774,7 +2774,7 @@
     "h": 37,
     "pinned": true
    },
-   "4|button|+ Record an envelope": {
+   "4|button|+ Record an Envelope": {
     "x": 16,
     "y": 290.765625,
     "w": 408,
@@ -2795,28 +2795,28 @@
     "h": 23,
     "pinned": false
    },
-   "7|button|This one": {
+   "7|button|This One": {
     "x": 328.609375,
     "y": 548.765625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "8|button|This one": {
+   "8|button|This One": {
     "x": 328.609375,
     "y": 616.765625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "9|button|This one": {
+   "9|button|This One": {
     "x": 328.609375,
     "y": 684.765625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "10|button|show 4 more candidates": {
+   "10|button|Show 4 More Candidates": {
     "x": 29,
     "y": 738.765625,
     "w": 145.703125,
@@ -2934,7 +2934,7 @@
     "h": 35.890625,
     "pinned": false
    },
-   "5|button|+ Record an envelope": {
+   "5|button|+ Record an Envelope": {
     "x": 16,
     "y": 346.28125,
     "w": 434,
@@ -2955,28 +2955,28 @@
     "h": 23,
     "pinned": false
    },
-   "8|button|This one": {
+   "8|button|This One": {
     "x": 354.609375,
     "y": 540.28125,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "9|button|This one": {
+   "9|button|This One": {
     "x": 354.609375,
     "y": 608.28125,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "10|button|This one": {
+   "10|button|This One": {
     "x": 354.609375,
     "y": 676.28125,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "11|button|show 4 more candidates": {
+   "11|button|Show 4 More Candidates": {
     "x": 29,
     "y": 730.28125,
     "w": 145.703125,
@@ -3134,7 +3134,7 @@
     "h": 46,
     "pinned": false
    },
-   "9|button|Mark all received": {
+   "9|button|Mark All Received": {
     "x": 293.296875,
     "y": 517.28125,
     "w": 143.703125,
@@ -3318,7 +3318,7 @@
     "h": 46,
     "pinned": false
    },
-   "10|button|Mark all received": {
+   "10|button|Mark All Received": {
     "x": 293.296875,
     "y": 462.28125,
     "w": 143.703125,
@@ -3360,7 +3360,7 @@
     "h": 46,
     "pinned": false
    },
-   "16|button|Mark all received": {
+   "16|button|Mark All Received": {
     "x": 293.296875,
     "y": 767.0625,
     "w": 143.703125,
@@ -3423,7 +3423,7 @@
     "h": 46,
     "pinned": false
    },
-   "25|button|Mark all received": {
+   "25|button|Mark All Received": {
     "x": 293.296875,
     "y": 1174.734375,
     "w": 143.703125,
@@ -3486,7 +3486,7 @@
     "h": 46,
     "pinned": false
    },
-   "34|button|Mark all received": {
+   "34|button|Mark All Received": {
     "x": 293.296875,
     "y": 1582.40625,
     "w": 143.703125,
@@ -3535,7 +3535,7 @@
     "h": 46,
     "pinned": false
    },
-   "41|button|Mark all received": {
+   "41|button|Mark All Received": {
     "x": 293.296875,
     "y": 1948.078125,
     "w": 143.703125,
@@ -3577,7 +3577,7 @@
     "h": 46,
     "pinned": false
    },
-   "47|button|Mark all received": {
+   "47|button|Mark All Received": {
     "x": 293.296875,
     "y": 2252.859375,
     "w": 143.703125,
@@ -3663,7 +3663,7 @@
     "h": 16,
     "pinned": false
    },
-   "9|button|Claim filed": {
+   "9|button|Claim Filed": {
     "x": 29,
     "y": 482.28125,
     "w": 94.171875,
@@ -3677,7 +3677,7 @@
     "h": 34,
     "pinned": false
    },
-   "11|button|Seller contacted": {
+   "11|button|Seller Contacted": {
     "x": 204.5625,
     "y": 482.28125,
     "w": 128.78125,
@@ -3691,7 +3691,7 @@
     "h": 34,
     "pinned": false
    },
-   "13|button|Partial refund": {
+   "13|button|Partial Refund": {
     "x": 29,
     "y": 528.28125,
     "w": 114.9375,
@@ -3726,7 +3726,7 @@
     "h": 32,
     "pinned": false
    },
-   "18|button|Mark all received": {
+   "18|button|Mark All Received": {
     "x": 293.296875,
     "y": 662.28125,
     "w": 143.703125,
@@ -3782,7 +3782,7 @@
     "h": 46,
     "pinned": false
    },
-   "26|button|Mark all received": {
+   "26|button|Mark All Received": {
     "x": 293.296875,
     "y": 1096.0625,
     "w": 143.703125,
@@ -3845,7 +3845,7 @@
     "h": 46,
     "pinned": false
    },
-   "35|button|Mark all received": {
+   "35|button|Mark All Received": {
     "x": 293.296875,
     "y": 1503.734375,
     "w": 143.703125,
@@ -3894,7 +3894,7 @@
     "h": 46,
     "pinned": false
    },
-   "42|button|Mark all received": {
+   "42|button|Mark All Received": {
     "x": 293.296875,
     "y": 1869.40625,
     "w": 143.703125,
@@ -3936,7 +3936,7 @@
     "h": 46,
     "pinned": false
    },
-   "48|button|Mark all received": {
+   "48|button|Mark All Received": {
     "x": 293.296875,
     "y": 2174.1875,
     "w": 143.703125,
@@ -4008,7 +4008,7 @@
     "h": 36,
     "pinned": false
    },
-   "7|button|Photo of the label": {
+   "7|button|Photo of the Label": {
     "x": 29,
     "y": 472.28125,
     "w": 150.625,
@@ -4022,7 +4022,7 @@
     "h": 32,
     "pinned": false
    },
-   "9|button|Save envelope": {
+   "9|button|Save Envelope": {
     "x": 320.984375,
     "y": 516.28125,
     "w": 116.015625,
@@ -4043,28 +4043,28 @@
     "h": 23,
     "pinned": false
    },
-   "12|button|This one": {
+   "12|button|This One": {
     "x": 354.609375,
     "y": 713.28125,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "13|button|This one": {
+   "13|button|This One": {
     "x": 354.609375,
     "y": 781.28125,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "14|button|This one": {
+   "14|button|This One": {
     "x": 354.609375,
     "y": 849.28125,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "15|button|show 4 more candidates": {
+   "15|button|Show 4 More Candidates": {
     "x": 29,
     "y": 903.28125,
     "w": 145.703125,
@@ -4122,7 +4122,7 @@
     "h": 34,
     "pinned": false
    },
-   "7|button|Save sync key": {
+   "7|button|Save Sync Key": {
     "x": 324.984375,
     "y": 572.9375,
     "w": 116.015625,
@@ -4187,7 +4187,7 @@
     "h": 37,
     "pinned": true
    },
-   "4|button|+ Record an envelope": {
+   "4|button|+ Record an Envelope": {
     "x": 16,
     "y": 292.390625,
     "w": 434,
@@ -4208,28 +4208,28 @@
     "h": 23,
     "pinned": false
    },
-   "7|button|This one": {
+   "7|button|This One": {
     "x": 354.609375,
     "y": 550.390625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "8|button|This one": {
+   "8|button|This One": {
     "x": 354.609375,
     "y": 618.390625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "9|button|This one": {
+   "9|button|This One": {
     "x": 354.609375,
     "y": 686.390625,
     "w": 73.390625,
     "h": 32,
     "pinned": false
    },
-   "10|button|show 4 more candidates": {
+   "10|button|Show 4 More Candidates": {
     "x": 29,
     "y": 740.390625,
     "w": 145.703125,

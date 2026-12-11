@@ -67,8 +67,8 @@ final class HandRulesBundleTests: XCTestCase {
 
         let step = await rule("handStep", Self.stepArgs)
         if let step {
-            XCTAssertEqual(canonical(step), #"{"action":"hold","gk":null,"held":"lightning bolt","plan":null}"#,
-                           "handStep must hold a name two open envelopes share, with no plan")
+            XCTAssertEqual(canonical(step), #"{"action":"hold","card":"lightning bolt","gk":null,"held":[{"name":"lightning bolt","qty":1}],"heldCopies":null,"plan":null}"#,
+                           "handStep must hold a name two open envelopes share as a one-copy list, with no plan and the card named")
         }
 
         let transit = await rule("pastTransit", Self.transitArgs)

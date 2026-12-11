@@ -6,8 +6,8 @@ import SwiftUI
 // the envelope the card came from on the right. Typing and holding save nothing: a card checks in by the line's own
 // tap, or by Post for held cards (orphaned-mail-never-decides).
 //
-// Default, not owner: the mockup makes Card in Hand the Packages tab itself. Here Packages keeps its one-page layout and a
-// `hand-open` control opens this screen over both pages; `hand-close` goes back. The owner is being asked.
+// The mockup makes Card in Hand the Packages tab itself. Here Packages keeps its one-page layout and a `hand-open`
+// control opens this screen over both pages (owner item 35 a); `hand-close` goes back.
 
 /// The two models Card in Hand reads. Built once at boot beside the other tab models.
 struct HandKit {
@@ -58,6 +58,8 @@ struct HandScreen: View {
     /// row in its place and marks the chosen one; the next keystroke clears both (no-layout-shift-under-pointer).
     @State private var heldNames: [String]?
     @State private var chosen: String?
+    /// The chosen name a tap on another match took the place of, until the next read passes it on (HandModel.type).
+    @State private var replacing: String?
     /// The envelope the answer page shows. A post leaves it, so the lines you checked in stay under your finger until the next card.
     @State private var shown: String?
     @State private var pastTransit = false
@@ -125,7 +127,7 @@ struct HandScreen: View {
                     Spacer(minLength: 8)
                     Text("\(counts.inCount) in \u{00B7} \(counts.out) out").font(.mono(12, relativeTo: .caption))
                         .foregroundStyle(Parchment.inkSoft).accessibilityIdentifier("hand-count")
-                    Button { heldNames = nil; chosen = nil; hand.close(); close() } label: { MiniLabel(title: "Close") }.buttonStyle(.plain).accessibilityIdentifier("hand-close")
+                    Button { heldNames = nil; chosen = nil; replacing = nil; hand.close(); close() } label: { MiniLabel(title: "Close") }.buttonStyle(.plain).accessibilityIdentifier("hand-close")
                 }
                 // The chip sits in the field's fixed 48 pt box, above the keys at every text size and match count, so it appears,
                 // changes and goes without moving a row or New envelope (no-layout-shift-under-pointer).
@@ -137,13 +139,19 @@ struct HandScreen: View {
                         // The field fills the box's full height, so a tap on its top or bottom band reaches it.
                         .frame(minHeight: 48).contentShape(Rectangle()).focused($fieldFocused)
                         // A tap sets the query to the chosen name, which keeps the hold. Any other text is a keystroke: it ends the hold.
-                        .onChange(of: query) { _, text in if text != chosen { heldNames = nil; chosen = nil } }
+                        // A blank field ends the card. This is not debounced, so a fast clear and retype still ends it.
+                        .onChange(of: query) { _, text in
+                            if text != chosen { heldNames = nil; chosen = nil; replacing = nil }
+                            if text.trimmingCharacters(in: .whitespaces).isEmpty { hand.endCard() }
+                        }
                         // The typed text settles for 150 ms before it is read, so a name typed letter by letter is read once, not once
                         // per letter. Each read still applies in order (HandModel.type).
                         .task(id: query) {
                             try? await Task.sleep(for: .milliseconds(150))
                             guard !Task.isCancelled else { return }
-                            try? await hand.type(query)
+                            let replaced = replacing
+                            replacing = nil
+                            try? await hand.type(query, replacing: replaced)
                             guard !Task.isCancelled else { return }
                             receipt = nil
                             shown = hand.hits.count == 1 ? hand.hits.first : nil
@@ -162,14 +170,14 @@ struct HandScreen: View {
                     Spacer(minLength: 8)
                     // The typed card belonged to the ended envelope: clearing it with its hold and shown envelope leaves the
                     // answer page on its empty state, and the query's .task then reads "" once, to hits = [].
-                    Button { heldNames = nil; chosen = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New envelope") }
+                    Button { heldNames = nil; chosen = nil; replacing = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New Envelope") }
                         .buttonStyle(.plain).accessibilityIdentifier("hand-new-envelope")
                 }
                 if let e = hand.error {
                     Text(e).font(.cochin(13, relativeTo: .footnote)).foregroundStyle(Parchment.red).accessibilityIdentifier("hand-error")
                 }
                 matches
-                if let h = hand.held { notice(id: "hand-held", title: "held", line: h.localizedCapitalized, foot: "Not checked in.") }
+                if !hand.held.isEmpty { notice(id: "hand-held", title: "held", line: HeldName.boxLine(hand.held), foot: "Not checked in.") }
                 if !hand.strays.isEmpty {
                     notice(id: "hand-strays", title: "Released, not checked in",
                            line: hand.strays.map(\.localizedCapitalized).joined(separator: ", "),
@@ -200,6 +208,8 @@ struct HandScreen: View {
                 let isChosen = name == chosen
                 Button {
                     if heldNames == nil { heldNames = names }
+                    // A second tap before the first one was read still replaces the card that was read.
+                    replacing = HandModel.replacedByTap(pending: replacing, chosen: chosen, typed: query)
                     chosen = name
                     query = name
                 } label: {
@@ -222,10 +232,10 @@ struct HandScreen: View {
     /// viewer shows it large on a long press. The boxes below still scale in full.
     @ViewBuilder private var heldChip: some View {
         let released = hand.strays.count
-        let text = [hand.held == nil ? nil : "1 held", released == 0 ? nil : "\(released) released"]
-            .compactMap { $0 }.joined(separator: " \u{00B7} ")
+        let text = [HeldName.chipText(hand.held), released == 0 ? "" : "\(released) released"]
+            .filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         if !text.isEmpty {
-            let spoken = [hand.held.map { "Held: \($0.localizedCapitalized)." },
+            let spoken = [hand.held.isEmpty ? nil : "Held: \(hand.held.map(\.label).joined(separator: ", ")).",
                           released == 0 ? nil : "Released: \(hand.strays.map(\.localizedCapitalized).joined(separator: ", ")).",
                           "Not checked in."].compactMap { $0 }.joined(separator: " ")
             Text(text).font(.mono(12, relativeTo: .caption)).lineLimit(1).fixedSize()
@@ -261,11 +271,9 @@ struct HandScreen: View {
 
     /// The card names still owed in the packages the typed text hits, to tap instead of typing the rest.
     private var hitNames: [String] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return [] }
         var seen = Set<String>()
         return hand.hits.compactMap { gk in packages.liveRows.first { $0.gk == gk } }.flatMap(\.items)
-            .filter { (packages.received[$0.key] ?? 0) < $0.qty && $0.name.lowercased().contains(q) }
+            .filter { (packages.received[$0.key] ?? 0) < $0.qty && HandModel.nameHolds($0.name, typed: query) }
             .map(\.name).filter { seen.insert($0).inserted }
     }
 
@@ -363,14 +371,28 @@ struct HandScreen: View {
     /// From AX3 up the head draws the seller alone, so the lines keep room (owner item 105 a, 2026-11-19); the sender line and
     /// the order date move into the head's VoiceOver label. hand-who keeps the seller as its label for the UI tests, and its
     /// value (HandPostBar.headValue) carries the rest, so one VoiceOver stop reads "seller, the sender, ordered D" (the container label alone is not a stop).
+    /// "Still owed here" ends the order line (owner item 78 a), and the slim head speaks it in that value. From xxLarge it
+    /// takes a row of its own under the date. The type size alone decides that, never the figure's width, so a check-in
+    /// cannot change the head's height and move the lines (no-layout-shift-under-pointer).
     @ViewBuilder private func head(_ pkg: Package) -> some View {
         let slim = typeSize >= .accessibility3
+        let left = owed(pkg)
+        let figure = HandPostBar.owedFigure(pill: packages.pills[pkg.gk], refundPill: packages.refundPills[pkg.gk], owed: left)
+        let stacked = typeSize >= .xxLarge
+        let orderLine = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         let stack = VStack(alignment: .leading, spacing: 8) {
             if !slim { micro("It came from") }
             Text(pkg.seller).font(.cochin(22, relativeTo: .title2).weight(.bold)).foregroundStyle(Parchment.ink)
                 .accessibilityIdentifier("hand-who")
-                .accessibilityValue(slim ? HandPostBar.headValue(date: pkg.date) : "")
-            if !slim { Text("ordered \(pkg.date)").font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft) }
+                .accessibilityValue(slim ? HandPostBar.headValue(date: pkg.date, owed: figure) : "")
+            if !slim {
+                orderLine {
+                    Text("ordered \(pkg.date)").font(.mono(11, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft)
+                    stillOwed(figure, complete: left == 0).frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
+                }
+            }
         }
         .padding(.horizontal, 16).padding(.top, slim ? 8 : 16).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
         .background(Parchment.paper)
@@ -382,6 +404,18 @@ struct HandScreen: View {
         }
     }
 
+    /// The outstanding figure and its title, one VoiceOver stop.
+    private func stillOwed(_ figure: String, complete: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(HandPostBar.owedTitle).font(.cochin(12, relativeTo: .caption)).foregroundStyle(Parchment.inkSoft).lineLimit(1)
+            Text(figure).font(.mono(11, relativeTo: .caption).weight(.bold))
+                .foregroundStyle(complete ? Parchment.ink : Parchment.red).fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(HandPostBar.owedTitle).accessibilityValue(figure)
+        .accessibilityIdentifier("hand-owed")
+    }
+
     private func lines(_ pkg: Package) -> some View {
         VStack(spacing: 0) {
             ForEach(pkg.items, id: \.key) { item in line(item) }
@@ -391,8 +425,11 @@ struct HandScreen: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Parchment.line, lineWidth: 1))
     }
 
+    /// One line of the envelope. The typed card's line takes an accent bar and the selected trait (owner item 77 a), done or
+    /// not. The bar sits in ItemLine's 4 pt leading pad, 1 pt in so the card's border does not cover it, and no text moves.
     private func line(_ item: LedgerItem) -> some View {
-        ItemLine(
+        let isTyped = HandModel.nameHolds(item.name, typed: query)
+        return ItemLine(
             state: LineState(got: packages.received[item.key] ?? 0, qty: item.qty), name: item.name, title: item.name,
             detail: packages.details[item.key] ?? "", price: item.price, readout: packages.readouts[item.key],
             checkInValue: packages.labels[item.key] ?? "", checkInID: "hand-checkin:\(item.key)",
@@ -407,6 +444,10 @@ struct HandScreen: View {
                 await packages.step(key: item.key, by: delta)
                 await masthead.finished(failed: packages.checkInError != nil)
             })
+            .overlay(alignment: .leading) {
+                if isTyped { Rectangle().fill(Parchment.accent).frame(width: 3).padding(.leading, 1) }
+            }
+            .accessibilityAddTraits(isTyped ? .isSelected : [])
     }
 
     /// The foot of the page: the Post offer for a held card, or after a Post its receipt. The receipt holds the offer's height
@@ -441,7 +482,7 @@ struct HandScreen: View {
     /// runs by itself. The held sentence is not drawn; it opens the button's VoiceOver hint (HandPostBar.hint).
     private func offerRow(_ o: HandOffer) -> some View {
         let total = o.plan.reduce(0) { $0 + $1.take }
-        let title = "Post \(total) cards here, \(o.heldCopies) held"
+        let title = "Post \(total) Cards Here, \(o.heldCopies) Held"
         return Button { Task { await post() } } label: {
             MiniLabel(title: title, bold: true, text: Parchment.card, fill: Parchment.accent, border: Parchment.accent, wide: true)
         }

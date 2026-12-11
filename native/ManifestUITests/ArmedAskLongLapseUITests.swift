@@ -1,4 +1,4 @@
-// Each armed Clear and Remove stamp ask stays up for its whole lapse under the UI tests' launch argument,
+// Each armed Clear and Remove Stamp ask stays up for its whole lapse under the UI tests' launch argument,
 // -ManifestUITestAskLapseMs (ScreenKit.launch sets longAskLapseMs, 30 s). The app's ask lapse was a hardcoded 4 s, which a
 // slow CI query outlasted. Each case here arms one ask, waits 6 s, and reads its confirm as a Button.
 //
@@ -48,7 +48,7 @@ final class ArmedAskLongLapseUITests: XCTestCase {
         XCTAssertTrue(confirm.exists, "the Tally Clear ask lapsed before 6 s: it lapses at the app's hardcoded 4 s, not at -ManifestUITestAskLapseMs")
     }
 
-    /// Stamp Remove: a stamped card's editor open, the first tap on Remove stamp arms it, and six seconds on the ask is still there.
+    /// Stamp Remove: a stamped card's editor open, the first tap on Remove Stamp arms it, and six seconds on the ask is still there.
     func testStampRemoveAskStillArmedAfterSixSeconds() throws {
         let app = ScreenKit.launch()
         let gk = PackageStampUITests.a1

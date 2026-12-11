@@ -2,13 +2,13 @@
 
 A search filters inside a package. So every result needs a way back to its whole order. One matching line draws a card that looks like a complete, one-line order. That is the wrong belief to hold with the envelope in hand. Clearing the search to find the seller costs enough on an iOS keyboard that nobody does it.
 
-**Holds while:** `src/app.jsx` keeps `revealed` as a Set of package keys, and the Packages card shows a "show all" control.
+**Holds while:** `src/app.jsx` keeps `revealed` as a Set of package keys, and the Packages card shows a "Show All" control.
 
 Native Packages does the same: `PackagesModel.revealed` and the card's footer in `PackagesView.swift`. A narrowed native card's pill, bar and Clear count cover the lines it shows, as the web card's do.
 
 The app keeps `revealed`, a set of package `gk` values. Packages in that set ignore the filters. They show their whole order. `revealed` is ephemeral UI state, and it is never persisted. So the five-site rule in `saved-state-shape` does not apply to it.
 
-In Packages, a filtered card carries this footer: `+4 more lines in this order · show all`. It reveals that package only. The other results stay filtered. So near-duplicate candidates can be compared side by side.
+In Packages, a filtered card carries this footer: `+4 More Lines in This Order · Show All`. It reveals that package only. The other results stay filtered. So near-duplicate candidates can be compared side by side.
 
 In Tally, each source copy's order id is an underlined control with a `›`. It reveals that order, switches to Packages and scrolls to it. It leaves the search untouched, so one tap on the Tally tab comes straight back.
 

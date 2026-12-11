@@ -49,8 +49,8 @@ final class StampRulesTests: XCTestCase {
             let kinds = try await RulesEngine(bundleURL: RulesGoldenTests.bundleURL).constant("STAMP_KINDS")
             let pairs = try JSONSerialization.jsonObject(with: Data(kinds.utf8)) as? [[String]]
             XCTAssertEqual(pairs?.map { $0.joined(separator: "=") },
-                           ["claim=Claim filed", "refunded=Refunded", "contacted=Seller contacted", "reshipped=Reshipped",
-                            "partial=Partial refund", "other=Other"], "STAMP_KINDS: the six kinds in order, Other last")
+                           ["claim=Claim Filed", "refunded=Refunded", "contacted=Seller Contacted", "reshipped=Reshipped",
+                            "partial=Partial Refund", "other=Other"], "STAMP_KINDS: the six kinds in order, Other last")
         } catch {
             XCTFail("STAMP_KINDS is not in the bundle: \(error)")
         }
@@ -156,7 +156,7 @@ final class StampRulesTests: XCTestCase {
         let engine = try RulesEngine(bundleURL: try probeBundleFile(Self.textShim, for: self))
         // positive control: the overrides are live
         let kinds = try await engine.constant("STAMP_KINDS")
-        XCTAssertTrue(kinds.contains("Shim A") && !kinds.contains("Claim filed"), "the shim's STAMP_KINDS must be live, or this test proves nothing")
+        XCTAssertTrue(kinds.contains("Shim A") && !kinds.contains("Claim Filed"), "the shim's STAMP_KINDS must be live, or this test proves nothing")
         let has = try await engine.call("hasStamp", #"[{"kind":"claim"}]"#)
         XCTAssertEqual(has, "false", "the shim's hasStamp must be live")
 
@@ -174,7 +174,7 @@ final class StampRulesTests: XCTestCase {
         XCTAssertEqual(pills["R1::Seller R"], "PILL 2", "the refunded pill is the bundle's refundedPill, given the package's two lines")
         XCTAssertNil(pills["E1::Seller E"], "a package the bundle's isRefundStamp does not name has no refunded pill")
         let held = String(describing: try XCTUnwrap(peek(model, "stampKinds") as [Any]?, "PackagesModel has no stampKinds"))
-        XCTAssertTrue(held.contains("Shim A") && held.contains("Shim B") && !held.contains("Claim filed"), "the kinds are the bundle's STAMP_KINDS, got \(held)")
+        XCTAssertTrue(held.contains("Shim A") && held.contains("Shim B") && !held.contains("Claim Filed"), "the kinds are the bundle's STAMP_KINDS, got \(held)")
     }
 
     // MARK: the writes, and a check-in on a refunded package (UI tests are not in CI, so these hold the model's glue)

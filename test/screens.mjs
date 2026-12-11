@@ -134,7 +134,7 @@
         canceled-orders-leave-the-list) at 402, 440, 466 and 375x667: the
         popover ends 8px above the Find pill, starts on screen, scrolls inside itself when it is
         taller than its space, and adds no sideways overflow. The Canceled page's back bar is
-        sticky at the top. At 375x667, with Exact dates open and the popover scrolled to its
+        sticky at the top. At 375x667, with Exact Dates open and the popover scrolled to its
         bottom, the Filters heading is still on screen. At each form, with a range picked, the
         .mdl-dot is visible in forced colors. Not pinned: the popover's tail on the button, its
         lit state, the dot's colour, and the page's colour. The dot's presence is pinned in
@@ -1071,7 +1071,7 @@ async function discardArmCheck(browser, width) {
     await discard.first().click();
     try {
       await page.waitForFunction(
-        () => [...document.querySelectorAll("button")].some((b) => /^Tap again to discard/.test(b.textContent.trim())),
+        () => [...document.querySelectorAll("button")].some((b) => /^Tap Again to Discard/.test(b.textContent.trim())),
         null,
         { timeout: 4000 }
       );
@@ -1133,7 +1133,7 @@ async function resetAskCheck(browser, view, width) {
       fail(name, "the armed Reset has no label span");
       return;
     }
-    if (!/^Tap again to clear \d/.test(ask.label))
+    if (!/^Tap Again to Clear \d/.test(ask.label))
       fail(name, `the armed label reads "${ask.label}"`);
     if (Math.abs(ask.left - before) > TAP_TOLERANCE_PX)
       fail(
@@ -1575,10 +1575,10 @@ async function filterPopoverCheck(browser, { width, height }) {
         fail(name, `the popover is taller than its space and does not scroll inside itself (overflow-y ${g.overflowY})`);
     }
     if (o.sw > o.iw) fail(name, `with the popover open the document is ${o.sw}px wide in a ${o.iw}px viewport`);
-    /* at 375x667 with Exact dates open, the popover is taller than its space: scrolled to its bottom,
+    /* at 375x667 with Exact Dates open, the popover is taller than its space: scrolled to its bottom,
        the Filters heading must stay on screen (decision ledger-tab-holds-options) */
     if (width === 375 && height === 667) {
-      await page.getByRole("button", { name: /Exact dates/ }).click({ timeout: 3000 }).catch(() => {});
+      await page.getByRole("button", { name: /Exact Dates/ }).click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(150);
       const heading = await page.evaluate(() => {
         const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
@@ -1593,13 +1593,13 @@ async function filterPopoverCheck(browser, { width, height }) {
       });
       if (!heading) fail(name, 'no "Filters" heading inside the popover');
       else if (!heading.scrollable)
-        fail(name, "the popover does not scroll with Exact dates open, so its heading is not tested");
+        fail(name, "the popover does not scroll with Exact Dates open, so its heading is not tested");
       else if (!heading.visible)
-        fail(name, "the Filters heading scrolls out of view when the popover is scrolled to its bottom with Exact dates open");
+        fail(name, "the Filters heading scrolls out of view when the popover is scrolled to its bottom with Exact Dates open");
     }
     /* the dot is visible in forced colors, where a background colour is dropped, so it needs its own edge
        (decision ledger-tab-holds-options). A range is picked first, so the dot is on the button. */
-    await page.getByRole("button", { name: "45 days", exact: true }).click({ timeout: 3000 }).catch(() => {});
+    await page.getByRole("button", { name: "45 Days", exact: true }).click({ timeout: 3000 }).catch(() => {});
     await page.waitForTimeout(150);
     await page.emulateMedia({ forcedColors: "active" });
     await page.waitForTimeout(150);
@@ -1854,7 +1854,7 @@ async function openScreenState(page, state) {
   if (state === "Envelope composer open") {
     if (!(await showView(page, "Orphaned"))) return false;
     try {
-      await page.getByRole("button", { name: "+ Record an envelope" }).click({ timeout: 3000 });
+      await page.getByRole("button", { name: "+ Record an Envelope" }).click({ timeout: 3000 });
       await page.waitForSelector('input[aria-label="Card name"]', { timeout: 4000 });
     } catch {
       return false;
@@ -2349,7 +2349,7 @@ async function sortedByRuleCheck(browser, width) {
         TCGplayer (finding R2). So the sweep sends real touches through the DevTools
         protocol, with a 1px and a 12px contact radius, on a 1px grid (8px apart more
         than 32px from the link's area). It runs on Alpha stamped (a Stamp band under
-        the header) and unstamped (the action row's Stamp and Mark all received
+        the header) and unstamped (the action row's Stamp and Mark All Received
         buttons under it). The grid covers the drawn boxes of the seller name, the
         date line, the chevron and that row, less the link's own 45px touch area.
         Header whitespace is not swept: a tap there, within the contact radius of

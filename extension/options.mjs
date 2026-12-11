@@ -17,7 +17,7 @@ const FAILURES = {
   empty: { what: "The order page held no orders", fix: "TCGplayer may have sent its sign-in page. Open TCGplayer and sign in, then pull.", act: "open" },
   "no-items": { what: "No TCGplayer card orders in the last 120 days", fix: "Nothing was added. If you ordered cards in that time, report it: the order page may have changed." },
   unreadable: { what: (f) => `${f.count ?? "Some"} ${f.count === 1 ? "line" : "lines"} could not be read and ${f.count === 1 ? "was" : "were"} left out`, fix: "The other lines were added. Nothing was guessed. If the same orders stay out, report it: the order page may have changed." },
-  unauthorized: { what: "The server refused the device key", fix: "Paste the device key again and press Save key.", act: "key" },
+  unauthorized: { what: "The server refused the device key", fix: "Paste the device key again and press Save Key.", act: "key" },
   network: { what: "The ledger server did not answer", fix: "Check the connection, then pull again. Nothing was sent." },
   "too-large": { what: "The order pages were too large to send", fix: "Nothing was added. This needs a change to the extension or the server. Report it." },
   "bad body": { what: "The order pages were too large to send", fix: "Nothing was added. This needs a change to the extension or the server. Report it." },
@@ -65,16 +65,16 @@ function renderKey(s, failure) {
 
 function renderPull(s) {
   const btn = $("pull");
-  btn.textContent = s.pulling ? "Pulling" : "Pull now";
+  btn.textContent = s.pulling ? "Pulling" : "Pull Now";
   btn.disabled = !s.hasKey || s.pulling;
   const text = $("pull-text");
   const open = $("open-store");
   open.hidden = true;
-  /* Hiding the focused Reload would drop focus to BODY, so it moves to Pull now first (it is disabled just above when there is no key or a pull runs). */
+  /* Hiding the focused Reload would drop focus to BODY, so it moves to Pull Now first (it is disabled just above when there is no key or a pull runs). */
   const reload = $("reload");
   const reloadHadFocus = document.activeElement === reload;
   reload.hidden = true;
-  /* A disabled Pull now cannot take focus, so the key field does. */
+  /* A disabled Pull Now cannot take focus, so the key field does. */
   if (reloadHadFocus) (btn.disabled ? $("key-input") : btn).focus();
   $("stop").hidden = !(s.pulling && s.stoppable);
   /* A new pull replaces the note about a stopped one. */
@@ -98,7 +98,7 @@ function failureBlock(f) {
   box.append(el("div", "fix", info.fix));
   if (info.act) {
     const acts = el("div", "acts");
-    const b = el("button", "cell go", info.act === "open" ? "Open TCGplayer" : "Go to the key field");
+    const b = el("button", "cell go", info.act === "open" ? "Open TCGplayer" : "Go to the Key Field");
     b.type = "button";
     b.addEventListener("click", () => (info.act === "open" ? chrome.tabs.create({ url: STORE_URL }) : $("key-input").focus()));
     acts.append(b);
@@ -160,7 +160,7 @@ function renderUnreadable() {
   $("key-state").className = "v bad";
   $("fail").replaceChildren(el("div", "none", "Unknown."));
   $("run").replaceChildren(el("span", "k", "When"), el("span", "v soft", "Unknown."));
-  /* Pull now stays disabled, so its slot says why and offers the way on. */
+  /* Pull Now stays disabled, so its slot says why and offers the way on. */
   $("pull").disabled = true;
   $("pull-text").textContent = "The extension did not answer.";
   $("open-store").hidden = true;
@@ -203,7 +203,7 @@ function disarm() {
   clearTimeout(armedTimer);
   const b = $("key-clear");
   b.classList.remove("armed");
-  b.textContent = "Clear key";
+  b.textContent = "Clear Key";
 }
 
 $("key-form").addEventListener("submit", async (e) => {
@@ -244,7 +244,7 @@ $("key-clear").addEventListener("click", async () => {
   const b = $("key-clear");
   if (!b.classList.contains("armed")) {
     b.classList.add("armed");
-    b.textContent = "Press to clear";
+    b.textContent = "Press to Clear";
     setAnswer($("key-answer"), "Press again to clear. Pulls stop until a key is saved.", "bad");
     armedTimer = setTimeout(() => {
       disarm();
