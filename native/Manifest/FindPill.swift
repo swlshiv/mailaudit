@@ -200,7 +200,9 @@ private final class CentredTextView: UITextView {
 /// The find row's height, and the room it takes at the foot of the open Duo's list: the bar, 8 pt, the row and 8 pt above it.
 enum FindPillMetrics {
     static let height: CGFloat = 48
-    static var duoRoom: CGFloat { DuoBarMetrics.height + 8 + height + 8 }
+    /// Where the row's top stands above the open Duo's page foot: the bar, 8 pt and the row.
+    static var duoTop: CGFloat { DuoBarMetrics.height + 8 + height }
+    static var duoRoom: CGFloat { duoTop + 8 }
     /// The room the row takes at the foot of the phone's list: 8 pt above it, the row, 8 pt below it. The list holds it as
     /// padding inside its content: a scroll margin or a safe-area inset of the same height makes the pinned-head audit flag the
     /// card header's Dynamic Type (measured, MastheadBackupUITests testAccessibilityAuditWithTheRunningHeadPinned).

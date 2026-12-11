@@ -1,0 +1,1 @@
+- merge-notice-dismiss-during-await: A Dismiss while `SyncClient.adopt` awaits the sentence is undone when the sentence lands. Governing: `native-reply-waits-generation`. Seen: 2026-12-10 x1

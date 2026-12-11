@@ -176,7 +176,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Composer contrast and flag audits | Checked on the web. | Open audit findings. | Gap | `orphaned-composer-contrast`, `native-orphaned-colours-unbuilt` |
 | Large text header, Undo padding | Fit. | Header breaks mid-word. Undo pads less. | Gap | `native-axl-rows-break`, `native-undo-notice-padding` |
 | Error bar | None. | A bar on this view. | Gap | — |
-| Merge notice and damaged-load line | Shown here. | Not shown. | Missing | `native-merge-notice-unbuilt` |
+| Merge notice and damaged-load line | Both shown here. | The merge notice shows. The damaged-load line does not. | Gap | — |
 
 ### Photos
 
@@ -225,7 +225,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Refused-key and too-large lines | Tap opens the fix. | Same words. The panel offers no fix. | Gap | `native-sync-glue-unpinned` |
 | No key, unreachable, refused shape, stale for a day, unreadable photos | An advisory line on every working view. | No line. Some show only in the Ledger row. | Gap | `native-advisory-lines-short` |
 | Sync row on an unopened ledger | Shown. | Hidden, and no sync starts. | Gap | — |
-| Merge notice | Says what a reply added and removed. | Text built, never shown. | Missing | `native-merge-notice-unbuilt` |
+| Merge notice | Says what a reply added and removed. | Same. On the open Duo spread it floats at the foot of the left page. | Same | `native-reply-waits-generation` |
 | Rows stay put when a reply applies | The view holds its place. | No anchor. The shift is unmeasured. | Gap | `native-apply-no-holds` |
 
 ### Copy that differs

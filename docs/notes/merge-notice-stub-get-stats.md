@@ -1,0 +1,1 @@
+- merge-notice-stub-get-stats: The UI stub puts stats on a GET reply, which the Worker never does, so a UI pass can show the notice by a path production does not take. Governing: `native-reply-waits-generation`. Seen: 2026-12-10 x1

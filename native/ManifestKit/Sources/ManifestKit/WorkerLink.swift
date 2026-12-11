@@ -22,7 +22,13 @@ struct WorkerLink: Sendable {
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         if let body { req.httpBody = body }
         if let contentType { req.setValue(contentType, forHTTPHeaderField: "Content-Type") }
-        guard let timeout = (try? await engine.constant("SYNC_TIMEOUT_MS")).flatMap({ Int($0) }) else { return .unreachable }
+        guard let rulesTimeout = (try? await engine.constant("SYNC_TIMEOUT_MS")).flatMap({ Int($0) }) else { return .unreachable }
+        #if DEBUG
+        // A seeded UI run may lengthen the request timeout, so a stub can hold a reply longer than SYNC_TIMEOUT_MS. Debug builds only.
+        let timeout = Self.uiTestTimeoutMs ?? rulesTimeout
+        #else
+        let timeout = rulesTimeout
+        #endif
         let got = await fetch(req, timeoutMs: timeout)
         if Task.isCancelled { return .stopped }
         guard let got, let code = try? await engine.call("syncStatus", "[\(got.status)]"),
@@ -30,6 +36,15 @@ struct WorkerLink: Sendable {
         else { return .unreachable }
         return .answered(status: status, data: got.data)
     }
+
+    #if DEBUG
+    /// -ManifestUITestSyncTimeoutMs <ms>, read only beside -ManifestUITestSeed (the same gate as the other UI test hooks).
+    private static var uiTestTimeoutMs: Int? {
+        let a = ProcessInfo.processInfo.arguments
+        guard a.contains("-ManifestUITestSeed"), let i = a.firstIndex(of: "-ManifestUITestSyncTimeoutMs"), i + 1 < a.count else { return nil }
+        return Int(a[i + 1])
+    }
+    #endif
 
     /// nil when the request failed or timed out. The timer cancels the request, so a
     /// call that is never answered is abandoned and not left open.

@@ -1,0 +1,1 @@
+- merge-notice-moves-no-row-claim: Decision `native-reply-waits-generation` says "It moves no row"; that holds for the notice only, not for rows a reply adds. Governing: `native-reply-waits-generation`. Seen: 2026-12-10 x1

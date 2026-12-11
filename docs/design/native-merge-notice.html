@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Native Merge Notice</title>
+<style>
+/* Tokens: shared/tokens.json. The frames use the light set, which is the native palette (Theme.swift reads the same file).
+   The native app is held to light (design-parchment-ledger), so every frame is light. Only this page's own chrome
+   follows the dark set (the dark* keys), so the page reads in either theme. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2B7358; --red:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+    --green:#6DBB98; --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+  --green:#6DBB98; --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; color-scheme: dark;
+}
+/* Every device frame is light: the shipped native palette. */
+.dev {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2B7358; --greenSoft:#E6E7D7; --red:#A8443C; --wax:#A8443C; --gold:#C9A961; --manila:#EADBBA; --manilaInk:#695832;
+  --shadow:rgba(28,43,36,0.06);
+  /* iOS chrome, not app colours: the tab bar glass sits outside the tokens. */
+  --glass:rgba(242,233,218,0.72);
+  color-scheme: light;
+}
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.45; }
+main { max-width:1120px; margin:0 auto; padding:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-family:var(--cochin); font-size:30px; line-height:1.15; margin:20px 0 4px; }
+h2 { font-family:var(--cochin); font-size:23px; margin:0; }
+.sub { color:var(--inkSoft); margin:4px 0 12px; max-width:72ch; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+nav a, button.tog { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+nav a:focus-visible, button.tog:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+nav .lbl { font-size:13px; color:var(--inkSoft); margin-right:4px; }
+section.opt { border-top:1px solid var(--line); padding-top:20px; margin-top:28px; }
+section.opt[hidden], figure[hidden] { display:none; }
+.opthead { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.where { color:var(--inkSoft); max-width:80ch; margin:6px 0 0; }
+.tag { display:inline-block; font-size:12px; border:1px dashed var(--accent); color:var(--accent); border-radius:6px; padding:0 6px; margin-left:6px; vertical-align:middle; }
+.tag.today { border-color:var(--red); color:var(--red); }
+.grid { display:flex; flex-wrap:wrap; gap:24px 28px; align-items:flex-start; margin-top:16px; }
+figure { margin:0; display:flex; flex-direction:column; gap:6px; max-width:100%; }
+figcaption { font-size:13.5px; color:var(--inkSoft); max-width:466px; }
+figcaption b { color:var(--ink); font-weight:600; }
+figcaption .read { display:block; margin-top:2px; font-variant-numeric:tabular-nums; }
+.scaler { overflow:hidden; max-width:100%; }
+
+/* ---- device frames: 1 CSS px = 1 pt ---- */
+.dev { position:relative; overflow:hidden; background:var(--paper); color:var(--ink); border:1px solid var(--ink); border-radius:16px;
+  font-family:-apple-system, system-ui, sans-serif; transform-origin:0 0; }
+.dev[data-device="iphone-duo-folded"] { width:466px; height:678px; }
+.dev[data-device="iphone-duo-unfolded"] { width:951px; height:669px; }
+.dev[data-device="iphone-regular"] { width:402px; height:874px; }
+/* The status bar height is unmeasured: 20 pt, the floor in DuoHandUITests.statusBarFloor, on every device. */
+.status { position:absolute; left:0; right:0; top:0; height:max(env(safe-area-inset-top), 20px); display:flex; justify-content:space-between;
+  align-items:center; padding:0 20px; font-size:12px; font-weight:600; z-index:9; background:var(--paper); }
+.page { position:absolute; top:0; bottom:0; overflow:hidden; }
+.track { position:absolute; left:0; right:0; }
+.mast { height:168px; margin:0 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-bottom:1px solid var(--line); }
+.seal { width:40px; height:40px; border-radius:50%; background:var(--wax); box-shadow:inset 0 0 0 3px rgba(0,0,0,.08); }
+.mast .title { font-family:var(--cochin); font-size:31px; letter-spacing:4px; line-height:36px; }
+.mast .tallies { display:flex; gap:16px; font:12px var(--mono); color:var(--inkSoft); }
+.mast .tallies b { color:var(--ink); font-weight:600; }
+.slotgap { height:47px; }
+.cards { padding:0 16px 80px; display:flex; flex-direction:column; gap:8px; }
+.card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 1px var(--shadow); }
+.card .bar { position:absolute; left:0; right:0; top:0; height:4px; border-radius:8px 8px 0 0; background:var(--line); }
+.hd { display:flex; align-items:center; gap:8px; padding:12px 12px 0; height:56px; }
+.hd .who { flex:1; min-width:0; display:flex; flex-direction:column; }
+.hd .who b { font-family:var(--cochin); font-size:15px; line-height:18px; }
+.hd .who span { font:11px/14px var(--mono); color:var(--inkSoft); }
+.lines { border-top:1px solid var(--line); margin-top:8px; }
+.line { display:flex; gap:8px; height:64px; padding-left:4px; border-top:1px solid var(--line); position:relative; }
+.line:first-child { border-top:0; }
+.line .box { flex:0 0 45px; height:45px; margin-top:9px; display:grid; place-items:center; }
+.line .box i { width:30px; height:30px; border:1.5px solid var(--inkSoft); border-radius:6px; display:block; }
+.line .t { flex:1; min-width:0; padding:12px 12px 12px 0; font-family:var(--cochin); }
+.line .t b { font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+.line .t b span { font:12px var(--mono); color:var(--inkSoft); font-weight:400; }
+.line .t small { font-size:12px; color:var(--inkSoft); display:block; margin-top:4px; }
+.line.done { background:var(--greenSoft); }
+.line.done .box i { background:var(--green); border-color:var(--green); position:relative; }
+.line.done .box i::after { content:""; position:absolute; left:9px; top:4px; width:8px; height:14px; border:solid var(--card); border-width:0 3px 3px 0; transform:rotate(45deg); }
+/* the row under the thumb: an annotation, not app paint */
+.line.thumb { outline:2px dashed var(--accent); outline-offset:-3px; }
+.thumbmark { position:absolute; width:34px; height:34px; border-radius:50%; border:2px dashed var(--accent); background:rgba(111,92,166,.12); z-index:8; pointer-events:none; }
+.ledgerrows { margin:0 16px; }
+.lrow { height:48px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); font-family:var(--cochin); font-size:15px; }
+.lrow u { font:12px var(--mono); color:var(--inkSoft); }
+.trow { height:56px; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid var(--line); font-family:var(--cochin); font-size:15px; position:relative; }
+.trow:first-child { border-top:0; }
+.trow .n { flex:1; }
+.trow .c { font:12px var(--mono); color:var(--inkSoft); }
+.trow.sel { background:var(--greenSoft); }
+
+.runhead { position:absolute; left:0; right:0; height:47px; background:var(--paper); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:0 16px; z-index:7; }
+.runhead .seal { width:22px; height:22px; }
+.runhead b { font-family:var(--cochin); font-size:16px; letter-spacing:2px; flex:1; }
+.runhead span { font:11px var(--mono); color:var(--inkSoft); }
+.tabbar { position:absolute; left:0; right:0; bottom:0; background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line); display:flex; justify-content:space-around; padding-top:6px; z-index:8; }
+.tabbar span { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--inkSoft); min-width:64px; }
+.tabbar span i { width:22px; height:22px; border-radius:6px; border:1.5px solid currentColor; display:block; }
+.tabbar span.on { color:var(--accent); }
+.find { position:absolute; left:16px; right:16px; height:48px; display:flex; align-items:center; gap:8px; padding:4px 6px 4px 16px; z-index:8;
+  background:var(--paper); border:1px solid var(--line); border-radius:999px; font-family:var(--cochin); font-size:15px; color:var(--inkSoft); }
+.fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; background:repeating-linear-gradient(90deg, rgba(51,46,63,.06) 0 2px, transparent 2px 6px); z-index:9;
+  border-left:1px dashed var(--line); border-right:1px dashed var(--line); }
+.duobar { position:absolute; right:0; width:455.5px; bottom:0; height:76px; display:flex; justify-content:center; align-items:flex-start; z-index:8; }
+.duobar > div { margin-top:0; height:64px; width:420px; border-radius:32px; background:var(--glass); border:1px solid var(--line); display:flex; justify-content:space-around; align-items:center; backdrop-filter:blur(12px); }
+.duobar span { font-size:10px; color:var(--inkSoft); display:flex; flex-direction:column; align-items:center; gap:2px; }
+.duobar span i { width:22px; height:22px; border-radius:6px; border:1.5px solid currentColor; display:block; }
+.duobar span.on { color:var(--accent); }
+.detail { padding:28px 20px; font-family:var(--cochin); }
+.detail h3 { font-size:22px; margin:0 0 4px; font-weight:600; }
+.detail p { margin:0 0 6px; font-size:14px; color:var(--inkSoft); }
+
+/* ---- the merge notice: UndoNoticeBar's paint and box, with no Undo (Notice in src/app.jsx has none) ---- */
+.mnotice { display:flex; align-items:center; gap:8px; padding:4px 0 4px 12px; background:var(--greenSoft); border:1px solid var(--green);
+  border-radius:8px; color:var(--ink); font-family:var(--cochin); font-size:13px; line-height:18px; }
+.mnotice .txt { flex:1; min-width:0; padding:9px 0; }
+.mnotice .x { flex:none; width:44px; height:44px; display:grid; place-items:center; color:var(--inkSoft); font-size:13px; align-self:center; }
+.mnotice .x svg { width:11px; height:11px; }
+.dev.ax3 .mnotice { font-size:33px; line-height:40px; }
+.dev.ax3 .mnotice .x svg { width:26px; height:26px; }
+.inflow { padding:8px 16px 12px; }
+.floating { position:absolute; z-index:8; }
+.floating .mnotice { box-shadow:0 2px 6px rgba(28,43,36,0.14); }
+.newtag { position:absolute; z-index:10; font:11px -apple-system, system-ui, sans-serif; color:var(--accent); background:var(--card); border:1px dashed var(--accent); border-radius:6px; padding:1px 6px; pointer-events:none; }
+.newtag.today { color:var(--red); border-color:var(--red); }
+.above { position:absolute; left:16px; right:16px; z-index:10; font:11px -apple-system, system-ui, sans-serif; color:var(--accent); border:1px dashed var(--accent);
+  border-radius:6px; padding:2px 8px; background:var(--card); text-align:center; }
+@media (max-width:520px) { h1 { font-size:26px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" role="note">Sample. No figure, seller, card or sentence on this page is real.</div>
+  <h1>Merge notice on iOS</h1>
+  <p class="sub">When a sync reply from the other device lands, the app shows the merge sentence (<code>SyncClient.mergeNotice</code>, built by <code>mergeSummary</code>) until you dismiss it. Today iOS shows it nowhere. Each option below changes only where the notice sits. The row under your thumb, the sentence and the screen behind it are the same in every frame.</p>
+
+  <nav aria-label="States">
+    <span class="lbl">State</span>
+    <a href="#">All</a>
+    <a href="#s=today">Today</a>
+    <a href="#s=landed">Landed, scrolled</a>
+    <a href="#s=top">Landed, at the top</a>
+    <a href="#s=long">Long sentence</a>
+    <a href="#s=ax3">Large text (AX3)</a>
+    <a href="#s=ledger">Ledger tab</a>
+    <a href="#s=regular">402 by 874</a>
+    <a href="#s=open">Duo open</a>
+  </nav>
+  <nav aria-label="Options">
+    <span class="lbl">Hide an option</span>
+    <button class="tog" data-hide="in-flow" aria-pressed="false">In the list</button>
+    <button class="tog" data-hide="overlay-top" aria-pressed="false">Floating at the top</button>
+    <button class="tog" data-hide="overlay-foot" aria-pressed="false">Floating at the foot</button>
+  </nav>
+
+  <section class="opt" data-opt="today">
+    <div class="opthead"><h2>Today <span class="tag today">Today: no notice</span></h2></div>
+    <p class="where">The reply applies, rows may move (debt <code>native-apply-no-holds</code>), and no screen says what changed.</p>
+    <div class="grid" data-grid="today">
+      <!-- The two Today frames are in the page as written; the script draws into them, folded first, then open. -->
+      <div class="dev" data-device="iphone-duo-folded" data-slot="today-folded"></div>
+      <div class="dev" data-device="iphone-duo-unfolded" data-slot="today-open"></div>
+    </div>
+  </section>
+
+  <section class="opt" data-opt="in-flow">
+    <div class="opthead"><h2>In the list, the web's place <span class="tag">New: notice in the list</span></h2>
+      <button class="tog" data-hide="in-flow">Hide this option</button></div>
+    <p class="where">The notice sits in the scroll under the sync advisory line, above the tab's content, as the web's <code>Notice</code> sits above every view. When it lands, the scroll moves down by the notice's height, so every row in view stays where it was (the web's <code>anchorRef</code>). Pick.</p>
+    <div class="grid" data-grid="in-flow"></div>
+  </section>
+
+  <section class="opt" data-opt="overlay-top">
+    <div class="opthead"><h2>Floating at the top <span class="tag">New: notice over the list</span></h2>
+      <button class="tog" data-hide="overlay-top">Hide this option</button></div>
+    <p class="where">The notice floats over the content, just under the running head's slot, drawn once by the root view for every tab. It is out of the layout, so nothing moves. It covers the rows under it until you dismiss it.</p>
+    <div class="grid" data-grid="overlay-top"></div>
+  </section>
+
+  <section class="opt" data-opt="overlay-foot">
+    <div class="opthead"><h2>Floating at the foot <span class="tag">New: notice over the list</span></h2>
+      <button class="tog" data-hide="overlay-foot">Hide this option</button></div>
+    <p class="where">The notice floats over the content 8 pt above the Find pill (or above the tab bar where there is no pill). Nothing moves. It covers the rows nearest the thumb until you dismiss it.</p>
+    <div class="grid" data-grid="overlay-foot"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // mergeSummary's exact sentence forms (src/merge-rules.mjs), with sample counts.
+  const SHORT = "Merged — 3 check-ins from the other device. Nothing of yours was lost.";
+  const LONG = "Merged — 14 new lines, 6 check-ins, 2 envelopes and 1 stamp from the other device. Removed by the other device’s later changes: un-checked 3 cards, 1 envelope, 1 stamp.";
+
+  const DEV = {
+    folded: { id: "iphone-duo-folded", w: 466, h: 678, tab: 83, label: "Duo folded, 466 by 678 pt" },
+    regular: { id: "iphone-regular", w: 402, h: 874, tab: 83, label: "iPhone, 402 by 874 pt" },
+    open: { id: "iphone-duo-unfolded", w: 951, h: 669, label: "Duo open, 951 by 669 pt" },
+  };
+  const STATUS = 20, SLOT = 47, MAST = 168, PILL = 48;
+
+  const CARDS = [
+    { who: "Hollow Oak Cards", meta: "Order 0001 · 4 lines", lines: [["Brainstorm", "0.89", 1], ["Ponder", "0.42", 1], ["Dark Ritual", "1.15", 0], ["Giant Growth", "0.25", 0]] },
+    { who: "Riverbend Games", meta: "Order 0002 · 4 lines", lines: [["Lightning Bolt", "1.79", 0], ["Counterspell", "1.10", 0], ["Llanowar Elves", "0.35", 1], ["Path to Exile", "2.40", 0]] },
+    { who: "Gilded Sleeve", meta: "Order 0003 · 3 lines", lines: [["Swords to Plowshares", "1.95", 0], ["Thoughtseize", "6.80", 0], ["Opt", "0.12", 0]] },
+    { who: "Northpost Hobby", meta: "Order 0004 · 2 lines", lines: [["Duress", "0.30", 0], ["Fatal Push", "1.20", 0]] },
+  ];
+  const X = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const notice = (text, id) => {
+    const n = el("div", "mnotice", `<span class="txt">${text}</span><span class="x" role="button" aria-label="Dismiss">${X}</span>`);
+    n.setAttribute("role", "status");
+    if (id) n.id = id;
+    return n;
+  };
+  const mast = () => el("div", "mast", '<div class="seal"></div><div class="title">MANIFEST</div><div class="tallies"><span><b>41</b> due</span><span><b>$63.40</b> out</span><span><b>12</b> pkgs</span></div>');
+  const packages = (THUMB) => {
+    const c = el("div", "cards");
+    for (const k of CARDS) {
+      const card = el("div", "card");
+      card.append(el("div", "bar"));
+      card.append(el("div", "hd", `<div class="who"><b>${k.who}</b><span>${k.meta}</span></div>`));
+      const ls = el("div", "lines");
+      for (const [n, p, done] of k.lines) {
+        const r = el("div", "line" + (done ? " done" : "") + (n === THUMB ? " thumb" : ""), `<div class="box"><i></i></div><div class="t"><b>${n}<span>$${p}</span></b><small>Near Mint · qty 1</small></div>`);
+        r.dataset.anchor = n;
+        ls.append(r);
+      }
+      card.append(ls); c.append(card);
+    }
+    return c;
+  };
+  const ledger = () => {
+    const w = el("div", "ledgerrows");
+    for (const [a, b] of [["Sync", "Synced 2 min ago"], ["History", "12 versions"], ["Backup", "Save a copy"], ["Reset", "Clear this device"], ["Date range", "All dates"], ["Showing", "Unreceived"]]) {
+      const r = el("div", "lrow", `<span>${a}</span><u>${b}</u>`); r.dataset.anchor = a; w.append(r);
+    }
+    return w;
+  };
+  const tally = (THUMB) => {
+    const c = el("div", "cards");
+    const card = el("div", "card");
+    const names = [["Lightning Bolt", "1 / 4"], ["Counterspell", "0 / 2"], ["Brainstorm", "2 / 2"], ["Path to Exile", "0 / 3"], ["Ponder", "1 / 1"], ["Thoughtseize", "0 / 1"], ["Swords to Plowshares", "0 / 2"], ["Dark Ritual", "0 / 1"], ["Opt", "0 / 4"]];
+    for (const [n, k] of names) { const r = el("div", "trow" + (n === THUMB ? " sel thumb" : ""), `<span class="n">${n}</span><span class="c">${k}</span>`); r.dataset.anchor = n; card.append(r); }
+    c.append(card); return c;
+  };
+  const tabbar = (on) => {
+    const t = el("div", "tabbar");
+    for (const n of ["Ledger", "Orphaned", "Tally", "Packages"]) t.append(el("span", n === on ? "on" : "", `<i></i>${n}`));
+    return t;
+  };
+
+  /* One frame. spec: dev, opt (today|in-flow|overlay-top|overlay-foot), tab, scrolled, text, ax3, focus id. */
+  function frame(spec) {
+    const D = DEV[spec.dev];
+    const dev = (spec.slot && document.querySelector(`[data-slot="${spec.slot}"]`)) || el("div", "dev");
+    if (spec.ax3) dev.classList.add("ax3");
+    dev.dataset.device = D.id;
+    dev.append(el("div", "status", "<span>9:41</span><span>●●●</span>"));
+    const open = spec.dev === "open";
+    const pageW = open ? 455.5 : D.w;
+    const page = el("div", "page"); page.style.left = "0"; page.style.width = pageW + "px";
+    const track = el("div", "track");
+    track.append(mast(), el("div", "slotgap"));
+    let holder = null;
+    if (spec.opt === "in-flow") { holder = el("div", "inflow"); holder.append(notice(spec.text, spec.focus)); holder.dataset.noticeslot = "1"; track.append(holder); }
+    const thumb = spec.tab === "tally" || spec.scrolled ? "Lightning Bolt" : "Dark Ritual";
+    const body = spec.tab === "ledger" ? ledger() : spec.tab === "tally" ? tally(thumb) : packages(thumb);
+    track.append(body);
+    page.append(track);
+    dev.append(page);
+    const tabTop = open ? D.h - 76 : D.h - D.tab;
+    const pill = spec.tab === "packages" && !open;
+    if (open) {
+      const right = el("div", "page"); right.style.left = "495.5px"; right.style.width = "455.5px";
+      right.append(el("div", "detail", '<div style="height:20px"></div><h3>Lightning Bolt</h3><p>4 copies across 3 sellers · 1 received</p><p>Riverbend Games · $1.79 · not received</p><p>Hollow Oak Cards · $1.65 · received</p><p>Gilded Sleeve · $1.80 · not received</p><p>Northpost Hobby · $1.72 · not received</p>'));
+      dev.append(right, el("div", "fold"));
+      const bar = el("div", "duobar"); const pillbar = el("div");
+      for (const n of ["Ledger", "Orphaned", "Tally", "Packages"]) pillbar.append(el("span", n === "Tally" ? "on" : "", `<i></i>${n}`));
+      bar.append(pillbar); dev.append(bar);
+    } else {
+      const tb = tabbar(spec.tab === "ledger" ? "Ledger" : spec.tab === "tally" ? "Tally" : "Packages");
+      tb.style.height = D.tab + "px"; dev.append(tb);
+    }
+    if (pill) { const f = el("div", "find", '<span>Find a card or seller</span>'); f.style.top = (tabTop - 8 - PILL) + "px"; dev.append(f); }
+    let floating = null;
+    if (spec.opt === "overlay-top" || spec.opt === "overlay-foot") {
+      floating = el("div", "floating"); floating.append(notice(spec.text, spec.focus));
+      floating.style.left = "16px"; floating.style.width = (pageW - 32) + "px";
+      dev.append(floating);
+    }
+    return { dev, D, track, page, holder, floating, spec, pill, tabTop, pageW, open };
+  }
+
+  /* Lays a frame out as the app would: picks the scroll offset, applies the option's rule, and returns the readings. */
+  function settle(f) {
+    const { dev, track, holder, floating, spec, tabTop } = f;
+    const rect = (e) => e.getBoundingClientRect();
+    const devTop = rect(dev).top;
+    const anchorName = spec.tab === "ledger" ? "History" : spec.tab === "tally" || spec.scrolled ? "Lightning Bolt" : "Dark Ritual";
+    const anchor = track.querySelector(`[data-anchor="${anchorName}"]`);
+    // Before the reply: the same screen with no notice in the list.
+    if (holder) holder.style.display = "none";
+    track.style.top = "0px";
+    const inTrack = rect(anchor).top - rect(track).top;
+    // Scrolled: the thumb's row near the middle of the screen. At the top: offset 0.
+    const off0 = spec.scrolled ? Math.max(0, Math.round(inTrack - (STATUS + (f.D.h - STATUS) * 0.42))) : 0;
+    track.style.top = (STATUS - off0) + "px";
+    const yBefore = Math.round(rect(anchor).top - devTop);
+    // After: the notice goes in, and the scroll moves down by its height, so the rows stay (in the list only).
+    if (holder) holder.style.display = "";
+    const nh = holder ? rect(holder).height : 0;
+    const off = off0 + (spec.opt === "in-flow" ? nh : 0);
+    track.style.top = (STATUS - off) + "px";
+    const yAfter = Math.round(rect(anchor).top - devTop);
+    // the running head pins once the masthead has scrolled past the top
+    if (off >= MAST) { const rh = el("div", "runhead", '<div class="seal"></div><b>MANIFEST</b><span>41 due · $63.40</span>'); rh.style.top = STATUS + "px"; rh.style.width = f.pageW + "px"; dev.append(rh); }
+    // floating placements
+    let fTop = 0, fBottom = 0;
+    if (floating) {
+      if (spec.opt === "overlay-top") { floating.style.top = (STATUS + SLOT + 8) + "px"; }
+      else {
+        const foot = f.pill ? tabTop - 8 - PILL - 8 : (f.open ? f.D.h - 76 - 8 : tabTop - 8);
+        floating.style.top = (foot - rect(floating).height) + "px";
+      }
+      fTop = Math.round(rect(floating).top - devTop); fBottom = Math.round(rect(floating).bottom - devTop);
+    }
+    // thumb marker on the anchor row
+    if (spec.tab !== "ledger") {
+      const m = el("div", "thumbmark"); m.style.top = (yAfter + 15) + "px";
+      m.style.left = (spec.tab === "tally" ? 40 : 34) + "px";
+      dev.append(m);
+    }
+    // the dashed New tag on the notice in each option's main frame
+    const shown = (n) => rect(n).bottom - devTop > STATUS + SLOT;
+    if (spec.focus && shown((holder || floating).firstChild)) {
+      const n = (holder || floating).firstChild;
+      const t = el("div", "newtag", "New: merge notice");
+      t.style.top = Math.max(STATUS + 2, Math.round(rect(n).top - devTop) - 10) + "px"; t.style.right = "28px";
+      dev.append(t);
+    }
+    // readings
+    const out = [];
+    if (spec.opt === "today") out.push(`Row ${anchorName}: y ${yBefore}.`);
+    else out.push(`Row ${anchorName}: y ${yBefore} before the reply, y ${yAfter} after.`);
+    if (holder) {
+      const nt = Math.round(rect(holder.firstChild).top - devTop), nb = Math.round(rect(holder.firstChild).bottom - devTop);
+      const box = Math.round(rect(holder.firstChild).height);
+      if (nb <= STATUS + (off >= MAST ? SLOT : 0)) {
+        out.push(`Notice ${box} pt tall, above the view (y ${nt} to ${nb}).`);
+        const a = el("div", "above", "New: notice above the view. Scroll up to read it."); a.style.top = (STATUS + (off >= MAST ? SLOT : 0) + 6) + "px"; dev.append(a);
+      } else out.push(`Notice ${box} pt tall, y ${nt} to ${nb}.`);
+    }
+    if (floating) {
+      out.push(`Notice ${fBottom - fTop} pt tall, y ${fTop} to ${fBottom}.`);
+      const hid = [...track.querySelectorAll("[data-anchor]")].filter((r) => {
+        const t = rect(r).top - devTop, b = rect(r).bottom - devTop; return b > fTop + 8 && t < fBottom - 8;
+      }).map((r) => r.dataset.anchor);
+      out.push(hid.length ? `Covers: ${hid.join(", ")}.` : "Covers no row.");
+      if (fBottom > (f.open ? f.D.h - 76 : tabTop)) out.push("Runs under the tab bar.");
+    }
+    return out.join(" ");
+  }
+
+  const STATES = [
+    // s, title, spec
+    ["landed", "Landed, scrolled", { dev: "folded", tab: "packages", scrolled: true, text: SHORT }],
+    ["top", "Landed, at the top", { dev: "folded", tab: "packages", scrolled: false, text: SHORT, main: true }],
+    ["long", "Long sentence", { dev: "folded", tab: "packages", scrolled: true, text: LONG }],
+    ["ax3", "Large text (AX3), long sentence, at the top", { dev: "folded", tab: "packages", scrolled: false, text: LONG, ax3: true }],
+    ["ledger", "Ledger tab", { dev: "folded", tab: "ledger", scrolled: false, text: SHORT }],
+    ["regular", "402 by 874, scrolled", { dev: "regular", tab: "packages", scrolled: true, text: SHORT }],
+    ["regular", "402 by 874, AX3, long sentence, at the top", { dev: "regular", tab: "packages", scrolled: false, text: LONG, ax3: true }],
+    ["open", "Duo open, Tally spread, at the top", { dev: "open", tab: "tally", scrolled: false, text: SHORT }],
+  ];
+
+  const pending = [];
+  function add(gridKey, s, title, spec, note) {
+    const fig = el("figure"); fig.dataset.s = s;
+    const sc = el("div", "scaler");
+    const f = frame(spec);
+    sc.append(f.dev); fig.append(sc);
+    const cap = el("figcaption", "", `<b>${title}</b> · ${DEV[spec.dev].label}${spec.ax3 ? " · notice text at AX3, the rest at the default size" : ""}${note ? ". " + note : ""}<span class="read"></span>`);
+    fig.append(cap);
+    document.querySelector(`[data-grid="${gridKey}"]`).append(fig);
+    pending.push([f, cap.querySelector(".read")]);
+  }
+
+  add("today", "today", "Today, scrolled", { slot: "today-folded", dev: "folded", opt: "today", tab: "packages", scrolled: true, text: SHORT });
+  add("today", "today", "Today, Duo open", { slot: "today-open", dev: "open", opt: "today", tab: "tally", scrolled: false, text: SHORT });
+  for (const opt of ["in-flow", "overlay-top", "overlay-foot"]) {
+    for (const [s, title, base] of STATES) {
+      const spec = Object.assign({ opt }, base);
+      if (base.main) spec.focus = "focus-" + opt;
+      add(opt, s, title, spec);
+    }
+  }
+
+  function fit() {
+    for (const sc of document.querySelectorAll(".scaler")) {
+      const d = sc.firstChild; const w = parseFloat(getComputedStyle(d).width) + 2, h = parseFloat(getComputedStyle(d).height) + 2;
+      const avail = sc.parentElement.parentElement.clientWidth;
+      const k = Math.min(1, avail / w);
+      d.style.transform = k < 1 ? `scale(${k})` : "";
+      sc.style.width = w * k + "px"; sc.style.height = h * k + "px";
+    }
+  }
+
+  function run() {
+    for (const [f, read] of pending) read.textContent = settle(f);
+    apply(); fit();
+  }
+
+  const hidden = new Set();
+  function apply() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    const s = p.get("s");
+    const t = p.get("t");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    for (const fig of document.querySelectorAll("figure")) fig.hidden = !!s && fig.dataset.s !== s;
+    for (const sec of document.querySelectorAll("section.opt")) {
+      const o = sec.dataset.opt;
+      sec.hidden = hidden.has(o) || (!!s && !sec.querySelector(`figure[data-s="${s}"]`));
+    }
+    for (const a of document.querySelectorAll('nav a')) a.setAttribute("aria-current", String((a.getAttribute("href").slice(1).replace(/^s=/, "") || null) === s));
+    for (const b of document.querySelectorAll("button.tog")) b.setAttribute("aria-pressed", String(hidden.has(b.dataset.hide)));
+    fit();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button.tog"); if (!b) return;
+    const o = b.dataset.hide; hidden.has(o) ? hidden.delete(o) : hidden.add(o); apply();
+  });
+  addEventListener("hashchange", apply);
+  addEventListener("resize", fit);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run);
+})();
+</script>
+</body>
+</html>

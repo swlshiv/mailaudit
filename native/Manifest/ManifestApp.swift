@@ -75,6 +75,18 @@ struct ManifestApp: App {
         return Int(a[i + 1])
     }
 
+    /// The stubbed session of a UI test run, or nil. -ManifestUITestSyncStats <ms> (Debug only) answers with a merge after
+    /// that many milliseconds, holding the ledger of `store` for a GET; it wins over -ManifestUITestSyncStatus.
+    private static func stubSession(for store: LedgerStore) -> URLSession? {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-ManifestUITestSyncStats"), i + 1 < a.count, let ms = Int(a[i + 1]) {
+            return MergeStatsURLProtocol.session(holding: store.snapshot(), delayMs: ms)
+        }
+        #endif
+        return syncStatus.map { StatusURLProtocol.session(status: $0) }
+    }
+
     private static let workerURL = URL(string: "https://manifestnumberone.shivamsemwal01.workers.dev")!
 
     /// -ManifestUITestSaveState idle|saving|saved|failed: holds the save slot on one state for the run.
@@ -134,7 +146,7 @@ struct ManifestApp: App {
             if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { try? FileManager.default.removeItem(at: photoFolder) }
             let photoStore = PhotoStore(folder: photoFolder, engine: e)
             let kit = PhotoKit(store: photoStore, capture: PhotoCapture(store: photoStore, ledger: store))
-            startSync(engine: e, store: store, photos: kit, reload: {
+            startSync(engine: e, store: store, ledgerURL: ledgerURL, photos: kit, reload: {
                 try? await m.load()
                 try? await t.load()
                 try? await o.load()
@@ -151,15 +163,15 @@ struct ManifestApp: App {
         }
     }
 
-    /// A UI test run without -ManifestUITestSyncStatus has no sync client, so it stays off the network.
-    private func startSync(engine: RulesEngine, store: LedgerStore, photos: PhotoKit, reload: @escaping @MainActor () async -> Void) {
+    /// A seeded UI test run with no stubbed session has no sync client, so it stays off the network.
+    private func startSync(engine: RulesEngine, store: LedgerStore, ledgerURL: URL, photos: PhotoKit, reload: @escaping @MainActor () async -> Void) {
         let sleep: @Sendable (Int) async -> Void = { try? await Task.sleep(for: .milliseconds($0)) }
         let client: SyncClient
         // The web pushes photos after each sync (pushPhotos in src/app.jsx). Nothing to push in a stubbed or seeded run.
         var pushPhotos: @MainActor () async -> Void = {}
-        if let status = Self.syncStatus {
+        if let session = Self.stubSession(for: store) {
             client = SyncClient(
-                baseURL: URL(string: "https://sync.test.invalid")!, session: StatusURLProtocol.session(status: status),
+                baseURL: URL(string: "https://sync.test.invalid")!, session: session,
                 keys: .memory(holding: "ui-test-made-up-key"), store: store, engine: engine, sleep: sleep)
         } else if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") {
             return
@@ -181,7 +193,21 @@ struct ManifestApp: App {
         let pressGate = PressGate(engine: engine, now: { Date().timeIntervalSince1970 * 1000 }, sleep: sleep)
         client.pressGate = pressGate
         let push = pushPhotos
+        #if DEBUG
+        // -ManifestUITestLedgerUnwritableAfterReply (seeded runs only): once the first adopted reply has saved and set the
+        // merge notice, wreck the ledger as -ManifestUITestLedgerUnwritable does, so the NEXT save fails with the notice up.
+        // onApplied runs after adopt sets mergeNotice, so the reply's own save is already done.
+        let args = ProcessInfo.processInfo.arguments
+        var wreckAfterReply = args.contains("-ManifestUITestLedgerUnwritableAfterReply") && args.contains("-ManifestUITestSeed")
+        #endif
         client.onApplied = {
+            #if DEBUG
+            if wreckAfterReply {
+                wreckAfterReply = false
+                try? FileManager.default.removeItem(at: ledgerURL)
+                try? FileManager.default.createDirectory(at: ledgerURL, withIntermediateDirectories: false)
+            }
+            #endif
             await reload()
             await push()
         }
