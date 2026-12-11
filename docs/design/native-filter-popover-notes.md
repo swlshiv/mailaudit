@@ -69,7 +69,7 @@ All were read on 2026-12-09, from `https://developer.apple.com/tutorials/data/de
    - What: the web's − / field / + well, kept as the steppers page advises.
    - The number pad has no Return key. A tap anywhere else in the popover puts it away, and a tap outside the popover shuts both.
    - The find row lifts with the keys, so the popover lifts too, and its body scrolls to keep the day box in sight.
-   - The pad is drawn at 250 pt, the lower measured outer keyboard height. The number pad's own height is unmeasured.
+   - The pad is drawn at 250 pt, the lower measured outer keyboard height (measurement `duo-fold-and-keyboard`). The number pad's own height is unmeasured.
    - Pick: the field, with steppers.
 8. **Exact dates become a From row and a To row, each opening an inline calendar in the card, one at a time.**
    - Why: a compact `DatePicker` would open a second popover over this one, which the popovers page rules out.
