@@ -15,7 +15,7 @@ struct PackagesView: View {
     let onChange: () async throws -> Void
     /// Set only on two pages side by side: the control that opens Card in Hand (duo-card-in-hand).
     var openHand: (() -> Void)?
-    /// True while Card in Hand is open over this tab. The open Duo's pill is not drawn then.
+    /// True while Card in Hand is open over this tab. The open Duo's find row is not drawn then.
     var handOpen = false
     /// The last Find that failed, so the cards on screen are never silently stale.
     @State private var failure: String?
@@ -28,6 +28,7 @@ struct PackagesView: View {
     @Environment(\.duoSpread) private var spread
     /// Counts the typed searches whose first match is to be brought above the keys; RaiseFirstMatch, inside the scroll, acts on it.
     @State private var raise = 0
+    @State private var filtersOpen = false
 
     /// The two pages of an open Duo, else nil. Packages is one page on every posture, so it asks as Card in Hand, the screen
     /// that spreads over this tab.
@@ -37,7 +38,7 @@ struct PackagesView: View {
         do { try await op(); failure = nil } catch { failure = "Could not update the list. \(error.localizedDescription)" }
     }
 
-    /// The room the Find pill covers at the foot of the one-page list; the pill is drawn over the list (FindPill.swift).
+    /// The room the find row covers at the foot of the one-page list; the row is drawn over the list (FindPill.swift).
     private var pillRoom: CGFloat { pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0 }
 
     private func find(_ query: String) {
@@ -51,11 +52,31 @@ struct PackagesView: View {
         }
     }
 
+    private var filters: FilterRows {
+        let options = model.options
+        return FilterRows(
+            tab: .packages, options: options,
+            count: options.activeFilterCount(on: .packages, stampedOn: model.showStamped),
+            unreceived: model.hideReceived,
+            toggleShowing: { Task { await run { try await model.setHideReceived(!model.hideReceived) } } },
+            sorts: options.packageSorts.map { key, label in
+                OptionCell(id: "filters-sort:\(key.rawValue)", label: label, on: model.sort == key) {
+                    pick { try await model.setSort(key) }
+                }
+            },
+            setRange: { filter in pick { try await model.setDateFilter(filter) } },
+            bumpDays: { by in pick { try await model.bumpDays(by: by) } },
+            stamped: model.stampedCount == 0 ? nil : (model.stampedCount, model.showStamped, {
+                Task { try? await model.toggleStamped() }  // a failed read is in model.checkInError, shown below
+            }))
+    }
+
+    private func pick(_ choose: @escaping () async throws -> Void) {
+        Task { await saveChoice(masthead: masthead) { await run(choose) ; return failure == nil } }
+    }
+
     var body: some View {
-        MastheadScreen(masthead: masthead, tab: .packages, sync: sync, openSync: openSync,
-                       ruledRow: AnyView(StampedRow(count: model.stampedCount, on: model.showStamped) {
-                           Task { try? await model.toggleStamped() }  // a failed read is in model.checkInError, shown below
-                       }), bottomRoom: pillRoom) {
+        MastheadScreen(masthead: masthead, tab: .packages, sync: sync, openSync: openSync, bottomRoom: pillRoom) {
             VStack(spacing: 0) {
                 RaiseFirstMatch(token: raise, target: model.rows.first?.gk ?? "")
                 if let openHand {
@@ -79,7 +100,7 @@ struct PackagesView: View {
                     ForEach(notices.filter { $0.notice.index >= model.rows.count }, id: \.notice.gk) { vacatedNotice($0.notice, inert: $0.inert) }
                     // Clear search empties the field, and the query follows it.
                     if let line = model.emptyLine {
-                        NoMatch(line: line, finding: finding, clear: model.query.isEmpty ? nil : { typed = "" })
+                        NoMatch(line: line, id: "package", finding: finding, clear: model.query.isEmpty ? nil : { typed = "" })
                     }
                 }
                 .padding(.horizontal, 16)
@@ -93,14 +114,14 @@ struct PackagesView: View {
                     .padding(.bottom, pillRoom)  // above the pill, which is drawn over the list's foot
             }
         }
-        // The Find pill: on one page an overlay with its room as padding in the list, on two pages an overlay on the right page above the bar. There this
+        // The find row: on one page an overlay with its room as padding in the list, on two pages an overlay on the right page above the bar. There this
         // margin replaces DuoSystemBar's, because the nearer contentMargins of one placement overrides the farther one, so
-        // the two never stack. With items it holds the bar and the pill, also while Card in Hand is open and no pill is
+        // the two never stack. With items it holds the bar and the row, also while Card in Hand is open and no row is
         // drawn. With no items it holds the bar alone.
         .contentMargins(.bottom, pages == nil ? 0 : (model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height), for: .scrollContent)
-        .findPill(show: model.hasItems && pages == nil, text: $typed, holdsKeys: $finding)
-        .findPillOnDuo(show: model.hasItems && !handOpen, right: pages?.right, text: $typed, holdsKeys: $finding)
-        .environment(\.findRefocus, model.refocusRequest)  // outside both pill modifiers, so either pill reads it
+        .findRow(show: model.hasItems && !handOpen, page: pages?.right, rows: filters, open: $filtersOpen,
+                 text: $typed, holdsKeys: $finding)
+        .environment(\.findRefocus, model.refocusRequest)  // outside the row's modifier, so the pill reads it
         // A view made again over a model that holds a query shows it in the field.
         .onAppear {
             if typed.isEmpty { typed = model.query }
@@ -120,7 +141,7 @@ struct PackagesView: View {
 
 /// Scrolls the first match above the keys each time `token` changes. A view of its own inside the scroll: the scroll's environment
 /// reaches only the content (MastheadScreen), not the screen that holds the query.
-private struct RaiseFirstMatch: View {
+struct RaiseFirstMatch: View {
     let token: Int
     let target: String
     @Environment(\.scrollToUpper) private var scrollToUpper
@@ -135,28 +156,33 @@ private struct RaiseFirstMatch: View {
 /// a search is what empties it, in the list. The masthead stands above it, so on a short screen it can land under the keys.
 /// Under a search, while the Find field holds them, it asks the screen to put it above them: when it appears, when the
 /// search starts and when they arrive. Another field's keys move nothing.
-private struct NoMatch: View {
+struct NoMatch: View {
     let line: String
+    /// "package" or "tally": the prefix of the row's and the Clear control's ids.
+    let id: String
+    var color = Parchment.inkSoft
     let finding: Bool
     /// nil with no search: nothing to clear, and the screen is not moved.
     let clear: (() -> Void)?
+    /// False where the list draws no Clear search of its own. The empty list is still raised above the keys.
+    var drawsClear = true
     @Environment(\.scrollTo) private var scrollTo
-    private static let row = "package-no-match"
+    private var row: String { "\(id)-no-match" }
 
-    private func raiseAboveKeys() { if finding, clear != nil { scrollTo(Self.row) } }
+    private func raiseAboveKeys() { if finding, clear != nil { scrollTo(row) } }
 
     var body: some View {
         VStack(spacing: 8) {
             Text(line)
-                .font(.cochin(14, relativeTo: .body)).foregroundStyle(Parchment.inkSoft).multilineTextAlignment(.center)
-            if let clear {
+                .font(.cochin(14, relativeTo: .body)).foregroundStyle(color).multilineTextAlignment(.center)
+            if let clear, drawsClear {
                 Button(action: clear) { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
                     .accessibilityLabel("Clear search")
-                    .accessibilityIdentifier("package-clear")
+                    .accessibilityIdentifier("\(id)-clear")
             }
         }
         .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 8)
-        .id(Self.row)
+        .id(row)
         // One turn later, so the shorter list has been laid out when the screen measures it.
         .task(id: clear != nil) {
             await Task.yield()

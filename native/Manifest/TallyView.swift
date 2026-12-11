@@ -15,7 +15,11 @@ struct TallyView: View {
     let sync: SyncClient?
     let openSync: () -> Void
     @State private var text = ""
-    @FocusState private var searching: Bool
+    /// True while the Find field holds the keys.
+    @State private var finding = false
+    @State private var filtersOpen = false
+    /// Counts the typed searches whose first match is to be brought above the keys, as on Packages.
+    @State private var raise = 0
     /// The last view-level refresh that failed, so the rows on screen are never silently stale.
     @State private var failure: String?
     @Environment(\.duoSpread) private var spread
@@ -24,33 +28,71 @@ struct TallyView: View {
 
     private var pages: (left: CGRect, right: CGRect)? { spread.pages(for: .tally) }
     private var current: TallyRow? { pickedOrFirst(model.rows, picked: picked, id: \.name) }
+    /// The room the find row covers at the foot of the one-page list; the row is drawn over the list (FindPill.swift).
+    private var pillRoom: CGFloat { pages == nil && model.hasItems ? FindPillMetrics.phoneRoom : 0 }
+
+    private var filters: FilterRows {
+        let options = model.options
+        return FilterRows(
+            tab: .tally, options: options,
+            count: options.activeFilterCount(on: .tally, stampedOn: false),
+            unreceived: model.hideReceived,
+            toggleShowing: { Task { await run { try await model.setHideReceived(!model.hideReceived) } } },
+            sorts: TallySort.allCases.map { key in
+                OptionCell(id: "filters-sort:\(key.rawValue)", label: key.label, on: model.sort == key) {
+                    pick { try await model.setSort(key) }
+                }
+            },
+            setRange: { filter in pick { try await model.setDateFilter(filter) } },
+            bumpDays: { by in pick { try await model.bumpDays(by: by) } })
+    }
+
+    private func pick(_ choose: @escaping () async throws -> Void) {
+        Task { await saveChoice(masthead: masthead) { await run(choose) ; return failure == nil } }
+    }
+
+    private func find(_ query: String) {
+        Task {
+            await run { try await model.setQuery(query) }
+            await Task.yield()  // one turn, so the shorter list is laid out when the screen measures it
+            if finding && !query.isEmpty && !model.rows.isEmpty { raise += 1 }
+        }
+    }
 
     var body: some View {
         Group {
             if let pages {
                 // The mockup (pose 9) draws names with ratios on the left page, and the selected name, its totals and copies on the right.
-                // Search, sort and the masthead are not drawn there. Default, not owner: they keep the one-page order, at the top of the left page.
-                DuoPages(pages: pages) { list.overlay(alignment: .bottom) { errorBar } } right: { detail }
+                // The find row filters that list, so it sits on the left page, with its room under the list.
+                DuoPages(pages: pages) {
+                    list.overlay(alignment: .bottom) { errorBar }
+                        .contentMargins(.bottom, model.hasItems ? FindPillMetrics.duoRoom : DuoBarMetrics.height, for: .scrollContent)
+                } right: { detail }
             } else {
                 list.overlay(alignment: .bottom) { errorBar }
             }
         }
+        .findRow(show: model.hasItems, page: pages?.left, rows: filters, open: $filtersOpen, text: $text, holdsKeys: $finding)
+        // A view made again over a model that holds a query shows it in the field.
+        .onAppear { if text.isEmpty { text = model.query } }
+        .onChange(of: text) { _, new in find(new) }
         .task { await run { try await model.viewOpened() } }  // another view may have checked something in
     }
 
     private var list: some View {
-        // Search and sort scroll under the masthead; the web's Sorted by sits on the Ledger tab (debt native-ledger-tab-unbuilt).
-        MastheadScreen(masthead: masthead, tab: .tally, sync: sync, openSync: openSync) {
-            controls
-            VStack(spacing: 12) {
-                ForEach(model.rows, id: \.name) { row in
-                    TallyRowView(row: row, model: model, masthead: masthead,
-                                 page: pages == nil ? .inline : .cell(selected: row.name == current?.name) { picked = row.name })
+        MastheadScreen(masthead: masthead, tab: .tally, sync: sync, openSync: openSync, bottomRoom: pillRoom) {
+            VStack(spacing: 0) {
+                RaiseFirstMatch(token: raise, target: model.rows.first?.name ?? "")
+                VStack(spacing: 12) {
+                    ForEach(model.rows, id: \.name) { row in
+                        TallyRowView(row: row, model: model, masthead: masthead,
+                                     page: pages == nil ? .inline : .cell(selected: row.name == current?.name) { picked = row.name })
+                    }
+                    if model.rows.isEmpty { empty }
                 }
-                if model.rows.isEmpty { empty }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8 + pillRoom)
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
         }
     }
 
@@ -67,6 +109,7 @@ struct TallyView: View {
                 .background(paint(.surface))
                 .overlay(alignment: .top) { Rectangle().fill(paint(.border)).frame(height: 1) }
                 .accessibilityIdentifier("checkin-error")
+                .padding(.bottom, pillRoom)  // above the row, which is drawn over the list's foot
         }
     }
 
@@ -74,63 +117,12 @@ struct TallyView: View {
         do { try await op(); failure = nil } catch { failure = "Could not update the Tally. \(error.localizedDescription)" }
     }
 
-    private var controls: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // A plain field, not .searchable: its own clear button would be a second Clear control.
-            // A vertical-axis field: the audit calls the text of a one-line UITextField clipped, and a vertical field's hit
-            // region is only its line height unless it holds two lines (measured). Its Return key types a newline, so a
-            // newline is read as the submit.
-            TextField("Search", text: Binding(get: { text }, set: { v in
-                if v.contains("\n") { text = v.replacingOccurrences(of: "\n", with: ""); searching = false } else { text = v }
-            }), prompt: Text("Find card, set, seller, order").foregroundStyle(Parchment.inkSoft), axis: .vertical)
-                .lineLimit(2...3).textFieldStyle(.plain).focused($searching).submitLabel(.search)
-                .font(.cochin(16, relativeTo: .body)).foregroundStyle(paint(.name))
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)  // inside the box, so the field's own frame is the 44pt hit region
-                .background(paint(.surface), in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Parchment.line, lineWidth: 1))
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .accessibilityIdentifier("tally-search")
-                .onChange(of: text) { _, new in Task { await run { try await model.setQuery(new) } } }
-            sortMenu
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-    }
-
-    private var sortMenu: some View {
-        Menu {
-            ForEach(TallySort.allCases, id: \.self) { key in
-                Button { Task { await run { try await model.setSort(key) } } } label: {
-                    if key == model.sort { Label(key.label, systemImage: "checkmark") } else { Text(key.label) }
-                }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(model.sort.label).font(.mono(11.5, relativeTo: .caption)).foregroundStyle(Parchment.accent)
-                Image(systemName: "chevron.up.chevron.down").imageScale(.small).foregroundStyle(paint(.meta))
-            }
-            .frame(minHeight: 44)
-        }
-        .accessibilityLabel("Sort")
-        .accessibilityValue(model.sort.label)
-        .accessibilityIdentifier("tally-sort")
-    }
-
     /// One sentence and one Clear control, only while a search is what empties the list.
     private var empty: some View {
-        VStack(spacing: 8) {
-            Text(!model.query.isEmpty ? "No product matches this search."
-                : model.hideReceived && model.hasItems ? "Everything here has been checked in." : "Nothing to show.")
-                .font(.cochin(14, relativeTo: .body)).foregroundStyle(paint(.meta)).multilineTextAlignment(.center)
-            if !model.query.isEmpty {
-                Button { text = "" } label: { MiniLabel(title: "Clear search", vertical: 4, horizontal: 8) }
-                    .accessibilityLabel("Clear search")
-                    .accessibilityIdentifier("tally-clear")
-            }
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 32).padding(.horizontal, 8)
+        NoMatch(line: !model.query.isEmpty ? "No product matches this search."
+                    : model.hideReceived && model.hasItems ? "Everything here has been checked in." : "Nothing to show.",
+                id: "tally", color: paint(.meta), finding: finding, clear: model.query.isEmpty ? nil : { text = "" },
+                drawsClear: false)  // the pill's clear control is the one way to clear an empty search here
     }
 }
 

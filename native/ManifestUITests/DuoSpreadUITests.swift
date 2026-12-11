@@ -57,6 +57,7 @@
 //
 // Every key here is fake. Launch with -ManifestUITestSeed only. Do not pass -ManifestUITestWidth: it frames the root to 375 pt.
 
+import ManifestKit
 import XCTest
 
 @MainActor
@@ -137,7 +138,19 @@ final class DuoSpreadUITests: XCTestCase {
         XCTAssertEqual(hidden, [], "\(what) parts end below the bar's top edge at \(b.minY) pt", file: file, line: line)
     }
 
-    /// Drags up on the left page's middle until the list stops (12 drags at most). Returns whether the first drag moved it.
+    /// Where a drag on the left page starts, in window points from the top: 100 pt above the bottom edge, or 8 pt above the find
+    /// row when the row lies on the left page. The row (Filters button and Find pill) is drawn over the foot of the list, so a
+    /// drag that starts on it never reaches the scroll view. Packages' row spans the window, so it keeps the bottom start.
+    func dragStartY(_ app: XCUIApplication, _ win: CGRect) -> CGFloat {
+        let leftEdge = win.midX - DuoMetrics.foldMargin + DuoMetrics.tolerance
+        let rowTops = [FindPillID.pill, "filters-button"].map { app.byID($0) }
+            .filter { $0.exists && !$0.frame.isEmpty && win.intersects($0.frame) && $0.frame.maxX <= leftEdge }
+            .map { $0.frame.minY - win.minY }
+        return min(win.height - 100, (rowTops.min() ?? win.height) - 8)
+    }
+
+    /// Drags up on the left page's middle, from above the find row when it is there, until the list stops (12 drags at most).
+    /// Returns whether the first drag moved it.
     /// The drag runs from the window's origin: on an open Duo, `app` coordinates land on the outer display.
     /// A LazyVStack loads rows below the viewport as it scrolls, so the lowest edge can grow while the list moves. Movement is
     /// therefore read from the top-most part that exists before the first drag: it moves up with the list. Once it scrolls away
@@ -152,11 +165,12 @@ final class DuoSpreadUITests: XCTestCase {
         let win = app.window.frame
         let x = (win.minX + win.midX - DuoMetrics.foldMargin) / 2 - win.minX  // the middle of the left page
         let origin = app.window.coordinate(withNormalizedOffset: .zero)
+        let startY = dragStartY(app, win)
         var last = lowest()
         var lastAnchorY = anchorY
         var moved = false
         for drag in 0..<12 {
-            origin.withOffset(CGVector(dx: x, dy: win.height - 100))
+            origin.withOffset(CGVector(dx: x, dy: startY))
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: 100)), withVelocity: .slow, thenHoldForDuration: 0.3)
             Thread.sleep(forTimeInterval: 0.5)
             let now = lowest()

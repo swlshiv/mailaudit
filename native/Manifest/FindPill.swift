@@ -197,42 +197,100 @@ private final class CentredTextView: UITextView {
     }
 }
 
-/// The pill's height, and the room it takes at the foot of the open Duo's list: the bar, 8 pt, the pill and 8 pt above it.
+/// The find row's height, and the room it takes at the foot of the open Duo's list: the bar, 8 pt, the row and 8 pt above it.
 enum FindPillMetrics {
     static let height: CGFloat = 48
     static var duoRoom: CGFloat { DuoBarMetrics.height + 8 + height + 8 }
-    /// The room the pill takes at the foot of the phone's list: 8 pt above it, the pill, 8 pt below it. The list holds it as
+    /// The room the row takes at the foot of the phone's list: 8 pt above it, the row, 8 pt below it. The list holds it as
     /// padding inside its content: a scroll margin or a safe-area inset of the same height makes the pinned-head audit flag the
     /// card header's Dynamic Type (measured, MastheadBackupUITests testAccessibilityAuditWithTheRunningHeadPinned).
     static var phoneRoom: CGFloat { height + 16 }
 }
 
 extension View {
-    /// The Find pill 8pt above the tab bar, drawn over the list, which holds `FindPillMetrics.phoneRoom` of padding at its
-    /// foot so the last card clears the pill. The pill lifts above the keyboard with the safe area. `show` is false on a
-    /// ledger with no items and on the open Duo.
-    func findPill(show: Bool, text: Binding<String>, holdsKeys: Binding<Bool>) -> some View {
-        overlay(alignment: .bottom) {
-            if show { FindPill(text: text, holdsKeys: holdsKeys).padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8) }
+    /// The find row of Packages and Tally (src/app.jsx `.mdl-find`; phone-nav-is-bottom-bar): the Filters button and the
+    /// Find pill 8 pt above the tab bar, drawn over the list, which holds room at its foot so the last card clears them. The
+    /// row lifts above the keyboard with the safe area. The Filters popover rises from it. `page` is the open Duo's page the
+    /// row sits on, in window points, so it never crosses the fold; nil on one page. Apply it to the view that fills the
+    /// window.
+    func findRow(show: Bool, page: CGRect?, rows: FilterRows, open: Binding<Bool>,
+                 text: Binding<String>, holdsKeys: Binding<Bool>) -> some View {
+        modifier(FindRow(show: show, page: page, rows: rows, open: open, text: text, holdsKeys: holdsKeys))
+    }
+}
+
+private struct FindRow: ViewModifier {
+    let show: Bool
+    let page: CGRect?
+    let rows: FilterRows
+    @Binding var open: Bool
+    @Binding var text: String
+    @Binding var holdsKeys: Bool
+    @State private var height = FindPillMetrics.height
+    @State private var exactOpen = false
+
+    func body(content: Content) -> some View {
+        content
+            // An overlay, not an inset: the bar's own room is a scroll margin for the same reason (DuoSystemBar). On two pages
+            // it reads the window's bottom (`ignoresSafeArea(.container)`), and the keyboard still lifts it.
+            .overlay {
+                Color.clear.overlay { if show { row } }
+                    .ignoresSafeArea(.container, edges: page == nil ? [] : .bottom)
+            }
+            .onChange(of: show) { _, now in if !now { open = false } }
+            .onDisappear { open = false }  // a change of tab shuts the popover
+    }
+
+    private var row: some View {
+        GeometryReader { space in
+            let width = (page?.width ?? space.size.width) - 32
+            let leading = (page?.minX ?? 0) + 16
+            // 8 pt above the tab bar; on two pages the custom bar is drawn over this space, so its height too.
+            let bottom = page == nil ? 8 : DuoBarMetrics.height + 8
+            ZStack(alignment: .bottomLeading) {
+                if open {
+                    // A tap outside the popover shuts it and reaches nothing under it, so it never checks a line in.
+                    Color.clear.contentShape(Rectangle()).onTapGesture { open = false }
+                        .ignoresSafeArea(.container)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    if open {
+                        FiltersPopover(rows: rows, room: space.size.height - bottom - height - 16, close: { open = false },
+                                       exactOpen: $exactOpen)
+                            .frame(width: min(400, width))
+                            .overlay(alignment: .bottomLeading) { tail }
+                    }
+                    HStack(spacing: 8) {
+                        FiltersButton(count: rows.count, open: open) {
+                            // The pill's keys go away, as a tap on a button does on the web.
+                            if !open { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+                            open.toggle()
+                        }
+                        FindPill(text: $text, holdsKeys: $holdsKeys)
+                    }
+                    .frame(width: width)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = $0 }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier(rows.tab == .tally ? "tally-find-row" : "packages-find-row")
+                }
+                // The button stays reachable beside the popover, so VoiceOver can shut it there.
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(open ? .isModal : [])
+                .padding(.leading, leading).padding(.bottom, bottom)
+            }
+            .frame(width: space.size.width, height: space.size.height, alignment: .bottomLeading)
         }
     }
 
-    /// The pill on the open Duo: on the right page, 8 pt above the custom bar (`DuoBarMetrics.height` up from the window's
-    /// bottom), so it never crosses the fold. `right` is the right page's rect in window points, nil on one page, where this
-    /// draws nothing. An overlay, not an inset: the bar's own room is a scroll margin for the same reason (DuoSystemBar).
-    /// The overlay reads the window's bottom (`ignoresSafeArea(.container)`) and the keyboard still lifts it. Apply it to the
-    /// view that fills the window.
-    func findPillOnDuo(show: Bool, right: CGRect?, text: Binding<String>, holdsKeys: Binding<Bool>) -> some View {
-        overlay {
-            Color.clear.overlay(alignment: .bottomLeading) {
-                if show, let right {
-                    FindPill(text: text, holdsKeys: holdsKeys)
-                        .frame(width: right.width - 32)
-                        .padding(.leading, right.minX + 16)
-                        .padding(.bottom, DuoBarMetrics.height + 8)
-                }
-            }
-            .ignoresSafeArea(.container, edges: .bottom)
-        }
+    /// The popover's tail, on the button's centre.
+    private var tail: some View {
+        Rectangle().fill(Parchment.paper)
+            .frame(width: 14, height: 14)
+            .overlay(alignment: .bottom) { Rectangle().fill(Parchment.color("edge")).frame(height: 1) }
+            .overlay(alignment: .trailing) { Rectangle().fill(Parchment.color("edge")).frame(width: 1) }
+            .rotationEffect(.degrees(45))
+            .offset(x: FindPillMetrics.height / 2 - 7, y: 7)
+            .accessibilityHidden(true)
     }
 }

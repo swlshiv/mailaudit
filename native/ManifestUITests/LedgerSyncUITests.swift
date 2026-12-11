@@ -57,28 +57,30 @@ final class LedgerSyncUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
-    /// The Showing row on Ledger toggles its value, and Packages then lists a received card once Showing is Everything. Under
-    /// Everything Mark all keeps A1 on the list, so A1 is checked in there first. Then the row goes to Unreceived, which hides
-    /// A1, and back to Everything, which lists it again with its slot on Received.
+    /// The Showing row in the Filters popover toggles its value, and Packages then lists a received card once Showing is Everything.
+    /// Under Everything Mark all keeps A1 on the list, so A1 is checked in there first. Then the row goes to Unreceived, which hides
+    /// A1, and back to Everything, which lists it again with its slot on Received. The popover is shut before each list read.
     func testTheShowingRowTogglesAndPackagesThenShowsReceivedCards() throws {
         let app = launch()
-        let value = try need(app, "ledger-showing-value")
-        XCTAssertTrue(value.label.contains("Unreceived"), "anchor: every load starts on Unreceived, the row reads \(value.label)")
-        ScreenKit.tap(app, "ledger-showing")
-        ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything")
-
         app.tabBars.buttons["Packages"].tap()
+        ScreenKit.tap(app, "filters-button", .button)
+        let value = try need(app, "filters-showing-value")
+        XCTAssertTrue(value.label.contains("Unreceived"), "anchor: every load starts on Unreceived, the row reads \(value.label)")
+        ScreenKit.tap(app, "filters-showing", .button)
+        ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything")
+        ScreenKit.tap(app, "filters-button", .button)  // the lit button shuts the popover
+
         XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "scope: A1 is not on the Packages list")
         ScreenKit.tap(app, "bulk-mark:\(PackageBulkUITests.a1)")
         ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "Mark all did not mark A1 received")
 
-        app.tabBars.buttons["Ledger"].tap()
-        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.tap(app, "filters-button", .button)
+        ScreenKit.tap(app, "filters-showing", .button)
         ScreenKit.wait("label CONTAINS 'Unreceived'", for: value, "the Showing row did not toggle back to Unreceived")
-        ScreenKit.tap(app, "ledger-showing")
+        ScreenKit.tap(app, "filters-showing", .button)
         ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything again")
+        ScreenKit.tap(app, "filters-button", .button)
 
-        app.tabBars.buttons["Packages"].tap()
         XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "Everything does not list the received card A1")
         ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "A1's slot does not read Received under Everything")
     }
@@ -108,15 +110,19 @@ final class LedgerSyncUITests: XCTestCase {
         XCTAssertLessThan(atAX.value.frame.height, 1.5 * line, "the Showing value wraps at accessibility size: it is \(atAX.value.frame.height) pt tall, past one line (\(line) pt)")
     }
 
-    /// The Showing row, its value and the Sync value (the one-line reference), each read from one snapshot of the app.
+    /// The Showing row in the Filters popover on Packages, its value, and the Sync value on Ledger (the one-line reference). The
+    /// reference is read on Ledger first, then the popover is opened on Packages; each is one snapshot of its own tab.
     func showingRead(_ app: XCUIApplication) throws -> (row: ScreenKit.Seen, value: ScreenKit.Seen, reference: ScreenKit.Seen) {
-        _ = try need(app, "ledger-showing-value")
         _ = try need(app, "sync-value")
         wait("label == 'On'", for: el(app, "sync-value"), "a healthy server does not read On, so the Sync reference is not a settled line")
-        let seen = ScreenKit.snapshot(app, prefixes: ["ledger-showing", "sync-value"])
-        let row = try XCTUnwrap(seen["ledger-showing"], "the Showing row is missing from the snapshot")
-        let value = try XCTUnwrap(seen["ledger-showing-value"], "the Showing value is missing from the snapshot")
-        let reference = try XCTUnwrap(seen["sync-value"], "the Sync value is missing from the snapshot")
+        let ledger = ScreenKit.snapshot(app, prefixes: ["sync-value"])
+        let reference = try XCTUnwrap(ledger["sync-value"], "the Sync value is missing from the snapshot")
+        app.tabBars.buttons["Packages"].tap()
+        ScreenKit.tap(app, "filters-button", .button)
+        _ = try need(app, "filters-showing-value")
+        let seen = ScreenKit.snapshot(app, prefixes: ["filters-showing", "filters-showing-value"])
+        let row = try XCTUnwrap(seen["filters-showing"], "the Showing row is missing from the snapshot")
+        let value = try XCTUnwrap(seen["filters-showing-value"], "the Showing value is missing from the snapshot")
         return (row, value, reference)
     }
 
