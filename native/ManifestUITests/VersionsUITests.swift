@@ -15,7 +15,7 @@
 //                    what opens under it) as one container. Its label contains the version's
 //                    label, e.g. "before reset". Its value is "collapsed" or "expanded". A tap on
 //                    the header toggles it.
-//   restore          in an expanded row: a button labelled "Restore this version". After one tap
+//   restore          in an expanded row: a button labelled "Restore This Version". After one tap
 //                    its label is "Tap Again to Replace N Cards", N the ledger's cards now. A
 //                    second tap restores. It does not move when it arms.
 //   restore-cancel   appears beside it while it is armed, labelled "Cancel"
@@ -176,7 +176,7 @@ final class VersionsUITests: XCTestCase {
         XCTAssertEqual(first.value as? String, "collapsed")
         first.tap()
         let restore = try reveal(app, "restore")
-        XCTAssertEqual(restore.label, "Restore this version")
+        XCTAssertEqual(restore.label, "Restore This Version")
         restore.tap()
         waitFor(el(app, "restore"), "label == %@", "Tap Again to Replace 0 Cards", "the restore ask names the cleared ledger")
         XCTAssertEqual(try need(app, "restore-cancel").label, "Cancel")

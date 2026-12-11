@@ -13,7 +13,7 @@
 // Contract the tests name:
 //   public enum TallySort: String, CaseIterable, Sendable {
 //       case missing, basis, ordered, value, rate, name   // raw value = the sortTally key, in this order
-//       public var label: String   // "Most missing" "Cost basis" "Most ordered" "$ remaining" "Unit rate" "Name A–Z"
+//       public var label: String   // "Most Missing" "Cost Basis" "Most Ordered" "$ Remaining" "Unit Rate" "Name A–Z"
 //   }
 //   public struct TallyRow: Equatable, Sendable {
 //       public let name: String
@@ -141,11 +141,11 @@ final class TallyModelTests: XCTestCase {
 
     // MARK: the six sort keys
 
-    /// Six keys, in the web's order, with the web's labels (ITEM_SORTS). Each label is 12 characters or fewer.
+    /// Six keys, in the web's order, with the Title Case labels the native buttons show. Each label is 12 characters or fewer.
     func testSortKeysAndLabelsAreTheWebSix() {
         XCTAssertEqual(TallySort.allCases.map(\.rawValue), Self.sortKeys, "the sort keys are not the six sortTally keys")
-        let labels = ["Most missing", "Cost basis", "Most ordered", "$ remaining", "Unit rate", "Name A\u{2013}Z"]
-        XCTAssertEqual(TallySort.allCases.map(\.label), labels, "the labels differ from ITEM_SORTS")
+        let labels = ["Most Missing", "Cost Basis", "Most Ordered", "$ Remaining", "Unit Rate", "Name A\u{2013}Z"]
+        XCTAssertEqual(TallySort.allCases.map(\.label), labels, "the labels are not the Title Case names")
         for label in TallySort.allCases.map(\.label) {
             XCTAssertLessThanOrEqual(label.count, 12, "\(label) is longer than 12 characters")
         }
