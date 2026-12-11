@@ -288,13 +288,13 @@ final class DuoHandUITests: XCTestCase {
 
     /// The Packages pill of `gk` ("N left · $X", card-pill:<gk>), read on Packages with Card in Hand closed. It is the text packages.pills[gk]
     /// gives, so the figure "Still owed here" shows must equal it. Taps Packages and reveals the row; the caller's Card in Hand is closed first.
-    func packagesPill(_ app: XCUIApplication, _ gk: String) -> String {
+    func packagesPill(_ app: XCUIApplication, _ gk: String, whole: Bool = true) -> String {
         let bar = need(app, "duo-tab-bar", "the custom tab bar of the open Duo")
         bar.buttons["Packages"].tap()
         // Packages is a lazy list: the row mounts only once the list has scrolled near it, so scroll toward it before any read.
         let id = "package-row:\(gk)"
         XCTAssertTrue(ScreenKit.mount(app, id, .other), "the envelope \(gk) does not scroll into the Packages list")
-        app.reveal(app.element(id), whole: true)
+        app.reveal(app.element(id), whole: whole)
         let pill = need(app, "card-pill:\(gk)", "the pill of \(gk) on Packages")
         return pill.label
     }
@@ -782,7 +782,8 @@ final class DuoHandUITests: XCTestCase {
         XCTAssertTrue(value.contains("ordered") && value.contains(Self.gammaDate), "hand-who's value is \"\(value)\", not the sender and the order date \"\(Self.gammaDate)\": the slim head's spoken value is dropped (decision duo-card-in-hand)")
         // The Packages figure is read after the hand closes, as the figure case above does, so the Packages scroll never moves the hand's Open.
         need(app, "hand-close", "the Close control of Card in Hand").tap()
-        let figure = packagesPill(app, Self.gammaGk)
+        // whole: false, because the Packages row is taller than the free band at AccessibilityXL, so a whole reveal can never pass.
+        let figure = packagesPill(app, Self.gammaGk, whole: false)
         XCTAssertTrue(value.contains(figure), "hand-who's value is \"\(value)\", not carrying the figure \"\(figure)\" that Still owed here shows: from AccessibilityXL the order line drops, so the figure moves into this value (owner items 78 a and 105 a)")
     }
 
