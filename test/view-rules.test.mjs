@@ -946,7 +946,7 @@ eq(pOrder("missing"), NEWEST, "V9.9 the Tally key Most missing falls back to new
 /* the sort menu: its keys and labels, in the order both clients draw them */
 eq(
   PKG_SORTS,
-  [["newest", "Newest"], ["oldest", "Oldest"], ["value", "$ remaining"], ["rate", "Unit rate"], ["seller", "Seller A–Z"]],
+  [["newest", "Newest"], ["oldest", "Oldest"], ["value", "$ Remaining"], ["rate", "Unit Rate"], ["seller", "Seller A–Z"]],
   "V9.10 the Packages sort menu: five keys with their labels, in menu order"
 );
 
@@ -1957,7 +1957,7 @@ eq(monthKeyOf({ preset: 30 }), null, "V41.20 a fixed preset is no month");
    the numbers are used arithmetically when a range is applied, so 30 stays a number and never becomes "30". */
 eq(
   RANGES,
-  [["all", "All time"], [30, "30 days"], [45, "45 days"], [60, "60 days"], [90, "90 days"], ["days", "Last…"], ["custom", "By month"]],
+  [["all", "All Time"], [30, "30 Days"], [45, "45 Days"], [60, "60 Days"], [90, "90 Days"], ["days", "Last…"], ["custom", "By Month"]],
   "V42.1 the Orders from presets, in menu order, with 30 to 90 as numbers"
 );
 const lastDays = (days) => ({ preset: "days", days });
