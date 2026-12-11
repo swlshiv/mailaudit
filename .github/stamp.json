@@ -1,1 +1,1 @@
-{"defaultBranch": "main", "kinds": [], "merge": {"method": "merge", "requiredChecks": ["all-jobs-passed"], "deadlineMinutes": 95}}
+{"defaultBranch": "main", "kinds": [], "merge": {"method": "merge", "requiredChecks": ["all-jobs-passed"], "deadlineMinutes": 125}}
