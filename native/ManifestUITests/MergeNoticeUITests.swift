@@ -14,7 +14,7 @@
 //   With no notice, neither element exists. No test reads the wording of the sentence.
 //
 // The seeded ledger holds check-ins that the first GET does not carry, so a reply takes two requests: it lands
-// about twice <ms> after launch. One launch hook is NEW in the product and not yet built: -ManifestUITestLedgerUnwritableAfterReply
+// about twice <ms> after launch. One launch hook is -ManifestUITestLedgerUnwritableAfterReply
 // (a save that fails once the first reply is in). Its cases name it through MergeNotice.flags. The long-sentence case wraps the
 // notice with the largest accessibility text (MergeNotice.largeText), which needs no hook.
 //
@@ -39,7 +39,7 @@ enum MergeNotice {
     static let slowWait: TimeInterval = 60
 
     /// The launch flags of a reply that lands after `delayMs`. `unwritableAfterReply` makes the next save fail once the first reply is in
-    /// (NEW hook -ManifestUITestLedgerUnwritableAfterReply, not yet built), so the check-in or Discard after it reports its error.
+    /// (hook -ManifestUITestLedgerUnwritableAfterReply), so the check-in or Save after it reports its error.
     static func flags(delayMs: Int, unwritableAfterReply: Bool = false) -> [String] {
         var out = ["-ManifestUITestSyncStats", String(delayMs)]
         if delayMs >= 9_000 { out += ["-ManifestUITestSyncTimeoutMs", String(delayMs + 20_000)] }  // a delay over the 10 s request timeout needs a longer one

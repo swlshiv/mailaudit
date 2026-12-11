@@ -22,10 +22,12 @@ struct WorkerLink: Sendable {
         req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         if let body { req.httpBody = body }
         if let contentType { req.setValue(contentType, forHTTPHeaderField: "Content-Type") }
-        guard var timeout = (try? await engine.constant("SYNC_TIMEOUT_MS")).flatMap({ Int($0) }) else { return .unreachable }
+        guard let rulesTimeout = (try? await engine.constant("SYNC_TIMEOUT_MS")).flatMap({ Int($0) }) else { return .unreachable }
         #if DEBUG
         // A seeded UI run may lengthen the request timeout, so a stub can hold a reply longer than SYNC_TIMEOUT_MS. Debug builds only.
-        if let ms = Self.uiTestTimeoutMs { timeout = ms }
+        let timeout = Self.uiTestTimeoutMs ?? rulesTimeout
+        #else
+        let timeout = rulesTimeout
         #endif
         let got = await fetch(req, timeoutMs: timeout)
         if Task.isCancelled { return .stopped }

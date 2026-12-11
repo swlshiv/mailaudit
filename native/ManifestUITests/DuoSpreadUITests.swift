@@ -545,8 +545,8 @@ final class DuoSpreadUITests: XCTestCase {
     // MARK: open Duo, the merge notice (native-reply-waits-generation; docs/design/native-merge-notice-notes.md item 2)
     // On Tally and Orphaned the notice floats over the left page (MastheadScreen.noticeLift, FindPillMetrics.duoTop): it never moves a row.
     // Packages is one page, so its notice sits in the list (DuoFindPillUITests has that case). Every case here waits for the notice before
-    // it reads a frame. One launch hook is NEW in the product and not yet built (MergeNotice.flags): a save that fails once the first reply is
-    // in. The cases that name it are red until it lands. The long-sentence case needs no hook: it sets the largest text (MergeNotice.largeText).
+    // it reads a frame. One launch hook makes a save fail once the first reply is in (-ManifestUITestLedgerUnwritableAfterReply, through
+    // MergeNotice.flags). The long-sentence case needs no hook: it sets the largest text (MergeNotice.largeText).
 
     /// Pose: flat. Scrolled to the end, Tally's lowest row is the one a notice could move. The notice sits above the find row on the left page,
     /// and neither its landing nor Dismiss moves that row. Red on 3dce0794: the notice stood at the page foot, below the find row, not above it.
@@ -559,7 +559,7 @@ final class DuoSpreadUITests: XCTestCase {
         assertTallyNotice(largeText: true)
     }
 
-    /// Pose: flat. Tally's notice and the check-in error from one failed save (NEW hook -ManifestUITestLedgerUnwritableAfterReply, not yet built)
+    /// Pose: flat. Tally's notice and the check-in error from one failed save (hook -ManifestUITestLedgerUnwritableAfterReply)
     /// share no area with the find row. Red on 3dce0794, once the hook is built there: the error bar rose into the find row.
     func testFlatTallyNoticeAndCheckInErrorDoNotOverlap() {
         guard let app = openFlat("Tally", anchor: "tally-row:Lightning Bolt",
@@ -572,7 +572,7 @@ final class DuoSpreadUITests: XCTestCase {
         copy.tap()
         let error = app.element("checkin-error")
         XCTAssertTrue(error.waitForExistence(timeout: 5),
-                      "the check-in did not fail: no checkin-error. The save should fail once the reply is in (-ManifestUITestLedgerUnwritableAfterReply is not built)")
+                      "the check-in did not fail: no checkin-error. The save should fail once the reply is in (-ManifestUITestLedgerUnwritableAfterReply)")
         let find = app.element("tally-find-row")
         XCTAssertTrue(find.exists, "scope: the find row tally-find-row is missing on the open Duo's Tally")
         MergeNotice.expectApart([
