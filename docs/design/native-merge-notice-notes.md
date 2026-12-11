@@ -43,6 +43,10 @@ Focus ids for the waiting page, each on the notice in the "Landed, at the top" f
 - Open (item 1): in the list, a notice that lands while you are scrolled down is not seen until you scroll up. A cue in the running head could fix that, but the web has none, and it is not drawn.
 - Open (item 6): at AX3 the overlays cover most of the screen. A line limit with a way to read more would fix that, and it is not drawn.
 
+## Departs from the web
+
+- Orphaned composer: the web puts the notice in flow above the composer (`src/app.jsx`, the `importMsg` Notice at line 7032). On the open Duo the notice floats and is not drawn while the composer is open, so it never covers Save, Cancel or the card count; it shows again when the composer closes. No row moves when a notice lands while the composer is open; the tab's error bar stands at the foot while the composer is open and rises above the notice when it closes (coordinator, 22:30 CST Dec 10).
+
 ## Input needed
 
 - Item 7: should iOS announce the sentence to VoiceOver when it lands? Not blocking.

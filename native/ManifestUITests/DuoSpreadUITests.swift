@@ -147,10 +147,15 @@ final class DuoSpreadUITests: XCTestCase {
         let rowTops = [FindPillID.pill, "filters-button"].map { app.byID($0) }
             .filter { $0.exists && !$0.frame.isEmpty && win.intersects($0.frame) && $0.frame.maxX <= leftEdge }
             .map { $0.frame.minY - win.minY }
-        return min(win.height - 100, (rowTops.min() ?? win.height) - 8)
+        // The floating merge notice is drawn over the list as well, so a drag that starts on it scrolls nothing (a tall one at the largest
+        // text): the start is above its top edge.
+        let noticeTops = [app.byID(MergeNotice.id)]
+            .filter { $0.exists && !$0.frame.isEmpty && win.intersects($0.frame) && $0.frame.maxX <= leftEdge }
+            .map { $0.frame.minY - win.minY }
+        return min(win.height - 100, (rowTops + noticeTops).min().map { $0 - 8 } ?? win.height - 8)
     }
 
-    /// Drags up on the left page's middle, from above the find row when it is there, until the list stops (12 drags at most).
+    /// Drags up on the left page's middle, from above the find row when it is there, until the list stops (40 drags at most: at the largest text a drag above the notice moves the list about 200 pt and the list is thousands tall).
     /// Returns whether the first drag moved it.
     /// The drag runs from the window's origin: on an open Duo, `app` coordinates land on the outer display.
     /// A LazyVStack loads rows below the viewport as it scrolls, so the lowest edge can grow while the list moves. Movement is
@@ -170,7 +175,7 @@ final class DuoSpreadUITests: XCTestCase {
         var last = lowest()
         var lastAnchorY = anchorY
         var moved = false
-        for drag in 0..<12 {
+        for drag in 0..<40 {
             origin.withOffset(CGVector(dx: x, dy: startY))
                 .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: 100)), withVelocity: velocity, thenHoldForDuration: 0.3)
             Thread.sleep(forTimeInterval: 0.5)
@@ -582,26 +587,36 @@ final class DuoSpreadUITests: XCTestCase {
         ])
     }
 
-    /// Pose: flat. Orphaned's notice and its error bar, from a Save whose write fails under the same hook, share no area. Orphaned draws no
-    /// find row. Guard on 3dce0794: Orphaned's notice and error bar were never moved by the find-row fix. The Save is the failing write:
-    /// the hook wrecks the ledger once the reply is in, and every Orphaned write reports its failure in the same bar.
-    func testFlatOrphanedNoticeAndErrorBarDoNotOverlap() {
+    /// Pose: flat. While Orphaned's composer is open the floating notice waits: it is not drawn over the composer, so Save, Cancel and the card
+    /// count stay reachable. A Save whose write fails (the hook wrecks the ledger once the reply is in) shows the error bar with the notice
+    /// still held; closing the composer brings the notice back, apart from the error bar. The web puts its notice in flow above the composer.
+    func testFlatOrphanedNoticeWaitsWhileTheComposerIsOpen() {
         let extra = MergeNotice.flags(delayMs: 0, unwritableAfterReply: true)
         guard let app = openFlat("Orphaned", anchor: "orphaned-record", extra: extra) else { return }
-        guard let notice = MergeNotice.landed(app, within: MergeNotice.slowWait) else {
-            return XCTFail("the merge notice did not land within \(Int(MergeNotice.slowWait)) s")
-        }
+        XCTAssertNotNil(MergeNotice.landed(app, within: MergeNotice.slowWait), "the merge notice did not land within \(Int(MergeNotice.slowWait)) s")
         app.byID("orphaned-record").tap()
+        XCTAssertTrue(app.element(MergeNotice.id).waitForNonExistence(timeout: 5), "the notice still shows over the open composer")
         app.addEnvelopeCard(typed: "urza", name: "Urza's Saga")
         let save = app.byID("orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        let cancel = app.byID("orphaned-cancel")
+        XCTAssertTrue(save.waitForExistence(timeout: 5) && cancel.exists, "the composer has no Save or Cancel")
+        XCTAssertTrue(save.isHittable && cancel.isHittable, "Save or Cancel cannot be tapped with the notice waiting")
         save.tap()
         let error = app.element("orphaned-error")
         XCTAssertTrue(error.waitForExistence(timeout: 5),
                       "the Save did not fail: no orphaned-error. The write should fail once the reply is in (-ManifestUITestLedgerUnwritableAfterReply)")
+        XCTAssertFalse(app.element(MergeNotice.id).exists, "the notice came back over the composer when the error showed")
+        let errorFrame = error.frame
+        // With no notice to clear, the error bar stands at the foot and covers no composer control (the label photo button lies lowest).
+        let photo = app.buttons["Photo of the label"]
+        XCTAssertTrue(photo.exists, "scope: the composer's 'Photo of the label' button is missing")
+        MergeNotice.expectApart([(name: "error bar", frame: errorFrame), (name: "Photo of the label", frame: photo.frame)])
+        cancel.tap()
+        guard let notice = MergeNotice.landed(app, within: 5) else { return XCTFail("the notice did not come back when the composer closed") }
+        XCTAssertTrue(error.exists, "the error bar went when the composer closed, so the apart check would prove nothing (cancel keeps the error)")
         MergeNotice.expectApart([
             (name: "merge notice", frame: notice.frame),
-            (name: "error bar", frame: error.frame),
+            (name: "error bar", frame: errorFrame),
         ])
     }
 

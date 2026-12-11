@@ -22,6 +22,11 @@ struct MastheadScreen<Content: View>: View {
     /// row of Tally), so the notice clears it. The list's own bottom margin must hold that row, and the room kept for the notice sits
     /// above the margin. 0 puts the notice at the foot. Not read on one page, where the notice is in the list.
     var noticeLift: CGFloat = 0
+    /// True while this screen has a composer open: the floating notice is then not mounted, so it never covers the composer's Save,
+    /// Cancel or card count, and the tab's error bar stays at the foot instead of standing above it. Nothing moves when a notice
+    /// lands while the composer is open (no-layout-shift-under-pointer); the bar and the list room adjust when the composer opens
+    /// or closes. The web places the notice in flow above the composer instead.
+    var noticeHeld = false
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -62,7 +67,8 @@ struct MastheadScreen<Content: View>: View {
         // TallyView and OrphanedView lay their error bar on that guide, so the bar sits above the notice and neither covers the
         // other. A notice lifted above a find row (`noticeLift`) leaves the foot to the error bar, so the guide stays. DuoPages
         // sets the guide back to the foot, or the page itself would move.
-        let raise = offSpread || noticeLift > 0 ? 0 : floatHeight
+        // While the composer holds the notice there is nothing for the bar to clear, so it stays at the foot and covers no composer control.
+        let raise = offSpread || noticeLift > 0 || noticeHeld ? 0 : floatHeight
         // Two typed constants, not a ternary of two closure literals: a literal in a ternary is not inferred @MainActor @Sendable, which the
         // environment value needs, and the compiler then refuses the conversion.
         let scrollByReal: @MainActor @Sendable (CGFloat) -> Void = { dy in
@@ -107,12 +113,15 @@ struct MastheadScreen<Content: View>: View {
         // find row, and no row moves.
         .overlay(alignment: .bottom) {
             if !offSpread {
-                MergeNoticeBar(source: noticeSource)
-                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
-                        floatHeight = $0
-                        floatRoom = max(floatRoom, $0)
-                    }
-                    .padding(.bottom, noticeLift)
+                // Held: not mounted (an opacity-0, accessibility-hidden copy is still read: see the running head below).
+                if !noticeHeld {
+                    MergeNoticeBar(source: noticeSource)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
+                            floatHeight = $0
+                            floatRoom = max(floatRoom, $0)
+                        }
+                        .padding(.bottom, noticeLift)
+                }
             }
         }
         .overlay(alignment: .top) {
