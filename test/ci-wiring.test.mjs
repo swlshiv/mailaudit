@@ -107,6 +107,7 @@
 //   m1  milestone-due's dispatch step needs MILESTONE_AUTO_DISPATCH to be 'on', and that env
 //       value is 'on' exactly when milestone-proof is in the rollup's needs;
 //   m2  no merge.ignoreChecks entry in the stamp names a workflow, a job the rollup needs, or a required check.
+//       One workflow is exempt: `pages`, which writes the records page after a push and is no merge gate.
 //
 // The suite job runs as a matrix of shards under one job id. A step with no shard if: runs in every
 // shard, and a step in no shard never runs, so CI stays green when a check is lost or doubled. These
@@ -810,7 +811,9 @@ const SWITCH_TERM = `env.${SWITCH}=='on'`;
 const DISPATCH_RUN = "milestone-due.mjs --native-paths";
 const DISPATCH_LABEL = "m1 milestone-due dispatches nothing until the join PR (coordinator 2026-11-01 23:00)";
 // The merge tool skips a red newest main run of a workflow that .github/stamp.json lists in
-// merge.ignoreChecks. No entry may name a workflow, so no red run is ever skipped.
+// merge.ignoreChecks. No entry may name a workflow that gates, so no red gate is ever skipped. `pages` writes the records
+// page after a push and gates nothing, so it may be named (claude-settings decision records-index-at-merge).
+const NOT_A_GATE = new Set(["pages"]);
 const IGNORE_LABEL =
   "m2 no merge.ignoreChecks entry names a workflow, a job in all-jobs-passed's needs, or a required check";
 
@@ -844,7 +847,8 @@ function ignoreChecks(inputs) {
   let r;
   try {
     const v = ignoreInputs(inputs);
-    const taken = new Set([v.msName, ...v.otherNames, ...v.rollNeeds, ...v.required]);
+    const gates = v.otherNames.filter((n) => !NOT_A_GATE.has(n));
+    const taken = new Set([v.msName, ...gates, ...v.rollNeeds, ...v.required]);
     const names = v.list.map((e) => (isMap(e) ? e.name : undefined));
     const bad = names.filter((n) => typeof n !== "string" || taken.has(n));
     r = { ok: bad.length === 0, detail: `names not allowed: ${bad.map(String).join(", ") || "none"}` };
@@ -2915,6 +2919,7 @@ const IGNORE_RED = [
 const IGNORE_GREEN = [
   ["no merge.ignoreChecks key", { stampText: stampWith(undefined) }],
   ["an empty merge.ignoreChecks list", { stampText: stampWith([]) }],
+  ["an entry for the pages workflow", { stampText: stampWith([{ name: "pages", reason: "no merge gate" }]), otherNames: ["test", "pages"] }],
 ];
 for (const [name, args] of IGNORE_RED) {
   const bad = ignoreChecks({ msText: MS_GOOD, otherNames: ["test"], wfText: WF_STAGED, ...args }).filter((r) => !r.ok);
