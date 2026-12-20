@@ -2905,8 +2905,8 @@ for (const [name, text] of M1_GREEN) {
 // m2. Each case gives its stamp; the milestone file and the test workflow are the same in every case.
 const IGNORE_ENTRY = (name) => ({ name });
 const STAMP_MERGE = { method: "merge", requiredChecks: [ROLLUP], deadlineMinutes: 65 };
-const stampWith = (list) =>
-  JSON.stringify({ merge: list === undefined ? STAMP_MERGE : { ...STAMP_MERGE, ignoreChecks: list } }) + "\n";
+const stampWith = (list, required = [ROLLUP]) =>
+  JSON.stringify({ merge: { ...STAMP_MERGE, requiredChecks: required, ...(list === undefined ? {} : { ignoreChecks: list }) } }) + "\n";
 const WF_STAGED = wf({});
 const IGNORE_RED = [
   ["the entry names the test workflow", { stampText: stampWith([IGNORE_ENTRY("test")]) }],
@@ -2915,6 +2915,9 @@ const IGNORE_RED = [
   ["the entry names a job in all-jobs-passed's needs", { stampText: stampWith([IGNORE_ENTRY("suite")]) }],
   ["the entry names the required check", { stampText: stampWith([IGNORE_ENTRY(ROLLUP)]) }],
   ["the entry has no name", { stampText: stampWith([{ reason: "x" }]) }],
+  // The pages exemption covers the workflow's name only. A job the rollup needs, or a required check, named pages still counts.
+  ["the stamp ignores pages and the rollup needs a job pages", { stampText: stampWith([IGNORE_ENTRY("pages")]), otherNames: ["test", "pages"], wfText: wf({ needs: [...NEEDS, "pages"] }) }],
+  ["the stamp ignores pages and requiredChecks names pages", { stampText: stampWith([IGNORE_ENTRY("pages")], [ROLLUP, "pages"]), otherNames: ["test", "pages"] }],
 ];
 const IGNORE_GREEN = [
   ["no merge.ignoreChecks key", { stampText: stampWith(undefined) }],
