@@ -7,3 +7,6 @@ native/ManifestKit/.build/
 native/*.xcodeproj
 native/build/
 DerivedData/
+
+# The records page is generated on the branch `pages` (.github/workflows/pages.yml).
+docs/records.md
