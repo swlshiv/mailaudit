@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Native Package Card</title>
+<style>
+/* Tokens: shared/tokens.json, the light set. The native app is held to light (native/project.yml UIUserInterfaceStyle
+   Light), so no dark frame is drawn. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --silver:#C4C3C0; --accent:#6F5CA6;
+  --green:#2B7358; --greenSoft:#E6E7D7; --red:#A8443C; --redSoft:#F4E4D9; --manila:#EADBBA; --manilaInk:#695832;
+  --amber:#846008; --wax:#A8443C; --shadow:rgba(28,43,36,0.06);
+  /* The tab bar's glass is iOS chrome, not an app colour. */
+  --glass:rgba(242,233,218,0.78);
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+  color-scheme: light;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.45; }
+main { max-width:1000px; margin:0 auto; padding:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-size:28px; line-height:1.2; margin:16px 0 4px; }
+h2 { font-size:22px; line-height:1.25; margin:40px 0 4px; }
+h3 { font-size:17px; line-height:1.3; margin:0 0 4px; }
+.sub { color:var(--inkSoft); margin:0 0 12px; max-width:72ch; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+nav a, nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"], nav button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+figure { margin:24px 0 40px; }
+[hidden] { display:none !important; }
+figcaption { max-width:76ch; margin-bottom:12px; }
+figcaption p { margin:0; color:var(--inkSoft); }
+.pair { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+.cell { display:flex; flex-direction:column; gap:8px; max-width:100%; min-width:0; }
+.cell > small { font-size:13px; font-weight:600; }
+.fit { overflow:hidden; }
+/* Two lines are kept, so a tap that changes the words moves nothing on this page. */
+.log { font-size:13px; color:var(--inkSoft); min-height:38px; max-width:466px; margin:0; }
+ol.key { margin:0; padding-left:24px; max-width:62ch; display:grid; gap:8px; }
+.side { flex:1 1 320px; min-width:0; }
+.wide .side { flex-basis:100%; }
+
+/* ---- device frames: 1 CSS px = 1 pt ---- */
+.dev { position:relative; overflow:hidden; background:var(--paper); color:var(--ink); border-radius:16px; line-height:normal; }
+.dev::after { content:""; position:absolute; inset:0; border:1px solid var(--ink); border-radius:16px; z-index:9; pointer-events:none; }
+.dev[data-device="iphone-duo-folded"] { width:466px; height:678px; }
+.dev[data-device="iphone-duo-unfolded"] { width:951px; height:669px; }
+.status { position:absolute; left:0; right:0; top:0; height:max(env(safe-area-inset-top), 20px); display:flex; justify-content:space-between;
+  align-items:center; padding:0 20px; font-size:12px; font-weight:600; z-index:6; }
+/* The pinned running head (MastheadScreen.swift RunningHead): 46 pt and a 1 pt rule. */
+.head { position:absolute; left:0; right:0; top:max(env(safe-area-inset-top), 20px); height:47px; padding:0 16px; display:flex; align-items:center; gap:8px;
+  background:var(--paper); border-bottom:1px solid var(--line); z-index:5; }
+.head i { width:22px; height:22px; border-radius:50%; background:var(--wax); }
+.head b { flex:1; font:400 16px var(--cochin); letter-spacing:.18em; }
+.head span { font:11px var(--mono); color:var(--inkSoft); }
+.scroll { position:absolute; left:0; right:0; top:calc(max(env(safe-area-inset-top), 20px) + 47px); bottom:0; overflow-y:auto; scrollbar-width:none; }
+.track { display:flex; flex-direction:column; gap:8px; padding:8px 16px 163px; }
+
+/* ---- the card (PackagesView.swift PackageRow) ---- */
+.card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 2px var(--shadow); }
+.card.done { border-color:var(--green); }
+.edge { position:absolute; left:-1px; right:-1px; top:-1px; height:3px; border-radius:8px 8px 0 0; background:var(--silver); overflow:hidden; pointer-events:none; z-index:1; }
+.edge i { display:block; height:100%; background:var(--accent); }
+/* header: the chevron's 44 pt column, then the text column 16 pt on (src/app.jsx PackageCard) */
+.hd { display:flex; align-items:stretch; cursor:pointer; position:relative; }
+.chev { width:44px; flex:none; border:0; background:none; padding:16px 0 0; display:flex; justify-content:center; align-items:flex-start; cursor:pointer; color:var(--inkSoft); }
+.chev svg { width:10px; height:10px; fill:currentColor; transition:transform 200ms cubic-bezier(.16,1,.3,1); }
+.card.open .chev svg { transform:rotate(90deg); }
+.txt { flex:1; min-width:0; padding:12px 12px 0 16px; }
+.top { display:flex; align-items:center; gap:8px; }
+.who { flex:1; min-width:0; }
+.seller { font:700 15px var(--cochin); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* The date line holds the height of its tallest text. A hidden copy of every glyph sets the line, as the status slot does
+   with its widest pill, so the line keeps its height when the flag goes. */
+.date { display:grid; font:11px var(--mono); color:var(--inkSoft); }
+.date > * { grid-area:1/1; min-width:0; }
+.date .size { visibility:hidden; font-weight:700; }
+.date .say { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; align-self:center; }
+.maybe { color:var(--amber); } .deadline { color:var(--red); }
+.tr { color:var(--green); } .un { color:var(--manilaInk); }
+/* the status slot: the invisible widest pill sets its size */
+.slot { flex:none; display:grid; justify-items:end; align-items:center; min-height:28px; font:700 12.5px var(--cochin); user-select:none; -webkit-user-select:none; }
+.slot > * { grid-area:1/1; white-space:nowrap; padding:4px 8px; border-radius:999px; }
+.slot .w { visibility:hidden; }
+.pill { color:var(--red); background:var(--redSoft); }
+.rec { font:700 10.5px var(--mono); letter-spacing:1px; color:var(--green); border:2px solid var(--green); border-radius:4px !important; transform:rotate(-4deg); }
+.idrow { display:flex; }
+.oid { min-width:45px; min-height:45px; display:flex; align-items:center; font:11px var(--mono); color:var(--inkSoft); text-decoration:underline; text-underline-offset:2px; }
+/* the 48 pt stamp slot (StampViews.swift StampSection) */
+.stamp { height:48px; display:flex; align-items:center; gap:8px; padding:0 12px; width:100%; border:0; background:none; text-align:left; color:inherit; }
+button.stamp { cursor:pointer; }
+.chip { font:700 10.5px var(--mono); letter-spacing:1.05px; color:var(--manilaInk); border:2px solid var(--manilaInk); border-radius:4px; padding:4px 8px; transform:rotate(-3deg); white-space:nowrap; }
+.note { flex:1; min-width:0; font:italic 13.5px var(--cochin); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.go { font:12px var(--mono); color:var(--inkSoft); }
+.mini { font:11.5px var(--mono); color:var(--ink); padding:8px 12px; border:1px solid var(--line); border-radius:5px; background:var(--card); white-space:nowrap; cursor:pointer; position:relative; }
+.mini::after { content:""; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%); }
+.mini.gone { visibility:hidden; }
+/* the 48 pt bulk row (BulkViews.swift BulkRow): each control keeps its slot */
+.bulk { height:48px; display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:0 12px; }
+/* item lines (ItemLine.swift) */
+.lines { border-radius:0 0 7px 7px; overflow:hidden; }
+.ln { display:flex; align-items:flex-start; gap:8px; padding-left:4px; border-top:1px solid var(--line); }
+.ln.in { background:var(--greenSoft); }
+.box { width:45px; height:45px; flex:none; border:0; background:none; padding:0; display:grid; place-items:center; cursor:pointer; }
+.box i { width:30px; height:30px; border:2px solid var(--inkSoft); border-radius:8px; background:var(--card); display:grid; place-items:center; font:16px -apple-system, system-ui, sans-serif; color:var(--manilaInk); }
+.part .box i { border-color:var(--manilaInk); background:var(--manila); }
+.in .box i { border-color:var(--green); background:var(--green); }
+.box svg { width:16px; height:16px; fill:none; stroke:var(--card); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.lt { flex:1; min-width:0; padding:12px 12px 12px 0; display:flex; flex-direction:column; gap:4px; }
+.nm { display:flex; align-items:baseline; gap:8px; font:600 14px var(--cochin); }
+.nm span { flex:1; } .nm em { font:12px var(--mono); color:var(--inkSoft); }
+.in .nm span { color:var(--inkSoft); }
+.dt { font:11.5px var(--cochin); color:var(--inkSoft); }
+.st { display:flex; align-items:center; gap:4px; padding-top:4px; }
+.st button { width:44px; height:44px; border:0; background:none; padding:0; display:grid; place-items:center; cursor:pointer; }
+.st button i { width:34px; height:34px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); display:grid; place-items:center; font:16px -apple-system, system-ui, sans-serif; }
+.st span { min-width:44px; text-align:center; font:13px var(--mono); }
+.part .st span { font-weight:700; color:var(--manilaInk); }
+
+/* ---- app chrome, as on main: the find row and the two tab bars ---- */
+.find { position:absolute; z-index:4; height:48px; display:flex; gap:8px; }
+.fbtn { width:48px; height:48px; border:1px solid var(--line); border-radius:50%; background:var(--paper); display:grid; place-items:center; }
+.fpill { flex:1; border:1px solid var(--line); border-radius:999px; background:var(--paper); display:flex; align-items:center; gap:8px; padding:0 16px; font:16px var(--cochin); color:var(--inkSoft); }
+.find svg { width:20px; height:20px; fill:none; stroke:var(--inkSoft); stroke-width:1.8; stroke-linecap:round; }
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:max(env(safe-area-inset-bottom), 83px); z-index:4; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 8px 0; }
+.tab { width:72px; height:44px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; color:var(--inkSoft); }
+.tab.on { color:var(--accent); }
+.tab svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.duobar { position:absolute; left:519.5px; top:593px; width:408px; height:64px; z-index:4; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border:1px solid var(--line); box-shadow:0 4px 8px var(--shadow); display:flex; gap:4px; padding:4px; }
+.duobar .tab { flex:1; height:auto; justify-content:center; border-radius:999px; font-family:var(--cochin); font-size:12px; }
+.duobar .tab.on { background:var(--card); }
+/* the crease: 40 pt, measured. Nothing is drawn there by the app; the tint only marks the place. */
+.fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; z-index:3; pointer-events:none; border:dashed var(--inkSoft); border-width:0 1px; opacity:.45; }
+
+/* ---- labels: dashed outline, a name on the outline ---- */
+.tag { outline:1.5px dashed var(--t); outline-offset:-1px; position:relative; }
+.tag::before { content:attr(data-tag); position:absolute; z-index:3; font:600 11px/14px -apple-system, system-ui, sans-serif; color:var(--t); background:var(--card); padding:0 4px; white-space:nowrap; pointer-events:none; }
+.tag.new { --t:var(--green); } .tag.today { --t:var(--inkSoft); }
+.hd.tag::before { right:12px; bottom:4px; }
+.date.tag { outline-offset:2px; } .date.tag::before { left:160px; top:28px; }
+.stamp.tag::before { left:112px; top:17px; } button.stamp.tag::before { left:12px; top:64px; }
+.bulk.tag::before { left:12px; top:17px; }
+.nolabels .tag { outline:0; } .nolabels .tag::before { display:none; }
+
+/* ---- the tap map ---- */
+.zones .hd { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+.zones .chev { box-shadow:inset 0 0 0 2px var(--accent); }
+.zones .oid { box-shadow:0 0 0 2px var(--ink); background:var(--card); }
+.zones .seller, .zones .date { outline:1.5px dotted var(--accent); }
+.zones .stamp { box-shadow:inset 0 0 0 2px var(--manilaInk); }
+.n { position:absolute; width:20px; height:20px; border-radius:50%; background:var(--ink); color:var(--card); font:700 12px/20px -apple-system, system-ui, sans-serif; text-align:center; z-index:4; pointer-events:none; }
+
+@media (prefers-reduced-motion: reduce) { .chev svg { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+<div class="banner">Sample. No seller, card, order, price or count on this page is real. Day counts run to 23 December 2026.</div>
+<h1>Native package card, at parity with the web card</h1>
+<p class="sub">Three parts are new: the card opens and closes from its header, a late untracked order shows its warning, and the date line says tracked or untracked. The rest is the native card as it ships. The cards work: tap a header, a box or a stepper. The line under each screen says what the tap did.</p>
+
+<nav aria-label="States" id="states">
+  <a href="#">All</a>
+  <a href="#s=open">Open</a>
+  <a href="#s=closed">Closed</a>
+  <a href="#s=glyphs">Tracked and untracked</a>
+  <a href="#s=maybe">May be lost</a>
+  <a href="#s=deadline">Refund window closing</a>
+  <a href="#s=stamped">Stamped</a>
+  <a href="#s=completed">Just completed</a>
+  <a href="#s=taps">Tap map</a>
+</nav>
+<nav aria-label="View">
+  <button type="button" data-p="">Both poses</button>
+  <button type="button" data-p="folded">Folded only</button>
+  <button type="button" data-p="unfolded">Unfolded only</button>
+  <button type="button" id="labels" aria-pressed="true">Labels</button>
+</nav>
+
+<section id="folded" aria-labelledby="h-f">
+<h2 id="h-f">iPhone Duo, folded</h2>
+<p class="sub">466 by 678 pt. The list is scrolled, so the running head is pinned.</p>
+
+<figure data-state="open"><figcaption><h3>Open card</h3><p>A package that still owes a card starts open. The chevron points down.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="open"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="closed"><figcaption><h3>Closed cards, all in</h3><p>With Showing on Everything, a finished package starts closed. It keeps its seller, date, RECEIVED and order link. A stamp stays in sight. Under Unreceived these cards are not listed.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="closed"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="glyphs"><figcaption><h3>Tracked and untracked</h3><p>A filled green dot is tracked. A manila ring is untracked. An order whose file says neither shows its date alone. The first order is 21 days old, and a tracked order never shows a warning. The three cards are closed by hand.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="glyphs"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="maybe"><figcaption><h3>May be lost, from day 14</h3><p>Amber, on an untracked order that still owes a card. The line is cut at the status slot, as on the web.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="maybe"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="deadline"><figcaption><h3>Refund window closing, from day 30</h3><p>Red, in the same place. Folded, the cut hides the end of the warning and the order date, as the web does on a phone.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="deadline"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="stamped"><figcaption><h3>Stamped, so no warning</h3><p>The same 30-day order after a stamp. The warning goes, the date line keeps its height, and no line below it moves. The second card is stamped and closed by hand.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="stamped"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="completed"><figcaption><h3>Just completed, still open</h3><p>With Showing on Everything, the tap that checks in the last card changes colour and words only. The card stays open under the thumb. Tap the open box in the first screen to run it.</p></figcaption>
+  <div class="pair"><div class="cell"><small>Before the last check-in</small><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="before"></div></div><p class="log" aria-live="polite"></p></div>
+  <div class="cell"><small>After it</small><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="after"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="taps"><figcaption><h3>Tap map</h3><p>The tinted area opens and closes the card. The other controls keep their own taps.</p></figcaption>
+  <div class="pair"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-folded" data-scene="taps"></div></div><p class="log" aria-live="polite"></p></div>
+  <div class="side"><ol class="key">
+    <li><b>Chevron.</b> A button 44 pt wide, as tall as the header. It opens and closes the card, and it is the control VoiceOver reads.</li>
+    <li><b>Header.</b> A tap on any tinted place does the same as the chevron.</li>
+    <li><b>Order id.</b> Opens the order on TCGplayer. Its 45 pt area is cut out of the header, so the card does not move.</li>
+    <li><b>Seller and date.</b> A tap opens or closes. A touch and hold selects the text and does not.</li>
+    <li><b>Stamp.</b> A row of its own under the header. It never opens or closes the card.</li>
+  </ol></div></div></figure>
+</section>
+
+<section id="unfolded" aria-labelledby="h-u">
+<h2 id="h-u">iPhone Duo, unfolded</h2>
+<p class="sub">951 by 669 pt. Packages stays one page here, so each card crosses the fold. The dashed lines mark the fold. The find row and the tab bar sit on the right page.</p>
+
+<figure data-state="open"><figcaption><h3>Open card</h3></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="open"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="closed"><figcaption><h3>Closed cards, all in</h3></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="closed"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="glyphs"><figcaption><h3>Tracked and untracked</h3></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="glyphs"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="maybe"><figcaption><h3>May be lost, from day 14</h3><p>The whole line fits.</p></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="maybe"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="deadline"><figcaption><h3>Refund window closing, from day 30</h3><p>The whole line fits.</p></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="deadline"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="stamped"><figcaption><h3>Stamped, so no warning</h3></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="stamped"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="completed"><figcaption><h3>Just completed, still open</h3></figcaption>
+  <div class="pair wide"><div class="cell"><small>Before the last check-in</small><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="before"></div></div><p class="log" aria-live="polite"></p></div>
+  <div class="cell"><small>After it</small><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="after"></div></div><p class="log" aria-live="polite"></p></div></div></figure>
+<figure data-state="taps"><figcaption><h3>Tap map</h3><p>The tinted area opens and closes the card, as folded.</p></figcaption>
+  <div class="pair wide"><div class="cell"><div class="fit"><div class="dev" data-device="iphone-duo-unfolded" data-scene="taps"></div></div><p class="log" aria-live="polite"></p></div><div class="side"></div></div></figure>
+</section>
+</main>
+
+<script>
+// Sample data in the ledger's shape: seller, orderId, date, tracking, items of name, detail, price, qty, got.
+const ln = (name, detail, price, qty = 1, got = 0) => ({ name, detail, price, qty, got });
+const pkg = (seller, orderId, date, tracking, items, more = {}) => ({ seller, orderId, date, tracking, items, ...more });
+const ONE = () => pkg('Sample Seller One', '0000AAAA-000001-SMPL1', '2026-12-15', 'with tracking', [
+  ln('Sample Card A', 'Sample Set · Normal · Near Mint', 0.42, 1, 1),
+  ln('Sample Card B', '×3 · Sample Set · Foil · Near Mint', 0.31, 3, 1),
+  ln('Sample Card C', 'Sample Set · Normal · Lightly Played', 0.55)]);
+const TWO = (got = 0) => pkg('Sample Seller Two', '0000BBBB-000002-SMPL2', '2026-12-09', 'without tracking', [
+  ln('Sample Card D', 'Sample Set · Normal · Near Mint', 0.25, 1, 1),
+  ln('Sample Card E', 'Sample Set · Normal · Near Mint', 0.60, 1, got)]);
+const THREE = (more) => pkg('Sample Seller Three', '0000CCCC-000003-SMPL3', '2026-11-23', 'without tracking', [
+  ln('Sample Card F', 'Sample Set · Normal · Near Mint', 1.12),
+  ln('Sample Card G', 'Sample Set · Foil · Moderately Played', 0.20)], more);
+const FOUR = (more) => pkg('Sample Seller Four', '0000DDDD-000004-SMPL4', '2026-12-02', 'with tracking', [
+  ln('Sample Card H', 'Sample Set · Normal · Near Mint', 0.35, 1, 1)], more);
+const FIVE = (more) => pkg('Sample Seller Five', '0000EEEE-000005-SMPL5', '2026-11-28', 'without tracking', [
+  ln('Sample Card J', 'Sample Set · Normal · Near Mint', 0.18, 1, 1)], more);
+const SIX = (more) => pkg('Sample Seller Six', '0000FFFF-000006-SMPL6', '2026-12-16', 'unknown', [
+  ln('Sample Card K', 'Sample Set · Normal · Near Mint', 0.44)], more);
+const EIGHT_DAY = (more) => pkg('Sample Seller Seven', '0000GGGG-000007-SMPL7', '2026-12-15', 'without tracking', [
+  ln('Sample Card L', 'Sample Set · Normal · Near Mint', 0.90)], more);
+const STAMP = { text: 'CLAIM FILED · 12-20', note: 'Seller says two weeks more' };
+
+const SCENES = {
+  open: () => [{ ...ONE(), tags: { hd: 'New: header opens and closes', stamp: 'Today: Stamp row', bulk: 'Today: check-in row' } }, SIX()],
+  closed: () => [{ ...FOUR(), tags: { hd: 'New: closed card' } }, FIVE({ stamp: { text: 'RESHIPPED · 12-11', note: 'Second envelope' } }), FIVE({ seller: 'Sample Seller Eight', orderId: '0000HHHH-000008-SMPL8' }), SIX()],
+  glyphs: () => [{ ...FOUR(), items: [ln('Sample Card H', 'Sample Set · Normal · Near Mint', 0.35)], shut: true, tags: { date: 'New: tracked' } }, EIGHT_DAY({ shut: true, tags: { date: 'New: untracked' } }), SIX({ shut: true })],
+  maybe: () => [{ ...TWO(), tags: { date: 'New: warning' } }, SIX()],
+  deadline: () => [THREE({ tags: { date: 'New: warning' } }), SIX()],
+  stamped: () => [THREE({ stamp: STAMP, tags: { stamp: 'Today: stamp band' } }), pkg('Sample Seller Nine', '0000JJJJ-000009-SMPL9', '2026-12-01', 'without tracking', [ln('Sample Card M', 'Sample Set · Normal · Near Mint', 0.72)], { shut: true, stamp: { text: 'SELLER CONTACTED · 12-18', note: 'Asked for a scan' } })],
+  before: () => [TWO(), SIX()],
+  after: () => [{ ...TWO(1), stays: true, tags: { hd: 'New: stays open' } }, SIX()],
+  taps: () => [{ ...EIGHT_DAY(), zones: true }, FOUR()],
+};
+
+// The rules the native app already reads from the shared bundle (src/view-rules.mjs lostMail, packagePill).
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+function lostMail(date, tracking, done) {
+  if (done || !/^without tracking$/i.test(tracking)) return null;
+  const days = Math.floor((NOW - Date.parse(date)) / 86400000);
+  return days >= 30 ? { tier: 'deadline', days } : days >= 14 ? { tier: 'maybe', days } : null;
+}
+const isDone = c => c.items.every(l => l.got >= l.qty);
+const gotOf = c => c.items.reduce((n, l) => n + l.got, 0);
+const qtyOf = c => c.items.reduce((n, l) => n + l.qty, 0);
+const WARN = '\u26A0\uFE0E';
+
+function dateLine(c) {
+  const lost = lostMail(c.date, c.tracking, isDone(c) || !!c.stamp);
+  const flag = !lost ? '' : `<b class="${lost.tier}">${WARN} ${lost.days}d — ${lost.tier === 'maybe' ? 'may be lost' : 'refund window closing, contact seller'} · </b>`;
+  const mark = c.tracking === 'with tracking' ? ' · <span class="tr">●</span> tracked' : c.tracking === 'without tracking' ? ' · <span class="un">○</span> untracked' : '';
+  return `<span class="size" aria-hidden="true">${WARN}●○</span><span class="say">${flag}${c.date}${mark}</span>`;
+}
+const tag = (c, k) => c.tags?.[k] ? ` tag ${c.tags[k].startsWith('New') ? 'new' : 'today'}" data-tag="${c.tags[k]}` : '';
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5L9.5 18L20 6"/></svg>';
+
+function line(l, i) {
+  const s = l.got >= l.qty ? 'in' : l.got > 0 ? 'part' : '';
+  return `<div class="ln ${s}"><button class="box" data-do="check" data-i="${i}" aria-label="${s === 'in' ? 'Undo check in' : 'Check in'} ${l.name}"><i>${s === 'in' ? TICK : s === 'part' ? '–' : ''}</i></button>
+    <div class="lt"><div class="nm"><span>${l.name}</span><em>$${l.price.toFixed(2)}</em></div><div class="dt">${l.detail}</div>
+    ${l.qty > 1 ? `<div class="st"><button data-do="less" data-i="${i}" aria-label="One fewer received"><i>–</i></button><span>${l.got}/${l.qty}</span><button data-do="more" data-i="${i}" aria-label="One more received"><i>+</i></button></div>` : ''}</div></div>`;
+}
+function card(c, k) {
+  const done = isDone(c), got = gotOf(c), qty = qtyOf(c), z = (n, css) => c.zones ? `<span class="n" style="${css}">${n}</span>` : '';
+  const owed = c.items.reduce((v, l) => v + (l.qty - l.got) * l.price, 0);
+  const slot = done ? '<span class="rec">RECEIVED</span>' : `<span class="pill">${qty - got} left · $${owed.toFixed(2)}</span>`;
+  const band = c.stamp
+    ? `<button class="stamp${tag(c, 'stamp')}" data-do="stamp" aria-label="Edit stamp on ${c.seller}"><span class="chip">${c.stamp.text}</span><span class="note">${c.stamp.note}</span><span class="go">›</span></button>`
+    : c.open ? `<div class="stamp${tag(c, 'stamp')}" style="position:relative"><button class="mini" data-do="stamp">Stamp</button>${z(5, 'left:100px;top:14px')}</div>` : '';
+  return `<div class="card${c.open ? ' open' : ''}${done ? ' done' : ''}${c.zones ? ' zones' : ''}" data-k="${k}">
+    ${got > 0 && !done ? `<span class="edge"><i style="width:${got / qty * 100}%"></i></span>` : ''}
+    <div class="hd${tag(c, 'hd')}" data-do="header">
+      <button class="chev" data-do="chevron" aria-expanded="${c.open}" aria-label="${c.open ? 'Collapse' : 'Expand'} ${c.seller}, order ${c.orderId}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 .5L9 5L1.5 9.5z"/></svg></button>
+      <div class="txt"><div class="top"><div class="who"><div class="seller">${c.seller}</div><div class="date${tag(c, 'date')}">${dateLine(c)}</div></div>
+        <div class="slot"><span class="w" aria-hidden="true">99 left · refunded</span>${slot}</div></div>
+        <div class="idrow"><a class="oid" data-do="order" href="https://store.tcgplayer.com/myaccount/orderhistory?SearchString=${c.orderId}" aria-label="Order ${c.orderId} on TCGplayer">${c.orderId}</a></div></div>
+      ${z(1, 'left:12px;bottom:12px')}${z(2, 'right:16px;bottom:12px')}${z(3, 'left:212px;bottom:12px')}${z(4, 'left:276px;top:13px')}
+    </div>${band}
+    ${c.open ? `<div class="bulk${tag(c, 'bulk')}"><button class="mini${done ? ' gone' : ''}" data-do="mark">Mark All Received</button><button class="mini${got ? '' : ' gone'}" data-do="clear">Clear Check&#8209;ins</button></div>
+    <div class="lines">${c.items.map(line).join('')}</div>` : ''}</div>`;
+}
+
+const ICON = {
+  Ledger: '<circle cx="11" cy="11" r="3.5"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M5 17l2-2M15 7l2-2"/>',
+  Orphaned: '<rect x="2.5" y="5" width="17" height="12" rx="1.5"/><path d="M3 6l8 6 8-6"/>',
+  Tally: '<path d="M8 3l-2 16M16 3l-2 16M3.5 8h16M2.5 14h16"/>',
+  Packages: '<path d="M11 2.5l8 4v9l-8 4-8-4v-9z"/><path d="M3 6.5l8 4 8-4M11 10.5v9"/>',
+};
+const tabs = Object.entries(ICON).map(([t, d]) => `<span class="tab${t === 'Packages' ? ' on' : ''}"><svg viewBox="0 0 22 22" aria-hidden="true">${d}</svg>${t}</span>`).join('');
+const find = css => `<div class="find" style="${css}"><span class="fbtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.8" fill="var(--paper)"/><circle cx="13" cy="10" r="1.8" fill="var(--paper)"/><circle cx="8" cy="15" r="1.8" fill="var(--paper)"/></svg></span><span class="fpill"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>Find card, set, seller, order</span></div>`;
+
+document.querySelectorAll('.dev').forEach(dev => {
+  const open = dev.dataset.device.endsWith('unfolded');
+  const cards = SCENES[dev.dataset.scene]().map(c => ({ ...c, open: c.stays || (!isDone(c) && !c.shut) }));  // a finished package starts closed
+  const log = dev.closest('.cell').querySelector('.log');
+  dev.innerHTML = `<div class="status" aria-hidden="true"><span>9:41</span><span>100%</span></div><div class="head" aria-hidden="true"><i></i><b>MANIFEST</b><span>214/301 · $38.16</span></div>
+    <div class="scroll"><div class="track"></div></div>${open ? '<div class="fold"></div>' : ''}
+    ${find(open ? 'left:511.5px;top:537px;width:407.5px' : 'left:16px;top:539px;width:434px')}<div class="${open ? 'duobar' : 'tabbar'}" aria-hidden="true">${tabs}</div>`;
+  const track = dev.querySelector('.track');
+  const draw = () => { track.innerHTML = cards.map(card).join(''); };
+  const tops = k => [...track.children[k].querySelectorAll('.ln')].map(e => e.getBoundingClientRect().top);
+  draw();
+  dev.addEventListener('click', e => {
+    const hit = e.target.closest('[data-do]'); if (!hit) return;
+    const act = hit.dataset.do, el = hit.closest('.card'), k = +el.dataset.k, c = cards[k], i = +hit.dataset.i;
+    if (act === 'order') { e.preventDefault(); log.textContent = 'Order id: the app opens this order on TCGplayer. The card did not open or close.'; return; }
+    if (act === 'stamp') { log.textContent = 'Stamp: the app opens the stamp editor, as today. It is not drawn here. The card did not open or close.'; return; }
+    if (act === 'header') {
+      const sel = getSelection();
+      if (!sel.isCollapsed && (hit.contains(sel.anchorNode) || hit.contains(sel.focusNode))) { log.textContent = 'Header text selected. The card did not open or close.'; return; }
+    }
+    if (act === 'header' || act === 'chevron') {
+      // The chevron turns on the element that is there, so its move shows; the rows come and go at once, as on the web.
+      c.open = !c.open; el.classList.toggle('open', c.open); draw();
+      const g = track.children[k].querySelector('.chev svg');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) g.animate([{ transform: `rotate(${c.open ? 0 : 90}deg)` }, { transform: `rotate(${c.open ? 90 : 0}deg)` }], { duration: 200, easing: 'cubic-bezier(.16,1,.3,1)' });
+      if (act === 'chevron') track.children[k].querySelector('.chev').focus({ preventScroll: true });
+      log.textContent = `${act === 'chevron' ? 'Chevron' : 'Header'}: the card is ${c.open ? 'open' : 'closed'}.`; return;
+    }
+    const was = tops(k), wasDone = isDone(c), l = c.items[i];
+    if (act === 'check') l.got = l.got >= l.qty ? 0 : l.qty;
+    if (act === 'less') l.got = Math.max(0, l.got - 1);
+    if (act === 'more') l.got = Math.min(l.qty, l.got + 1);
+    if (act === 'mark') c.items.forEach(x => { x.got = x.qty; });
+    if (act === 'clear') c.items.forEach(x => { x.got = 0; });
+    draw();
+    const moved = Math.max(...tops(k).map((y, n) => Math.abs(y - was[n])));
+    log.textContent = `${isDone(c) && !wasDone ? 'Package complete. The card stays open. ' : ''}Lines moved ${moved.toFixed(1)} pt.`;
+  });
+});
+
+// One key, shown beside the tap map of each pose.
+document.querySelector('#unfolded .side').append(document.querySelector('ol.key').cloneNode(true));
+
+// Scale each frame to its column so the page never scrolls sideways.
+function fit() {
+  document.querySelectorAll('.fit').forEach(w => {
+    const d = w.firstElementChild, room = w.closest('.pair').clientWidth;
+    if (room) d.style.zoom = Math.min(1, room / parseFloat(d.dataset.device.endsWith('unfolded') ? 951 : 466));
+  });
+}
+// Deep links: #s=<state>, p=folded|unfolded, l=0 hides the labels. Light is the only theme the native app ships.
+const hash = () => new URLSearchParams(location.hash.slice(1));
+function route() {
+  const h = hash(), s = h.get('s'), p = h.get('p') || '', l = h.get('l') !== '0';
+  document.querySelectorAll('figure').forEach(f => { f.hidden = !!s && f.dataset.state !== s; });
+  document.querySelectorAll('section').forEach(x => { x.hidden = !!p && x.id !== p; });
+  document.querySelectorAll('#states a').forEach(a => a.setAttribute('aria-current', String((new URLSearchParams(a.getAttribute('href').slice(1)).get('s') || null) === s)));
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
+  document.getElementById('labels').setAttribute('aria-pressed', String(l));
+  document.body.classList.toggle('nolabels', !l);
+  fit();
+}
+const go = (k, v) => { const h = hash(); if (v) h.set(k, v); else h.delete(k); location.hash = h.toString(); };
+document.querySelectorAll('#states a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go('s', new URLSearchParams(a.getAttribute('href').slice(1)).get('s')); }));
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => go('p', b.dataset.p)));
+document.getElementById('labels').addEventListener('click', () => go('l', hash().get('l') === '0' ? '' : '0'));
+addEventListener('hashchange', route); addEventListener('resize', fit); route();
+</script>
+</body>
+</html>
