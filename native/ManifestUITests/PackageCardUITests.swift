@@ -28,6 +28,7 @@
 //
 // Every key here is fake. The tests read no Keychain item.
 
+import ManifestKit
 import XCTest
 
 @MainActor
@@ -256,6 +257,71 @@ final class PackageCardUITests: XCTestCase {
         wait("label == '1/2'", for: readout, "+ did not raise Brainstorm to 1/2")
         minus.tap()
         wait("label == '0/2'", for: readout, "− did not lower Brainstorm back to 0/2")
+
+        // A tap on the row's empty space, right of the detail text, checks the whole line in, and again takes it out.
+        app.reveal(row, whole: true)
+        let blank = CGPoint(x: detail.frame.maxX + 40, y: detail.frame.midY)
+        XCTAssertLessThan(blank.x, row.frame.maxX - 12, "the point right of the detail text is off the row")
+        ScreenKit.tap(app, at: blank)
+        wait("label == '2/2'", for: readout, "a tap on the row's empty space did not check Brainstorm in")
+        ScreenKit.tap(app, at: blank)
+        wait("label == '0/2'", for: readout, "a second tap on the row's empty space did not take Brainstorm out")
+
+        // The stepper's area takes no row tap, as the web wrapper stops it. Each step after a tap there would read
+        // otherwise had that tap checked the line in or out.
+        ScreenKit.tap(app, at: CGPoint(x: readout.frame.midX, y: readout.frame.midY))
+        plus.tap()
+        wait("label == '1/2'", for: readout, "a tap on the got/qty figure toggled the line: + after it did not read 1/2")
+        ScreenKit.tap(app, at: CGPoint(x: (minus.frame.maxX + readout.frame.minX) / 2, y: minus.frame.midY))
+        minus.tap()
+        wait("label == '0/2'", for: readout, "a tap between − and the figure toggled the line: − after it did not read 0/2")
+        ScreenKit.tap(app, at: CGPoint(x: plus.frame.maxX + 30, y: plus.frame.midY))
+        plus.tap()
+        wait("label == '1/2'", for: readout, "a tap right of + in the stepper's row toggled the line: + after it did not read 1/2")
+    }
+
+    // MARK: the whole row
+
+    /// As the web's ItemRow, a tap on a row's title, detail or empty space checks the line in or out, once. The box
+    /// keeps toggling once.
+    func testATapAnywhereOnAOneCopyRowTogglesItOnce() throws {
+        let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card's checked lines
+        let row = element(app, "package-row:\(Self.package)")
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the A1 row is missing")
+        app.reveal(row, whole: true)
+        let key = Self.lines[0]
+        let box = element(app, "checkin:\(key)")
+        XCTAssertTrue(box.waitForExistence(timeout: 5), "the Lightning Bolt box is missing")
+        XCTAssertTrue(box.label.hasPrefix("Check in"), "Lightning Bolt did not start unchecked")
+
+        // The title is the "Lightning Bolt" text level with the box: the card's header may name the item too.
+        let titles = row.descendants(matching: .staticText).matching(NSPredicate(format: "label == %@", "Lightning Bolt"))
+            .allElementsBoundByIndex.filter { $0.frame.midY > box.frame.minY && $0.frame.midY < box.frame.maxY }
+        let title = try XCTUnwrap(titles.first, "no Lightning Bolt title sits level with its box")
+        ScreenKit.tap(app, at: CGPoint(x: title.frame.midX, y: title.frame.midY))
+        wait("label BEGINSWITH 'Undo check in'", for: box, "a tap on the title did not check the line in")
+
+        let detail = element(app, PackageCard.detailID(key: key, state: .done))
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "the checked line has no detail text")
+        let detailFrame = detail.frame
+        ScreenKit.tap(app, at: CGPoint(x: detailFrame.midX, y: detailFrame.midY))
+        wait("label BEGINSWITH 'Check in'", for: box, "a tap on the detail line did not take the line out")
+
+        let blank = CGPoint(x: detailFrame.maxX + 40, y: detailFrame.midY)
+        XCTAssertLessThan(blank.x, row.frame.maxX - 12, "the point right of the detail text is off the row")
+        ScreenKit.tap(app, at: blank)
+        wait("label BEGINSWITH 'Undo check in'", for: box, "a tap on the row's empty space did not check the line in")
+
+        // A box tap that also reached the row would toggle twice. The cards figure is read after each tap.
+        let other = element(app, "checkin:\(Self.lines[1])")
+        let cards = element(app, "tally-cards")
+        other.tap()
+        wait("value == '2/14'", for: cards, "a tap on the Counterspell box did not count its card in")
+        XCTAssertTrue(box.label.hasPrefix("Undo check in"), "Lightning Bolt did not stay checked in")
+        other.tap()
+        wait("value == '1/14'", for: cards, "a second tap on the Counterspell box did not count its card out")
+        XCTAssertTrue(other.label.hasPrefix("Check in"), "the Counterspell box did not toggle back once")
     }
 
     // MARK: the space under a card's last line
