@@ -159,6 +159,12 @@ final class OrphanedSandbox: @unchecked Sendable {
 
     func bytes() throws -> Data { try Data(contentsOf: fileURL) }
 
+    /// Stores a blob for `id` in this ledger's photo folder, so the device holds it.
+    func storePhoto(_ id: String) async throws {
+        let photos = PhotoStore(folder: PhotoStore.folder(besideLedger: fileURL), engine: try RulesEngine(bundleURL: RulesGoldenTests.bundleURL))
+        try await photos.put(id: id, blob: PhotoBlob(data: Data([0xFF, 0xD8, 0xFF]), mime: "image/jpeg"))
+    }
+
     func saved() throws -> [String: Any] {
         try XCTUnwrap(try JSONSerialization.jsonObject(with: bytes()) as? [String: Any])
     }
