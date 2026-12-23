@@ -75,7 +75,14 @@ extension XCUIApplication {
     /// The composer states the design reviewer reads: an edit, a new one with a smart-quote name typed, and a new one with a
     /// wrapped note. Each is handed to `shot`. A step the screen cannot take is left out, so its picture is missing, not wrong.
     @MainActor func composerShots(shot: (String) -> Void) {
-        recordEnvelope([("urza", "Urza's Saga")])
+        byID("orphaned-record").tap()
+        let input = byID("orphaned-input")
+        XCTAssertTrue(input.waitForExistence(timeout: 5), "the composer has no input")
+        input.typeText("Urza's Saga\n")
+        let first = byID("orphaned-save")
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "the composer has no Save")
+        reveal(first)
+        first.tap()
         let edit = descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "orphaned-edit:")).firstMatch
         guard edit.waitForExistence(timeout: 5) else { return XCTFail("the envelope has no Edit") }
         reveal(edit)

@@ -1,0 +1,7 @@
+# The card name field scrolls out of view while the keys are up
+
+**What.** The composer keeps its Save row above the keys, and the card name field then leaves the screen: whole or in part on the open and closed Duo at the default text size, and at AccessibilityL on the iPhone 18 Pro, where the suggestions go with it. At AccessibilityL the note placeholder is also cut off. Seen in the CI pictures of run 51320093236 ([PR 478](https://github.com/swlshiv/mailaudit/pull/478)). The gap closes when the focused field and its suggestions stay on screen. Keeping them there when both cannot fit moves the Save row, which `no-layout-shift-under-pointer` does not allow without the owner.
+
+**Status:** open.
+
+**Decision:** `no-layout-shift-under-pointer`.

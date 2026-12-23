@@ -408,12 +408,21 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled, "Save still reports disabled after a card was added")
     }
 
-    /// The card name field changes no word as it is typed, and capitalizes each word, as the web's input does.
+    /// The card name field changes no word as it is typed, and capitalizes each word, as the web's input does. It taps the
+    /// keys, because typeText goes past the keyboard's correction and capitals.
     func testCardNameHasNoAutocorrectAndCapitalizesWords() throws {
         let app = launch()
         openOrphaned(app)
-        app.typeInComposer("teh light ")
-        XCTAssertEqual(el(app, "orphaned-input").value as? String, "Teh Light ")
+        app.typeInComposer("")
+        let keys = app.keyboards.keys
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the keys are not up")
+        for letter in "teh l " {
+            let low = String(letter), high = low.uppercased()
+            let key = letter == " " ? keys["space"] : keys[low].exists ? keys[low] : keys[high]
+            XCTAssertTrue(key.waitForExistence(timeout: 5), "no key for \(low)")
+            key.tap()
+        }
+        XCTAssertEqual(el(app, "orphaned-input").value as? String, "Teh L ")
     }
 
     /// A smart quote is no difference from the ledger's straight one, so there is nothing to add as typed.
