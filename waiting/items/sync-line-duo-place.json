@@ -1,0 +1,69 @@
+{
+  "added": "2026-12-23T17:12:00-06:00",
+  "context": "Goal: the phone says when it has stopped syncing without moving the list under your finger.\nProblem (rule): in the list, the line makes each row on the left page jump when it arrives and leaves, against your rule that nothing moves under a finger.\nBased on (read): docs/design/native-sync-lines-notes.md:42 the rows move 60 points in the drawing, not measured in the app.\nDeparts from: the line in the list, as on the web \u2014 it would float at the foot of the left page.\nWaiting on: nothing stopped; the float is built after the merge notice lands.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/native-sync-lines.html",
+      "focus": "[data-focus=\"focus-float\"]",
+      "label": "Floats at the foot of the left page",
+      "option": "a",
+      "slug": "item-181-a"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/native-sync-lines.html",
+      "focus": "[data-focus=\"focus-inlist\"]",
+      "label": "Stays in the list",
+      "option": "b",
+      "slug": "item-181-b"
+    }
+  ],
+  "group": "duo-floating-lines",
+  "home": "step native-sync-lines",
+  "kind": "decision",
+  "look": true,
+  "n": 181,
+  "options": [
+    {
+      "design": "item-181-a",
+      "gain": "No row moves.",
+      "how": "The line floats over the bottom of the left page until sync works again.",
+      "id": "float-foot",
+      "key": "a",
+      "label": "Float at the foot of the left page",
+      "lose": "It covers one or two rows until sync is fixed, because it cannot be dismissed."
+    },
+    {
+      "design": "item-181-b",
+      "gain": "It covers nothing.",
+      "how": "The line sits under the masthead, as on the web.",
+      "id": "in-list",
+      "key": "b",
+      "label": "Keep it in the list",
+      "lose": "The rows jump when it arrives and when it leaves."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - C1",
+  "rank": 14,
+  "rankWhy": "It sits beside the merge notice question because the float is built after that notice.",
+  "recommended": "a",
+  "ref": "Phone sync line on the open Duo",
+  "repo": "swlshiv/mailaudit",
+  "short": "Sync line on open Duo",
+  "shown": [
+    {
+      "id": "float-foot",
+      "key": "a",
+      "label": "Float at the foot of the left page"
+    },
+    {
+      "id": "in-list",
+      "key": "b",
+      "label": "Keep it in the list"
+    }
+  ],
+  "status": "open",
+  "title": "On the open Duo, should the sync line float at the foot of the left page or stay in the list?",
+  "why": "It keeps rows still under your finger, which matters more than the covered rows."
+}

@@ -1,0 +1,67 @@
+{
+  "added": "2026-12-23T17:30:35-06:00",
+  "context": "Goal: the card name you are typing stays on screen on the Duo.\nProblem (rule): with suggestions showing, the name field and the Save row cannot both sit as they do now on either Duo screen, so only you can say which gives way.\nBased on (read): docs/design/page-item-182/a.html:4 the drawing shows that on the folded Duo only two of three suggestions fit whole above Save.\nDeparts from: main, where the Save row rides above the keys and the name field leaves the top \u2014 the name field stops under the head instead.\nWaiting on: the fix waits; the lane builds your pick next.",
+  "designs": [
+    {
+      "drawn": 720,
+      "file": "docs/design/page-item-182/a.html",
+      "label": "Save stays above the keys",
+      "option": "a",
+      "slug": "item-182-a"
+    },
+    {
+      "drawn": 720,
+      "file": "docs/design/page-item-182/b.html",
+      "label": "Save waits behind the keys",
+      "option": "b",
+      "slug": "item-182-b"
+    }
+  ],
+  "holds": "The fix for the name field leaving the screen on the Duo waits on this.",
+  "home": "step native-composer-inputs",
+  "kind": "decision",
+  "look": true,
+  "n": 182,
+  "options": [
+    {
+      "design": "item-182-a",
+      "gain": "The name, the best matches and Save are in view together.",
+      "how": "Save holds its place and the suggestions run under it.",
+      "id": "save-stays",
+      "key": "a",
+      "label": "Save stays above the keys",
+      "lose": "Folded, only two suggestions show whole, and Save drops down when the keys close."
+    },
+    {
+      "design": "item-182-b",
+      "gain": "All three suggestions show whole.",
+      "how": "Save goes behind the keys until you close them.",
+      "id": "save-waits",
+      "key": "b",
+      "label": "Save waits behind the keys",
+      "lose": "After adding a card you must close the keys or drag to reach Save, which undoes your choice to keep Save just above the keys."
+    }
+  ],
+  "owner": "local_a17e2c61-8bcb-467e-9ed8-444b034039c8",
+  "rank": 1,
+  "rankWhy": "It comes first because a fault you meet in normal use is not fixed until you pick.",
+  "recommended": "a",
+  "ref": "Name field and Save on the Duo",
+  "repo": "swlshiv/mailaudit",
+  "short": "Save or name, Duo",
+  "shown": [
+    {
+      "id": "save-stays",
+      "key": "a",
+      "label": "Save stays above the keys"
+    },
+    {
+      "id": "save-waits",
+      "key": "b",
+      "label": "Save waits behind the keys"
+    }
+  ],
+  "status": "open",
+  "title": "When you type a card name on the Duo, should Save stay above the keys or wait behind them?",
+  "why": "Save stays one tap away after every card you add."
+}

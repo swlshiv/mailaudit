@@ -1,6 +1,6 @@
 {
   "added": "2026-12-23T03:56:49-06:00",
-  "context": "Goal: the phone says when it has stopped syncing.\nProblem (goal): the web's line tells you to tap and paste the key, but the phone has no paste field, so only you can pick the words it shows.\nBased on (read): docs/decisions/native-parity-table.md:41 the key paste field is web-only.\nDeparts from: main web copy \"This device has no sync key \u2014 tap to paste it\" \u2014 the phone line changes to one of the two below.\nWaiting on: nothing stopped; the lane builds the shorter line meanwhile.",
+  "context": "Goal: the phone says when it has stopped syncing.\nProblem (goal): the web's line tells you to tap and paste the key, but the phone has no paste field, so only you can pick the words it shows.\nBased on (read): docs/decisions/native-parity-table.md:41 the key paste field is web-only.\nDeparts from: main web copy \"This device has no sync key \u2014 tap to paste it\" \u2014 the phone line changes to one of the two below.\nWaiting on: nothing stopped; the shorter line has shipped, and the other answer changes it.",
   "home": "step native-sync-lines",
   "kind": "decision",
   "look": false,
@@ -23,7 +23,7 @@
       "lose": "These words appear on no other screen."
     }
   ],
-  "owner": "local_4aadd314-87b2-4f5f-880f-723af41ad8e5",
+  "owner": "Mailaudit Coordinator - C1",
   "rank": 11,
   "rankWhy": "It comes first of the two because it is about whether the phone tells you sync has stopped.",
   "recommended": "a",

@@ -19,6 +19,7 @@
       "slug": "mnotice-list"
     }
   ],
+  "group": "duo-floating-lines",
   "home": "step native-merge-notice-screen",
   "kind": "decision",
   "look": true,
