@@ -112,9 +112,15 @@ public final class PackagesModel {
     /// The package the held Mark all Undo is for. nil when there is none: the next write on this device, a newer Mark all
     /// that adds a copy, a Clear or endBulkUndo() ends it (undo-removes-only-its-delta). A Worker apply does not.
     public private(set) var bulkUndoGk: String?
-    /// The log entry of the held Mark all, which its Undo names.
+    private var bulkUndoTakes: [BulkTake] = []
+    /// The log entry of the held Mark all, which its take-back's `undo` entry names.
     private var bulkUndoEntry: String?
-    /// RecentUndo.takenBack for the held entry, set wherever `received` changes while an Undo is held.
+    /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
+    /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
+    @ObservationIgnored private var undoEpoch = 0
+    /// The check-in times the held Mark all found and left, so its Undo gives each line its own back.
+    private var bulkUndoChecked = CheckedInHeld.none
+    /// BulkRules.takenBack for the held takes against `received`, set wherever `received` changes while an Undo is held.
     private var bulkUndoHeld = 0
     /// The check-ins the held Undo would take back now: the one source of the Undo hint's count. 0 when none is held.
     public var bulkUndoCount: Int { bulkUndoGk == nil ? 0 : bulkUndoHeld }
@@ -162,7 +168,9 @@ public final class PackagesModel {
     private func dropHeld() {
         undoEpoch += 1
         bulkUndoGk = nil
+        bulkUndoTakes = []
         bulkUndoEntry = nil
+        bulkUndoChecked = .none
         bulkUndoHeld = 0
     }
     /// The store's postsSaved when checkInError was last set: only a Post after that is a good write that outdates the failure line.
@@ -218,9 +226,9 @@ public final class PackagesModel {
         let held = store.stamps()
         // The recount runs only while an Undo is held. A failed call must not stop the list, so it counts 0.
         let heldGk = bulkUndoGk
-        let heldEntry = bulkUndoEntry
+        let takes = bulkUndoTakes
         var undoHeld = 0
-        if let heldEntry { undoHeld = (try? await RecentUndo.takenBack(heldEntry, store: store, engine: engine)) ?? 0 }
+        if heldGk != nil { undoHeld = (try? await BulkRules.takenBack(takes, received: got, engine: engine)) ?? 0 }
         let live = try await LiveItems.of(store.items(), stamps: held, engine: engine)
         let active = try await engine.call("dropCanceled", "[\(try json(store.items()))]")
         let range = try await ViewRange.range(filter, store: store, engine: engine)
@@ -278,7 +286,7 @@ public final class PackagesModel {
         received = got
         loadedReceived = got
         // A press or a clear that ran during the awaits above set its own count, so this one only fills the same Undo.
-        if bulkUndoGk == heldGk && bulkUndoEntry == heldEntry { bulkUndoHeld = undoHeld }
+        if bulkUndoGk == heldGk && bulkUndoTakes == takes { bulkUndoHeld = undoHeld }
         stamps = held
         stampedCount = stamped.count
         showStamped = on
@@ -629,6 +637,7 @@ public final class PackagesModel {
         guard let pkg = rows.first(where: { $0.gk == gk }) else { return }
         let takes: [BulkTake]
         let entry: String?
+        let checkedBefore = store.checkedInAt()
         do {
             let before = store.received()
             let counts = try await BulkRules.counts(pkg.items, on: on, received: before, engine: engine)
@@ -639,6 +648,7 @@ public final class PackagesModel {
             throw error
         }
         checkInError = nil
+        let stamped = store.checkedInAt()
         received = store.received()
         if !takes.isEmpty { requestRefocus() }  // takes are the copies a Mark all added; a Clear has none
         // A Mark all that adds nothing has nothing to undo, so the held Undo stays. A Clear, or a Mark all that adds, ends it.
@@ -648,17 +658,21 @@ public final class PackagesModel {
             if on { lapsed.removeAll { $0.gk == gk } }  // the card is held again, so one notice per card
         }
         let epoch = undoEpoch
-        let counted = takes.isEmpty ? bulkUndoEntry : entry
-        if on, let counted {
+        let counted = takes.isEmpty ? bulkUndoTakes : takes
+        if on && !counted.isEmpty {
             let n: Int
-            do { n = try await RecentUndo.takenBack(counted, store: store, engine: engine) } catch {
+            do { n = try await BulkRules.takenBack(counted, received: received, engine: engine) } catch {
                 fail("Saved, but the Undo count could not refresh. \(error.localizedDescription)")
                 throw error
             }
             if undoEpoch == epoch && (!takes.isEmpty || bulkUndoGk != nil) {
-                bulkUndoEntry = counted
+                bulkUndoTakes = counted
                 bulkUndoHeld = n
-                if !takes.isEmpty { bulkUndoGk = gk }
+                if !takes.isEmpty {
+                    bulkUndoGk = gk
+                    bulkUndoEntry = entry
+                    bulkUndoChecked = CheckedInHeld(before: checkedBefore, stamped: stamped)
+                }
             }
         }
         // The lines are the card's. The figures in the maps are the whole package's.
@@ -666,19 +680,20 @@ public final class PackagesModel {
         try await relist()
     }
 
-    /// Takes back the last Mark all, as its Recent row does (RecentUndo). With nothing held, or a row that is not live,
-    /// it writes nothing.
+    /// Takes back the last Mark all's own delta and keeps every later edit. With nothing held it writes nothing.
     public func undoBulk() async throws {
-        guard let gk = bulkUndoGk, let entry = bulkUndoEntry else { return }
+        guard let gk = bulkUndoGk else { return }
+        let takes = bulkUndoTakes
+        let checked = bulkUndoChecked
+        let entry = bulkUndoEntry
+        dropHeld()  // not endBulkUndo(): the lapsed notices keep their slots (no-layout-shift-under-pointer)
         do {
-            guard try await RecentUndo.run(entry, store: store, engine: engine) else { return }
+            let counts = try await BulkRules.undone(takes, received: store.received(), engine: engine)
+            try store.commitReceived(counts, checkIn: false, checkedInBack: checked, undoing: entry)
         } catch {
             fail("Could not take back the check-ins. \(error.localizedDescription)")
             throw error
         }
-        // Not endBulkUndo(): the lapsed notices keep their slots (no-layout-shift-under-pointer). A newer Mark all made
-        // during the await keeps its Undo.
-        if bulkUndoEntry == entry { dropHeld() }
         checkInError = nil
         received = store.received()
         // Whole: the query may have changed since the Mark all, and a line it hides now was taken back too.

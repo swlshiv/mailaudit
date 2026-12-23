@@ -177,6 +177,37 @@ public final class LedgerStore {
         try commit { try writeCount(key, count: count, at: time) }
     }
 
+    /// The take-back of a Mark all (native-bulk-check-in): every key goes to its count in one save at one clock reading.
+    /// `checkedInBack` gives a key whose count it lowers its time from before the Mark all, unless a later check-in has
+    /// moved it (see `CheckedInHeld`). `undoing` is the Mark all's log entry, which then reads UNDONE.
+    public func commitReceived(_ counts: [String: Int], checkIn: Bool = true, checkedInBack: CheckedInHeld? = nil,
+                               undoing: String? = nil) throws {
+        guard !counts.isEmpty else { return }
+        let time = now()
+        try commit {
+            for (key, count) in counts {
+                let before = (doc["received"] as? [String: Any])?[key] as? Int ?? 0
+                setReceived(key, count: count, at: time, checkIn: checkIn)
+                if let back = checkedInBack, count < before { giveBackCheckedIn(key, back) }
+            }
+            if let undoing { try logUndo(of: undoing, at: time) }
+        }
+    }
+
+    /// The Undo of a check-in puts the line's time back to what it was before the act, but only while the time is still the
+    /// one the act left. A later rise, a stepper or a Worker apply, has moved it, and that real check-in stays.
+    func giveBackCheckedIn(_ key: String, _ held: CheckedInHeld) {
+        if checkedInAt()[key] == held.stamped[key] { setCheckedIn(key, to: held.before[key]) }
+    }
+
+    /// Puts one line's check-in time to `time`, or removes it when `time` is nil. With setReceived, the only writer of
+    /// `checkedInAt` outside an Undo that replaces the whole field.
+    func setCheckedIn(_ key: String, to time: Double?) {
+        var ci = doc["checkedInAt"] as? [String: Any] ?? [:]
+        if let time { ci[key] = time } else { ci.removeValue(forKey: key) }
+        doc["checkedInAt"] = ci
+    }
+
     /// setReceived and its log entry, for a save that holds more than one (Card in Hand).
     func writeCount(_ key: String, count: Int, at time: Double) throws {
         let line = countChange(key, count)
@@ -297,6 +328,14 @@ public final class LedgerStore {
             throw error
         }
     }
+}
+
+/// The check-in times around a Mark all, which its Undo may reverse: each line's time `before` the act, and the time the
+/// act left (`stamped`). A line absent from a map has no time.
+public struct CheckedInHeld: Equatable, Sendable {
+    let before: [String: Double]
+    let stamped: [String: Double]
+    static let none = CheckedInHeld(before: [:], stamped: [:])
 }
 
 public enum LedgerEditError: Error, Equatable { case noLiveEnvelope(String) }

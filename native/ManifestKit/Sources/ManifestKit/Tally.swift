@@ -71,12 +71,15 @@ public final class TallyModel {
     public private(set) var checkInError: String?
     /// The product the held Mark all Undo is for, as PackagesModel.bulkUndoGk is for a package. nil when there is none.
     public private(set) var bulkUndoName: String?
-    /// The log entry of the held Mark all, as PackagesModel.bulkUndoEntry.
+    private var bulkUndoTakes: [BulkTake] = []
+    /// The log entry of the held Mark all, which its take-back's `undo` entry names.
     private var bulkUndoEntry: String?
     /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
     /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
     @ObservationIgnored private var undoEpoch = 0
-    /// RecentUndo.takenBack for the held entry, as PackagesModel.bulkUndoHeld.
+    /// The check-in times the held Mark all found, as PackagesModel.bulkUndoChecked.
+    private var bulkUndoChecked = CheckedInHeld.none
+    /// BulkRules.takenBack for the held takes against `received`, as PackagesModel.bulkUndoHeld.
     private var bulkUndoHeld = 0
     /// The check-ins the held Undo would take back now, as PackagesModel.bulkUndoCount. 0 when none is held.
     public var bulkUndoCount: Int { bulkUndoName == nil ? 0 : bulkUndoHeld }
@@ -195,8 +198,9 @@ public final class TallyModel {
     /// the Undo and a Clear ends it. A failure lands in checkInError and is thrown.
     public func bulk(name: String, on: Bool) async throws {
         let takes: [BulkTake]
-        let keys: [String]
         let entry: String?
+        let keys: [String]
+        let checkedBefore = store.checkedInAt()
         do {
             struct Pooled: Decodable { let name: String; let items: [LedgerItem] }  // tallyGroups, before the filters add `shown`
             let all = try JSONDecoder().decode([Pooled].self, from: Data(groups.utf8))
@@ -213,38 +217,46 @@ public final class TallyModel {
             throw error
         }
         checkInError = nil
+        let stamped = store.checkedInAt()
         // As on PackagesModel.bulk: a Mark all that adds nothing keeps the held Undo, a Clear or a Mark all that adds ends it,
         // and a new Undo sets its name only after its count is known.
         if !on || !takes.isEmpty { endBulkUndo() }
         let epoch = undoEpoch
-        let counted = takes.isEmpty ? bulkUndoEntry : entry
-        if on, let counted {
+        let counted = takes.isEmpty ? bulkUndoTakes : takes
+        if on && !counted.isEmpty {
             let n: Int
-            do { n = try await RecentUndo.takenBack(counted, store: store, engine: engine) } catch {
+            do { n = try await BulkRules.takenBack(counted, received: store.received(), engine: engine) } catch {
                 checkInError = "Saved, but the Undo count could not refresh. \(error.localizedDescription)"
                 throw error
             }
             if undoEpoch == epoch && (!takes.isEmpty || bulkUndoName != nil) {
-                bulkUndoEntry = counted
+                bulkUndoTakes = counted
                 bulkUndoHeld = n
-                if !takes.isEmpty { bulkUndoName = name }
+                if !takes.isEmpty {
+                    bulkUndoName = name
+                    bulkUndoEntry = entry
+                    bulkUndoChecked = CheckedInHeld(before: checkedBefore, stamped: stamped)
+                }
             }
         }
         if on { sticky.formUnion(keys) }  // checked in under this filter, so the copies stay shown, as a check-in keeps one
         try await refresh()
     }
 
-    /// Takes back the last Mark all, as its Recent row does (RecentUndo). With nothing held, or a row that is not live,
-    /// it writes nothing.
+    /// Takes back the last Mark all's own delta and keeps every later edit. With nothing held it writes nothing.
     public func undoBulk() async throws {
-        guard bulkUndoName != nil, let entry = bulkUndoEntry else { return }
+        guard bulkUndoName != nil else { return }
+        let takes = bulkUndoTakes
+        let checked = bulkUndoChecked
+        let entry = bulkUndoEntry
+        endBulkUndo()
         do {
-            guard try await RecentUndo.run(entry, store: store, engine: engine) else { return }
+            try store.commitReceived(
+                try await BulkRules.undone(takes, received: store.received(), engine: engine), checkIn: false, checkedInBack: checked, undoing: entry)
         } catch {
             checkInError = "Could not take back the check-ins. \(error.localizedDescription)"
             throw error
         }
-        if bulkUndoEntry == entry { endBulkUndo() }
         checkInError = nil
         try await refresh()
     }
@@ -253,7 +265,9 @@ public final class TallyModel {
     public func endBulkUndo() {
         undoEpoch += 1
         bulkUndoName = nil
+        bulkUndoTakes = []
         bulkUndoEntry = nil
+        bulkUndoChecked = .none
         bulkUndoHeld = 0
     }
 
@@ -295,9 +309,9 @@ public final class TallyModel {
         let got = store.received()
         // The recount runs only while an Undo is held, and a failed call counts 0 rather than stop the list.
         let heldName = bulkUndoName
-        let heldEntry = bulkUndoEntry
+        let takes = bulkUndoTakes
         var undoHeld = 0
-        if let heldEntry { undoHeld = (try? await RecentUndo.takenBack(heldEntry, store: store, engine: engine)) ?? 0 }
+        if heldName != nil { undoHeld = (try? await BulkRules.takenBack(takes, received: got, engine: engine)) ?? 0 }
         // A Set cannot cross as JSON, so the bridge turns {"$set": [...]} into one (RulesCore).
         let opts: [String: Any] = ["query": query, "hideDone": hideReceived, "received": got, "sticky": ["$set": Array(sticky)]]
         let out = try await engine.call("filterTally", "[\(groups),\(try json(opts))]")
@@ -319,7 +333,7 @@ public final class TallyModel {
         rows = built.sorted { (order[$0.name] ?? .max) < (order[$1.name] ?? .max) }
         received = got
         // A press or a clear that ran during the awaits above set its own count, so this one only fills the same Undo.
-        if bulkUndoName == heldName && bulkUndoEntry == heldEntry { bulkUndoHeld = undoHeld }
+        if bulkUndoName == heldName && bulkUndoTakes == takes { bulkUndoHeld = undoHeld }
         readouts = shownReadouts
     }
 

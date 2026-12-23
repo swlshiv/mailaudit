@@ -2,7 +2,7 @@
 
 **Status:** ruled. The owner ruled on 2026-10-11 that the log is "Synced across devices", and accepted the reach, the gesture, the redo rule and the entrance, see Ruled. The owner ruled the shape on 2026-10-11: "Inside the ledger". The owner ruled on 2026-11-06 at 12:36 CST that the cell shows while anything can be undone, see Where the entrance sits. The owner deferred whether a Reset is a Recent row on 2026-11-06 at 13:08 CST (waiting page item 280), saying "do whichever is already built and leave deferred". A Reset stays out of Recent, and History undoes it. The question is deferred, not closed. Both clients are built (the web by plan `recent-log-web`). Debt: `recent-log-unmeasured`.
 
-**Holds while:** `src/recent-rules.mjs` holds the log rules, `mergeLedger` carries the field `recent`, and one function runs every undo of a client, the Undo notice's included: `undoRecent` in `src/app.jsx`, and RecentUndo in the native client.
+**Holds while:** `src/recent-rules.mjs` holds the log rules, `mergeLedger` carries the field `recent`, `undoRecent` in `src/app.jsx` runs every web undo, the Undo notice's included, and RecentUndo runs a native row's and the native assign notice's.
 
 Kind: build
 
@@ -155,7 +155,7 @@ Rejected entrances:
 - The merge of two devices stays on the Worker. Native never loads `src/merge-rules.mjs`. A native restore or adopted reply unions the two logs with the bundle's mergeRecent, as the web's `applyBackup` does.
 - Each client draws its own screen. The rows, the words, the grouping and the end states are the same.
 - The native store writes the log inside the same save as the write it describes. Names: LedgerStore.logAction, RecentUndo, RecentModel and RecentPanel.
-- The native Mark all notice and the assign notice run the same undo as a Recent row. A line the row would leave alone, the notice leaves alone too.
+- The native assign notice runs the same undo as a Recent row. The native Mark all notice, which the web does not have, keeps its own take-back (`native-bulk-check-in`) and then logs an undo entry that names its bulk row.
 - Card in Hand has no web counterpart. It logs one count entry per line it checks in.
 - The native panel differs from the web in two ways (mockup `docs/design/recent-log-native/`): labels are 11 pt, and on the open Duo the words end before the fold. The page does not scroll when the panel opens, as on the web, so the tab bar can cover the first Undo. The owner has not answered whether it should scroll.
 - The Worker has no new route. Its tests gain the union and the cap, because the Worker runs `mergeLedger`.

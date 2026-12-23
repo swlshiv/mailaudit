@@ -50,6 +50,12 @@ extension LedgerStore {
         return id
     }
 
+    /// The `undo` entry for a take-back the bundle's undoEntry did not run, in the shape that one gives:
+    /// {id, at, kind, of}.
+    func logUndo(of id: String, at time: Double) throws {
+        try logAction(["kind": "undo", "of": id], at: time)
+    }
+
     /// A stamp write, after it: `before` is the record it replaced. A record with no kind logs as none.
     func logStamp(_ gk: String, before: [String: Any]?, at time: Double) throws {
         func live(_ record: [String: Any]?) throws -> Any {

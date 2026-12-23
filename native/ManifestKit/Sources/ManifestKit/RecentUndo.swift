@@ -1,6 +1,6 @@
 import Foundation
 
-/// The one Undo, for a Recent row and for each Undo notice (the web's undoRecent): the bundle's undoEntry says what the
+/// The Undo of a Recent row and of the assign notice (the web's undoRecent): the bundle's undoEntry says what the
 /// ledger becomes, and it is saved with the undo's own log entry. It writes a new, later change; no snapshot.
 @MainActor
 enum RecentUndo {
@@ -33,13 +33,6 @@ enum RecentUndo {
                   let next = res["ledger"] as? [String: Any], let undo = res["undo"] as? [String: Any] else { return nil }
             return Plan(entry: entry, ledger: next, undo: undo)
         }
-    }
-
-    /// The copies the undo would take back now, 0 when it would not run.
-    static func takenBack(_ id: String, store: LedgerStore, engine: RulesEngine) async throws -> Int {
-        guard let plan = try await plan(id, store: store, engine: engine) else { return 0 }
-        let next = plan.ledger["received"] as? [String: Any] ?? [:]
-        return store.received().reduce(0) { $0 + max($1.value - (next[$1.key] as? Int ?? 0), 0) }
     }
 
     /// Runs the undo. False when the row is not live: nothing is written.
