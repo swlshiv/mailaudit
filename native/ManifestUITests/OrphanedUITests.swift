@@ -408,6 +408,36 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled, "Save still reports disabled after a card was added")
     }
 
+    /// The card name field changes no word as it is typed, and capitalizes each word, as the web's input does.
+    func testCardNameHasNoAutocorrectAndCapitalizesWords() throws {
+        let app = launch()
+        openOrphaned(app)
+        app.typeInComposer("teh light ")
+        XCTAssertEqual(el(app, "orphaned-input").value as? String, "Teh Light ")
+    }
+
+    /// The note is one line: Return adds nothing.
+    func testReturnAddsNoLineToTheNote() throws {
+        let app = launch()
+        openOrphaned(app)
+        el(app, "orphaned-record").tap()
+        let note = el(app, "orphaned-note")
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "the composer has no note")
+        note.tap()
+        note.typeText("Ann\nbob")
+        XCTAssertEqual((note.value as? String)?.lowercased(), "annbob")
+    }
+
+    func testEditingAnEnvelopeSaysSaveChanges() throws {
+        let app = launch()
+        openOrphaned(app)
+        recordSaga(app)
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "orphaned-edit:")).firstMatch.tap()
+        let save = el(app, "orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertEqual(save.label, "Save Changes")
+    }
+
     func testAccessibilityAuditOrphanedEnvelopeWithATie() throws {
         let app = launch()
         openOrphaned(app)

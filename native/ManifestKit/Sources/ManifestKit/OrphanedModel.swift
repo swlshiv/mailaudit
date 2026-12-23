@@ -157,6 +157,18 @@ public final class OrphanedModel {
 
     // MARK: composer
 
+    /// The suggestions for `text`, and whether one of those shown already is it (hides "Add … as Typed").
+    public func search(for text: String) async -> (found: [Suggestion], exact: Bool) {
+        let found = await suggestions(for: text)
+        let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (found, found.contains { $0.name.caseInsensitiveCompare(typed) == .orderedSame })
+    }
+
+    public static func saveTitle(_ target: ComposerTarget) -> String { "Save Envelope" }
+
+    /// Why Save is off, "" when it is on.
+    public static func saveReason(cards: Int) -> String { "" }
+
     public func open(_ target: ComposerTarget) { composing = target }
 
     /// Closes the composer and keeps its draft. Only a save ends one (ux-keep-what-was-made).
