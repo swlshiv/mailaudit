@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallba
 import Papa from "papaparse";
 import tokens from "../shared/tokens.json";
 import {
-  parseItems, lostMail, normName, isUntracked, gkOf, groupPackages, rankCandidates,
+  parseItems, lostMail, normName, isUntracked, trackState, gkOf, groupPackages, rankCandidates,
   dateRange, inRange, dropCanceled, dropGks, canceledPackagesOf, stampedPackagesOf,
   tallyGroups, sortTally, sortPackages, filterPackages, stampTextOf, filterTally, RESUME_RESET_MS,
   RANGES, PKG_SORTS, bumpDays as bumpDaysOf, monthKeysOf, spansOneYear, monthLabel as monthLabelOf, monthKeyOf, monthRange,
@@ -685,11 +685,7 @@ function PackageCard({
   );
   const done = gotQty >= totalQty;
   const [open, setOpen] = useState(!done);
-  const tracked = /^with tracking$/i.test(pkg.tracking || "")
-    ? "tracked"
-    : /^without tracking$/i.test(pkg.tracking || "")
-    ? "untracked"
-    : null;
+  const tracked = trackState(pkg.tracking);
   const pill = packagePill(pkg.items, received);
   /* true only when this card is opened by hand, never when it renders already
      open — an unreceived package starts expanded (`useState(!done)`), so a

@@ -203,6 +203,8 @@ struct PackageRow: View {
     /// The same for the armed Clear ask under the bulk row.
     @State private var bulkOverhang = false
 
+    private var open: Bool { model.isOpen(pkg.gk) }
+
     private func state(_ item: LedgerItem) -> LineState { LineState(got: model.received[item.key] ?? 0, qty: item.qty) }
     private var packageState: LineState { pkg.items.allSatisfy { state($0) == .done } ? .done : .open }
     private var totalQty: Int { pkg.items.reduce(0) { $0 + $1.qty } }
@@ -211,9 +213,11 @@ struct PackageRow: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             StampSection(pkg: pkg, model: model, masthead: masthead, surface: paint(.surface, packageState),
-                         overhang: $overhang, onChange: onChange)
-            bulkRow
-            lines
+                         showsButton: open, overhang: $overhang, onChange: onChange)
+            if open {
+                bulkRow
+                lines
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // The shadow sits on the fill, not the card: a shadow on the card would be drawn under every leaf view in it.
@@ -222,6 +226,7 @@ struct PackageRow: View {
         .overlay(alignment: .top) { bar.clipShape(UnevenRoundedRectangle(topLeadingRadius: 8, topTrailingRadius: 8)) }
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(paint(.border, packageState), lineWidth: 1))
         .zIndex(overhang || bulkOverhang ? 1 : 0)
+        .onChange(of: open) { bulkOverhang = false }  // a closed card drops its bulk row, armed ask and all
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("package-row:\(pkg.gk)")
     }
@@ -288,43 +293,76 @@ struct PackageRow: View {
         }
     }
 
+    /// The chevron's 44pt column, then the text (src/app.jsx PackageCard). A tap on the header opens or closes the card,
+    /// except on the order link, which takes its own tap (order-id-button-stops-propagate). A tap gesture, not a button
+    /// around the header: a button would swallow the link and the text selection.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // As on the web: seller and date share a column, the status slot sits at the trailing edge.
-            // The slot has a fixed size, so a long seller truncates in the column and a check-in moves nothing.
-            HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(pkg.seller).font(.cochin(15).weight(.bold)).foregroundStyle(paint(.seller, packageState))
-                        .lineLimit(1).truncationMode(.tail).minimumScaleFactor(0.5)  // measured: with no scale the audit calls a short seller "Text clipped", at 0.9 still "Alpha Cards"
-                        .textSelection(.enabled)  // owner ruling 2026-10-21: the header text is selectable, seller included
-                        .contentShape(Rectangle())  // measured: without it, the selectable date below takes the seller's long press
-                    dateLine
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                statusSlot
-            }
-            if let url = model.orderLinks[pkg.gk] {
-                HStack(spacing: 0) {
-                    Link(destination: url) {
-                        Text(pkg.orderId).font(.mono(11)).underline()
-                            .foregroundStyle(paint(.orderId, packageState))
-                            .frame(minWidth: 45, minHeight: 45, alignment: .leading)  // 45: layout rounding read a 44pt frame as 43.99999
-                            .contentShape(Rectangle())
+        HStack(alignment: .top, spacing: 0) {
+            chevron
+            VStack(alignment: .leading, spacing: 0) {
+                // As on the web: seller and date share a column, the status slot sits at the trailing edge.
+                // The slot has a fixed size, so a long seller truncates in the column and a check-in moves nothing.
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(pkg.seller).font(.cochin(15).weight(.bold)).foregroundStyle(paint(.seller, packageState))
+                            .lineLimit(1).truncationMode(.tail).minimumScaleFactor(0.5)  // measured: with no scale the audit calls a short seller "Text clipped", at 0.9 still "Alpha Cards"
+                            .textSelection(.enabled)  // owner ruling 2026-10-21: the header text is selectable, seller included
+                            .contentShape(Rectangle())  // measured: without it, the selectable date below takes the seller's long press
+                        dateLine
                     }
-                    .accessibilityLabel("Order \(pkg.orderId) on TCGplayer")
-                    .accessibilityIdentifier("order-link:\(pkg.gk)")
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    statusSlot
+                }
+                if let url = model.orderLinks[pkg.gk] {
+                    HStack(spacing: 0) {
+                        Link(destination: url) {
+                            Text(pkg.orderId).font(.mono(11)).underline()
+                                .foregroundStyle(paint(.orderId, packageState))
+                                .frame(minWidth: 45, minHeight: 45, alignment: .leading)  // 45: layout rounding read a 44pt frame as 43.99999
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Order \(pkg.orderId) on TCGplayer")
+                        .accessibilityIdentifier("order-link:\(pkg.gk)")
+                        Spacer(minLength: 0)
+                    }
                 }
             }
+            .padding(.leading, 16)
+            .padding(.trailing, 12)
         }
-        .padding(.horizontal, 12)
         .padding(.top, 12)
+        .contentShape(Rectangle())
+        .onTapGesture { model.toggleOpen(pkg.gk) }
     }
 
+    /// The control VoiceOver reads. It turns over 200ms; the rows come and go at once (native-motion-unbuilt).
+    private var chevron: some View {
+        Button { model.toggleOpen(pkg.gk) } label: {
+            Image(systemName: "arrowtriangle.right.fill").font(.system(size: 10)).foregroundStyle(Parchment.inkSoft)
+                .rotationEffect(.degrees(open ? 90 : 0))
+                .animation(.timingCurve(0.16, 1, 0.3, 1, duration: 0.2), value: open)
+                .padding(.top, 4)  // 16pt under the card's top, as the web's
+                .frame(width: 44, height: 44, alignment: .top)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(open ? "Collapse" : "Expand") \(pkg.seller), order \(pkg.orderId)")
+    }
+
+    /// One line, cut with an ellipsis, as the web's. The hidden glyphs hold its height, so the line keeps it when the
+    /// warning goes: the warning sign can come from a taller font (no-layout-shift-under-pointer).
     private var dateLine: some View {
-        Text(pkg.date).font(.mono(11)).foregroundStyle(paint(.orderId, packageState)).lineLimit(1).textSelection(.enabled)
+        ZStack(alignment: .leading) {
+            Text("\u{26A0}\u{FE0E}\u{25CF}\u{25CB}").font(.mono(11).weight(.bold)).hidden().accessibilityHidden(true)
+            model.dateRuns(pkg).reduce(Text("")) { line, run in
+                let part = Text(run.text).foregroundStyle(run.token.map(Parchment.color) ?? paint(.orderId, packageState))
+                return Text("\(line)\(run.bold ? part.bold() : part)")
+            }
+            .font(.mono(11)).lineLimit(1).textSelection(.enabled)
             .contentShape(Rectangle())  // keeps its long press off the seller line above
-            .accessibilityLabel("Ordered \(pkg.date)")  // a bare date failed the Dynamic Type audit
+            .accessibilityLabel(model.dateText(pkg.gk))
+            .accessibilityIdentifier("card-date:\(pkg.gk)")
+        }
     }
 
     /// The pill, or the RECEIVED stamp once nothing is owed. An invisible widest pill sets the

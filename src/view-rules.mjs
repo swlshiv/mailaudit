@@ -79,6 +79,10 @@ export function normName(s) {
 
 export const isUntracked = (p) => /^without tracking$/i.test(p.tracking || "");
 
+/* the card's date-line glyph: "tracked", "untracked", or null when the file says neither */
+export const trackState = (tracking) =>
+  /^with tracking$/i.test(tracking || "") ? "tracked" : isUntracked({ tracking }) ? "untracked" : null;
+
 /* A package's identity: one order from one seller. Written in many places
    (grouping, filters, the Tally view's "show me this order" jump), so every
    site calls this one function and they cannot drift — a gk that disagrees

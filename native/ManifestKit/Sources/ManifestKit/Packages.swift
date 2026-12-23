@@ -28,6 +28,24 @@ public struct Package: Decodable, Equatable, Sendable {
     }
 }
 
+/// The lost-mail warning of one package: the bundle's lostMail (lost-mail-flags-use-order-date).
+public struct LostFlag: Equatable, Sendable {
+    public enum Tier: String, Sendable {
+        case maybe, deadline
+        /// The shared/tokens.json name it paints with (src/app.jsx PackageCard).
+        public var token: String { self == .maybe ? "amber" : "red" }
+    }
+    public let tier: Tier
+    public let days: Int
+}
+
+/// One run of the card's date line. `token` is nil for the line's own ink.
+public struct DateRun: Equatable, Sendable {
+    public let text: String
+    public var token: String?
+    public var bold = false
+}
+
 /// Rows for the Packages view: the rules engine over the ledger store
 /// (rules-run-in-javascriptcore). It holds no key (the-token-is-a-credential).
 @MainActor @Observable
@@ -38,6 +56,16 @@ public final class PackagesModel {
     @ObservationIgnored public let options: ViewOptions
     /// The cards the list shows: the sorted packages, cut down by Find and Showing.
     public private(set) var rows: [Package] = []
+    /// Open or closed, per listed card (src/app.jsx PackageCard `useState(!done)`): seeded by `seedOpen`, then changed
+    /// only by a tap, so the check-in that completes a card leaves it open (no-layout-shift-under-pointer).
+    private var opened: [String: Bool] = [:]
+    /// The lost-mail flag of each listed card that shows one: nothing for a card that is done or stamped.
+    public private(set) var lostFlags: [String: LostFlag] = [:]
+    /// The bundle's lostMail per package, read with the list. `lostFlags` cuts it down.
+    @ObservationIgnored private var lost: [String: LostFlag] = [:]
+    /// The bundle's trackState per package.
+    private var tracks: [String: String] = [:]
+    @ObservationIgnored private var stampedKeys: Set<String> = []
     /// Sorted by (src/app.jsx `sortBy`), saved in ledger.json.
     public private(set) var sort: PackageSort = .newest
     /// The packages the last order was worked out for, and that order: the web's `packageOrder` memo.
@@ -281,6 +309,7 @@ public final class PackagesModel {
         sourceRows = newSource
         rows = shown.rows
         narrowed = shown.narrowed
+        stampedKeys = stampedGks
         hasItems = !store.items().isEmpty
         liveRows = newLive
         received = got
@@ -302,7 +331,11 @@ public final class PackagesModel {
         bands = [:]
         refundPills = [:]
         gots = [:]
+        lost = [:]
+        tracks = [:]
         apply(updates)
+        seedOpen()
+        reflag()
         // Only a Post after the failure clears the line here. A reload from sync or a reply, or a Post that came before
         // the failure, must not hide a failure the owner has not retried.
         if checkInError != nil, store.postsSaved > errorPosts { checkInError = nil }
@@ -364,7 +397,54 @@ public final class PackagesModel {
         guard mine == filterEpoch else { return }
         rows = shown.rows
         narrowed = shown.narrowed
+        seedOpen()
+        reflag()
         if let failure = shown.failure { throw failure }
+    }
+
+    private func allIn(_ items: [LedgerItem], _ counts: [String: Int]) -> Bool {
+        items.allSatisfy { LineState(got: counts[$0.key] ?? 0, qty: $0.qty) == .done }
+    }
+
+    /// A card that stays listed keeps its state. One that enters the list opens unless every line it shows is in, by the
+    /// store's counts, which another tab's check-in reaches before `received` does.
+    private func seedOpen() {
+        let counts = store.received()
+        opened = Dictionary(rows.map { ($0.gk, opened[$0.gk] ?? !allIn($0.items, counts)) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    public func isOpen(_ gk: String) -> Bool { opened[gk] ?? true }
+
+    public func toggleOpen(_ gk: String) { opened[gk] = !isOpen(gk) }
+
+    /// The web passes `done || stamped` to lostMail, done being over the lines the card shows.
+    private func reflag() {
+        var flags: [String: LostFlag] = [:]
+        for p in rows where lost[p.gk] != nil && !stampedKeys.contains(p.gk) && !allIn(p.items, received) {
+            flags[p.gk] = lost[p.gk]
+        }
+        if flags != lostFlags { lostFlags = flags }
+    }
+
+    /// The date line as the web card writes it (src/app.jsx PackageCard): the warning, the date, the tracking glyph.
+    /// U+FE0E keeps the warning sign from drawing as emoji.
+    public func dateRuns(_ pkg: Package) -> [DateRun] {
+        var runs: [DateRun] = []
+        if let flag = lostFlags[pkg.gk] {
+            let why = flag.tier == .deadline ? "refund window closing, contact seller" : "may be lost"
+            runs.append(DateRun(text: "\u{26A0}\u{FE0E} \(flag.days)d \u{2014} \(why) \u{00B7} ", token: flag.tier.token, bold: true))
+        }
+        if !pkg.date.isEmpty { runs.append(DateRun(text: "\(pkg.date) \u{00B7} ")) }
+        switch tracks[pkg.gk] {
+        case "tracked": runs += [DateRun(text: "\u{25CF}", token: "green"), DateRun(text: " tracked")]
+        case "untracked": runs += [DateRun(text: "\u{25CB}", token: "manilaInk"), DateRun(text: " untracked")]
+        default: break
+        }
+        return runs
+    }
+
+    public func dateText(_ gk: String) -> String {
+        rows.first { $0.gk == gk }.map { dateRuns($0).map(\.text).joined() } ?? ""
     }
 
     /// Sets Sorted by, saves it as `sortBy`, and orders the list with the counts as they are now. A failed save throws
@@ -410,9 +490,17 @@ public final class PackagesModel {
         try await refilter()
     }
 
-    /// The tab came on screen, or Showing changed on another tab: the sticky lines end, as on a web view change. Orders from
-    /// chosen on Tally since the last read cuts the list again.
+    /// The tab came on screen: the cards are seeded again, as the web's cards are made again on a view change, and the
+    /// sticky lines end.
     public func viewOpened() async throws {
+        opened = [:]
+        seedOpen()  // before any await, so no card draws open and then closes
+        try await showingChanged()
+    }
+
+    /// Showing changed on another tab, or the app came back: the sticky lines end and every card keeps its state. Orders
+    /// from chosen on Tally since the last read cuts the list again.
+    public func showingChanged() async throws {
         sticky = []
         if let applied, applied != options.dateFilter { try await build() } else { try await refilter() }
     }
@@ -475,7 +563,8 @@ public final class PackagesModel {
     /// One map entry from the engine. A nil value removes the entry.
     private enum Update {
         case done(String, Bool), label(String, String?), readout(String, String?), detail(String, String?),
-             link(String, URL?), pill(String, String?), bar(String, Double?), got(String, Int), band(String, String?), refundPill(String, String?)
+             link(String, URL?), pill(String, String?), bar(String, Double?), got(String, Int), band(String, String?), refundPill(String, String?),
+             lost(String, LostFlag?), track(String, String?)
     }
 
     /// Synchronous, so the view sees all of the updates or none of them.
@@ -492,6 +581,8 @@ public final class PackagesModel {
             case .got(let k, let v): gots[k] = v
             case .band(let k, let v): bands[k] = v
             case .refundPill(let k, let v): refundPills[k] = v
+            case .lost(let k, let v): lost[k] = v
+            case .track(let k, let v): tracks[k] = v
             }
         }
     }
@@ -501,7 +592,7 @@ public final class PackagesModel {
     /// It changes no state: it returns the updates and the first failed call's error. One failure must not stop the rest.
     private func refresh(_ targets: [(p: Package, items: [LedgerItem])], received: [String: Int],
                          withStatic: Bool) async throws -> ([Update], Error?) {
-        enum Call { case done(String), label(String), readout(String), detail(String), link(String), pill(String), totals(String) }
+        enum Call { case done(String), label(String), readout(String), detail(String), link(String), pill(String), totals(String), lost(String), track(String) }
         var calls: [(name: String, args: String)] = []
         var plan: [Call] = []
         for (p, items) in targets {
@@ -517,6 +608,11 @@ public final class PackagesModel {
             if withStatic {
                 calls.append(("tcgplayerOrderUrl", "[\(try json(p.orderId))]"))
                 plan.append(.link(p.gk))
+                // done is false here: `reflag` hides the flag of a done or stamped card, which changes with no reload.
+                calls.append(("lostMail", "[\(try json(p.date)),\(try json(p.tracking)),false,\(Int64(store.now()))]"))
+                plan.append(.lost(p.gk))
+                calls.append(("trackState", "[\(try json(p.tracking))]"))
+                plan.append(.track(p.gk))
             }
             // Only this package's counts cross into JavaScript.
             let own = Dictionary(p.items.compactMap { i in received[i.key].map { (i.key, $0) } }, uniquingKeysWith: { a, _ in a })
@@ -540,6 +636,11 @@ public final class PackagesModel {
                 case .detail(let key): updates.append(.detail(key, try string(out)))
                 case .link(let gk): updates.append(.link(gk, try string(out).flatMap { URL(string: $0) }))
                 case .pill(let gk): updates.append(.pill(gk, try string(out)))
+                case .track(let gk): updates.append(.track(gk, try string(out)))
+                case .lost(let gk):
+                    let f = try JSONSerialization.jsonObject(with: Data(out.utf8), options: [.fragmentsAllowed]) as? [String: Any]
+                    let tier = (f?["tier"] as? String).flatMap(LostFlag.Tier.init(rawValue:))
+                    updates.append(.lost(gk, tier.flatMap { t in (f?["days"] as? Int).map { LostFlag(tier: t, days: $0) } }))
                 case .totals(let gk):
                     let t = try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any]
                     updates.append(.got(gk, t?["got"] as? Int ?? 0))
