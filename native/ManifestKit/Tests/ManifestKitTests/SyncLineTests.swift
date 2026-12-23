@@ -1,4 +1,4 @@
-// Sync line tests (ruled-head-one-advisory-entrance, native-parity-table, native-advisory-lines-short).
+// Sync line tests (ruled-head-one-advisory-entrance, native-parity-table).
 //
 // The working screens show one advisory line. The copy is the web's (`syncSays` in src/app.jsx) whole.
 // Contract the builder implements (ManifestKit):
