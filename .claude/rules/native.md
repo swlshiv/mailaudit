@@ -40,7 +40,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-opens-on-ledger` — The native app opens on Ledger, not Packages.
 - `native-row-tap-box-only` — Only the box checks in a native item row.
 - `native-card-no-collapse` — A native package card does not collapse.
-- `native-composer-input-rules` — The native envelope composer differs on input.
 - `native-advisory-lines-short` — Native working screens show two sync advisory lines.
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-labels-sentence-case` — Some native button labels stay sentence case.

@@ -11,6 +11,7 @@ Holds the known gaps outside the native app.
 
 One known gap per file under `docs/debts/`. Each carries a Status line and a Decision line that names its record or says none.
 
+- `amend-after-refused-commit` — An amend after a refused commit can rewrite a commit of main.
 - `seed-in-public-history` — The seed stays in git history, deferred by the owner.
 - `claim-11-fixed-edge-taps` — Claim 11 skips taps at a fixed control's edge.
 - `chip-gap-tolerance-at-12px` — The chip-gap tolerance needs a 12px re-measure.
