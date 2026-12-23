@@ -354,16 +354,14 @@ public extension LedgerStore {
     /// If the save fails, the store goes back to what it was.
     func commitPhoto(_ id: String, toEnvelope envelopeID: String) throws {
         guard let i = liveIndex(envelopeID) else { throw LedgerEditError.noLiveEnvelope(envelopeID) }
+        let (oldDoc, oldGen) = (doc, generation)
         var list = doc["envelopes"] as? [[String: Any]] ?? []
-        let before = list[i]
-        let time = now()
         list[i]["photos"] = (list[i]["photos"] as? [Any] ?? []) + [id]  // every entry stays, whatever its type
-        list[i]["updatedAt"] = time
-        try commit {
-            doc["envelopes"] = list
-            generation += 1
-            try logEnvelope("edit", before: before, after: list[i], at: time)
-        }
+        list[i]["updatedAt"] = now()
+        doc["envelopes"] = list
+        generation += 1
+        do { try save() } catch { doc = oldDoc; generation = oldGen; throw error }
+        onLocalSave?()
     }
 
     private func liveEnvelopes() -> [[String: Any]] {
