@@ -4,8 +4,8 @@
 // Red-first. The builder adds this API to ManifestKit:
 //   PackagesModel.isOpen(_ gk: String) -> Bool       seeded when a card enters `rows`: open unless every line it shows
 //                                                    is in. Kept while it stays in `rows`. A return to the tab seeds
-//                                                    again (viewOpened()). The app's foreground resume also calls
-//                                                    viewOpened() (ManifestApp.showingChanged), and must not seed again.
+//                                                    again (viewOpened()). The app's foreground resume calls
+//                                                    showingChanged() (ManifestApp.showingChanged), which must not seed again.
 //   PackagesModel.toggleOpen(_ gk: String)
 //   PackagesModel.lostFlags: [String: LostFlag]      gk to the bundle's lostMail, at the store's clock. No entry
 //                                                    for a package that is done, stamped or not flagged.
@@ -68,6 +68,9 @@ final class PackageCardCollapseTests: XCTestCase {
         XCTAssertTrue(model.isOpen(F.p2), "Mark All closed its card under the user")
         try await model.load()
         XCTAssertTrue(model.isOpen(F.p1), "a reload closed a card the user had completed")
+        try await model.showingChanged()  // what the app's foreground resume calls (ManifestApp.showingChanged)
+        XCTAssertTrue(model.isOpen(F.p1), "a resume closed a card the user had completed")
+        XCTAssertTrue(model.isOpen(F.p2), "a resume closed a card the user had marked")
         model.toggleOpen(F.p3)
         XCTAssertFalse(model.isOpen(F.p3), "a tap does not close an owed card")
         try await model.viewOpened()
