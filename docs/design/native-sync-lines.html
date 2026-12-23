@@ -172,7 +172,7 @@ figcaption b { color:var(--ink); font-weight:600; }
 
 /* ---- annotations: not app paint ---- */
 .thumb { position:absolute; width:36px; height:36px; border-radius:50%; border:2px dashed var(--accent); background:rgba(111,92,166,.14); z-index:8; }
-.note { position:absolute; z-index:10; font:600 11px/16px -apple-system, system-ui, sans-serif; color:var(--accent); background:var(--card); border:1px dashed var(--accent); border-radius:6px; padding:0 6px; }
+.note { position:absolute; white-space:nowrap; z-index:10; font:600 11px/16px -apple-system, system-ui, sans-serif; color:var(--accent); background:var(--card); border:1px dashed var(--accent); border-radius:6px; padding:0 6px; }
 .note.today { color:var(--red); border-color:var(--red); }
 .kept { margin:0 16px; border:1px dashed var(--accent); display:grid; place-items:center; font:600 11px/16px -apple-system, system-ui, sans-serif; color:var(--accent); }
 @media (max-width:520px) { h1 { font-size:27px; } .row { grid-template-columns:minmax(0,1fr); gap:0; } }
@@ -182,7 +182,7 @@ figcaption b { color:var(--ink); font-weight:600; }
 <main>
   <div class="banner" role="note">Sample. No figure, seller, card, date or order on this page is real.</div>
   <h1>Sync lines on the working screens</h1>
-  <p class="sub">Packages, Tally and Orphaned show one manila line when sync has stopped. Today iOS draws it for two causes. This page draws every cause the web has, with the web's words. A tap opens the Ledger tab with its Sync panel open.</p>
+  <p class="sub">Packages, Tally and Orphaned show one manila line when sync has stopped. Today iOS draws it for two causes. This page draws every cause the web has, in the web's words except for the no-key line. A tap opens the Ledger tab with its Sync panel open.</p>
 
   <nav class="controls" aria-label="Sections and theme">
     <div class="row"><span class="lbl">Show</span><div class="btns">
@@ -198,7 +198,7 @@ figcaption b { color:var(--ink); font-weight:600; }
 
   <section data-sec="screens">
     <h2>On the screens</h2>
-    <p class="sub">Pick a line and a tab. The line is in the list under the masthead. On the open Duo, Tally and Orphaned use two pages, and there it floats at the foot of the left page.</p>
+    <p class="sub">Pick a line and a tab. The line is in the list under the masthead. On the open Duo, Tally and Orphaned use two pages. There the line is drawn in the recommended place, floating at the foot of the left page. That place is still open: see Arriving and leaving.</p>
     <div class="controls">
       <div class="row"><span class="lbl">Line</span><div class="btns" id="pickline"></div></div>
       <div class="row"><span class="lbl">Tab</span><div class="btns" id="picktab"></div></div>
@@ -277,7 +277,7 @@ figcaption b { color:var(--ink); font-weight:600; }
     { k: "too-big", name: "Ledger too big", when: "The server answered 413.", line: "The ledger is too big for the sync server — tap to fix", value: "Check", today: { line: true, row: true } },
     { k: "bad-shape", name: "Shape refused", when: "The server refused what it was sent. The web's sentence has no “tap to fix”, and the line still opens Sync.", line: "The sync server refused this ledger’s shape, so it is not backed up.", value: "Check", today: { line: false, row: true } },
     { k: "photos-unreadable", name: "Photos unreadable", when: "The last photo run could not read this device's photos.", line: "This device’s photos could not be read, so no new photos were backed up — tap to fix", value: "Check", today: { line: false, row: false } },
-    { k: "sync-key", name: "No sync key", when: "No key on this device. Hidden while the Sync panel is open.", line: "This device has no sync key", value: "Set up", today: { line: false, row: true } },
+    { k: "sync-key", name: "No sync key", when: "No key on this device. Hidden while the Sync panel is open. The web adds “— tap to paste it”, but iOS has no field to paste a key into.", line: "This device has no sync key", value: "Set up", today: { line: false, row: true } },
     { k: "stale", name: "Backup over 24 hours old", when: "The last agreement with the server is more than 24 hours old.", line: "Not backed up since 2026-08-30 — tap to fix", value: "Check", today: { line: false, row: false } },
     { k: "healthy", name: "Nothing wrong", when: "No line, and no empty space for one.", line: null, sub: "Backed up 2026-08-30", value: "On", today: null },
     { k: "panel-open", name: "No sync key, Sync panel open", when: "The panel already shows the problem, so the line goes while it is open.", line: null, sub: "Not synced yet — tap to close", value: "Set up", fix: false, open: true, today: null },
@@ -396,9 +396,9 @@ figcaption b { color:var(--ink); font-weight:600; }
     if (above) { const n = el("note", "New: the line is above the view"); n.style.top = viewTop + 6 + "px"; n.style.right = "16px"; dev.append(n); }
     else if (d.tag && (shown || (tab === "ledger" && !l.today.row))) {
       const target = shown || track.querySelector(".lcard");
-      const old = l.today.line && shown;
-      const n = el("note" + (old ? " today" : ""), old ? "Today: sync line" : shown ? "New: sync line" : "New: Sync row text");
-      n.style.top = yIn(target, dev) - 15 + "px"; n.style.left = (shown ? pageW : W) - 140 + "px"; dev.append(n);
+      const old = l.today.line && shown && !floats;
+      const n = el("note" + (old ? " today" : ""), old ? "Today: sync line" : l.today.line && shown ? "New: place of the line" : shown ? "New: sync line" : "New: Sync row text");
+      n.style.top = yIn(target, dev) - 15 + "px"; n.style.left = (shown ? pageW : W) - 16 + "px"; n.style.transform = "translateX(-100%)"; dev.append(n);
     }
 
     /* Readings, from this drawing. */
