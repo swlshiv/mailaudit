@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 915c2017e14d44abc644d739388ad48048e9cd5f
+Built from commit 786fa95a75d8a91e96264073189d4c10380c57cb
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -260,6 +260,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 
 | Slug | Gist | Link |
 |---|---|---|
+| `amend-after-refused-commit` | A hook that refuses a shell call also drops the `git commit` in it. | [`docs/debts/amend-after-refused-commit.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/amend-after-refused-commit.md) |
 | `app-build-waits-xcode-27` | No `app-build` job exists; `duo-ui` (`duo-ui-runs-on-pr-label`) builds the native app on a pull request, run 42577148982 green. | [`docs/debts/app-build-waits-xcode-27.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/app-build-waits-xcode-27.md) |
 | `armed-reset-mistap-unmeasured` | A mis-tap on a control next to the armed Reset box is unmeasured, and so is the width of the armed row. | [`docs/debts/armed-reset-mistap-unmeasured.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/armed-reset-mistap-unmeasured.md) |
 | `backup-unwatched` | Once the watchdog is off, no check reads the Worker's snapshots or the `data` branch, so a stopped backup raises no alarm. | [`docs/debts/backup-unwatched.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/backup-unwatched.md) |
@@ -314,7 +315,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-cold-launch-ledger-shift` | At launch the app sets the masthead only after boot (`native/Manifest/ManifestApp.swift`). | [`docs/debts/native-cold-launch-ledger-shift.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-cold-launch-ledger-shift.md) |
 | `native-compose-is-one-fade` | `MastheadView` animates the seal, the rules, the title and the tallies together, in one ease-out of 1.06 seconds. | [`docs/debts/native-compose-is-one-fade.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-compose-is-one-fade.md) |
 | `native-composer-fields-two-lines` | The card name and note fields in the native envelope composer (`OrphanedView.swift`) are vertical-axis fields with `lineLimit(2...3)`. | [`docs/debts/native-composer-fields-two-lines.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-composer-fields-two-lines.md) |
-| `native-composer-input-rules` | Four differences from the web composer, in `native/Manifest/OrphanedView.swift` and `OrphanedModel.swift`. | [`docs/debts/native-composer-input-rules.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-composer-input-rules.md) |
+| `native-composer-name-under-head` | The composer keeps its Save row above the keys, and the card name field then leaves the screen: whole or in part on the open and closed Duo at the default text size, and at AccessibilityXL on the iPhone 18 Pro, where the suggestions go with it. | [`docs/debts/native-composer-name-under-head.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-composer-name-under-head.md) |
 | `native-count-line-clips` | The native count line is one line with no `minimumScaleFactor`, so at 4-digit counts, or at xxxLarge text at 320pt, it clips with no ellipsis. | [`docs/debts/native-count-line-clips.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-count-line-clips.md) |
 | `native-dialog-ban-unpinned` | Nothing pins the ban on `window.confirm` and `alert` itself. | [`docs/debts/native-dialog-ban-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-dialog-ban-unpinned.md) |
 | `native-discard-arm-unpinned` | No test pins the native Discard ask. | [`docs/debts/native-discard-arm-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-discard-arm-unpinned.md) |
