@@ -69,7 +69,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
-| First screen | Opens on Packages. | Same. | Same | `phone-nav-is-bottom-bar` |
+| First screen | Opens on Packages. | Same. | Same | — |
 | Bottom bar | Four tabs, with a count badge on Orphaned. | Same tabs and badge. | Same | `phone-nav-is-bottom-bar` |
 | Bar look, icons, Duo bar | Floating glass capsule. | The system tab bar, and its own bar on the open Duo. | Purpose | `phone-nav-is-bottom-bar` |
 | Light only, reduced motion, app name | Parchment only. CH Post. | Same. | Same | `design-parchment-ledger` |
@@ -92,14 +92,14 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Package grouping and header figures | One card per order and seller. Pill, bar and refund pill. | Same, from the shared rules. | Same | `packages-group-by-order-seller` |
 | Seller and date text | Seller ends in an ellipsis. | Selectable. The seller shrinks, then truncates. | Purpose | `order-id-button-stops-propagate` |
 | Order id link | Opens the TCGplayer order search. | Same. | Same | `order-id-button-stops-propagate` |
-| Collapse a card | A done card starts closed. A header tap opens or closes it. | No collapse. Every line always shows. | Missing | `native-card-no-collapse` |
-| Tap an item row | The whole row checks in. | Same, Tally rows too. The stepper row and order id line take no row tap. On Card in Hand only the box checks in. | Same | — |
+| Collapse a card | A done card starts closed. A header tap opens or closes it. | Same. The cards are seeded again when the tab comes back. | Same | — |
+| Tap an item row | The whole row checks in. | Same, Tally rows too. The stepper row and order id line take no row tap. On Card in Hand only the box checks in. | Same | `packages-group-by-order-seller`, `duo-card-in-hand` |
 | Check, un-check, partial | One rule picks the count. | Same rule. The done state is worked out in Swift. | Same | `native-card-state-in-swift` |
 | Stepper | One copy more or fewer. | Same. | Same | `native-sync-tally-rules-in-swift` |
 | Read a Tally check-in | One shared state. | Packages counts from the store, and reads the ledger again when its tab comes back. A Tally check-in shows there. | Same | `three-views-share-one-switch` |
 | Item name | Two lines at most. | No line limit. | Gap | — |
-| Lost-mail flag | "may be lost" from 14 days, then "refund window closing". | Date only. | Missing | `native-card-lost-flags-unbuilt` |
-| Tracked or untracked mark | On the date line. | None. | Missing | `native-card-lost-flags-unbuilt` |
+| Lost-mail flag | "may be lost" from 14 days, then "refund window closing". | Same, from the shared rules. | Same | `lost-mail-flags-use-order-date`, `stamped-package-hides-lost-flag` |
+| Tracked or untracked mark | On the date line. | Same, from the shared rules. | Same | — |
 | Mark All Received, Clear Check-ins | One tap, beside Stamp. | Own row. Clear takes two taps. Mark all offers Undo. | Open | `native-bulk-check-in` |
 | Stamp button, band, editor | Six kinds and a note. | Same. The note holds two lines. | Purpose | `stamp-band-opens-the-editor` |
 | Remove stamp | Two taps, in place, Cancel takes focus. | Two taps in a panel below. A reason is recorded, with no owner ruling. | Gap | `stamp-band-opens-the-editor` |

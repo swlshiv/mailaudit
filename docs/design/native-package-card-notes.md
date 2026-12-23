@@ -3,7 +3,7 @@
 Mockup: `docs/design/native-package-card.html`. Designer kind: informed. Sample data only. One proposal, at parity with the web card, so there is nothing to cull.
 
 The web is the model: `PackageCard` in `src/app.jsx`. The native card today is `PackageRow` in `native/Manifest/PackagesView.swift`.
-It draws the fix for two debts: `native-card-no-collapse` and `native-card-lost-flags-unbuilt`.
+It draws the card's collapse, its lost-mail flag and its tracked glyph.
 
 Deep links: `#s=open`, `closed`, `glyphs`, `maybe`, `deadline`, `stamped`, `completed`, `taps`. Add `&p=folded` or `&p=unfolded` for one pose, and `&l=0` to hide the labels.
 
@@ -16,11 +16,10 @@ Departs from: the clear space around the order link. The web keeps 13.5 px of pl
 - Other way, not drawn: the web's spacing, with a header of about 115 pt.
 - Pick: 88 pt. The web's gap was sized for Chromium's touch adjustment, and iOS is unmeasured (`ios-touch-adjust-unmeasured`). Not blocking. Owner grant: no.
 
-Three more differences are already recorded, so they are not asked again:
+Two more differences are already recorded, so they are not asked again:
 
 - Mark All Received and Clear Check-ins sit in a row under Stamp, and a control that cannot apply keeps its slot (`native-bulk-check-in`).
 - The seller shrinks before it truncates, and the order link's 45 pt frame is in the layout (`order-id-button-stops-propagate`).
-- Only the box checks a line in (`native-row-tap-box-only`).
 
 ## Choices
 
