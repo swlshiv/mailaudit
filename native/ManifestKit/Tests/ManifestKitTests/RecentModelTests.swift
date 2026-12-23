@@ -1,5 +1,5 @@
 // The native Recent list and its Undo (recent-checks-can-be-undone). The words, states, groups and inverses come from
-// the bundle (rules-run-in-javascriptcore). The API is stated in RecentStub.swift until the builder moves it.
+// the bundle (rules-run-in-javascriptcore).
 
 import Foundation
 import XCTest
