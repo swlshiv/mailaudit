@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Native Recent list, Ledger tab</title>
+<style>
+/* Tokens: shared/tokens.json. The device frames always use the light names: the native app is held to light
+   (native/project.yml UIUserInterfaceStyle Light). Only this page's own chrome follows the theme switch. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --manila:#EADBBA; --manilaInk:#695832; --new:#2B7358; --today:#A8443C;
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+    --manila:#3A3122; --manilaInk:#E2CB96; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+  --manila:#3A3122; --manilaInk:#E2CB96; color-scheme: dark;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.4; }
+main { max-width:1100px; margin:0 auto; padding:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-size:26px; line-height:1.2; margin:16px 0 4px; }
+h2 { font-size:20px; margin:32px 0 4px; }
+.sub { color:var(--inkSoft); margin:0 0 12px; max-width:72ch; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; align-items:center; }
+nav .lab { font-size:13px; color:var(--inkSoft); min-width:64px; }
+nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:8px;
+  background:var(--card); color:var(--ink); cursor:pointer; }
+nav button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+figure { margin:20px 0 36px; }
+section[hidden], figure[hidden], nav [hidden] { display:none; }
+figcaption { margin-top:8px; max-width:80ch; font-size:14px; }
+.over { overflow-x:auto; }
+
+/* ---- device frames: 1 CSS px = 1 pt, always the light palette ---- */
+.dev, .strip { --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --gold:#C9A961; --silver:#C4C3C0;
+  --accent:#6F5CA6; --red:#A8443C; --manilaInk:#695832; --shadow:rgba(28,43,36,0.06); --glass:rgba(242,233,218,0.62);
+  --foldcap:none; position:relative; background:var(--paper); color:var(--ink); color-scheme:light; }
+.dev { overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--ink); margin:1px; }
+.dev[data-device="iphone-duo-folded"] { width:466px; height:678px; --bar:595px; }
+.dev[data-device="iphone-duo-unfolded"] { width:951px; height:669px; --bar:593px; }
+.dev[data-device="iphone-regular"] { width:402px; height:874px; --bar:791px; }
+/* the open Duo: words stop 12 pt short of the fold (455.5); the panel's text starts at x 25 */
+.dev[data-device="iphone-duo-unfolded"], .strip.open { --foldcap:418px; }
+.status { position:absolute; inset:0 0 auto; height:max(env(safe-area-inset-top), 20px); display:flex; justify-content:space-between;
+  align-items:center; padding:0 20px; font-size:12px; font-weight:600; z-index:20; background:var(--paper); }
+.scroll { position:absolute; left:0; right:0; top:max(env(safe-area-inset-top), 20px); bottom:0; overflow-y:auto; scrollbar-width:none; }
+.scroll::-webkit-scrollbar, .rlist::-webkit-scrollbar { display:none; }
+/* the tab bar's inset, as the scroll view gets it */
+.page { padding-bottom:var(--inset); }
+
+/* masthead (MastheadView.swift) */
+.mast { padding:12px 24px 0; display:flex; flex-direction:column; align-items:center; }
+.srule { display:flex; align-items:center; gap:12px; width:270px; padding-bottom:12px; }
+.srule i { flex:1; height:1px; background:var(--gold); opacity:.75; }
+.seal { width:36px; height:36px; border-radius:50%; background:radial-gradient(circle at 37% 30%, #C86A5F, #A8443C 50%, #66231D); flex:none; }
+.mast .title { font-family:var(--cochin); font-size:31px; line-height:36px; letter-spacing:.22em; text-indent:.22em; }
+.mast .house { font-family:var(--mono); font-size:10px; line-height:12px; letter-spacing:.26em; color:var(--inkSoft); padding-top:8px; text-transform:uppercase; }
+.tall { width:100%; border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+.cells { display:grid; grid-template-columns:1fr 1fr 1.7fr; text-align:center; font-family:var(--mono); color:var(--inkSoft); }
+.cells span + span { border-left:1px solid var(--line); }
+.cells small { display:block; font-size:10px; line-height:12px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:4px; }
+.cells b { color:var(--accent); font-size:13px; } .cells em { font-style:normal; font-size:13px; line-height:16px; }
+.pbar { height:8px; border-radius:4px; background:var(--silver); margin-top:8px; overflow:hidden; }
+.pbar i { display:block; height:100%; width:64%; background:var(--accent); border-radius:4px; }
+.mline { display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; line-height:13px; color:var(--inkSoft); padding-top:8px; }
+.mline + .mline { padding-top:4px; } .mline b { color:var(--red); }
+.slot { height:47px; }
+.rhead { position:absolute; left:0; right:0; top:max(env(safe-area-inset-top), 20px); height:47px; z-index:10; background:var(--paper);
+  border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:0 16px; opacity:0; pointer-events:none; }
+.rhead.on { opacity:1; }
+.rhead .seal { width:22px; height:22px; }
+.rhead b { font-family:var(--cochin); font-weight:400; font-size:16px; letter-spacing:.18em; flex:1; }
+.rhead span { font-family:var(--mono); font-size:11px; color:var(--inkSoft); }
+
+/* Ledger tab (LedgerTab.swift: LedgerCard, LedgerRow, groupLabel) */
+.led { padding:0 16px 16px; }
+.lh { margin:0 0 16px; text-align:center; font-family:var(--mono); font-size:12px; font-weight:400; line-height:14px; letter-spacing:.3em; text-indent:.3em; text-transform:uppercase; color:var(--inkSoft); }
+.lg { padding:16px 4px 8px; font-family:var(--mono); font-size:11px; line-height:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--inkSoft); }
+.lcard { background:var(--card); border-radius:8px; position:relative; }
+.lcard > .clip { border-radius:8px; overflow:hidden; border:1px solid var(--line); margin:0; }
+.lrow { display:flex; width:100%; align-items:center; gap:12px; min-height:52px; padding:8px 16px; border:0; border-top:1px solid var(--line);
+  background:transparent; color:var(--ink); text-align:left; position:relative; }
+.clip > :first-child { border-top:0; }
+button.lrow { cursor:pointer; font-family:var(--cochin); }
+.lrow .l { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.lrow .t { font-family:var(--cochin); font-size:20px; line-height:23px; }
+.lrow .s { font-family:var(--cochin); font-size:13.5px; line-height:17px; color:var(--inkSoft); }
+.lrow .v { font-family:var(--mono); font-size:14px; color:var(--accent); text-align:right; white-space:nowrap; }
+.lrow .chev { font-family:var(--cochin); font-size:22px; line-height:22px; color:var(--inkSoft); transition:transform .2s; }
+.lrow[aria-expanded="true"] .chev { transform:rotate(90deg); }
+.lrow.big { min-height:88px; padding:12px 16px; } .lrow.big .v { font-family:var(--cochin); font-size:44px; line-height:48px; color:var(--ink); }
+.lrow.reset .t { color:var(--red); }
+.switch { flex:none; width:51px; height:31px; border-radius:999px; background:var(--accent); position:relative; }
+.switch::after { content:""; position:absolute; right:2px; top:2px; width:27px; height:27px; border-radius:50%; background:#fff; }
+
+/* ---- NEW: the Recent panel. The web's .rp-* rules (src/app.jsx), with 11 pt where the web has 10. ---- */
+.panel { padding:4px 8px 12px; border-top:1px solid var(--line); background:var(--paper); position:relative; }
+.rlist { max-height:360px; overflow-y:auto; scrollbar-width:none; }
+.strip .rlist { max-height:none; }
+.dh { position:sticky; top:0; z-index:2; height:28px; display:flex; align-items:flex-end; padding-bottom:6px; background:var(--paper);
+  border-bottom:1px solid var(--line); font-family:var(--mono); font-size:11px; line-height:14px; letter-spacing:.16em; color:var(--inkSoft); }
+.rr { height:72px; display:flex; align-items:stretch; gap:12px; border-top:1px solid var(--line); font-family:var(--cochin); }
+.dh + .rr { border-top:0; }
+.rr > .l { flex:1; min-width:0; display:grid; grid-template-rows:14px 22px 18px; align-content:center; }
+.rr .k, .rr .n { display:flex; gap:8px; min-width:0; }
+.rr .k { font-family:var(--mono); font-size:11px; line-height:14px; letter-spacing:.16em; color:var(--inkSoft); }
+.rr .n { align-items:baseline; font-size:16px; line-height:22px; }
+.rr .a, .rr .nm, .rr .s { min-width:0; max-width:var(--foldcap); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.rr .tm { margin-left:auto; flex:none; color:var(--ink); letter-spacing:.04em; }
+.rr .fg { margin-left:auto; flex:none; font-family:var(--mono); font-size:11px; color:var(--inkSoft); }
+.rr .s { font-size:13.5px; line-height:18px; color:var(--inkSoft); }
+.rr .s.lost { font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--manilaInk); }
+.rr.undone .nm { text-decoration:line-through; text-decoration-thickness:1px; text-decoration-color:var(--inkSoft); }
+.rr > .r { flex:0 0 72px; display:flex; align-items:center; justify-content:flex-end; text-align:right; padding:0; border:0; background:transparent; }
+.rr > button.r { cursor:pointer; }
+.undo { font-family:var(--mono); font-size:11px; line-height:16px; letter-spacing:.16em; color:var(--accent); border-bottom:1px solid var(--line); }
+.end { font-family:var(--mono); font-size:11px; line-height:14px; letter-spacing:.16em; margin-right:-.16em; color:var(--inkSoft); }
+.end span { display:block; }
+.none { font-family:var(--mono); font-size:11px; line-height:17px; color:var(--inkSoft); padding:8px 0 4px; }
+.strip { border:1px solid var(--line); }
+.strip.folded { width:434px; } .strip.open { width:919px; } .strip.pro { width:370px; }
+
+/* tab bars: the system bar (folded measured, 18 Pro estimated) and the open Duo's own (DuoSpine.swift DuoBar) */
+.tabbar { position:absolute; left:0; right:0; top:var(--bar); bottom:0; z-index:12; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 8px max(env(safe-area-inset-bottom), 0px); }
+.tab { width:72px; height:44px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--inkSoft); }
+.tab.on { color:var(--accent); }
+.tab svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.duobar { position:absolute; left:519.5px; top:593px; width:407.5px; height:64px; z-index:12; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px); border:1px solid var(--line); box-shadow:0 4px 8px var(--shadow); display:flex; gap:4px; padding:4px; }
+.duobar .tab { flex:1; height:auto; justify-content:center; border-radius:999px; font-family:var(--cochin); font-size:12px; }
+.duobar .tab.on { background:rgba(252,246,234,.9); }
+.fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; z-index:11; background:rgba(220,205,182,.35); pointer-events:none; }
+
+/* tags: what main has today, and what this lane adds */
+.tags [data-tag] { outline:1.5px dashed var(--new); outline-offset:-2px; }
+.tags [data-tag^="Today"] { outline-color:var(--today); }
+.tags [data-tag]::after { content:attr(data-tag); position:absolute; left:50%; top:3px; transform:translateX(-50%); font:600 11px/14px -apple-system, system-ui, sans-serif; padding:0 4px;
+  background:var(--card); color:var(--new); z-index:3; white-space:nowrap; pointer-events:none; }
+.tags [data-tag^="Today"]::after { color:var(--today); }
+.tags .panel[data-tag]::after { top:auto; bottom:0; }
+@media (prefers-reduced-motion: reduce) { .lrow .chev { transition:none; } }
+</style>
+</head>
+<body class="tags">
+<main>
+<div class="banner">Sample. No card, seller, order, time or count on this page is real.</div>
+<h1>Native Recent list, Ledger tab</h1>
+<p class="sub">Designer kind: informed. The web's shipped Recent row and panel, drawn for the SwiftUI app. Tap Recent to open and close it. Tap UNDO to see a row change in place. Every frame is light, because the app is held to light.</p>
+
+<nav aria-label="Screens"><span class="lab">Screen</span>
+  <button data-s="all">All</button><button data-s="closed">Closed, can undo</button><button data-s="none">Closed, nothing to undo</button>
+  <button data-s="open">Open</button><button data-s="kinds">Every row and end state</button><button data-s="long">Long names</button><button data-s="empty">Empty</button></nav>
+<nav aria-label="Devices"><span class="lab">Device</span>
+  <button data-d="all">All</button><button data-d="folded">Duo folded</button><button data-d="open">Duo unfolded</button><button data-d="pro">iPhone 18 Pro</button></nav>
+<nav aria-label="On open"><span class="lab">On open</span>
+  <button data-o="scroll">Scrolls clear of the tab bar</button><button data-hide="scroll">Hide: scrolls clear</button>
+  <button data-o="still">Stays put, as the web</button><button data-hide="still">Hide: stays put</button></nav>
+<nav aria-label="Page"><span class="lab">Page</span>
+  <button data-l="on">Today and New labels</button><button data-t="light">Light page</button><button data-t="dark">Dark page</button></nav>
+
+<!-- Static shells, folded first. The script fills each. -->
+<section data-state="closed"><h2>Closed, something can be undone</h2>
+  <figure data-dev="folded"><div class="over"><div class="dev" data-device="iphone-duo-folded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="open"><div class="over"><div class="dev" data-device="iphone-duo-unfolded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="pro"><div class="over"><div class="dev" data-device="iphone-regular"></div></div><figcaption></figcaption></figure></section>
+<section data-state="none"><h2>Closed, nothing to undo</h2>
+  <p class="sub">The last live row was undone in this visit. The row stays, and still opens, until the tab is entered again. Then it is gone.</p>
+  <figure data-dev="folded"><div class="over"><div class="dev" data-device="iphone-duo-folded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="open"><div class="over"><div class="dev" data-device="iphone-duo-unfolded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="pro"><div class="over"><div class="dev" data-device="iphone-regular"></div></div><figcaption></figcaption></figure></section>
+<section data-state="open"><h2>Open</h2>
+  <figure data-dev="folded"><div class="over"><div class="dev" data-device="iphone-duo-folded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="open"><div class="over"><div class="dev" data-device="iphone-duo-unfolded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="pro"><div class="over"><div class="dev" data-device="iphone-regular"></div></div><figcaption></figcaption></figure></section>
+<section data-state="kinds"><h2>Every row and end state</h2>
+  <p class="sub">The same list, laid out past its 360 pt window so all eleven row kinds show at once. The app never draws it this tall.</p>
+  <figure data-dev="folded"><div class="over"><div class="strip folded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="open"><div class="over"><div class="strip open"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="pro"><div class="over"><div class="strip pro"></div></div><figcaption></figcaption></figure></section>
+<section data-state="long"><h2>Long names</h2>
+  <figure data-dev="folded"><div class="over"><div class="dev" data-device="iphone-duo-folded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="open"><div class="over"><div class="dev" data-device="iphone-duo-unfolded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="pro"><div class="over"><div class="dev" data-device="iphone-regular"></div></div><figcaption></figcaption></figure></section>
+<section data-state="empty"><h2>Empty</h2>
+  <p class="sub">Rare: the row shows, but every logged card has since left the ledger, so no row can be listed.</p>
+  <figure data-dev="folded"><div class="over"><div class="dev" data-device="iphone-duo-folded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="open"><div class="over"><div class="dev" data-device="iphone-duo-unfolded"></div></div><figcaption></figcaption></figure>
+  <figure data-dev="pro"><div class="over"><div class="dev" data-device="iphone-regular"></div></div><figcaption></figcaption></figure></section>
+</main>
+
+<script>
+'use strict';
+const NOW = '14:35';
+const NAME = { folded: 'Duo folded, 466 x 678 pt', open: 'Duo unfolded, 951 x 669 pt', pro: 'iPhone 18 Pro, 402 x 874 pt' };
+const BAR = { folded: 595, open: 593, pro: 791 };
+const H = { folded: 678, open: 669, pro: 874 };
+/* Labels are rowLabel's words; subject, figure and third line are rowView's (src/recent-rules.mjs). */
+const DAYS = [
+  ['TODAY', [
+    { a: 'CHECKED', t: '14:32', n: 'Sheoldred, the Apocalypse', f: '1 of 1', s: 'Alpha Cards', st: 'live' },
+    { a: 'COUNT 2 → 3', t: '14:30', n: 'Lightning Bolt', f: '3 of 4', s: 'Kessler Games', st: 'undone', u: '14:31' },
+    { a: 'STAMP · REFUNDED', t: '13:58', n: 'Tidewater TCG', f: '', s: 'Order 261019-2A90', st: 'changed' },
+    { a: 'UN-CHECKED', t: '13:46', n: 'The One Ring', f: '0 of 1', s: 'Tidewater TCG', st: 'nothing' },
+    { a: 'ENVELOPE DISCARDED', t: '13:40', n: 'Blue bubble mailer, no return', f: '3 cards', s: 'Ponder, Brainstorm, Opt', st: 'undone', u: '13:52', lost: true },
+  ]],
+  ['YESTERDAY', [
+    { a: 'ASSIGNED', t: '21:14', n: 'White envelope, Ohio postmark', f: '2 cards', s: 'Alpha Cards', st: 'live' },
+    { a: 'PACKAGE CHECKED', t: '20:02', n: 'Northwind Collectibles', f: '12 cards', s: 'Order 261021-7F3B', st: 'live' },
+    { a: 'ENVELOPE RECORDED', t: '19:47', n: 'Manila, hand-lettered', f: '1 card', s: 'Counterspell', st: 'live' },
+  ]],
+  ['TUE NOV 3', [
+    { a: 'PACKAGE CLEARED', t: '09:32', n: 'Kessler Games', f: '4 cards', s: 'Order 261028-0B17', st: 'live' },
+    { a: 'STAMP REMOVED', t: '09:15', n: 'Kessler Games', f: '', s: 'Order 261028-0B17', st: 'live' },
+    { a: 'ENVELOPE EDITED', t: '08:50', n: 'Brown kraft, two stamps', f: '4 cards', s: 'Ragavan, Nimble Pilferer', st: 'changed' },
+  ]],
+];
+const LONG = [['TODAY', [
+  { a: 'CHECKED', t: '14:32', n: 'Atraxa, Grand Unifier (Borderless) (Concept Praetor) (Step-and-Compleat Foil)', f: '1 of 1', s: 'The Very Long Name Games & Collectibles Emporium of Greater Cincinnati, Ohio', st: 'live' },
+  { a: 'ENVELOPE DISCARDED', t: '14:10', n: 'Padded mailer with a long hand-written note about the smudged return address', f: '11 cards', s: 'Ponder, Brainstorm', st: 'undone', u: '14:12', lost: true },
+  { a: 'PACKAGE CHECKED', t: '13:02', n: 'The Very Long Name Games & Collectibles Emporium of Greater Cincinnati, Ohio', f: '40 cards', s: 'Order 261030-9C44', st: 'nothing' },
+  { a: 'ASSIGNED', t: '12:30', n: 'White envelope', f: '2 cards', s: 'Tidewater Trading Card Games and Hobby Supply, Kessler Games, Northwind Collectibles', st: 'live' },
+]]];
+const inert = (days) => days.map(([h, rs]) => [h, rs.map((r) => (r.st === 'live' ? { ...r, st: 'undone', u: '14:34' } : r))]);
+const esc = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const ICON = {
+  Ledger: '<circle cx="11" cy="11" r="3.5"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M5 17l2-2M15 7l2-2"/>',
+  Orphaned: '<rect x="2.5" y="5" width="17" height="12" rx="1.5"/><path d="M3 6l8 6 8-6"/>',
+  Tally: '<path d="M8 3l-2 16M16 3l-2 16M3.5 8h16M2.5 14h16"/>',
+  Packages: '<path d="M11 2.5l8 4v9l-8 4-8-4v-9z"/><path d="M3 6.5l8 4 8-4M11 10.5v9"/>',
+};
+const tabs = Object.entries(ICON).map(([t, p], i) => `<span class="tab${i ? '' : ' on'}"><svg viewBox="0 0 22 22" aria-hidden="true">${p}</svg>${t}</span>`).join('');
+
+const undoName = (r) => `Undo ${r.a.toLowerCase().replace(' · ', ' ').replace(' → ', ' to ')} ${r.n}, ${r.s}`;
+const END = { undone: (r) => ['UNDONE', r.u], changed: () => ['CHANGED', 'SINCE'], nothing: () => ['NOTHING', 'TO UNDO'] };
+const right = (r) => (r.st === 'live'
+  ? `<button class="r" aria-label="${esc(undoName(r))}"><span class="undo">UNDO</span></button>`
+  : `<span class="r"><span class="end">${END[r.st](r).map((x) => `<span>${x}</span>`).join('')}</span></span>`);
+const row = (r) => `<div class="rr${r.st === 'undone' ? ' undone' : ''}" data-st="${r.st}"><span class="l">
+  <span class="k"><span class="a">${r.a}</span><span class="tm">${r.t}</span></span>
+  <span class="n"><span class="nm">${esc(r.n)}</span>${r.f ? `<span class="fg">${r.f}</span>` : ''}</span>
+  <span class="s${r.lost ? ' lost' : ''}">${r.lost ? 'Photo not restored' : esc(r.s)}</span></span>${right(r)}</div>`;
+const list = (days) => (days.length
+  ? `<div class="rlist" tabindex="0" aria-label="Recent actions">${days.map(([h, rs]) => `<div class="dh" role="heading" aria-level="3">${h}</div>${rs.map(row).join('')}`).join('')}</div>`
+  : '<div class="none">Nothing logged yet.</div>');
+
+const MAST = `<div class="mast"><div class="srule"><i></i><span class="seal"></span><i></i></div><div class="title">MANIFEST</div><div class="house">C.H Postal Company</div>
+  <div class="tall"><div class="cells"><span><small>Cards</small><b>41</b><em>/64</em></span><span><small>Packages</small><b>9</b><em>/21</em></span><span><small>Value</small><b>$32.10</b><em>/$50.50</em></span></div>
+  <div class="pbar"><i></i></div><div class="mline"><span>64 cards, 21 packages</span></div><div class="mline"><b>23 still missing · $18.40</b><span>saved ✓</span></div></div></div>`;
+
+function ledger(days, value, isOpen, id) {
+  return `<div class="led"><h3 class="lh">Ledger</h3>
+    <div class="lcard"><div class="clip"><div class="lrow big"><span class="l"><span class="t">Canceled</span><span class="s">Kept for cross-checking refunds</span></span><span class="v">7</span><span class="chev">›</span></div></div></div>
+    <div class="lg">Data</div>
+    <div class="lcard" id="data-${id}"><div class="clip">
+      <div class="lrow" data-tag="Today: Sync"><span class="l"><span class="t">Sync</span><span class="s">Backed up 2026-11-06</span></span><span class="v">On</span><span class="chev">›</span></div>
+      <button class="lrow recent" id="recent-${id}" aria-expanded="${isOpen}" data-tag="New: Recent"><span class="l"><span class="t">Recent</span></span><span class="v">${value}</span><span class="chev">›</span></button>
+      <div class="panel" id="panel-${id}" data-tag="New: Recent panel"${isOpen ? '' : ' hidden'}>${list(days)}</div>
+      <div class="lrow" data-tag="Today: History"><span class="l"><span class="t">History</span></span><span class="v">Saved versions</span><span class="chev">›</span></div>
+      <div class="lrow"><span class="l"><span class="t">Backup</span></span></div></div></div>
+    <div class="lg">Find</div>
+    <div class="lcard"><div class="clip"><div class="lrow"><span class="l"><span class="t">Keep typing</span><span class="s">After a check-in, the keyboard stays up while the search has text. This device only.</span></span><span class="switch"></span></div></div></div>
+    <div class="lcard" style="margin-top:20px"><div class="clip"><div class="lrow reset"><span class="l"><span class="t">Reset</span></span></div></div></div></div>`;
+}
+
+const FILL = {
+  closed: [DAYS, 'Undo a tap', false], none: [inert(DAYS), 'Nothing to undo', false], open: [DAYS, 'Undo a tap', true],
+  long: [LONG, 'Undo a tap', true], empty: [[], 'Nothing to undo', true],
+};
+const q = Object.assign({ s: 'all', d: 'all', o: 'scroll', l: 'on', t: '' }, Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+
+/* The first UNDO in the list's 360 pt window, else the first row's right cell, else the empty line. */
+function firstCell(dev) {
+  const panel = dev.querySelector('.panel'), box = panel.querySelector('.rlist');
+  const live = panel.querySelector('button.r');
+  if (live && live.getBoundingClientRect().bottom <= box.getBoundingClientRect().bottom) return live;
+  return panel.querySelector('.rr .r, .none');
+}
+/* The rule this page adds. The panel opens in place. If the bar would cover firstCell, the page scrolls until the
+   panel's foot meets the bar's top. Otherwise it stays still, as the web does. */
+function clearBar(dev, smooth) {
+  const scroll = dev.querySelector('.scroll'), panel = dev.querySelector('.panel');
+  const first = firstCell(dev);
+  const bar = BAR[dev.dataset.dev], y = (el) => el.getBoundingClientRect().bottom - dev.getBoundingClientRect().top;
+  if (q.o !== 'scroll' || panel.hidden || y(first) <= bar) return false;
+  scroll.scrollTo({ top: scroll.scrollTop + y(panel) - bar, behavior: smooth ? 'smooth' : 'instant' });
+  return true;
+}
+function caption(fig, dev) {
+  const cap = fig.querySelector('figcaption'), d = fig.dataset.dev;
+  const first = dev && !dev.querySelector('.panel').hidden && firstCell(dev);
+  let extra = '';
+  if (first) {
+    const top = dev.getBoundingClientRect().top, r = first.getBoundingClientRect();
+    const foot = Math.round(r.bottom - top), moved = Math.round(dev.querySelector('.scroll').scrollTop);
+    extra = `. The ${first.matches('button') ? 'first UNDO' : first.matches('.none') ? 'empty line' : "first row's end state"} ends at y ${foot}; the tab bar starts at y ${BAR[d]}${foot > BAR[d] ? ', so the bar covers it' : ''}. Page scrolled ${moved} pt.`;
+  }
+  cap.textContent = NAME[d] + extra;
+}
+
+function render() {
+  document.querySelectorAll('main > section').forEach((sec) => {
+    const s = sec.dataset.state;
+    sec.hidden = q.s !== 'all' && q.s !== s;
+    sec.querySelectorAll('figure').forEach((fig) => {
+      const d = fig.dataset.dev;
+      fig.hidden = q.d !== 'all' && q.d !== d;
+      if (sec.hidden || fig.hidden) return;
+      if (s === 'kinds') { fig.querySelector('.strip').innerHTML = `<div class="panel" style="border-top:0">${list(DAYS)}</div>`; fig.querySelector('figcaption').textContent = `The list as wide as on the ${NAME[d].split(',')[0]}`; return; }
+      const dev = fig.querySelector('.dev'), [days, value, isOpen] = FILL[s];
+      dev.dataset.dev = d;
+      dev.innerHTML = `<div class="status"><span>14:35</span><span>100%</span></div>
+        <div class="scroll"><div class="page" style="--inset:${H[d] - BAR[d]}px">${MAST}<div class="slot"></div>${ledger(days, value, isOpen, `${s}-${d}`)}</div></div>
+        <div class="rhead"><span class="seal"></span><b>MANIFEST</b><span>41/64 · $18.40</span></div>
+        ${d === 'open' ? `<div class="fold"></div><div class="duobar">${tabs}</div>` : `<div class="tabbar">${tabs}</div>`}`;
+      const scroll = dev.querySelector('.scroll'), pin = dev.querySelector('.mast').offsetHeight;
+      const head = () => dev.querySelector('.rhead').classList.toggle('on', scroll.scrollTop >= pin);
+      scroll.onscroll = () => { head(); caption(fig, dev); };
+      if (isOpen) clearBar(dev, false);
+      head(); caption(fig, dev);
+    });
+  });
+  document.body.classList.toggle('tags', q.l === 'on');
+  if (q.t) document.documentElement.dataset.theme = q.t;
+  for (const k of ['s', 'd', 'o', 't', 'l']) document.querySelectorAll(`nav [data-${k}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[k] === q[k])));
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.closest('nav')) {
+    if (b.dataset.hide) { document.querySelectorAll(`[data-o="${b.dataset.hide}"], [data-hide="${b.dataset.hide}"]`).forEach((x) => { x.hidden = true; }); return; }
+    for (const k of ['s', 'd', 'o', 't']) if (b.dataset[k]) q[k] = b.dataset[k];
+    if (b.dataset.l) q.l = q.l === 'on' ? 'off' : 'on';
+    history.replaceState(null, '', '#' + new URLSearchParams(q));
+    render();
+    return;
+  }
+  const dev = b.closest('.dev');
+  if (b.matches('.recent')) {
+    const panel = dev.querySelector('.panel'), opening = panel.hidden;
+    /* on close the page keeps its foot room, so a page scrolled for the panel does not slide down under the finger */
+    const scroll = dev.querySelector('.scroll');
+    dev.querySelector('.page').style.minHeight = opening ? '' : `${scroll.scrollTop + scroll.clientHeight}px`;
+    panel.hidden = !opening;
+    b.setAttribute('aria-expanded', String(opening));
+    /* the value holds while the panel is open and re-reads on close */
+    if (!opening) b.querySelector('.v').textContent = panel.querySelector('.rr[data-st="live"]') ? 'Undo a tap' : 'Nothing to undo';
+    if (opening && clearBar(dev, !matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      panel.style.pointerEvents = 'none'; /* a double tap must not land on an UNDO that came under the finger */
+      setTimeout(() => { panel.style.pointerEvents = ''; }, 500);
+    }
+    caption(dev.closest('figure'), dev);
+    return;
+  }
+  if (b.matches('.rr .r')) { /* its own row changes; nothing moves */
+    const rr = b.closest('.rr');
+    rr.classList.add('undone'); rr.dataset.st = 'undone';
+    b.outerHTML = right({ st: 'undone', u: NOW });
+  }
+});
+window.addEventListener('hashchange', () => { Object.assign(q, Object.fromEntries(new URLSearchParams(location.hash.slice(1)))); render(); });
+render();
+</script>
+</body>
+</html>
