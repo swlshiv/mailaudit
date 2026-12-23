@@ -60,18 +60,29 @@ final class TallyCopyStepperUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, message)
     }
 
+    /// A point on a copy's title, which leads its text.
+    func titlePoint(_ copy: XCUIElement) -> CGPoint { CGPoint(x: copy.frame.minX + 10, y: copy.frame.minY + 8) }
+
+    /// A point on a copy's order id, the last line of its text.
+    func orderIDPoint(_ copy: XCUIElement) -> CGPoint { CGPoint(x: copy.frame.minX + 6, y: copy.frame.maxY - 5) }
+
     // MARK: the cases
 
     /// A copy of qty 2 has the Packages stepper under its detail line, and + and - move its count by one.
     func testACopyOfTwoHasTheStepper() throws {
         let app = launch()
+        ScreenKit.showEverything(app, then: "Tally")  // a checked copy stays listed
         try open(app, "Brainstorm", firstCopy: Self.brainstormA)
         let key = Self.brainstormA
-        let readout = element(app, "got-qty:\(key)")
+        // Scoped to the Tally row: Packages, the opening tab, draws the same stepper identifiers for this line.
+        let tallyRow = element(app, "tally-row:Brainstorm")
+        app.reveal(tallyRow, whole: true)
+        func inRow(_ id: String) -> XCUIElement { tallyRow.descendants(matching: .any).matching(identifier: id).firstMatch }
+        let readout = inRow("got-qty:\(key)")
         XCTAssertTrue(readout.waitForExistence(timeout: 3), "the Brainstorm copy has no got/qty read-out")
         XCTAssertEqual(readout.label, "0/2", "the copy reads 0/2 at rest")
-        let plus = element(app, "step-plus:\(key)")
-        let minus = element(app, "step-minus:\(key)")
+        let plus = inRow("step-plus:\(key)")
+        let minus = inRow("step-minus:\(key)")
         XCTAssertTrue(plus.waitForExistence(timeout: 3), "the Brainstorm copy has no + button")
         XCTAssertTrue(minus.waitForExistence(timeout: 3), "the Brainstorm copy has no - button")
         XCTAssertEqual(plus.elementType, .button)
@@ -81,6 +92,52 @@ final class TallyCopyStepperUITests: XCTestCase {
         wait("label == '1/2'", for: readout, "+ did not raise the copy to 1/2")
         minus.tap()
         wait("label == '0/2'", for: readout, "- did not lower the copy to 0/2")
+
+        // A tap on the copy's text checks the whole copy in, and again takes it out.
+        let copy = inRow("tally-copy:\(key)")
+        ScreenKit.tap(app, at: titlePoint(copy))
+        wait("label == '2/2'", for: readout, "a tap on the copy's title did not check it in")
+        ScreenKit.tap(app, at: titlePoint(copy))
+        wait("label == '0/2'", for: readout, "a second tap on the copy's title did not take it out")
+
+        // The stepper's area and the order id take no row tap. Each step after a tap there would read otherwise had
+        // that tap checked the copy in or out.
+        ScreenKit.tap(app, at: CGPoint(x: readout.frame.midX, y: readout.frame.midY))
+        plus.tap()
+        wait("label == '1/2'", for: readout, "a tap on the got/qty figure toggled the copy: + after it did not read 1/2")
+        ScreenKit.tap(app, at: CGPoint(x: (minus.frame.maxX + readout.frame.minX) / 2, y: minus.frame.midY))
+        minus.tap()
+        wait("label == '0/2'", for: readout, "a tap between - and the figure toggled the copy: - after it did not read 0/2")
+        ScreenKit.tap(app, at: CGPoint(x: plus.frame.maxX + 30, y: plus.frame.midY))
+        plus.tap()
+        wait("label == '1/2'", for: readout, "a tap right of + in the stepper's row toggled the copy: + after it did not read 1/2")
+        ScreenKit.tap(app, at: orderIDPoint(copy))
+        minus.tap()
+        wait("label == '0/2'", for: readout, "a tap on the order id changed the count: - after it did not read 0/2")
+    }
+
+    /// As the web's ItemRow, a tap on a copy's title, detail or empty space checks it in or out, once. A tap on its
+    /// order id leaves it alone.
+    func testATapAnywhereOnACopyTogglesItOnceButNotOnItsOrderID() throws {
+        let app = launch()
+        ScreenKit.showEverything(app, then: "Tally")
+        try open(app, "Lightning Bolt", firstCopy: Self.boltA)
+        app.reveal(element(app, "tally-row:Lightning Bolt"), whole: true)
+        let copy = element(app, "tally-copy:\(Self.boltA)")
+        let box = element(app, "tally-checkin:\(Self.boltA)")
+        XCTAssertTrue(box.label.hasPrefix("Check in"), "the copy did not start unchecked")
+
+        ScreenKit.tap(app, at: titlePoint(copy))
+        wait("label BEGINSWITH 'Undo check in'", for: box, "a tap on the copy's title did not check it in")
+        ScreenKit.tap(app, at: orderIDPoint(copy))
+        // The row's bottom padding, under the order id. Had the order id tap taken the copy out, this would check it in.
+        ScreenKit.tap(app, at: CGPoint(x: copy.frame.midX, y: copy.frame.maxY + 6))
+        wait("label BEGINSWITH 'Check in'", for: box, "a tap on the row's empty space did not take the copy out, or the order id toggled it")
+        // The detail line, the middle of the three, at its right end.
+        ScreenKit.tap(app, at: CGPoint(x: copy.frame.maxX - 10, y: copy.frame.midY))
+        wait("label BEGINSWITH 'Undo check in'", for: box, "a tap on the copy's detail line did not check it in")
+        box.tap()
+        wait("label BEGINSWITH 'Check in'", for: box, "a tap on the box did not take the copy out once")
     }
 
     /// The stepper changes the count and nothing's size: a tap on + moves no row (no-layout-shift-under-pointer).

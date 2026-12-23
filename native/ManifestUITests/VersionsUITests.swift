@@ -271,6 +271,6 @@ final class VersionsUITests: XCTestCase {
 
     /// A tap at a point in the app's own coordinate space, whatever sits there.
     func tap(_ app: XCUIApplication, at point: CGPoint) {
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+        ScreenKit.tap(app, at: point)
     }
 }
