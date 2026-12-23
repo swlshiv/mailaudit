@@ -1,0 +1,61 @@
+# Throwaway probe, never merged: measures the iPhone Duo's two stacked poses on a hosted Mac.
+# It builds commit APP_SHA (the last build with a stacked Card in Hand) plus probe/probe.patch and probe/Probe.swift.
+name: probe-duo-stacked
+
+env:
+  APP_SHA: d05d883c
+  XCODE_APP: /Applications/Xcode_27.1.app
+  XCODEGEN_VERSION: "2.46.0"
+  XCODEGEN_SHA256: "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806"
+  HINGE_SHA: afb8f0bd277cb12187f0844a79542cbac35e7385
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "probe/**"
+      - ".github/workflows/probe-duo-stacked.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: select Xcode
+        run: sudo xcode-select -s "$XCODE_APP"
+      - name: install xcodegen
+        run: scripts/ci-sim.sh install-xcodegen
+      - name: build the old stacked app with the probe
+        run: |
+          app="$RUNNER_TEMP/app"
+          git worktree add --detach "$app" "$APP_SHA"
+          git -C "$app" apply "$GITHUB_WORKSPACE/probe/probe.patch"
+          cp probe/Probe.swift "$app/native/Manifest/Probe.swift"
+          cd "$app/native"
+          xcodegen generate
+          xcodebuild build -project Manifest.xcodeproj -scheme Manifest -derivedDataPath "$RUNNER_TEMP/dd" \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+      - name: create and boot the Duo simulator
+        run: scripts/ci-sim.sh create-sim "iPhone Duo"
+      - name: fetch hinge
+        run: scripts/ci-sim.sh fetch-hinge
+      - name: measure
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Manifest.app" OUT="$GITHUB_WORKSPACE/out" bash probe/drive.sh
+      - name: print the state dumps
+        if: ${{ !cancelled() }}
+        run: |
+          for f in out/*.json; do echo "== $f"; cat "$f"; echo; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: duo-stacked-probe
+          path: out/
+          retention-days: 14

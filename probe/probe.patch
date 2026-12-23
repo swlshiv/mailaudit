@@ -1,0 +1,136 @@
+diff --git a/native/Manifest/HandScreen.swift b/native/Manifest/HandScreen.swift
+index 12617984..7321a709 100644
+--- a/native/Manifest/HandScreen.swift
++++ b/native/Manifest/HandScreen.swift
+@@ -35,8 +35,10 @@ struct PackagesTab: View {
+     var body: some View {
+         let open = handOpen && twoPages
+         let opener: (() -> Void)? = kit != nil && twoPages ? { handOpen = true } : nil
++        let _ = (Probe.info["handOpen"] = "\(handOpen)")
+         PackagesView(model: model, masthead: masthead, sync: sync, openSync: openSync, notice: notice, onChange: onChange, openHand: opener, handOpen: open)
+             .accessibilityHidden(open)
++            .onProbe { v, _ in if v == "open" { handOpen = true } }
+             .overlay {
+                 if open, let kit { HandScreen(kit: kit, packages: model, masthead: masthead, onChange: onChange, close: { handOpen = false }) }
+             }
+@@ -86,6 +88,16 @@ struct HandScreen: View {
+                 .background(Parchment.paper.ignoresSafeArea())
+                 .contentShape(Rectangle())
+                 .task { await loadPast() }
++                .onProbe { v, a in
++                    if v == "focus" { fieldFocused = true }
++                    if v == "blur" { fieldFocused = false }
++                    if v == "query" { query = a }
++                }
++                .onAppear { Probe.info["handScreen"] = "shown" }
++                .onDisappear { Probe.info["handScreen"] = "gone" }
++                .onChange(of: query, initial: true) { _, q in Probe.info["query"] = q }
++                .onChange(of: fieldFocused, initial: true) { _, v in Probe.info["focused"] = "\(v)" }
++                .onChange(of: hand.held.map(\.label), initial: true) { _, h in Probe.info["held"] = h.joined(separator: ",") }
+                 // The day's end reads the ledger again after each check-in or un-check, and when the late list changes or is read.
+                 .task(id: DayKey(received: packages.received, past: kit.transit.rows.count, read: pastRead)) { await loadDay() }
+                 // A screen left open past midnight must not keep yesterday's pile: read again when the app comes back and at the day change.
+@@ -137,6 +149,7 @@ struct HandScreen: View {
+                         .textFieldStyle(.plain).font(.cochin(16, relativeTo: .body)).foregroundStyle(Parchment.ink)
+                         .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done)
+                         .accessibilityIdentifier("hand-query")
++                        .probe("queryText")
+                         // The field fills the box's full height, so a tap on its top or bottom band reaches it.
+                         .frame(minHeight: 48).contentShape(Rectangle()).focused($fieldFocused)
+                         // A tap sets the query to the chosen name, which keeps the hold. Any other text is a keystroke: it ends the hold.
+@@ -165,14 +178,14 @@ struct HandScreen: View {
+                 .background(Parchment.card, in: RoundedRectangle(cornerRadius: 8))
+                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Parchment.line, lineWidth: 1))
+                 // .contain keeps hand-query and hand-held-chip reachable as children of the box.
+-                .accessibilityElement(children: .contain).accessibilityIdentifier("hand-field")
++                .accessibilityElement(children: .contain).accessibilityIdentifier("hand-field").probe("field")
+                 HStack {
+                     Text("This envelope").font(.cochin(14, relativeTo: .body)).foregroundStyle(Parchment.inkSoft)
+                     Spacer(minLength: 8)
+                     // The typed card belonged to the ended envelope: clearing it with its hold and shown envelope leaves the
+                     // answer page on its empty state, and the query's .task then reads "" once, to hits = [].
+                     Button { heldNames = nil; chosen = nil; replacing = nil; query = ""; shown = nil; hand.newEnvelope(); receipt = nil } label: { MiniLabel(title: "New Envelope") }
+-                        .buttonStyle(.plain).accessibilityIdentifier("hand-new-envelope")
++                        .buttonStyle(.plain).accessibilityIdentifier("hand-new-envelope").probe("newEnvelope")
+                 }
+                 if let e = hand.error {
+                     Text(e).font(.cochin(13, relativeTo: .footnote)).foregroundStyle(Parchment.red).accessibilityIdentifier("hand-error")
+@@ -189,6 +202,7 @@ struct HandScreen: View {
+             .padding(16)
+         }
+         .scrollDismissesKeyboard(.interactively)
++        .probe("queryPage")
+     }
+ 
+     /// The names the typed text matches, under their own heading, so a card you only released does not read as part of the
+@@ -204,7 +218,7 @@ struct HandScreen: View {
+     @ViewBuilder private var matches: some View {
+         let names = heldNames ?? hitNames
+         if !names.isEmpty {
+-            micro("Matches").accessibilityAddTraits(.isHeader).accessibilityIdentifier("hand-matches-heading")
++            micro("Matches").probe("matchesHeading").accessibilityAddTraits(.isHeader).accessibilityIdentifier("hand-matches-heading")
+             ForEach(names, id: \.self) { name in
+                 let isChosen = name == chosen
+                 Button {
+@@ -221,7 +235,7 @@ struct HandScreen: View {
+                         .overlay(alignment: .leading) { if isChosen { Rectangle().fill(Parchment.accent).frame(width: 3) } }
+                         .contentShape(Rectangle())
+                 }
+-                .buttonStyle(.plain).accessibilityIdentifier("hand-hit:\(name)")
++                .buttonStyle(.plain).accessibilityIdentifier("hand-hit:\(name)").probe("match:\(name)")
+                 .accessibilityAddTraits(isChosen ? .isSelected : [])
+             }
+         }
+@@ -315,6 +329,7 @@ struct HandScreen: View {
+         }
+         .accessibilityElement(children: .contain)
+         .accessibilityIdentifier("hand-answer")
++        .probe("answerPage")
+     }
+ 
+     /// The one envelope the answer page names, when it names one: the typed card has a single hit and the past-transit page is not up.
+@@ -387,6 +402,7 @@ struct HandScreen: View {
+             if !slim { micro("It came from") }
+             Text(pkg.seller).font(.cochin(22, relativeTo: .title2).weight(.bold)).foregroundStyle(Parchment.ink)
+                 .accessibilityIdentifier("hand-who")
++                .probe("sender")
+                 .accessibilityValue(slim ? HandPostBar.headValue(date: pkg.date, owed: figure) : "")
+             if !slim {
+                 orderLine {
+@@ -449,6 +465,7 @@ struct HandScreen: View {
+                 if isTyped { Rectangle().fill(Parchment.accent).frame(width: 3).padding(.leading, 1) }
+             }
+             .accessibilityAddTraits(isTyped ? .isSelected : [])
++            .probe(isTyped ? "typedLine" : "line:\(item.name)")
+     }
+ 
+     /// The foot of the page: the Post offer for a held card, or after a Post its receipt. The receipt holds the offer's height
+@@ -476,6 +493,7 @@ struct HandScreen: View {
+         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+         .background(Parchment.manila.opacity(0.5)).background(Parchment.paper)
+         .accessibilityElement(children: children).accessibilityIdentifier(id)
++        .probe("postBar")
+         .padding(.bottom, keysUp ? 0 : (customBar ? DuoBarMetrics.height : 0))
+     }
+ 
+@@ -487,7 +505,7 @@ struct HandScreen: View {
+         return Button { Task { await post() } } label: {
+             MiniLabel(title: title, bold: true, text: Parchment.card, fill: Parchment.accent, border: Parchment.accent, wide: true)
+         }
+-        .buttonStyle(.plain).accessibilityHint(HandPostBar.hint).accessibilityIdentifier("hand-post")
++        .buttonStyle(.plain).accessibilityHint(HandPostBar.hint).accessibilityIdentifier("hand-post").probe("post")
+         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+         .accessibilityShowsLargeContentViewer { Text(title) }
+     }
+diff --git a/native/Manifest/RootView.swift b/native/Manifest/RootView.swift
+index d4e65731..d7d2e60a 100644
+--- a/native/Manifest/RootView.swift
++++ b/native/Manifest/RootView.swift
+@@ -91,6 +91,7 @@ struct RootView: View {
+             tally?.endBulkUndo()
+             if new == .packages { Task { try? await model?.catchUp() } }
+         }
++        .modifier(ProbeRoot())
+         .duoSpine(selection: $tab, items: [
+             .init(id: .ledger, title: "Ledger", symbol: "gearshape"), .init(id: .orphaned, title: "Orphaned", symbol: "envelope", badge: orphaned?.badgeCount ?? 0),
+             .init(id: .tally, title: "Tally", symbol: "number"), .init(id: .packages, title: "Packages", symbol: "shippingbox"),
