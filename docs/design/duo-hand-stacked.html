@@ -199,7 +199,7 @@ const STATES = {
   posted:{ label: 'Just posted', typed: 'Path to', matches: [], held: [], strays: [], env: { who: 'Alpha Cards', date: '2026-07-01', owed: '1 left · $2.45', lines: ALPHA.map((l, i) => ({ ...l, done: i < 2 })) }, receipt: '2 cards checked in · 1 was held' },
 };
 const SIZES = { l: 'default text', ax3: 'AX3 text', ax5: 'AX5 text' };
-const LAYOUTS = { dock: 'Search row above Post', lift: 'Search row under Post', echo: 'Search under the keys', below: 'Post on the keys' };
+const LAYOUTS = { dock: 'Recommended', lift: 'Search row under Post', echo: 'Search under the keys', below: 'Post on the keys' };
 const POSES = { laptop: 'Laptop', tall: 'Held tall' };
 const TABS = [['Ledger', '<circle cx="11" cy="11" r="3"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M17 5l-2 2M7 15l-2 2"/>'], ['Orphaned', '<rect x="2.500" y="5" width="17" height="12.500" rx="2"/><path d="M3 6.500l8 6 8-6"/>'], ['Tally', '<path d="M8.500 3.500l-2 15M15.500 3.500l-2 15M3.500 8h16M2.500 14h16"/>'], ['Packages', '<path d="M11 2.500l8 4v9l-8 4-8-4v-9zM3 6.500l8 4 8-4M11 10.500v9"/>']];
 
@@ -336,7 +336,7 @@ function fromHash() {
   state = STATES[h.get('s')] ? h.get('s') : 'post'; size = SIZES[h.get('z')] ? h.get('z') : 'l';
   document.body.classList.toggle('notags', h.get('tags') === '0'); sync();
   const solo = POSES[h.get('p')]; document.body.classList.toggle('solo', !!solo); const host = document.querySelector('[data-device-solo]'); host.innerHTML = '';
-  if (solo) { const o = { layout: LAYOUTS[h.get('l')] ? h.get('l') : 'dock', pose: h.get('p'), up: h.get('k') !== 'down', s: state, z: size, tags: h.get('tags') === '1' }; shot(host, o, `${title(o)}. ${LAYOUTS[o.layout]}`); }
+  if (solo) { const o = { layout: LAYOUTS[h.get('l')] ? h.get('l') : 'dock', pose: h.get('p'), up: h.get('k') !== 'down', s: state, z: size, tags: h.get('tags') === '1' }; shot(host, o, o.layout === 'dock' ? title(o) : `${title(o)}. ${LAYOUTS[o.layout]}`); }
   else { draw(); const sec = h.get('at') && $(h.get('at')); if (sec) sec.scrollIntoView(); }
 }
 for (const p of ['laptop', 'tall']) $('r-' + p).addEventListener('input', e => { keyTops[p] = +e.target.value; sync(); draw(); });
