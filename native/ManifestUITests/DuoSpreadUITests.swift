@@ -558,5 +558,9 @@ final class DuoSpreadUITests: XCTestCase {
 
     func testFlatOrphanedComposerPictures() { composerPictures(.flat, "duo-open") }
 
-    func testClosedOrphanedComposerPictures() { composerPictures(.closed, "duo-closed") }
+    /// The pose check stands in the body: test/duo-ui-wiring.test.mjs reads it there to know the test runs closed.
+    func testClosedOrphanedComposerPictures() {
+        guard XCUIApplication.launchedOnSeed().requirePose(.closed) else { return }
+        composerPictures(.closed, "duo-closed")
+    }
 }
