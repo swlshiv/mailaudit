@@ -45,7 +45,7 @@ struct ItemLine: View {
             .accessibilityValue(checkInValue)
             .accessibilityIdentifier(checkInID)
             VStack(alignment: .leading, spacing: 4) {
-                text
+                tappableText
                 if let readout { stepper(readout) }
             }
             .padding(.vertical, 12)  // as the web row: 12 above and below
@@ -53,10 +53,22 @@ struct ItemLine: View {
         }
         .padding(.leading, 4)
         .frame(minHeight: 45, alignment: .top)
+        .background { if rowTap { rowButton } }  // above the fill, behind the content
         .background(paint(.rowFill, state))
         .overlay(alignment: .top) { paint(.rule, state).frame(height: 1) }
-        // The box and the stepper's buttons take their own tap first, so one tap never toggles twice.
-        .tapArea(rowTap) { Task { await onTap() } }
+    }
+
+    /// The row's own tap, behind the content: a tap on anything that takes no hit of its own lands here. The box and the
+    /// stepper's buttons sit in front, so one tap never toggles twice.
+    private var rowButton: some View {
+        Button { Task { await onTap() } } label: { Color.clear.contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)  // the box is the spoken control
+    }
+
+    /// The text takes the row's tap on its own glyphs. No content shape, so the space around them falls to rowButton.
+    @ViewBuilder private var tappableText: some View {
+        if rowTap { text.onTapGesture { Task { await onTap() } } } else { text }
     }
 
     @ViewBuilder private var text: some View {
