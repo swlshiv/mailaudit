@@ -93,7 +93,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Seller and date text | Seller ends in an ellipsis. | Selectable. The seller shrinks, then truncates. | Purpose | `order-id-button-stops-propagate` |
 | Order id link | Opens the TCGplayer order search. | Same. | Same | `order-id-button-stops-propagate` |
 | Collapse a card | A done card starts closed. A header tap opens or closes it. | Same. The cards are seeded again when the tab comes back. | Same | — |
-| Tap an item row | The whole row checks in. | Same, Tally rows too. The stepper row and order id line take no row tap. On Card in Hand only the box checks in. | Same | `packages-group-by-order-seller`, `duo-card-in-hand` |
+| Tap an item row | The whole row checks in. | Same, Tally rows too. The stepper row and order id line take no row tap. On Card in Hand only the box checks in. | Same | — |
 | Check, un-check, partial | One rule picks the count. | Same rule. The done state is worked out in Swift. | Same | `native-card-state-in-swift` |
 | Stepper | One copy more or fewer. | Same. | Same | `native-sync-tally-rules-in-swift` |
 | Read a Tally check-in | One shared state. | Packages counts from the store, and reads the ledger again when its tab comes back. A Tally check-in shows there. | Same | `three-views-share-one-switch` |
