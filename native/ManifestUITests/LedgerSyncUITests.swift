@@ -41,13 +41,13 @@ final class LedgerSyncUITests: XCTestCase {
     // MARK: helpers
 
     /// `size` is a UIContentSizeCategory raw value; pass it where a test depends on the type size.
-    func launch(status: Int? = nil, width: Int = 375, version: Bool = false, size: String? = nil) -> XCUIApplication {
+    func launch(status: Int? = nil, width: Int = 375, version: Bool = false, size: String? = nil, flags: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed", "-ManifestUITestWidth", String(width)]
         if let status { args += ["-ManifestUITestSyncStatus", String(status)] }
         if version { args += ["-ManifestUITestCorruptVersion"] }
         if let size { args += ["-UIPreferredContentSizeCategoryName", size] }
-        app.launchArguments = args
+        app.launchArguments = args + flags
         app.launch()
         app.tabBars.buttons["Ledger"].tap()
         return app
@@ -163,6 +163,13 @@ final class LedgerSyncUITests: XCTestCase {
         let app = launch(status: 401)
         let value = try need(app, "sync-value")
         wait("label == 'Check'", for: value, "a refused key reads Check, got \(value.label)")
+    }
+
+    /// The row takes SyncLine.code's answer (flag contract in SyncAdvisoryUITests). A healthy server with unreadable photos.
+    func testUnreadablePhotosReadCheck() throws {
+        let app = launch(status: 404, flags: ["-ManifestUITestPhotosUnreadable"])
+        let value = try need(app, "sync-value")
+        wait("label == 'Check'", for: value, "unreadable photos read Check, got \(value.label)")
     }
 
     // MARK: the panel
