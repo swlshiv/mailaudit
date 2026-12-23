@@ -36,7 +36,8 @@
 //       counts. Live files only, near the end of this file;
 //   sp1 to sp4  the split of the duo-ui job: every Duo test is in exactly one part and every part selects a test (sp1),
 //       the matrix, its env and the artifact names (sp2), the pose passes a part has no test for are skipped (sp3), and
-//       duo-counts reads the part's own ids (sp4). Live files only;
+//       duo-counts reads the part's own ids (sp4). duo-part-list, which duo-counts counts from, names in each part and pose
+//       the ids that pose's pass runs (sp5), and a pass that selects no test stops make (sp6). Live files only;
 //   kr5  duo-ui.yml sets KNOWN_RED=1 on PRO_A_CMD, PRO_B_CMD, PRO_C_CMD and PRO_D_CMD, the four pro shards;
 //   kr6  KNOWN_RED appears on no workflow line but those four pro command lines, in any workflow file (comment lines aside);
 // The workflow reader is a copy of the subset reader in test/ci-wiring.test.mjs. That file runs its
@@ -1557,7 +1558,7 @@ const tryParse = (text) => {
   const want = [];
   for (const name of Object.keys(swift).sort()) {
     const code = swiftCode(swift[name]);
-    const owners = [...code.matchAll(/\b(?:class|extension)\s+(\w+)/g)];
+    const owners = [...code.matchAll(/\b(?:class|extension)\s+(?!(?:func|var)\b)(\w+)/g)];
     for (const m of code.matchAll(TEST_FUNC)) {
       const owner = owners.filter((c) => c.index < m.index).pop()?.[1] ?? "?";
       if (DUO_FILE.test(`${owner}.swift`)) want.push(`${owner}/${m[1]}`);
@@ -1607,6 +1608,31 @@ const tryParse = (text) => {
     expect(`sp1 goes red on ${name}`, hit !== undefined, `want "${cause}", got ${faults.slice(0, 3).join("; ") || "no fault"}`);
     if (hit) console.log(`     named cause: ${hit}`);
   }
+
+  // The expected counts, and so the skipped passes, come from duo-part-list. It names what each pass would run.
+  const listFaults = (makefile) => {
+    const faults = [];
+    for (let i = 1; i <= total; i++) {
+      for (const pose of ["flat", "closed", "stacked"]) {
+        const args = [`DUO_PART=${i}`, `DUO_PARTS=${total}`];
+        const list = makeRun(makefile, ["-s", "duo-part-list", `POSE=${pose}`, ...args]);
+        const pass = makeRun(makefile, ["-n", `ui-duo-${pose}`, "UI_TEST=echo", ...args]);
+        if (!list.ok || !pass.ok) throw new Error(`make failed: ${list.err || pass.err}`);
+        const same = compareSets(words(list.out), flagsIn(pass.out, ONLY_FLAG), "duo-part-list", "the pass");
+        if (!same.ok) faults.push(`part ${i} ${pose}: ${same.detail}`);
+      }
+    }
+    return faults;
+  };
+  const listed = total > 0 ? listFaults(mk) : ["no matrix"];
+  expect("sp5 duo-part-list names, for each part and pose, the ids that pose's pass runs", listed.length === 0, listed.slice(0, 3).join("; "));
+  const CLOSED_POSE = "$(filter closed,$(POSE))";
+  const mistyped = mk.includes(CLOSED_POSE) && total > 0 ? listFaults(mk.replace(CLOSED_POSE, () => "$(filter close,$(POSE))")) : [];
+  expect("sp5 goes red on a list that drops the closed ids", mistyped.some((f) => f.includes("closed:")), mistyped.slice(0, 2).join("; ") || "no fault");
+
+  // A real run, not -n: the stop is a recipe line. UI_TEST=: runs no test.
+  const none = makeRun(mk, ["ui-duo-flat", "UI_TEST=:", `DUO_PART=${want.length + 1}`, `DUO_PARTS=${want.length + 1}`]);
+  expect("sp6 a pass that selects no test stops make", !none.ok && none.out.includes("no test selected"), none.ok ? "make ui-duo-flat passed with no test" : none.err);
 
   const env = isMap(duo.env) ? duo.env : {};
   const upload = stepsOf(duo).find((s) => String(s.uses ?? "").startsWith(`${UPLOAD}@`));
