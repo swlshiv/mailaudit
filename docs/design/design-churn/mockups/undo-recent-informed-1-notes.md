@@ -1,6 +1,6 @@
 # Undo a recent tap: design notes (informed designer 1)
 
-Mockup: `undo-recent-informed-1.html` beside this file. Open it from disk. Designer kind: informed. Decision: `recent-checks-can-be-undone`. Debts: `recent-log-unbuilt` (native) and `recent-undo-under-bar` (web).
+Mockup: `undo-recent-informed-1.html` beside this file. Open it from disk. Designer kind: informed. Decision: `recent-checks-can-be-undone`. Debt: `recent-undo-under-bar` (web).
 
 Deep links (add to the file URL): `#c=bounded|daybook`, `&d=all|folded|open|ax5|web`, `&s=closed|open|undone|inert|nothing|hidden`, `&dev=on|off`, `&ord=on|off`, `&ax=grow|cap`. Example: `#c=daybook&d=folded&s=open`. Each option below gives its full hash and focus. A headless check from a scratchpad script found every focus visible, and found the two pictures of each option pair different. Every frame shares one state. A tap on UNDO in one frame changes that row in every frame, as a synced undo does.
 
@@ -10,7 +10,7 @@ Sizes: Duo folded 466 x 678 pt and Duo open 951 x 669 pt (brief, and `measuremen
 
 "I tapped the wrong card and now I don't know how to fix it." Three facts make it worse today:
 
-- The native client has no Recent screen (`recent-log-unbuilt`).
+- The native client had no Recent screen when this was drawn.
 - On the web at 375 px, the first Recent row's UNDO cell sits half under the bottom bar (`recent-undo-under-bar`).
 - A row does not say which device made the tap or which order the card came in.
 

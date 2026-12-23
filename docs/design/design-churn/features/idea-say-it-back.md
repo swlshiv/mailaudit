@@ -3,7 +3,7 @@
 **Set:** idea-say-it-back | **Change size:** medium | **Where:** both
 **Mockups:** docs/design/design-churn/ideas/mockups/say-it-back.html, docs/design/design-churn/ideas/plans/access.md (its "Phase 2: Say It Back, fleshed out (with Speakable names as its base)" section; no -notes.md file sits beside the mockups)
 **Already ruled or built:**
-- `recent-checks-can-be-undone` (the recent-checks log): "Undo" reverses the newest entry. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): "Undo" reverses the newest entry. Built on both clients.
 - `no-layout-shift-under-pointer` (invariant): the read-back caption sits in a fixed-height slot, so nothing moves under the pointer.
 - `no-native-dialogs` (invariant): the read-back uses no dialog. Whether the browser's microphone prompt counts is open.
 - `envelope-names-match-normname` (ruled, built): typed names match after normalising apostrophes and case. A spoken name needs the same matching.

@@ -24,10 +24,9 @@ public final class OrphanedModel {
     @ObservationIgnored private var pool: [OutstandingName] = []
     /// The store generation the rankings were read at. A write since makes them stale.
     @ObservationIgnored private var rankedAt = -1
-    /// What the last assign needs to undo itself: the whole record before it, its plan (deltas, not a snapshot), and the
-    /// check-in times around it, so the Undo gives each card its own back. `stamp` is the updatedAt the assign left on
-    /// the envelope, and `replacements` the store's count then.
-    @ObservationIgnored private var undoRecord: (envelope: [String: Any], plan: [PlanStep], checkedIn: CheckedInHeld, stamp: Double?, replacements: Int)?
+    /// The last assign, which the Undo notice is about: the envelope, the log entry RecentUndo names, and the store's
+    /// `replacements` then.
+    @ObservationIgnored private var undoRecord: (envelope: String, entry: String, replacements: Int)?
     @ObservationIgnored private var norms: [String: String] = [:]
     @ObservationIgnored private var sequence = 0
 
@@ -74,12 +73,6 @@ public final class OrphanedModel {
     }
 
     private func liveRecords() -> [[String: Any]] { store.envelopeRecords().filter(Self.isLive) }
-
-    /// The updatedAt the store holds for this envelope, a tombstone's included.
-    private func updatedAt(of id: Any?) -> Double? {
-        let rec = store.envelopeRecords().first { ($0["id"] as? String) == (id as? String) }
-        return (rec?["updatedAt"] as? NSNumber)?.doubleValue
-    }
 
     /// A Reset or a restore replaced the ledger, so the held Undo is about a ledger that is gone.
     private func dropReplacedUndo() {
@@ -254,17 +247,21 @@ public final class OrphanedModel {
         try write {
             let t = store.clock()
             if var rec = edited {
+                let before = rec
                 // An edit changes only what it names, so unknown fields stay.
                 rec["entries"] = Self.raw(d.entries)
                 rec["note"] = note
                 rec["photos"] = d.photos
                 rec["updatedAt"] = t
                 store.replaceEnvelope(rec)
+                try store.logEnvelope("edit", before: before, after: rec, at: t)
             } else {
-                store.addEnvelope([
+                let made: [String: Any] = [
                     "id": newId(t), "createdAt": t, "updatedAt": t, "note": note,
                     "entries": Self.raw(d.entries), "photos": d.photos,
-                ])
+                ]
+                store.addEnvelope(made)
+                try store.logEnvelope("record", before: nil, after: made, at: t)
             }
         }
         drafts[target] = nil
@@ -280,7 +277,7 @@ public final class OrphanedModel {
         return f
     }
 
-    private func write(_ edits: () -> Void) throws {
+    private func write(_ edits: () throws -> Void) throws {
         try store.commit(noting: &error, edits)
     }
 
@@ -302,44 +299,48 @@ public final class OrphanedModel {
         let owed = c.pkg.items.reduce(into: [String: Int]()) { $0[$1.key] = $1.qty }
         let got = store.received()
         let checkedBefore = store.checkedInAt()
+        var entry = ""
         try write {
+            let t = store.clock()
             for s in c.plan {
-                store.setReceived(s.itemKey, count: min(owed[s.itemKey] ?? .max, got[s.itemKey] ?? 0) + s.take)
+                store.setReceived(s.itemKey, count: min(owed[s.itemKey] ?? .max, got[s.itemKey] ?? 0) + s.take, at: t)
             }
+            let after: [String: Any]
             if left.isEmpty {
-                store.discardEnvelope(id)
+                store.discardEnvelope(id, at: t)
+                after = try store.tombstone(rec, at: t)
             } else {
                 // The envelope shrank, so it needs a fresh updatedAt or a stale larger copy wins a merge.
                 var shrunk = rec
                 shrunk["entries"] = left
-                shrunk["updatedAt"] = store.clock()
+                shrunk["updatedAt"] = t
                 store.replaceEnvelope(shrunk)
+                after = shrunk
             }
+            entry = try store.logAction([
+                "kind": "assign",
+                "plan": c.plan.map { ["itemKey": $0.itemKey, "take": $0.take, "checkedBefore": checkedBefore[$0.itemKey] ?? NSNull()] as [String: Any] },
+                "before": rec, "after": after, "updatedAt": t,
+            ], at: t)
         }
-        undoRecord = (
-            rec, c.plan, CheckedInHeld(before: checkedBefore, stamped: store.checkedInAt()),
-            updatedAt(of: id), store.replacements)
+        undoRecord = (id, entry, store.replacements)
         undo = UndoNotice(
             matchedQty: c.matchedQty, leftoverQty: left.reduce(0) { $0 + (($1["qty"] as? NSNumber)?.intValue ?? 0) },
             index: index, pkgLabel: c.pkg.seller)
         try await load()
     }
 
-    /// Takes back the last assign: subtracts what it added, so a hand edit since survives, and puts the
-    /// envelope back with a fresh updatedAt. Does nothing when there is nothing to undo, or after a Reset or a restore.
-    /// An envelope changed since the assign refuses: nothing is written and the notice stays.
+    /// Takes back the last assign, as the Recent row does (RecentUndo). Does nothing when there is nothing to undo, or
+    /// after a Reset or a restore. An envelope changed since the assign refuses: nothing is written and the notice stays.
     public func undoAssign() async throws {
         dropReplacedUndo()
-        guard let u = undoRecord, updatedAt(of: u.envelope["id"]) == u.stamp else { return }
-        try write {
-            for s in u.plan {
-                // count 0 drops the key and stamps the time, so the un-check beats an older check-in.
-                store.setReceived(s.itemKey, count: max((store.received()[s.itemKey] ?? 0) - s.take, 0))
-                store.giveBackCheckedIn(s.itemKey, u.checkedIn)
-            }
-            var back = u.envelope
-            back["updatedAt"] = store.clock()
-            store.replaceEnvelope(back)
+        guard let u = undoRecord else { return }
+        do {
+            guard try await RecentUndo.run(u.entry, store: store, engine: engine) else { return }
+            error = nil
+        } catch {
+            self.error = "Could not save. \(error.localizedDescription)"
+            throw error
         }
         undoRecord = nil
         undo = nil
@@ -352,8 +353,13 @@ public final class OrphanedModel {
     /// Leaves a tombstone. If the Undo notice is about this envelope, there is nothing left to undo.
     public func discard(envelope id: String) async throws {
         guard liveRecords().contains(where: { ($0["id"] as? String) == id }) else { throw refuse(.unknownEnvelope) }
-        try write { store.discardEnvelope(id) }
-        if (undoRecord?.envelope["id"] as? String) == id { undoRecord = nil; undo = nil }
+        try write {
+            let t = store.clock()
+            guard let before = liveRecords().first(where: { ($0["id"] as? String) == id }) else { return }
+            store.discardEnvelope(id, at: t)
+            try store.logEnvelope("discard", before: before, after: try store.tombstone(before, at: t), at: t)
+        }
+        if undoRecord?.envelope == id { undoRecord = nil; undo = nil }
         try await load()
     }
 }

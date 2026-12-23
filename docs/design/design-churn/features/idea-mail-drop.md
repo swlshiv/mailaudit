@@ -8,7 +8,7 @@
 - `imports-merge-never-replace` (invariant): an email that adds lines must keep every held line.
 - `lost-mail-flags-use-order-date` (ruled, built): the 14 and 30 day warnings count from the order date. A shipped date from email would change that clock.
 - `stamped-package-hides-lost-flag` (ruled, built): a refund email proposes the Refunded stamp and never sets it. That keeps the stamp as the only cause for this hide.
-- `recent-checks-can-be-undone` (the recent-checks log): each automatic change is one log entry with undo. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): each automatic change is one log entry with undo. Built on both clients.
 - `the-token-is-a-credential` (invariant): the invariant covers the device key and a GitHub token. The forwarding address is a new secret it does not cover yet.
 
 **Question:** Should marketplace order, shipping and refund emails forwarded to a private address update the list without a click?

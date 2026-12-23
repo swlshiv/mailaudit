@@ -88,6 +88,7 @@ final class OrphanedUndoTests: XCTestCase {
                         note: "from box", photos: ["pho-1"]),
             OrphanedSandbox.env("e2", [("Preordain", 1)]),
         ]])
+        try await box.storePhoto("pho-1")
         let (model, _) = try await box.open()
         box.clock.t = OrphanedSandbox.t0 + 1_000
         try await model.assign(envelope: "e1", to: OrphanedSandbox.a1)
@@ -113,6 +114,7 @@ final class OrphanedUndoTests: XCTestCase {
         try box.write(extra: ["envelopes": [
             OrphanedSandbox.env("e1", [("Counterspell", 1)], note: "n", photos: ["pho-1"], extra: ["colour": "manila"]),
         ]])
+        try await box.storePhoto("pho-1")
         let (model, _) = try await box.open()
         box.clock.t = OrphanedSandbox.t0 + 1_000
         try await model.assign(envelope: "e1", to: OrphanedSandbox.a1)
@@ -129,6 +131,22 @@ final class OrphanedUndoTests: XCTestCase {
         XCTAssertEqual(e["note"] as? String, "n")
         XCTAssertEqual(e["colour"] as? String, "manila")
         XCTAssertEqual(model.envelopes.map(\.id), ["e1"], "and it is back in the pile")
+    }
+
+    /// The notice's Undo restores a photo id only while this device holds the blob (photo-ids-restore-keep-if-known).
+    func testUndoDropsAPhotoIdWhoseBlobIsGone() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write(extra: ["envelopes": [OrphanedSandbox.env("e1", [("Counterspell", 1)], photos: ["pho-1", "pho-gone"])]])
+        try await box.storePhoto("pho-1")
+        let (model, _) = try await box.open()
+        try await model.assign(envelope: "e1", to: OrphanedSandbox.a1)
+        box.clock.t = OrphanedSandbox.t0 + 1_000
+
+        try await model.undoAssign()
+
+        let e = try box.savedEnvelope("e1")
+        XCTAssertNil(e["deletedAt"], "control: the undo ran")
+        XCTAssertEqual(e["photos"] as? [String], ["pho-1"])
     }
 
     // MARK: discard

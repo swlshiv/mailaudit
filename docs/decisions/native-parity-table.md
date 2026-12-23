@@ -212,7 +212,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Version detail line | Lines and check-ins against now. | None. | Missing | `native-ledger-tab-unbuilt` |
 | Stored-versions line, restore success notice | Shown. | None. | Missing | — |
 | Older versions from the branch | Yes. | None. | Purpose | `native-parity-table` |
-| Recent actions and their Undo | A list on the Ledger tab. | None. Phone taps are not logged, so the web list never shows them. | Missing | `recent-log-unbuilt` |
+| Recent actions and their Undo | A list on the Ledger tab. | The same, with rows of 72 pt and labels of 11 pt. Card in Hand logs one count entry per line. | Same | `recent-checks-can-be-undone` |
 
 ### Sync
 

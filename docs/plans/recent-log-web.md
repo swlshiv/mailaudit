@@ -1,8 +1,8 @@
 # Recent log, web client
 
-**Status:** built on the web, branch `recent-log-web`. Mockup: `docs/design/recent-log/`. The native half stays open in `recent-log-unbuilt`.
+**Status:** built on the web, branch `recent-log-web`. Mockup: `docs/design/recent-log/`. The native client is built too, see `recent-checks-can-be-undone`.
 
-Decision: `recent-checks-can-be-undone`. Debts: `recent-log-unbuilt`, `recent-log-unmeasured`.
+Decision: `recent-checks-can-be-undone`. Debt: `recent-log-unmeasured`.
 
 This plan pins the shared API, so the test-author and the builder work from one shape. The native half (rules bundle, Swift screen) is out of scope and stays open in the debt.
 

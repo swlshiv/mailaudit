@@ -35,7 +35,7 @@ The person's question: "Did my phone and my laptop actually agree?" Both concept
    - Owner grant: yes.
 
 4. **Recent opens as a pushed screen** with a back button, not as a panel under its row. Gain: room for a timeline on a 678 pt screen; native navigation. Loss: the Ledger tab no longer holds every option in place.
-   - Departs from: `recent-checks-can-be-undone`, "Its panel opens below it in the page flow". Recent's native client is unbuilt (debt `recent-log-unbuilt`), so nothing built moves.
+   - Departs from: `recent-checks-can-be-undone`, "Its panel opens below it in the page flow". Recent is built on both clients now, so the departure moves a built panel.
    - Owner grant: yes.
 
 5. **Who wrote a row** (`#s=names`). Options: this device's own record (pick, focus `focus-names-local`): the device keeps a list of the Recent ids it wrote, and any other id is the other device's. Columns read "This phone" and "Other device". Or named in each entry (focus `focus-names-named`): each entry carries the writer's name, so both devices read "Duo" and "Mac". Gain of the pick: the saved ledger does not change. Loss: it cannot name a third device, and a reinstall forgets which rows were its own. Gain of names: true on every device. Loss: a new field in the saved ledger.

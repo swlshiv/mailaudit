@@ -9,7 +9,7 @@
 - `motion-nothing-may-reflow` (ruled, built): animations touch only opacity, transform, colour and shadow, inside a fixed box.
 - `no-layout-shift-under-pointer` (invariant): the flip happens inside a fixed box, so nothing moves under the pointer.
 - `motion-the-stamp-lands` (ruled, built): a Received stamp already lands with motion, so a flip is a second motion of the same kind.
-- `recent-checks-can-be-undone` (the recent-checks log): the tray's undo runs through the log. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): the tray's undo runs through the log. Built on both clients.
 
 **Question:** Should checking in a card flip it face-up in place, and gather the day's cards in one tray?
 

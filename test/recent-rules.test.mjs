@@ -30,6 +30,7 @@
 process.env.TZ = "America/New_York";
 
 import { canon, restampRestore } from "../src/merge-rules.mjs";
+import { readFileSync } from "node:fs";
 import { failLine } from "./fail-line.mjs";
 
 let R = {};
@@ -730,6 +731,23 @@ eq(days([], NOW), [], "R9.4 no entries, no groups");
   const made = Array.from({ length: 500 }, () => api("newEntryId")());
   eq(new Set(made).size, 500, "R10.1 newEntryId gives a new id on every call");
   ok(made.every((x) => typeof x === "string" && x.length > 0), "R10.2 and each id is a non-empty string");
+}
+
+/* ---------- R11 the entries the native client writes ---------- */
+
+// shared/fixtures/recent-log.json is what RecentLogWriteTests (native) requires the Swift client to save.
+// The web rules must read those entries as live rows with these words.
+{
+  const read = (f) => JSON.parse(readFileSync(new URL(`../shared/fixtures/${f}`, import.meta.url), "utf8"));
+  const golden = read("recent-log.json");
+  const ledger = { items: read("ledger.json").items, ...golden.ledger };
+  const log = golden.entries.map((e, i) => ({ id: `g${i}`, ...e }));
+  const rows = [...log].reverse().map((e) => ({
+    label: api("rowLabel")(e),
+    ...api("rowView")(e, ledger),
+    state: api("rowState")(e, log, ledger),
+  }));
+  eq(rows, golden.rows, "R11.1 the golden native entries read as the golden rows");
 }
 
 /* ---------- report ---------- */
