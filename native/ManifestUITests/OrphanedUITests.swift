@@ -416,6 +416,73 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled, "Save still reports disabled after a card was added")
     }
 
+    /// The card name field changes no word as it is typed, and capitalizes each word, as the web's input does. It taps the
+    /// keys, because typeText goes past the keyboard's correction and capitals.
+    func testCardNameHasNoAutocorrectAndCapitalizesWords() throws {
+        let app = launch()
+        openOrphaned(app)
+        app.typeInComposer("")
+        let keys = app.keyboards.keys
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the keys are not up")
+        for letter in "teh l " {
+            let low = String(letter), high = low.uppercased()
+            let key = letter == " " ? keys["space"] : keys[low].exists ? keys[low] : keys[high]
+            XCTAssertTrue(key.waitForExistence(timeout: 5), "no key for \(low)")
+            key.tap()
+        }
+        XCTAssertEqual(el(app, "orphaned-input").value as? String, "Teh L ")
+    }
+
+    /// A smart quote is no difference from the ledger's straight one, so there is nothing to add as typed.
+    func testASmartQuoteOffersNoAddAsTyped() throws {
+        let app = launch()
+        openOrphaned(app)
+        app.typeInComposer("urza\u{2019}s saga")
+        XCTAssertTrue(el(app, "suggestion:Urza's Saga").waitForExistence(timeout: 5), "anchor: the suggestion shows")
+        XCTAssertFalse(el(app, "orphaned-add-typed").exists, "Add as Typed shows beside its own match")
+    }
+
+    /// The note is one line: Return adds nothing.
+    func testReturnAddsNoLineToTheNote() throws {
+        let app = launch()
+        openOrphaned(app)
+        el(app, "orphaned-record").tap()
+        let note = el(app, "orphaned-note")
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "the composer has no note")
+        note.tap()
+        note.typeText("Ann\n")
+        XCTAssertEqual((note.value as? String)?.lowercased(), "ann", "a trailing Return stayed in the field")
+        note.typeText("bob")
+        XCTAssertEqual((note.value as? String)?.lowercased(), "annbob")
+        // A note long enough to wrap: its Return left the line break on screen.
+        note.typeText(" sent a blue bubble mailer with no tracking number on it")
+        let wrapped = note.value as? String
+        note.typeText("\n")
+        XCTAssertEqual(note.value as? String, wrapped, "Return added a line to a wrapped note")
+    }
+
+    func testEditingAnEnvelopeSaysSaveChanges() throws {
+        let app = launch()
+        openOrphaned(app)
+        recordSaga(app)
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "orphaned-edit:")).firstMatch.tap()
+        let save = el(app, "orphaned-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertEqual(save.label, "Save Changes")
+    }
+
+    /// Pictures for the design reviewer, at the default text size and at one accessibility size.
+    func testComposerDesignShots() throws {
+        for (size, tag) in [(nil, "default"), ("UICTContentSizeCategoryAccessibilityXL", "axl")] as [(String?, String)] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-ManifestUITestSeed"] + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+            app.launch()
+            openOrphaned(app)
+            app.composerShots { ScreenKit.attach(app, "\(tag)-\($0)", to: self) }
+            app.terminate()
+        }
+    }
+
     func testAccessibilityAuditOrphanedEnvelopeWithATie() throws {
         let app = launch()
         openOrphaned(app)

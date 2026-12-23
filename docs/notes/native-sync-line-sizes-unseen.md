@@ -1,0 +1,1 @@
+- native-sync-line-sizes-unseen: No picture shows the native sync advisory line at 440 pt, on the half-open Duo or at large text sizes. At 320 pt and on the open and closed Duo, only the longest line was judged. The Ledger tab's Sync row was not judged on the Duo. The lane of PR 481 named these in its final report. Governing: `ruled-head-one-advisory-entrance`. Seen: 2026-12-23.
