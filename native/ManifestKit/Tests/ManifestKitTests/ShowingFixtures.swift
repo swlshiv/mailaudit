@@ -11,9 +11,10 @@ enum ShowingFixtures {
     static let now: Double = 1_786_543_380_000
 
     /// One ledger line, shaped as the store reads it. Quantity is one, so a line is either in or owed.
-    static func line(_ key: String, order: String, seller: String, name: String) -> [String: Any] {
+    static func line(_ key: String, order: String, seller: String, name: String, date: String = "2026-07-01",
+                     tracking: String = "shipped") -> [String: Any] {
         ["key": key, "orderId": order, "seller": seller, "name": name, "set": "Test Set", "condition": "Near Mint",
-         "finish": "", "qty": 1, "price": 1.0, "date": "2026-07-01", "tracking": "shipped", "line": "Magic"]
+         "finish": "", "qty": 1, "price": 1.0, "date": date, "tracking": tracking, "line": "Magic"]
     }
 
     /// Package P1 (Seller S) has three lines, Alpha, Beta and Gamma. P2 (Seller T) and P3 (Seller U) have one line each.
@@ -48,7 +49,7 @@ enum ShowingFixtures {
 
     /// The store over that ledger, read on load as the app reads it.
     static func store(in test: XCTestCase, label: String, received: [String: Int] = [:],
-                      stamps: [String: Any] = [:], lines: [[String: Any]]? = nil) throws -> LedgerStore {
+                      stamps: [String: Any] = [:], lines: [[String: Any]]? = nil, now: Double = ShowingFixtures.now) throws -> LedgerStore {
         let url = try ledgerURL(in: test, label: label, received: received, stamps: stamps, lines: lines)
         let store = LedgerStore(fileURL: url, now: { now })
         try store.load()
