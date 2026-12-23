@@ -44,7 +44,7 @@ a { color:var(--accent); }
 .fit > .duo { transform:scale(var(--scale)); transform-origin:0 0; }
 .read { font-size:14px; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:2px; }
 .read .ok::before { content:"Shows: "; color:var(--green); font-weight:600; }
-.read .bad { color:var(--red); } .read .bad::before { content:"Hidden: "; font-weight:600; }
+.read .bad { color:var(--red); } .read .bad::before { content:"Hidden or cut: "; font-weight:600; }
 .read .aside { color:var(--inkSoft); }
 table { border-collapse:collapse; font-size:15px; margin-top:12px; }
 th, td { text-align:left; padding:8px 16px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -275,7 +275,9 @@ const NAMES = { field: 'search field', typed: "typed card's line", post: 'Post',
 function readout(duo, o) {
   const g = geo(duo), v = shows(duo, o), win = g.one('window'), s = STATES[o.s], out = [], li = (c, x) => out.push(`<li class="${c}">${x}</li>`);
   const all = Object.entries(v).filter(([, x]) => x), hid = all.filter(([, x]) => !x.ok), names = l => l.map(([k, x]) => x.r.h ? `${NAMES[k]} (${x.r.top} to ${x.r.foot})` : NAMES[k]).join(', ');
-  li('ok', names(all.filter(([, x]) => x.ok)) + '.'); if (hid.length) li('bad', names(hid) + '.');
+  li('ok', names(all.filter(([, x]) => x.ok)) + '.'); const limit = o.up ? keyTops[o.pose] : H;
+  if (hid.length) li('bad', hid.map(([k, x]) => `${NAMES[k]} (${x.r.h && x.r.top < limit && x.r.foot > limit ? `the keys cut ${Math.round((x.r.foot - limit) * 10) / 10} of its ${x.r.h} pt` : 'hidden'})`).join(', ') + '.');
+  if (o.layout === 'echo' && o.up) li('aside', 'The top page repeats the typed text and the chip. The copy cannot be edited or pressed.');
   const ties = g.all('tie'); if (ties.length) li('aside', `${ties.filter(x => x.foot <= win.foot + .5).length} of ${ties.length} tied envelopes whole.`);
   if (s.env) li('aside', `${[...duo.querySelectorAll('.line')].map(g.at).filter(x => x.top >= win.top - .5 && x.foot <= win.foot + .5).length} of ${s.env.lines.length} lines whole on the top page.`);
   return out.join('');
