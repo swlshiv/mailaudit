@@ -6,9 +6,9 @@ Plan: docs/decisions/ruled-head-one-advisory-entrance.md#the-cases (web)
 
 On the happy path, no sync vocabulary appears on the working screens. There is no toggle, no `Merge`, and no notice that the other device is ahead. Sync either happens or it does not. Only the failed case deserves a pixel. A ledger that quietly stopped reaching the server is exactly the failure the remote exists to prevent. It is invisible by nature.
 
-**Holds while:** `SYNC_STALE_MS` in `src/app.jsx` is 24 hours. `syncBroken` checks its cases in the order listed below. It is a `useMemo` whose dependencies are `syncedAt`, `photoUnreadable`, `serverDown`, `workerKeySet` and `syncOpen`. `syncSays` gives the line's copy.
+**Holds while:** `SYNC_STALE_MS` in `src/sync-rules.mjs` is 24 hours. `syncBroken` checks its cases in the order listed below. It is a `useMemo` whose dependencies are `syncedAt`, `photoUnreadable`, `serverDown`, `workerKeySet` and `syncOpen`. `syncSays` gives the line's copy.
 
-There is **one line** on the working screens. It is advisory manila, full width. It shows on Orphaned, Tally and Packages when `syncBroken` is set. It does not show on the Ledger tab. On the Ledger tab the Sync row shows the state instead. One example of the line's copy is `Not backed up since Aug 30 — tap to fix`.
+There is **one line** on the working screens. It is advisory manila, full width. It shows on Orphaned, Tally and Packages when `syncBroken` is set. It does not show on the Ledger tab. On the Ledger tab the Sync row shows the state instead. One example of the line's copy is `Not backed up since 2026-08-30 — tap to fix`.
 
 Tapping the line closes History, opens the Sync group, and takes the view to the Ledger tab (63.14, 63.15). The Sync row on the Ledger tab is a second way in. It shows when the device has a remote or a Worker.
 
@@ -16,7 +16,7 @@ Tapping the line closes History, opens the Sync group, and takes the view to the
 
 `syncBroken` decides whether the line shows. It checks these cases in priority order:
 
-1. The last Worker call failed as unknown, refused the key, or found the ledger too big (`server`, `key-refused`, `too-big`). Mirror mode is then off.
+1. The last Worker call failed as unknown, refused the key, found the ledger too big, or refused its shape (`server`, `key-refused`, `too-big`, `bad-shape`). Mirror mode is then off.
 2. This device's photos could not be read (`photos-unreadable`).
 3. No Worker key on this device, while the sync panel is closed (`sync-key`).
 4. The last Worker agreement is older than `SYNC_STALE_MS` (`stale`).
@@ -46,6 +46,15 @@ Being behind used to reach this line. Auto-push declines while the remote is ahe
 The 24-hour check is frozen too. `syncBroken` reads `Date.now()` inside its `useMemo`. A stalled device changes none of its dependencies, so the comparison does not re-run. Tests 38b.1–38b.3 pin this.
 
 The line is deliberately **not gated on local data**. A device with an empty ledger and no key is a fresh phone. The Sync row on the Ledger tab gives it the key box (64.7).
+
+## The native client
+
+`SyncLine.code` follows the same order, and `SyncLine.text` holds the same words. `SyncLineTests` pins both, and `SyncAdvisoryUITests` pins the line on the three working screens. The Ledger Sync row reads the same code. Two things differ from the web:
+
+- The no-key line is `This device has no sync key`. Native has no paste field (`native-key-via-url-scheme`), so the web's `tap to paste it` would be false (coordinator pick, 2026-12-23, not an owner ruling).
+- A line waits for a press to end before it changes (`no-layout-shift-under-pointer`).
+
+The line is in the list, so rows move when it arrives or leaves, see `native-sync-line-moves-rows`.
 
 ## See also
 
