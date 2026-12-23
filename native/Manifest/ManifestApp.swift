@@ -128,7 +128,7 @@ struct ManifestApp: App {
             let o = OrphanedModel(engine: e, store: store)
             try await o.load()
             let r = RecentModel(engine: e, store: store)
-            try await r.enterTab()  // the app opens on Ledger, so the first entry is no tab change
+            try r.enterTab()  // the app opens on Ledger, so the first entry is no tab change
             let mast = MastheadModel(engine: e, store: store, pinned: Self.pinnedSave)
             try await mast.refresh()
             masthead = mast

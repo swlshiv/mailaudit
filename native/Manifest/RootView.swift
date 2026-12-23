@@ -44,13 +44,15 @@ struct RootView: View {
     private var selection: Binding<Tab> {
         Binding(get: { tab }, set: {
             if $0 == .ledger, tab == .ledger { canceledOpen = false }
+            // Before the tab draws, so the Recent row does not appear late and move History.
+            if $0 == .ledger, tab != .ledger { try? recent?.enterTab() }
             tab = $0
         })
     }
 
     private func showSync() {
         syncOpen = true
-        tab = .ledger
+        selection.wrappedValue = .ledger
     }
 
     var body: some View {
@@ -101,7 +103,6 @@ struct RootView: View {
             model?.endBulkUndo()
             tally?.endBulkUndo()
             if new == .packages { Task { try? await model?.catchUp() } }
-            if new == .ledger { Task { try? await recent?.enterTab() } }
         }
         .duoSpine(selection: selection, items: [
             .init(id: .ledger, title: "Ledger", symbol: "gearshape"), .init(id: .orphaned, title: "Orphaned", symbol: "envelope", badge: orphaned?.badgeCount ?? 0),

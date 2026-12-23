@@ -23,7 +23,7 @@ Degen did a full Swift rewrite with server-side parsing. MANIFEST cannot copy th
 - Swift loads the bundle into a JSContext. RulesEngine wraps one in an actor. LedgerStore.load is synchronous, so it uses a synchronous RulesCore of its own, and the app passes it the same rules.js it ships. Data crosses as JSON strings. JSON has no Set, so the bridge turns an argument `{"$set": [...]}` into a Set before the rule runs. `filterTally` takes its sticky copies this way.
 - The bundle exports the sync rules: `SYNC_TIMEOUT_MS`, `SYNC_POST_MS`, `PRESS_TAIL_MS`, `PRESS_MAX_MS`, `pressHeld`, `backoffMs`, `isNewRev` and `KEY_RE`. `SyncClient` reads `SYNC_TIMEOUT_MS`, `SYNC_POST_MS`, `backoffMs` and `isNewRev` from there, and `syncStatus` maps each status. `PressGate` asks `pressHeld`, which holds `PRESS_TAIL_MS` and `PRESS_MAX_MS`.
 - `money` is a view rule too: the web and the native Tally call it, so both round half up on the decimal value ($0.125 is $0.13, $1.005 is $1.01) and group in en-US. V15 pins it.
-- The merge stays on the Worker. Native never loads `src/merge-rules.mjs`, so the merge has one home.
+- The merge stays on the Worker, so it has one home. The bundle takes only the three functions of `src/merge-rules.mjs` named above, not the merge.
 - Sticky rows and the frozen sort stay in the component. They hold the no-layout-shift state, see `no-layout-shift-under-pointer`. In the Swift client they stay in `TallyModel`, which calls `tallyGroups`, `sortTally`, `filterTally` and `outstandingOf`.
 
 ## Proof

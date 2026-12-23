@@ -87,7 +87,7 @@ struct LedgerTab: View {
 
     private func closeRecent() {
         undoFailure = nil
-        if recent?.isOpen == true { Task { try? await recent?.close() } }
+        Task { try? await recent?.close() }  // an open still in flight too
     }
 
     // MARK: Recent
@@ -100,13 +100,14 @@ struct LedgerTab: View {
                 if model.isOpen { closeRecent() } else {
                     syncOpen = false
                     closeHistory()
+                    undoFailure = nil
                     Task {
                         do { try await model.open() } catch { undoFailure = "Could not read the list. \(error.localizedDescription)" }
                     }
                 }
             }
             if model.isOpen {
-                RecentPanel(days: model.days, failure: undoFailure) { id in
+                RecentPanel(days: model.days, failure: undoFailure ?? model.refreshError) { id in
                     Task {
                         do {
                             undoFailure = nil
@@ -114,6 +115,8 @@ struct LedgerTab: View {
                         } catch { undoFailure = "Could not undo. \(error.localizedDescription)" }
                     }
                 }
+            } else if let undoFailure {
+                ErrorBox(text: undoFailure).padding(8)
             }
         }
     }

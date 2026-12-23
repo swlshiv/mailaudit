@@ -31,6 +31,10 @@ public final class RecentModel {
     @ObservationIgnored private var frozen: [String]?
     /// Bumped by each build, so a build that a newer one overtook drops its result.
     @ObservationIgnored private var epoch = 0
+    /// Bumped by each close and tab entry, so an open() still in flight does not open the panel after it.
+    @ObservationIgnored private var closes = 0
+    /// Set when an Undo was saved but the rows could not be read again.
+    public private(set) var refreshError: String?
     /// Whether the panel is open. It can be open with no rows.
     public private(set) var isOpen = false
     /// The open panel's rows, newest first. Empty while closed.
@@ -46,44 +50,62 @@ public final class RecentModel {
         self.store = store
     }
 
-    /// The Ledger tab is entered: reads cellShown and cellLive, and closes the panel.
-    public func enterTab() async throws {
+    /// The Ledger tab is entered: reads cellShown and cellLive, and closes the panel. Synchronous, so the row is in or
+    /// out before the tab draws and nothing moves after (the web's useLayoutEffect).
+    public func enterTab() throws {
         drop()
-        let live = try await isLive()
+        let live = try isLive()
         cellShown = live
         cellLive = live
     }
 
+    /// A close or a tab entry while this runs wins: the panel stays closed. A failure leaves it closed and is thrown.
     public func open() async throws {
-        let log = store.recentLog().filter { $0["kind"] as? String != "undo" }
-        let listed = try await map("rowListed", log, [try ledger()], as: [Bool].self)
-        cellLive = try await isLive()
-        frozen = zip(log, listed).compactMap { $1 ? $0["id"] as? String : nil }
-        try await build()
-        isOpen = frozen != nil
+        let asked = closes
+        do {
+            let log = store.recentLog().filter { $0["kind"] as? String != "undo" }
+            let listed = try await map("rowListed", log, [try ledger()], as: [Bool].self)
+            guard asked == closes else { return }
+            cellLive = try isLive()
+            frozen = zip(log, listed).compactMap { $1 ? $0["id"] as? String : nil }
+            try await build()
+            isOpen = frozen != nil
+        } catch {
+            guard asked == closes else { return }
+            drop()
+            throw error
+        }
     }
 
     public func close() async throws {
         drop()
-        cellLive = try await isLive()
+        cellLive = try isLive()
     }
 
     /// The ledger moved under the tab (a reply, a restore): the open rows read their states again, or the closed cell
     /// its value. No row is added, and the cell neither shows nor hides.
     public func refresh() async throws {
-        if frozen == nil { cellLive = try await isLive() } else { try await build() }
+        if frozen == nil { cellLive = try isLive() } else { try await build() }
     }
 
     /// Undoes the row with the bundle's undoEntry, saves, and appends its undo entry. False when nothing ran.
     @discardableResult
     public func undo(_ id: String) async throws -> Bool {
         let ran = try await RecentUndo.run(id, store: store, engine: engine)
-        try await refresh()
+        // The write has landed, so a failed read is not a failed Undo and is not thrown.
+        do {
+            try await refresh()
+            refreshError = nil
+        } catch {
+            refreshError = "Saved, but the list could not refresh. \(error.localizedDescription)"
+        }
         return ran
     }
 
     private func drop() {
         epoch += 1
+        closes += 1
+        refreshError = nil
         frozen = nil
         isOpen = false
         days = []
@@ -95,8 +117,9 @@ public final class RecentModel {
         return out
     }
 
-    private func isLive() async throws -> Bool {
-        try await engine.call("isLive", "[\(try LiveItems.json(store.recentLog())),\(try LiveItems.json(try ledger()))]") == "true"
+    /// On the store's synchronous rules, for enterTab().
+    private func isLive() throws -> Bool {
+        try store.rules().call("isLive", "[\(try LiveItems.json(store.recentLog())),\(try LiveItems.json(try ledger()))]") == "true"
     }
 
     /// `Rules[rule](entry, ...rest)` for each of `list`, one engine hop.
