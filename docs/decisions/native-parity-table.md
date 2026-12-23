@@ -69,7 +69,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
-| First screen | Opens on Packages. | Opens on Ledger. | Gap | `native-opens-on-ledger` |
+| First screen | Opens on Packages. | Same. | Same | `phone-nav-is-bottom-bar` |
 | Bottom bar | Four tabs, with a count badge on Orphaned. | Same tabs and badge. | Same | `phone-nav-is-bottom-bar` |
 | Bar look, icons, Duo bar | Floating glass capsule. | The system tab bar, and its own bar on the open Duo. | Purpose | `phone-nav-is-bottom-bar` |
 | Light only, reduced motion, app name | Parchment only. CH Post. | Same. | Same | `design-parchment-ledger` |
@@ -93,7 +93,7 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Seller and date text | Seller ends in an ellipsis. | Selectable. The seller shrinks, then truncates. | Purpose | `order-id-button-stops-propagate` |
 | Order id link | Opens the TCGplayer order search. | Same. | Same | `order-id-button-stops-propagate` |
 | Collapse a card | A done card starts closed. A header tap opens or closes it. | No collapse. Every line always shows. | Missing | `native-card-no-collapse` |
-| Tap an item row | The whole row checks in. | Only the box checks in. Tally rows share this. | Gap | `native-row-tap-box-only` |
+| Tap an item row | The whole row checks in. | Same, Tally rows too. The stepper row and order id line take no row tap. On Card in Hand only the box checks in. | Same | — |
 | Check, un-check, partial | One rule picks the count. | Same rule. The done state is worked out in Swift. | Same | `native-card-state-in-swift` |
 | Stepper | One copy more or fewer. | Same. | Same | `native-sync-tally-rules-in-swift` |
 | Read a Tally check-in | One shared state. | Packages counts from the store, and reads the ledger again when its tab comes back. A Tally check-in shows there. | Same | `three-views-share-one-switch` |

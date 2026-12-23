@@ -279,6 +279,7 @@ struct TallyRowView: View {
                 masthead.saving()
                 await model.step(key: item.key, by: delta)
                 await masthead.finished(failed: model.checkInError != nil)
-            })
+            },
+            rowTap: true)
     }
 }
