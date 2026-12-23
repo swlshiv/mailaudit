@@ -15,6 +15,7 @@ final class RecentUITests: XCTestCase {
         let value = ScreenKit.el(app, "recent-value")
         XCTAssertTrue(value.waitForExistence(timeout: 5), "the Recent cell is missing after a check-in")
         ScreenKit.wait("label == 'Undo a tap'", for: value, "the Recent cell does not read Undo a tap")
+        ScreenKit.attach(app, "recent-cell-closed", to: self)
         ScreenKit.tap(app, "recent", .button)
         let undo = ScreenKit.el(app, "recent-undo", .button)
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "the open panel has no Undo")
@@ -23,6 +24,7 @@ final class RecentUITests: XCTestCase {
         ScreenKit.tap(app, "recent-undo", .button)
 
         XCTAssertTrue(ScreenKit.el(app, "recent-end").waitForExistence(timeout: 5), "the undone row shows no end state")
+        ScreenKit.attach(app, "recent-row-undone", to: self)
         app.tabBars.buttons["Packages"].tap()
         let line = ScreenKit.el(app, "checkin:" + Self.bolt, .button)
         XCTAssertTrue(line.waitForExistence(timeout: 5), "the line is not listed on Packages")
