@@ -4,89 +4,91 @@ Designer kind: informed (the brief names no kind). Mockup: `duo-hand-stacked.htm
 
 ## The answer
 
-- **Post above the fold** is the pick. It needs 52 pt below the fold (63 pt at AX5). It works while the keys draw from y 547.5 or lower (558.5 at AX5). That is a reported keyboard frame of up to 359 pt (348 pt at AX5).
-- The keyboard frames on record, 263 and 289 pt, both fit. Neither was read in a stacked pose.
-- If the keys cover the whole bottom page, no layout with the search on the bottom page can work. Then the search must rise above the fold while the keys are up, which departs from item 28.
+One build serves both poses, with one rule: the search row moves only when the keys would cover it. Post sits at the foot of the top page, y 402.5 to 455.5, and never moves.
 
-## Limits
+- **Held tall.** The keys leave 104.8 pt below the fold. The search row stays there, and nothing moves when the keys come up.
+- **Laptop.** The keys leave 9.8 pt. While they are up, the search row and one row of matches sit on the top page, between the lines and Post. They go back when the keys close.
 
-Read from the drawing (headless Chromium, Cochin and Menlo), not from a simulator. Treat each as within a few points. "All three" is the search field, the typed card's line and Post.
+| Keys up, default text | Held tall | Laptop |
+| --- | --- | --- |
+| Search field | 499.5 to 547.5 | 306.5 to 354.5 |
+| Typed card's line | 234 to 293 | 234 to 293 |
+| Post | 402.5 to 455.5 | 402.5 to 455.5 |
+| New Envelope | 501.5 to 545.5 | 308.5 to 352.5 |
+| First match row | 551.5 to 595.5, clear by 4.8 | 358.5 to 402.5 |
+| Held chip | 512.5 to 534.5 | 319.5 to 341.5 |
+| Keys' drawn top | 600.3 | 505.3 |
 
-| Layout | Text | Needs below the fold | Highest drawn keys' top | Tallest reported frame |
-| --- | --- | --- | --- | --- |
-| Post above the fold | default, AX3 | 52 pt | 547.5 | 359 pt |
-| Post above the fold | AX5 | 63 pt | 558.5 | 348 pt |
-| Field lifts over the fold | default | 0 | 333 | 574 pt |
-| Field lifts over the fold | AX3 | 0 | 355 | 552 pt |
-| Field lifts over the fold | AX5 | 0 | 403 | 504 pt |
-| Field lifts over the fold | AX5, two-line seller name | 0 | 468 | 439 pt |
-| Post on the keys | default, AX3 | 105 pt | 600.5 | 306 pt |
-| Post on the keys | AX5 | 116 pt | 611.5 | 295 pt |
+## Rulings each pick departs from
 
-Reported frame = 951 - drawn top - 44. The lift rows assume the 80 pt top inset below; a smaller inset gives more room, a larger one less.
+- **Held tall** departs from item 103 b: Post is at the foot of the top page, not just above the keys.
+- **Laptop** departs from item 28: while the keys are up, the search is on the top page, not on a page of its own below the fold. The answer still comes first. Item 103 b holds here: with the keys up, only the fold is between Post and the keys.
 
-## The keyboard variables
+## What the owner loses with no departure
 
-`--keys-top-laptop`, `--keys-top-tall` and `--keys-top-cover`, at the top of the style sheet. Each is the drawn top of the keys, from the top of the screen.
+- **Held tall, "Post on the keys".** It needs 105 pt and has 104.8. It hides every match, Post moves with the keys, and at AX5 the keys cut 11.2 pt off Post.
+- **Laptop, "Search under the keys".** The field, New Envelope, Close, the matches and the held chip are all under the keys. The top page can only repeat the typed text and the chip. To press any of them, the owner closes the keys first.
 
-- Placeholder for both poses: 618. It is 951 - 289 (the tallest frame on record, outer screen) - 44 (the strip the keys draw above their frame). Source: `duo-fold-and-keyboard`. Not measured in a stacked pose.
-- The bad case: 495.5, the foot of the fold, so the keys cover the whole bottom page.
-- The brief says the keys cover the bottom page. At the placeholder they cover 333 of its 455.5 pt. The CI run settles which is true. Put its number in the sliders or the links below.
+## Measured, and not
+
+- Measured on the CI simulator, 2026-12-23, run 51306916509, one reading per state, default text: window 669 by 951, fold 455.5 to 495.5, safe area top 82 and bottom 34, tab bar from y 868, keys' drawn top 505.3 in laptop and 600.3 held tall. The reported tops are 455.5 and 601. The 44 pt strip of the side-by-side pose does not apply.
+- Not measured: a real device, and the keys' height at any other text size. The AX3 and AX5 frames assume the same keys.
+- Every place in this file is read from the drawing (headless Chromium, Cochin and Menlo), not from a built app. Treat each as within a few points. The first match clears the keys held tall by only 4.8 pt, so a UI test must pin it.
+
+## Large text
+
+- AX3: all six parts show in both poses.
+- AX5, laptop: no room for a match row. The owner types more of the name, or closes the keys. A long seller name is cut to one line while the keys are up; VoiceOver reads it whole.
+- AX5, held tall: the keys cut 12.2 pt off the match row.
+- AX5, a tie, laptop: one of the two tied envelopes shows whole. The other needs a scroll.
 
 ## Deep links
 
-- Whole page: `#s=<content>&z=<text>`, with `kl=`, `kt=`, `kc=` for the three keys' tops, `tags=0` to drop the labels, `at=<section>` to scroll. Sections: `above`, `limits`, `lift`, `below`, `cases`.
-- One frame at full size: add `p=laptop|tall|cover`, `k=up|down` and `l=above|lift|below`.
-- Content: `post`, `tie`, `held`, `long`, `posted`. Text: `l`, `ax3`, `ax5`.
-- The four frames asked for: `#p=laptop&k=down`, `#p=laptop&k=up`, `#p=tall&k=down`, `#p=tall&k=up`.
-- Focus ids: `pick-above`, `pick-lift`, `pick-below`.
+- Whole page: `#s=<content>&z=<text>`, with `kl=` and `kt=` for the keys' tops, `tags=0` to drop the labels, `at=<section>` to scroll. Sections: `pick`, `fits`, `second`, `keeps`, `cases`.
+- One frame at full size: add `p=laptop|tall`, `k=up|down` and `l=dock|lift|echo|below`.
+- Content: `post`, `tie`, `two`, `held`, `long`, `posted`. Text: `l`, `ax3`, `ax5`.
+- The four final frames: `#p=laptop&k=down`, `#p=laptop&k=up`, `#p=tall&k=down`, `#p=tall&k=up`. Second choice for the laptop: `#p=laptop&k=up&l=lift`.
+- Focus ids: `focus-pick`, `focus-second`, `focus-keeps`. Each layout has a Hide button.
 
 ## Sizes and sources
 
-- `layout.py devices` gives `unknown` for this repo. Window 669 by 951 pt: the open inner screen turned, as the stacked UI tests pin it (`DuoPose.stacked`). Fold 40 pt at 455.5 to 495.5 (`duo-fold-and-keyboard`).
-- Top inset 80 pt: the open inner screen's reading (`duo-post-bar-unmeasured-s-m`). Not measured stacked.
-- Tab bar zone 83 pt: the outer screen's reading (`duo-fold-and-keyboard`). Not measured stacked.
+- `layout.py devices` gives `unknown` for this repo. Sizes come from the measured run above.
 - One theme: the app is held to light (`Info.plist`, `UIUserInterfaceStyle`). Colours: `shared/tokens.json`. The tab bar and the keys are iOS parts, drawn in system greys.
 - Line, sender, chip, box and Post bar sizes: `HandScreen.swift` and `ItemLine.swift`.
 - Apple pages, read 2026-12-23, each answered 200: Layout (safe areas), Typography (the Large, xxxLarge, AX3 and AX5 tables), Accessibility and Buttons (44 by 44 pt), Tab bars (floats at the bottom), Virtual keyboards (keep important parts visible with the keyboard layout guide). None gives a Duo size.
 
 ## Choices
 
-1. **Where Post goes.**
-   - Post above the fold (pick). The 53 pt bar sits at the foot of the top page, y 402.5 to 455.5. Gain: the keys cannot reach it, it never moves, and it sits under the lines it posts, 48 pt above the search field. Loss: in the laptop pose it is a press on the standing page, at its lowest edge.
-   - Post on the keys. The bar rides just above the keys on the bottom page. Gain: item 103 b holds word for word. Loss: it moves when the keys move, it covers the matches, and it needs twice the room.
-   - Source: `HandScreen.rightPage` already insets `slotBar` at the foot of the answer page. Stacked, that page ends at the fold (`DuoSpread.pageRects`: `right` is the top page).
-   - Departs from: item 103 b's "pinned just above the keys".
-   - Owner grant: yes.
+1. **Post at the foot of the top page, both poses.** Gain: the keys never reach it and it never moves. Loss: in the laptop pose it is a press on the standing page, at its lowest edge. Source: `HandScreen.rightPage` already insets `slotBar` at the foot of the answer page, which ends at the fold when stacked (`DuoSpread.pageRects`). Departs from: item 103 b, held tall. Owner grant: yes.
 
-2. **If the keys cover the bottom page: the field lifts over the fold.** While the keys are up, the search row docks under Post on the top page. It goes back when they close. Gain: all three parts show at any height down to the limits above. Loss: the search leaves its page, Post and the foot of the lines move up 52 pt as the keys rise, and the matches are hidden. The finger is on the field at that moment, so nothing tappable slides under it. Pick: build it only if the measured top is above 547.5 (558.5 with AX5). Departs from: item 28 and its "answer page on top, query page below". Owner grant: yes, and only in that case.
+2. **Laptop, keys up: the search row above Post.** Gain: all six parts show, and Post holds its place. Loss: the row moves 193 pt up when the keys come up and back when they close, and the lines area falls from three whole lines to two. The finger is on the field at that moment, and the keys come up under it, so no app control slides under it. Departs from: item 28. Owner grant: yes.
+   - Second choice: the search row under Post. Gain: Post stays against the lines it posts. Loss: Post itself moves 100 pt each time the keys come up or go away.
 
-3. **One pinned row on the bottom page: New Envelope, the field, Close.** It starts 4 pt under the fold and is 48 pt tall. The matches and the boxes scroll under it. Gain: every control used while typing clears the keys. New Envelope and Close have the field between them, so a slip on one does not press the other, and Close stays at the trailing edge, away from the check boxes of Packages below it. Loss: "This envelope" leaves the screen. Departs from: `HandScreen.leftPage`, three rows inside the scroll view (default, not owner). Owner grant: no.
+3. **Laptop, keys up: the match row and the Post slot keep their height when empty.** Gain: a tap on a match can bring the Post offer without moving the match, and Post never appears under that finger. Loss: an empty band when nothing is offered. Owner grant: no.
 
-4. **"CH Post" and the count move to the foot of the bottom page,** above the tab bar. Gain: 44 pt back where the keys leave little. Loss: the count is under the keys while typing. Departs from: the head row of `HandScreen.leftPage` (default, not owner). Owner grant: no.
+4. **One pinned search row: New Envelope, the field, Close.** 52 pt, 4 pt under the fold. Gain: every control used while typing stays with the field, which sits between New Envelope and Close, so a slip on one does not press the other. Loss: "This envelope" leaves the screen. Departs from: `HandScreen.leftPage`, three rows in the scroll view (default, not owner). Owner grant: no.
 
-5. **Matches under the row, then the boxes.** Same order as today. The heading sits on its rows with no gap. Gain: at the placeholder the first match clears the keys at default text. Loss: a second match, and every match at AX3 and AX5, is under the keys; type more letters, or scroll the pane. Owner grant: no.
+5. **Matches: two to a row, with no visible heading.** From AX1, one to a row. The heading stays for VoiceOver. Gain: two names show above the keys instead of none. The tapped name keeps its bold type and accent bar, and every name keeps its place (item 48). Loss: a third match is out of sight while the keys are up. Departs from: `HandScreen.matches`, one list under a "Matches" heading (default, not owner). Owner grant: no.
 
-6. **The typed card's line scrolls into view.** When a read finds one envelope and the typed line is not whole on the page, the top page scrolls it to the middle. It never scrolls on a check-in tap. Gain: the line shows in a thirteen-line envelope, at default text and at AX5. Loss: the first lines may start off the page. If one name matches several lines, the first is centred. Departs from: `HandScreen.rightPage`, which never scrolls by itself (default, not owner). Owner grant: no.
+6. **"CH Post" and the count sit at the foot of the bottom page,** above the tab bar. Gain: the search row gets the first place under the fold. Loss: the count is under the keys while typing. Departs from: the head row of `HandScreen.leftPage` (default, not owner). Owner grant: no.
 
-7. **Both poses share one layout.** `DuoSpread.layout` gives `.stacked` for a half-open and a flat hinge, with the same window. Gain: one layout to build and test. Loss: no larger type for the laptop. Pick: yes. Owner grant: no.
+7. **The typed card's line scrolls into view.** When a read finds one envelope, or the keys come up, and the typed line is not whole, the top page scrolls it to the middle. It never scrolls on a check-in tap. Gain: the line shows in a thirteen-line envelope in both poses. Loss: the first lines may start off the page. If one name matches several lines, the first is centred. Departs from: `HandScreen.rightPage`, which never scrolls by itself (default, not owner). Owner grant: no.
 
-8. **Large text.** New Envelope and Close stop growing at xxxLarge and offer the large-content viewer, as item 104 a does for Post. Uncapped at AX5 they would leave the field too little room. From AX3 the tied envelopes come before their sentence, so both names show with no scroll. Gain: 277 pt for typed text with one held card at AX5. Loss: two labels under 200 percent, and the tie's sentence needs a scroll. Departs from: `HandScreen.tie` order (default, not owner). Owner grant: no.
+8. **Large text.** New Envelope and Close stop growing at xxxLarge and offer the large-content viewer, as item 104 a does for Post. From AX3 the tied envelopes come before their sentence. Gain: the field keeps room to type. Loss: two labels under 200 percent, and the tie's sentence needs a scroll. Departs from: `HandScreen.tie` order (default, not owner). Owner grant: no.
 
-9. **Held chip.** Unchanged, in the field. With the held box under the keys, the chip is what says a card is held. "1 held · 1 released" leaves 264 pt for typed text at the default size.
-
-10. **Folded.** No change: Card in Hand opens on two pages only (`PackagesTab.twoPages`).
+9. **Folded.** No change: Card in Hand opens on two pages only (`PackagesTab.twoPages`).
 
 ## For the builder
 
-- The top page and the pinned row must not take SwiftUI's keyboard avoidance. Only the pane under the row does. Else the system lifts the row or shrinks the page, and parts move.
+- Read the reported keyboard frame. When its top is above the foot of the search row (547.5 at default text), move the row to the top page. Laptop reports 455.5 and held tall 601, so one test serves both, and a pose change with the keys up re-runs it.
+- The top page and the pinned row must not take SwiftUI's keyboard avoidance. Only the matches pane does, held tall. Else the system shrinks the page and Post moves.
+- Keep one `TextField` in the view tree as the row moves, or the field loses focus and the keys close.
 - `slotBar` pads by `DuoBarMetrics.height` when the custom bar shows. Stacked, the system bar shows, so the pad must be 0.
 - `DuoSpread.pages(for:)` returns nil when stacked, and `PackagesTab.twoPages` reads it. Both must accept the stacked case.
 
 ## Checks and critique
 
 - `check_ios_mockup.py`: one fault, `system-font`, for Cochin. The app sets words in Cochin (`typography-cochin-and-mono`), and the page around the frames uses the system font. A possible false alarm, as in the earlier Duo mockups.
-- `label_once.py`: "Lightning Bolt" and "Path to Exile" twice. Both are data: a line, and the held box or a match.
+- `label_once.py`: card names repeat between a line, a match and the held box. They are data.
 - Impeccable detector: one hit, the cream page colour. It is the app's `paper` token.
-- Fixed after the critique: the count ran into the held box at AX5, no tied envelope showed whole at AX5, Post sat under the keys in the comparison layout, and the receipt was indented at large text.
-- Open: with nothing typed the top page is mostly empty, and the matches are under the keys from AX3.
+- Open: with nothing typed the top page is mostly empty.

@@ -11,15 +11,12 @@
   --green:#2B7358; --red:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
   --cochin:Cochin, Georgia, serif; --mono:Menlo, ui-monospace, monospace;
 
-  /* THE VARIABLES. The drawn top of the keys, in points from the top of the 951 pt screen, one per pose.
-     Not measured in a stacked pose. Placeholder 618 = 951 - 289 (tallest frame on record, outer screen) - 44 (strip drawn above the frame). */
-  --keys-top-laptop:618px;
-  --keys-top-tall:618px;
-  /* The bad case: the keys cover the whole bottom page. */
-  --keys-top-cover:495.5px;
-  /* Top inset: 80 pt is the open inner screen's reading (debt duo-post-bar-unmeasured-s-m). Not measured stacked. */
-  --sat:max(env(safe-area-inset-top), 80px);
-  /* System tab bar zone, bottom inset included: 83 pt, the outer screen's reading. Not measured stacked. */
+  /* The drawn top of the keys, in points from the top of the 951 pt screen, one per pose. Measured on the CI simulator,
+     2026-12-23, run 51306916509, default text size, one reading each. */
+  --keys-top-laptop:505.3px;
+  --keys-top-tall:600.3px;
+  /* Safe area top 82, and the tab bar's frame from y 868: the same run. */
+  --sat:max(env(safe-area-inset-top), 82px);
   --tabs:83px;
   --scale:.7;
 }
@@ -68,7 +65,7 @@ body.solo main > :not(#solo):not(.banner) { display:none; } body.solo { --scale:
 .top { position:absolute; left:0; right:0; top:0; height:455.5px; padding-top:var(--sat); display:flex; flex-direction:column; overflow:hidden; }
 .bottom { position:absolute; left:0; right:0; top:495.5px; bottom:var(--tabs); display:flex; flex-direction:column; overflow:hidden; }
 .pane { flex:1; min-height:0; overflow:auto; scrollbar-width:none; padding:0 16px; } .pane::-webkit-scrollbar { display:none; }
-.pane > * { margin-block:8px 16px; }
+.pane > * { margin-block:8px 16px; } .bottom .pane > * { margin-top:4px; }
 
 .micro { font-family:var(--mono); font-size:calc(10.5px * var(--rc)); letter-spacing:1.2px; text-transform:uppercase; color:var(--inkSoft); }
 .mono { font-family:var(--mono); font-size:calc(11px * var(--rc)); color:var(--inkSoft); }
@@ -100,6 +97,14 @@ body.solo main > :not(#solo):not(.banner) { display:none; } body.solo { --scale:
 .field .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; } .field .t.none { color:var(--inkSoft); } .duo.up .field { border-color:var(--accent); }
 .duo.up .field .t:not(.none)::after { content:""; display:inline-block; width:2px; height:1em; background:var(--accent); vertical-align:-.15em; margin-left:1px; }
 .chip { flex:none; font-family:var(--mono); font-size:calc(12px * var(--cap)); background:var(--manila); color:var(--manilaInk); border-radius:5px; padding:4px 8px; }
+/* Docked, only a 9.8 pt sliver of the bottom page is left above the keys, so it stays blank. */
+.duo.docked .bottom { visibility:hidden; }
+/* Matches: two names to a row at the normal sizes, one from AX1. The heading is spoken only. */
+.matches { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; } .duo:not(.l) .matches { grid-template-columns:1fr; }
+/* The search row docked on the top page while the keys are up. Its match slot and the Post slot keep their height when empty. */
+.top .strip { border-top:1px solid var(--line); padding-top:3px; } .mslot { flex:none; height:48px; padding:4px 16px 0; overflow:hidden; } .duo.ax5 .mslot { display:none; }
+.blank { flex:none; height:53px; } .duo.docked:not(.l) .who { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.echo { flex:none; min-height:44px; padding:0 16px; border-top:1px solid var(--line); display:flex; align-items:center; gap:8px; font-size:calc(16px * var(--rb)); } .echo span:first-child { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
 .match { min-height:44px; display:flex; align-items:center; padding-left:10px; font-size:calc(14px * var(--rb)); }
 .stack { display:flex; flex-direction:column; gap:12px; }
 .note { background:var(--manila); color:var(--manilaInk); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:2px; } .note .micro { color:inherit; } .note b { font-size:calc(15px * var(--rb)); } .note span:last-child { font-size:calc(12.5px * var(--rb)); }
@@ -108,7 +113,7 @@ body.solo main > :not(#solo):not(.banner) { display:none; } body.solo { --scale:
 .duo.up .count { display:none; }
 .count { flex:none; padding:8px 16px; display:flex; justify-content:space-between; align-items:baseline; font-size:calc(17px * var(--cap)); font-weight:700; } .count span { font:400 calc(12px * var(--cap)) var(--mono); color:var(--inkSoft); }
 /* System chrome: the tab bar and the keys are iOS parts, so their greys sit outside the tokens. */
-.tabs { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 21px); transform:translateX(-50%); width:400px; height:62px; border-radius:31px; background:#FFFFFFC8; box-shadow:0 2px 16px #0002, inset 0 0 0 1px #FFFFFFE0; display:grid; grid-template-columns:repeat(4, 1fr); padding:4px; font:500 11px -apple-system, system-ui, sans-serif; z-index:2; }
+.tabs { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 23px); transform:translateX(-50%); width:401px; height:62px; border-radius:31px; background:#FFFFFFC8; box-shadow:0 2px 16px #0002, inset 0 0 0 1px #FFFFFFE0; display:grid; grid-template-columns:repeat(4, 1fr); padding:4px; font:500 11px -apple-system, system-ui, sans-serif; z-index:2; }
 .tabs div { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:27px; } .tabs .on { background:#0000000F; color:var(--accent); }
 .tabs svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; }
 .keys { position:absolute; left:0; right:0; bottom:0; background:#D3D4DA; border-radius:20px 20px 0 0; z-index:5; padding:0 8px 24px; display:none; flex-direction:column; gap:8px; font-family:-apple-system, system-ui, sans-serif; color:#111; }
@@ -124,15 +129,15 @@ body.notags .taglab { display:none; } body.notags .duo.tags [data-tag] { outline
 </head>
 <body>
 <main>
-<div class="banner">Sample. No card, seller, date, price or count on this page is real. The keys' height in these poses is not measured yet.</div>
+<div class="banner">Sample. No card, seller, date, price or count on this page is real. The keys' height is measured on a simulator, at the default text size.</div>
 <div id="solo"><div class="row" data-device-solo></div></div>
 
 <h1>Card in Hand with the pages stacked</h1>
-<p>The envelope stands on the top page and the search lies on the bottom page. Laptop and held tall use one layout, because the app gets the same window in both. Post moves to the foot of the top page, where the keys cannot reach it. The bottom page then needs only its first row clear of the keys.</p>
+<p>The envelope stands on the top page and the search lies on the bottom page. Post stays at the foot of the top page and never moves. Held tall, the keys leave room for the search row under the fold. In the laptop pose they leave 9.8 pt, so the search row rises above Post while the keys are up.</p>
 
 <div class="bar">
-  <label class="ctl">Keys' top, laptop: <output id="o-laptop"></output><input type="range" id="r-laptop" min="380" max="720" step="0.5"></label>
-  <label class="ctl">Keys' top, held tall: <output id="o-tall"></output><input type="range" id="r-tall" min="380" max="720" step="0.5"></label>
+  <label class="ctl">Keys' top, laptop <output id="o-laptop"></output><input type="range" id="r-laptop" min="440" max="720" step="0.1"></label>
+  <label class="ctl">Keys' top, held tall <output id="o-tall"></output><input type="range" id="r-tall" min="440" max="720" step="0.1"></label>
   <label class="ctl">Content<select id="c-s"></select></label>
   <label class="ctl">Text size<select id="c-z"><option value="l">Large, the default</option><option value="ax3">AX3</option><option value="ax5">AX5, the largest</option></select></label>
   <button class="ui" id="b-tags" type="button">Hide the Today and New labels</button>
@@ -144,42 +149,42 @@ body.notags .taglab { display:none; } body.notags .duo.tags [data-tag] { outline
   <div class="row"><div class="folded" data-device="iphone-duo-folded">Outer screen, 466 x 678 pt</div><p>Card in Hand opens on two pages only, so the folded phone keeps today's Packages page.</p></div>
 </section>
 
-<section id="above">
-  <h2>Post above the fold</h2>
-  <p>Recommended. Nothing on either page moves when the keys come up or go away.</p>
-  <button class="ui" type="button" data-hide="above">Hide this layout</button>
-  <div class="row" data-device="iphone-duo-unfolded" id="pick-above" data-frames="above laptop down tags|above laptop up tags|above tall down|above tall up"></div>
+<section id="pick">
+  <h2>Search row rises above Post when the keys need its place</h2>
+  <p>Recommended, one build for both poses. The app moves the row only when the keys would cover it.</p>
+  <button class="ui" type="button" data-hide="pick">Hide this layout</button>
+  <div class="row" data-device="iphone-duo-unfolded" id="focus-pick" data-frames="dock laptop down tags|dock laptop up tags|dock tall down|dock tall up"></div>
 </section>
 
-<section id="limits">
-  <h2>How much room each layout needs</h2>
-  <p>Read from the drawing, in points from the top of the screen. The keys' top must sit at or below the highest top a layout survives. The frame height is what iOS reports; the keys draw 44 pt above it.</p>
-  <div class="scroll"><table><thead><tr><th>Layout</th><th>Text</th><th>Needs below the fold</th><th>Highest keys' top it survives</th><th>Tallest keyboard frame</th><th>At the laptop placeholder</th><th>If the keys cover the page</th></tr></thead><tbody id="limit-rows"></tbody></table></div>
+<section id="fits">
+  <h2>What shows with the keys up</h2>
+  <p>Read from the drawing at the measured keys. The keys' height at AX3 and AX5 is not measured, so those rows assume it stays the same.</p>
+  <div class="scroll"><table><thead><tr><th>Layout</th><th>Pose</th><th>Text</th><th>Search field</th><th>Typed card's line</th><th>Post</th><th>New Envelope</th><th>First match</th><th>Held chip</th></tr></thead><tbody id="fit-rows"></tbody></table></div>
 </section>
 
-<section id="lift">
-  <h2>If the keys cover the bottom page: the field lifts over the fold</h2>
-  <p>Build this only if the measured keys sit higher than the first layout survives. While the keys are up, the search row docks under Post on the top page. It goes back below the fold when the keys close. This puts the search on the answer page, which the stacked-poses ruling does not allow, so it needs the owner.</p>
-  <div class="bar"><label class="ctl">Keys' top in this section: <output id="o-cover"></output><input type="range" id="r-cover" min="330" max="720" step="0.5"></label><button class="ui" type="button" data-hide="lift">Hide this layout</button></div>
-  <div class="row" data-device="iphone-duo-unfolded" id="pick-lift" data-frames="above cover up|lift cover up tags"></div>
+<section id="second">
+  <h2>Laptop, second choice: search row under Post</h2>
+  <p>The same lift, with the row at the foot of the page and Post above it. Post sits against the lines it posts, but it moves each time the keys come up or go away.</p>
+  <button class="ui" type="button" data-hide="second">Hide this layout</button>
+  <div class="row" data-device="iphone-duo-unfolded" id="focus-second" data-frames="lift laptop up"></div>
 </section>
 
-<section id="below">
-  <h2>Post on the keys</h2>
-  <p>The ruled words taken literally: the bar sits just above the keys, so here it is on the bottom page. It moves when the keys move, and it takes the place of the matches.</p>
-  <button class="ui" type="button" data-hide="below">Hide this layout</button>
-  <div class="row" data-device="iphone-duo-unfolded" id="pick-below" data-frames="below laptop down|below laptop up tags"></div>
+<section id="keeps">
+  <h2>What it costs to depart from no ruling</h2>
+  <p>Laptop: the search stays on its page, under the keys, and the top page repeats what you type. Held tall: Post sits on the keys and hides the matches.</p>
+  <button class="ui" type="button" data-hide="keeps">Hide these layouts</button>
+  <div class="row" data-device="iphone-duo-unfolded" id="focus-keeps" data-frames="echo laptop up tags|below tall up tags"></div>
 </section>
 
 <section id="cases">
   <h2>Hard cases, in the recommended layout</h2>
-  <p>Drawn in the laptop pose. Held tall is the same drawing.</p>
+  <p>With the keys down both poses are the same drawing, so it is shown once.</p>
   <div id="case-rows" data-device="iphone-duo-unfolded"></div>
 </section>
 </main>
 
 <script>
-const FOLD_TOP = 455.5, FOLD_FOOT = 495.5, H = 951, STRIP_OVER_FRAME = 44;
+const FOLD_TOP = 455.5, FOLD_FOOT = 495.5, H = 951;
 const L = (name, det, price, x = {}) => ({ name, det, price, ...x });
 const ALPHA = [L('Lightning Bolt', 'Magic 2011 · Near Mint', '$1.85'), L('Path to Exile', 'Conflux · Near Mint', '$3.10'), L('Swords to Plowshares', 'Ice Age · Lightly Played', '$2.45')];
 const LONG = [L('Arcane Signet', 'Commander 2020 · Near Mint', '$0.90'), L('Birds of Paradise', 'Ravnica · Near Mint', '$6.20'), L('Counterspell', '×4 · Ice Age · Near Mint', '$1.15', { qty: '0/4' }), L('Dark Ritual', 'Mercadian Masques · Near Mint', '$0.75'),
@@ -187,22 +192,25 @@ const LONG = [L('Arcane Signet', 'Commander 2020 · Near Mint', '$0.90'), L('Bir
   L('Night\u2019s Whisper', 'Fifth Dawn · Near Mint', '$0.80'), L('Rhystic Study', 'Prophecy · Moderately Played', '$24.10'), L('Sakura-Tribe Elder', 'Champions of Kamigawa · Near Mint', '$0.45'), L('Swiftfoot Boots', 'Magic 2012 · Near Mint', '$1.05'), L('Wall of Omens', 'Rise of the Eldrazi · Near Mint', '$0.95')];
 const STATES = {
   post:  { label: 'One envelope, a held card came with it', typed: 'Path to', matches: ['Path to Exile'], held: ['Lightning Bolt'], strays: [], env: { who: 'Alpha Cards', date: '2026-07-01', owed: '3 left · $7.40', lines: ALPHA }, post: 'Post 2 Cards Here, 1 Held' },
+  two:   { label: 'Two matches, no Post offered', typed: 'to', matches: ['Path to Exile', 'Swords to Plowshares'], held: ['Lightning Bolt'], strays: [], env: { who: 'Alpha Cards', date: '2026-07-01', owed: '3 left · $7.40', lines: ALPHA } },
   tie:   { label: 'Two envelopes tie', typed: 'Wrath of God', matches: ['Wrath of God'], held: ['Wrath of God'], strays: [], tie: [['Alpha Cards', '2026-07-01', 3], ['Beta Games', '2026-07-29', 4]] },
   held:  { label: 'A held card and a released card', typed: '', matches: [], held: ['Wrath of God'], strays: ['Counterspell'], hint: true },
   long:  { label: 'Thirteen lines, the typed card is the tenth', typed: 'Rhystic', matches: ['Rhystic Study'], held: ['Dark Ritual'], strays: [], env: { who: 'Northern Lights Cards and Collectibles', date: '2026-07-08', owed: '16 left · $46.60', lines: LONG }, post: 'Post 2 Cards Here, 1 Held' },
   posted:{ label: 'Just posted', typed: 'Path to', matches: [], held: [], strays: [], env: { who: 'Alpha Cards', date: '2026-07-01', owed: '1 left · $2.45', lines: ALPHA.map((l, i) => ({ ...l, done: i < 2 })) }, receipt: '2 cards checked in · 1 was held' },
 };
 const SIZES = { l: 'default text', ax3: 'AX3 text', ax5: 'AX5 text' };
-const LAYOUTS = { above: 'Post above the fold', lift: 'Field lifts over the fold', below: 'Post on the keys' };
-const POSES = { laptop: 'Laptop', tall: 'Held tall', cover: 'Keys cover the bottom page' };
+const LAYOUTS = { dock: 'Search row above Post', lift: 'Search row under Post', echo: 'Search under the keys', below: 'Post on the keys' };
+const POSES = { laptop: 'Laptop', tall: 'Held tall' };
 const TABS = [['Ledger', '<circle cx="11" cy="11" r="3"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M17 5l-2 2M7 15l-2 2"/>'], ['Orphaned', '<rect x="2.500" y="5" width="17" height="12.500" rx="2"/><path d="M3 6.500l8 6 8-6"/>'], ['Tally', '<path d="M8.500 3.500l-2 15M15.500 3.500l-2 15M3.500 8h16M2.500 14h16"/>'], ['Packages', '<path d="M11 2.500l8 4v9l-8 4-8-4v-9zM3 6.500l8 4 8-4M11 10.500v9"/>']];
 
+const $ = id => document.getElementById(id);
 const root = getComputedStyle(document.documentElement);
-const keyTops = { laptop: parseFloat(root.getPropertyValue('--keys-top-laptop')), tall: parseFloat(root.getPropertyValue('--keys-top-tall')), cover: parseFloat(root.getPropertyValue('--keys-top-cover')) };
-const PLACEHOLDER = { ...keyTops };
+const MEASURED = { laptop: parseFloat(root.getPropertyValue('--keys-top-laptop')), tall: parseFloat(root.getPropertyValue('--keys-top-tall')) };
+const keyTops = { ...MEASURED };
 let state = 'post', size = 'l';
 
 const chipText = s => [s.held.length && `${s.held.length} held`, s.strays.length && `${s.strays.length} released`].filter(Boolean).join(' · ');
+const matchesHTML = s => s.matches.length ? `<div class="matches" role="group" aria-label="Matches" data-tag="Today: matches">${s.matches.map(m => `<div class="match" data-r="match">${m}</div>`).join('')}</div>` : '';
 const lineHTML = (l, typed) => { const on = typed && l.name.toLowerCase().includes(typed.toLowerCase());
   return `<div class="line${on ? ' typed' : ''}${l.done ? ' done' : ''}"${on ? ' data-r="typed"' : ''}><span class="box"><i></i></span><span class="txt"><span class="nm"><span>${l.name}</span><span class="price">${l.price}</span></span><span class="det">${l.det}</span>${l.qty ? `<span class="step"><i><b>–</b></i><span>${l.qty}</span><i><b>+</b></i></span>` : ''}</span></div>`; };
 
@@ -212,21 +220,20 @@ const tieHTML = (tie, slim) => { const cards = tie.map(([w, d, n]) => `<div clas
   return `<div class="stack" style="gap:8px">${slim ? cards + why : why + cards}</div>`; };
 
 function frameHTML({ layout, up, s: key, z, tags }) {
-  const s = STATES[key], slim = z !== 'l', chip = chipText(s);
-  const post = s.post || s.receipt ? `<div class="post" data-r="post" data-tag="New: Post at this page's foot">${s.post ? `<span class="hit"><span class="pill">${s.post}</span></span>` : `<div class="receipt">Posted.<span>${s.receipt}</span></div>`}</div>` : '';
-  const strip = `<div class="strip" data-r="strip" data-tag="New: one pinned row"><span class="hit" data-r="env"><span class="pill">New Envelope</span></span><div class="field" data-r="field"><span class="t${s.typed ? '' : ' none'}" data-r="text">${s.typed || 'Type the card in hand'}</span>${chip ? `<span class="chip" data-r="chip">${chip}</span>` : ''}</div><span class="hit" data-r="close"><span class="pill">Close</span></span></div>`;
+  const s = STATES[key], slim = z !== 'l', chip = chipText(s), chipEl = n => chip ? `<span class="chip" data-r="${n}">${chip}</span>` : '';
+  const post = s.post || s.receipt ? `<div class="post" data-r="post" data-tag="New: Post ${layout === 'below' ? 'on the keys' : "at this page's foot"}">${s.post ? `<span class="hit"><span class="pill">${s.post}</span></span>` : `<div class="receipt">Posted.<span>${s.receipt}</span></div>`}</div>` : '';
+  const strip = `<div class="strip" data-r="strip" data-tag="New: one search row"><span class="hit" data-r="env"><span class="pill">New Envelope</span></span><div class="field" data-r="field"><span class="t${s.typed ? '' : ' none'}">${s.typed || 'Type the card in hand'}</span>${chipEl('chip')}</div><span class="hit" data-r="close"><span class="pill">Close</span></span></div>`;
   const head = s.env ? `<div class="sender" data-r="sender">${slim ? '' : '<span class="micro">It came from</span>'}<span class="who">${s.env.who}</span>${slim ? '' : `<div class="order"><span class="mono">ordered ${s.env.date}</span><span class="owed">Still owed here <b>${s.env.owed}</b></span></div>`}</div>` : '';
-  const body = s.env ? `<div class="lines" data-tag="Today: the envelope's lines">${s.env.lines.map(l => lineHTML(l, s.typed)).join('')}</div>`
-    : s.tie ? tieHTML(s.tie, slim)
-    : `<p class="soft">Type the card in hand. The envelope it came from shows here.</p>`;
+  const body = s.env ? `<div class="lines" data-tag="Today: the envelope's lines">${s.env.lines.map(l => lineHTML(l, s.typed)).join('')}</div>` : s.tie ? tieHTML(s.tie, slim) : `<p class="soft">Type the card in hand. The envelope it came from shows here.</p>`;
   const box = (t, l, f) => `<div class="note" data-r="box"><span class="micro">${t}</span><b>${l}</b><span>${f}</span></div>`;
-  const under = `<div class="stack">${s.matches.length ? `<div data-tag="Today: matches"><span class="micro">Matches</span>${s.matches.map(m => `<div class="match" data-r="match">${m}</div>`).join('')}</div>` : ''}${s.held.length ? box('held', s.held.join(' · '), 'Not checked in.') : ''}${s.strays.length ? box('Released, not checked in', s.strays.join(', '), 'It no longer decides an envelope.') : ''}</div>`;
-  const keys = `<div class="keys" aria-hidden="true"><div class="sug"><span>${s.typed ? `"${s.typed}"` : 'The'}</span><span>${s.matches[0] ? s.matches[0].split(' ')[0] : 'I'}</span><span>${s.typed ? 'the' : 'A'}</span></div>${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map(r => `<div class="r">${[...r].map(c => `<b>${c}</b>`).join('')}</div>`).join('')}<div class="r"><b class="m">123</b><b class="s">space</b><b class="m">done</b></div></div>`;
+  const under = `<div class="stack">${matchesHTML(s)}${s.held.length ? box('held', s.held.join(' · '), 'Not checked in.') : ''}${s.strays.length ? box('Released, not checked in', s.strays.join(', '), 'It no longer decides an envelope.') : ''}</div>`;
+  const echo = layout === 'echo' && up ? `<div class="echo" data-r="echo" data-tag="New: a copy of the typed text"><span>${s.typed || 'Type the card in hand'}</span>${chipEl('chip2')}</div>` : '';
+  const keys = `<div class="keys" aria-hidden="true"><div class="sug"><span>${s.typed ? `"${s.typed}"` : 'The'}</span><span>${s.matches[0] ? s.matches[0].split(' ')[0] : 'I'}</span><span>${s.typed ? 'the' : 'A'}</span></div>${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map(w => `<div class="r">${[...w].map(c => `<b>${c}</b>`).join('')}</div>`).join('')}<div class="r"><b class="m">123</b><b class="s">space</b><b class="m">done</b></div></div>`;
   return `<div class="duo ${z}${up ? ' up' : ''}${tags ? ' tags' : ''}">
     <div class="status"><span>9:41</span><span>100%</span></div>
-    <div class="top">${head}<div class="pane" data-r="window">${body}</div>${layout === 'below' ? '' : post}</div>
+    <div class="top">${head}<div class="pane" data-r="window">${body}</div>${echo}${layout === 'below' ? '' : post}</div>
     <div class="fold">fold, 40 pt, kept empty</div>
-    <div class="bottom">${strip}<div class="pane" data-r="lower">${under}</div><div class="count"><b>CH Post</b><span>41 in · 23 out</span></div>${layout === 'below' ? post.replace("this page's foot", 'the keys') : ''}</div>
+    <div class="bottom">${strip}<div class="pane" data-r="lower">${under}</div><div class="count"><b>CH Post</b><span>41 in · 23 out</span></div>${layout === 'below' ? post : ''}</div>
     <div class="tabs">${TABS.map(([n, d]) => `<div${n === 'Packages' ? ' class="on"' : ''}><svg viewBox="0 0 22 22">${d}</svg>${n}</div>`).join('')}</div>${keys}</div>`;
 }
 
@@ -237,44 +244,40 @@ function geo(duo) {
   return { one: n => { const el = duo.querySelector(`[data-r="${n}"]`); return el && at(el); }, all: n => [...duo.querySelectorAll(`[data-r="${n}"]`)].map(at), at };
 }
 
-// Applies one keyboard top to a frame, as the build would at run time.
-function place(duo, o, keysTop) {
-  const top = duo.querySelector('.top'), bottom = duo.querySelector('.bottom'), strip = duo.querySelector('[data-r="strip"]');
+// Applies the pose's keyboard top to a frame, as the build would at run time.
+function place(duo, o) {
+  const keysTop = keyTops[o.pose], top = duo.querySelector('.top'), bottom = duo.querySelector('.bottom'), strip = duo.querySelector('[data-r="strip"]'), post = duo.querySelector('.post');
   duo.querySelector('.keys').style.height = (H - keysTop) + 'px';
   if (o.up) bottom.style.bottom = (H - Math.max(keysTop, FOLD_FOOT)) + 'px';
-  // The pinned row keeps its place even where the keys cover it, so the reader can say so.
   if (o.layout !== 'below') bottom.style.minHeight = strip.offsetHeight + 'px';
-  o.docked = o.layout === 'lift' && o.up && keysTop < FOLD_FOOT + strip.offsetHeight;
-  if (o.docked) { top.style.height = Math.min(FOLD_TOP, keysTop - 4) + 'px'; top.append(strip); }
+  // The one rule: the row moves up when the keys would cover it where it lies.
+  o.docked = (o.layout === 'dock' || o.layout === 'lift') && o.up && keysTop < FOLD_FOOT + strip.offsetHeight;
+  if (o.docked) {
+    duo.classList.add('docked'); top.style.height = Math.min(FOLD_TOP, keysTop) + 'px';
+    const slot = document.createElement('div'); slot.className = 'mslot'; const m = duo.querySelector('.bottom .matches'); if (m) slot.append(m);
+    if (o.layout === 'lift') top.append(strip, slot);
+    else { let foot = post; if (!foot) { foot = document.createElement('div'); foot.className = 'blank'; top.append(foot); } foot.before(strip, slot); }
+  }
   // Bring the typed line into view only when it is not already whole.
   const win = duo.querySelector('[data-r="window"]'), typed = duo.querySelector('[data-r="typed"]');
-  if (typed) { const w = win.getBoundingClientRect(), t = typed.getBoundingClientRect(), k = w.height / win.clientHeight || 1;
-    if (t.bottom > w.bottom || t.top < w.top) { const off = (t.top - w.top) / k, th = t.height / k; win.scrollTop += th > win.clientHeight ? off : off - (win.clientHeight - th) / 2; } }
+  if (typed) { const w = win.getBoundingClientRect(), y = typed.getBoundingClientRect(), k = w.height / win.offsetHeight || 1;
+    if (y.bottom > w.bottom || y.top < w.top) { const off = (y.top - w.top) / k, th = y.height / k; win.scrollTop += th > win.clientHeight ? off : off - (win.clientHeight - th) / 2; } }
 }
 
-// The least room a layout needs, read from a frame drawn with the keys down.
-function limits(duo, layout) {
-  const g = geo(duo), field = g.one('field'), post = g.one('post'), typed = g.one('typed'), win = g.one('window'), strip = g.one('strip');
-  const fits = typed ? Math.min(typed.h, 1e4) <= win.h : true;
-  let top;
-  if (layout === 'above') top = field.foot;
-  if (layout === 'below') top = field.foot + post.h;
-  if (layout === 'lift') top = win.top + (typed ? typed.h : 0) + (post ? post.h : 0) + strip.h + 4;
-  top = Math.round(top * 10) / 10;
-  return { top, need: layout === 'lift' ? 0 : Math.round((top - FOLD_FOOT) * 10) / 10, frame: Math.floor(H - top - STRIP_OVER_FRAME), fits };
+// What a person can see and press: whole, inside its scroll area, and above the keys. null when the state has no such part.
+function shows(duo, o) {
+  const g = geo(duo), limit = o.up ? keyTops[o.pose] : H, win = g.one('window'), low = g.one('lower'), s = STATES[o.s];
+  const pick = (r, a) => r ? { r, ok: r.h > 0 && r.foot <= limit + .1 && (!a || (r.top >= a.top - .5 && r.foot <= a.foot + .5)) } : null;
+  return { field: pick(g.one('field')), typed: pick(g.one('typed'), win), post: pick(g.one('post')), env: pick(g.one('env')), match: s.matches.length ? pick(g.one('match'), o.docked ? null : low) : null, chip: pick(g.one('chip')) };
 }
 
-function readout(duo, o, keysTop) {
-  const g = geo(duo), field = g.one('field'), post = g.one('post'), typed = g.one('typed'), win = g.one('window'), s = STATES[o.s], out = [];
-  const limit = o.up ? keysTop : H, li = (ok, t) => out.push(`<li class="${ok === null ? 'aside' : ok ? 'ok' : 'bad'}">${t}</li>`);
-  const clear = r => r.foot <= limit + .5;
-  li(clear(field), `search field, foot at ${field.foot}`);
-  if (typed) li(typed.top >= win.top - .5 && typed.foot <= win.foot + .5 && clear(typed), `typed card's line, ${typed.top} to ${typed.foot}`);
-  if (post) li(clear(post), `${s.post ? 'Post' : 'Post receipt'}, ${post.top} to ${post.foot}`);
-  const ties = g.all('tie'); if (ties.length) { const n = ties.filter(t => t.foot <= win.foot + .5 && clear(t)).length; li(n === ties.length, `${n} of ${ties.length} tied envelopes whole`); }
-  if (s.env) { const rows = [...duo.querySelectorAll('.line')].map(g.at).filter(r => r.top >= win.top - .5 && r.foot <= win.foot + .5).length; li(null, `${rows} of ${s.env.lines.length} lines whole on the top page.`); }
-  if (o.up) { const m = g.all('match'), b = g.all('box'), low = g.one('lower').foot, seen = r => clear(r) && r.foot <= low + .5; if (m.length) li(null, m.every(seen) ? 'The match row clears the keys.' : `The match row is under ${o.layout === 'below' ? 'Post' : 'the keys'}.`); if (b.length) li(null, b.every(seen) ? 'The held box clears the keys.' : 'The held box is under the keys. The chip in the field says it.'); }
-  const t = g.one('text'); li(null, `Room for typed text: ${Math.round(t.w)} pt.`);
+const NAMES = { field: 'search field', typed: "typed card's line", post: 'Post', env: 'New Envelope', match: 'first match', chip: 'held chip' };
+function readout(duo, o) {
+  const g = geo(duo), v = shows(duo, o), win = g.one('window'), s = STATES[o.s], out = [], li = (c, x) => out.push(`<li class="${c}">${x}</li>`);
+  const all = Object.entries(v).filter(([, x]) => x), hid = all.filter(([, x]) => !x.ok), names = l => l.map(([k, x]) => x.r.h ? `${NAMES[k]} (${x.r.top} to ${x.r.foot})` : NAMES[k]).join(', ');
+  li('ok', names(all.filter(([, x]) => x.ok)) + '.'); if (hid.length) li('bad', names(hid) + '.');
+  const ties = g.all('tie'); if (ties.length) li('aside', `${ties.filter(x => x.foot <= win.foot + .5).length} of ${ties.length} tied envelopes whole.`);
+  if (s.env) li('aside', `${[...duo.querySelectorAll('.line')].map(g.at).filter(x => x.top >= win.top - .5 && x.foot <= win.foot + .5).length} of ${s.env.lines.length} lines whole on the top page.`);
   return out.join('');
 }
 
@@ -284,59 +287,59 @@ function shot(host, o, title) {
   const el = document.createElement('div'); el.className = 'shot';
   el.innerHTML = `<div class="title">${glyph(o.pose)}<span>${title}</span></div><div class="fit">${frameHTML(o)}</div><ul class="read"></ul>`;
   host.append(el);
-  const duo = el.querySelector('.duo'), keysTop = keyTops[o.pose];
-  place(duo, o, keysTop);
-  el.querySelector('.read').innerHTML = readout(duo, o, keysTop);
-  if (o.tags) { const g = geo(duo); duo.querySelectorAll('[data-tag]').forEach(t => { const r = g.at(t); const lab = document.createElement('span'); lab.className = 'taglab' + (t.dataset.tag.startsWith('New') ? ' new' : ''); lab.textContent = t.dataset.tag;
-    const strip = t.dataset.r === 'strip';
-    lab.style.top = (strip && o.docked ? r.foot + 2 : t.dataset.r ? r.top - 20 : r.top + 4) + 'px'; lab.style.right = strip ? '24px' : '240px'; if (o.up && (r.top > keysTop || (o.layout === 'below' && t.dataset.tag === 'Today: matches'))) return; duo.append(lab); }); }
+  const duo = el.querySelector('.duo'); place(duo, o);
+  el.querySelector('.read').innerHTML = readout(duo, o);
+  if (o.tags) { const g = geo(duo); duo.querySelectorAll('[data-tag]').forEach(n => { const r = g.at(n), tag = n.dataset.tag;
+    if (o.up && (r.top > keyTops[o.pose] || tag === 'Today: matches')) return;
+    const lab = document.createElement('span'); lab.className = 'taglab' + (tag.startsWith('New') ? ' new' : ''); lab.textContent = tag;
+    const [y, x] = tag.includes("page's foot") ? [r.foot + 2, 24] : tag.includes('search row') ? [r.top - 18, o.docked ? 240 : 24] : n.dataset.r ? [r.top - 18, 240] : [r.top + 4, 240];
+    // Keys down, the fold already carries the search row's label, so Post's goes above its bar.
+    lab.style.top = (tag.includes("page's foot") && !o.docked ? r.top - 20 : y) + 'px'; lab.style.right = x + 'px'; duo.append(lab); }); }
   return el;
 }
 
 const title = o => `${POSES[o.pose]}, keys ${o.up ? 'up' : 'down'}`;
-function moved(a, b) { const names = ['strip', 'field', 'env', 'close', 'sender', 'typed', 'post', 'match'], ga = geo(a), gb = geo(b);
-  return names.filter(n => { const x = ga.one(n), y = gb.one(n); return x && y && (Math.abs(x.top - y.top) > .5 || Math.abs(x.foot - y.foot) > .5); }); }
-function compare(host, els) { const m = moved(...els.map(e => e.querySelector('.duo'))), li = document.createElement('li'); li.className = 'aside';
-  li.textContent = m.length ? `Moved by the keys: ${m.map(n => ({ post: 'Post', match: 'the match row', typed: 'the typed line' })[n] || n).join(', ')}.` : 'Every part is where it was with the keys down.'; els[1].querySelector('.read').append(li); }
+function compare(a, b) { const ga = geo(a.querySelector('.duo')), gb = geo(b.querySelector('.duo'));
+  const m = [['field', 'the search row'], ['typed', "the typed card's line"], ['post', 'Post'], ['match', 'the matches'], ['sender', 'the sender']].map(([k, n]) => { const x = ga.one(k), y = gb.one(k); return x && y && y.h && Math.abs(x.top - y.top) > .5 ? `${n} ${Math.abs(Math.round(y.top - x.top))} pt ${y.top < x.top ? 'up' : 'down'}` : ''; }).filter(Boolean);
+  const li = document.createElement('li'); li.className = 'aside'; li.textContent = m.length ? `Moved when the keys came up: ${m.join(', ')}.` : 'Nothing moved when the keys came up.'; b.querySelector('.read').append(li); }
 
 function draw() {
   for (const host of document.querySelectorAll('[data-frames]')) {
     host.innerHTML = ''; let down = null;
     for (const f of host.dataset.frames.split('|')) {
       const [layout, pose, k, tags] = f.split(' '), o = { layout, pose, up: k === 'up', s: state, z: size, tags: !!tags };
-      const el = shot(host, o, host.id === 'pick-lift' ? (layout === 'lift' ? 'The field lifts over the fold' : 'Post above the fold, same keys') : title(o));
-      if (!o.up) down = el; else if (down) { compare(host, [down, el]); down = null; }
+      const el = shot(host, o, layout === 'dock' ? title(o) : `${title(o)}: ${LAYOUTS[layout]}`);
+      if (!o.up) down = el; else if (down) { compare(down, el); down = null; }
     }
   }
-  const cases = document.getElementById('case-rows'); cases.innerHTML = '';
-  for (const [s, z, note] of [['tie', 'l'], ['held', 'l'], ['long', 'l'], ['posted', 'l'], ['post', 'ax3'], ['post', 'ax5'], ['tie', 'ax5'], ['long', 'ax5']]) {
+  const cases = $('case-rows'); cases.innerHTML = '';
+  for (const [s, z] of [['tie', 'l'], ['two', 'l'], ['held', 'l'], ['long', 'l'], ['posted', 'l'], ['post', 'ax3'], ['post', 'ax5'], ['tie', 'ax5'], ['long', 'ax5']]) {
     const h = document.createElement('h3'); h.style.marginTop = '32px'; h.textContent = `${STATES[s].label}${z === 'l' ? '' : ', ' + SIZES[z]}`; cases.append(h);
     const row = document.createElement('div'); row.className = 'row'; row.id = `case-${s}-${z}`; cases.append(row);
-    const els = [false, true].map(up => { const o = { layout: 'above', pose: 'laptop', up, s, z }; return shot(row, o, title(o)); }); compare(row, els);
+    const [d, a, b] = [['laptop', false], ['laptop', true], ['tall', true]].map(([pose, up]) => { const o = { layout: 'dock', pose, up, s, z }; return shot(row, o, up ? title(o) : 'Both poses, keys down'); }); compare(d, a); compare(d, b);
   }
-  const body = document.getElementById('limit-rows'), lab = document.createElement('div'); body.innerHTML = ''; lab.style.cssText = 'position:absolute;left:-9999px;top:0'; document.body.append(lab);
-  for (const layout of Object.keys(LAYOUTS)) for (const [z, s, nm] of [['l', 'post', 'Default'], ['ax3', 'post', 'AX3'], ['ax5', 'post', 'AX5'], ['ax5', 'long', 'AX5, long seller name']]) {
-    if (document.getElementById(layout).hidden) continue;
-    lab.innerHTML = frameHTML({ layout, up: false, s, z }); const m = limits(lab.firstElementChild, layout), v = t => m.fits && t >= m.top ? '<td class="ok">All three show</td>' : `<td class="bad">${m.fits ? 'Fails' : 'The line is taller than its window'}</td>`;
-    body.insertAdjacentHTML('beforeend', `<tr data-layout="${layout}" data-size="${z}"><td>${LAYOUTS[layout]}</td><td>${nm}</td><td class="n">${m.need} pt</td><td class="n">y ${m.top}</td><td class="n">${m.frame} pt</td>${v(keyTops.laptop)}${v(PLACEHOLDER.cover)}</tr>`);
+  const body = $('fit-rows'), lab = document.createElement('div'); body.innerHTML = ''; lab.style.cssText = 'position:absolute;left:-9999px;top:0'; document.body.append(lab);
+  for (const [layout, pose, sec] of [['dock', 'laptop', 'pick'], ['dock', 'tall', 'pick'], ['lift', 'laptop', 'second'], ['echo', 'laptop', 'keeps'], ['below', 'tall', 'keeps']]) for (const [z, s, nm] of [['l', 'post', 'Default'], ['ax3', 'post', 'AX3'], ['ax5', 'post', 'AX5'], ['ax5', 'long', 'AX5, long seller name']]) {
+    if ($(sec).hidden) continue;
+    const o = { layout, pose, up: true, s, z }; lab.innerHTML = frameHTML(o); const duo = lab.firstElementChild; place(duo, o); const v = shows(duo, o);
+    body.insertAdjacentHTML('beforeend', `<tr data-layout="${layout}"><td>${LAYOUTS[layout]}</td><td>${POSES[pose]}</td><td>${nm}</td>${Object.values(v).map(x => { if (x.ok) return '<td class="ok">Shows</td>'; const cut = Math.round((x.r.foot - keyTops[pose]) * 10) / 10; return `<td class="bad">${x.r.h && x.r.top < keyTops[pose] && cut > 0 ? `Cut by ${cut} pt` : 'Hidden'}</td>`; }).join('')}</tr>`);
   }
   lab.remove();
 }
 
-const $ = id => document.getElementById(id);
 $('c-s').innerHTML = Object.entries(STATES).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join('');
-function sync() { for (const p of ['laptop', 'tall', 'cover']) { $('r-' + p).value = keyTops[p]; $('o-' + p).textContent = `${keyTops[p]} pt${keyTops[p] === PLACEHOLDER[p] ? (p === 'cover' ? ', the foot of the fold' : ', placeholder') : ''}`; document.documentElement.style.setProperty('--keys-top-' + p, keyTops[p] + 'px'); } $('c-s').value = state; $('c-z').value = size; }
-// Deep links: s content, z text, kl / kt / kc keys' tops, tags=0. With l, p and k (up or down) the page shows that one frame at full size.
+function sync() { for (const p of ['laptop', 'tall']) { $('r-' + p).value = keyTops[p]; $('o-' + p).textContent = `y ${keyTops[p]}${keyTops[p] === MEASURED[p] ? ', measured' : ''}`; document.documentElement.style.setProperty('--keys-top-' + p, keyTops[p] + 'px'); } $('c-s').value = state; $('c-z').value = size; }
+// Deep links: s content, z text, kl / kt keys' tops, tags=0, at section. With p, k (up or down) and l the page shows that one frame at full size.
 function fromHash() {
-  const h = new URLSearchParams(location.hash.slice(1)); Object.assign(keyTops, PLACEHOLDER);
-  for (const [k, p] of [['kl', 'laptop'], ['kt', 'tall'], ['kc', 'cover']]) if (+h.get(k)) keyTops[p] = +h.get(k);
+  const h = new URLSearchParams(location.hash.slice(1)); Object.assign(keyTops, MEASURED);
+  for (const [k, p] of [['kl', 'laptop'], ['kt', 'tall']]) if (+h.get(k)) keyTops[p] = +h.get(k);
   state = STATES[h.get('s')] ? h.get('s') : 'post'; size = SIZES[h.get('z')] ? h.get('z') : 'l';
   document.body.classList.toggle('notags', h.get('tags') === '0'); sync();
   const solo = POSES[h.get('p')]; document.body.classList.toggle('solo', !!solo); const host = document.querySelector('[data-device-solo]'); host.innerHTML = '';
-  if (solo) { const o = { layout: LAYOUTS[h.get('l')] ? h.get('l') : 'above', pose: h.get('p'), up: h.get('k') !== 'down', s: state, z: size, tags: h.get('tags') === '1' }; shot(host, o, `${LAYOUTS[o.layout]}. ${title(o)}`); }
+  if (solo) { const o = { layout: LAYOUTS[h.get('l')] ? h.get('l') : 'dock', pose: h.get('p'), up: h.get('k') !== 'down', s: state, z: size, tags: h.get('tags') === '1' }; shot(host, o, `${title(o)}. ${LAYOUTS[o.layout]}`); }
   else { draw(); const sec = h.get('at') && $(h.get('at')); if (sec) sec.scrollIntoView(); }
 }
-for (const p of ['laptop', 'tall', 'cover']) $('r-' + p).addEventListener('input', e => { keyTops[p] = +e.target.value; sync(); draw(); });
+for (const p of ['laptop', 'tall']) $('r-' + p).addEventListener('input', e => { keyTops[p] = +e.target.value; sync(); draw(); });
 $('c-s').addEventListener('change', e => { state = e.target.value; draw(); });
 $('c-z').addEventListener('change', e => { size = e.target.value; draw(); });
 $('b-tags').addEventListener('click', e => { const off = document.body.classList.toggle('notags'); e.target.textContent = off ? 'Show the Today and New labels' : 'Hide the Today and New labels'; });
