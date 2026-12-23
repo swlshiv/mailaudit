@@ -21,17 +21,26 @@ public enum SyncServerState: Equatable, Sendable {
 /// The text of the Ledger tab's Sync row and panel (src/app.jsx syncSays, the Sync LedgerRow, lastSyncText).
 public enum SyncPanel {
     /// What the Sync row says: its sub line and its value, and whether the sync needs a fix (the value is then manilaInk).
-    /// The web's syncBroken has two more causes the native client does not have yet (a stale clock, unreadable photos).
+    /// `code` is SyncLine.code's answer. The stale and unreadable-photos states reach the row only through it;
+    /// with none, the server state names the cause. The sub line is the line's words without their " \u{2014} tap" tail.
     /// A missing key does not count as a fix while the panel is open, so "Set up" turns accent then.
-    public static func row(_ state: SyncServerState, open: Bool, lastSyncAt: Double?) -> (sub: String, value: String, needsFix: Bool) {
+    public static func row(_ state: SyncServerState, open: Bool, lastSyncAt: Double?, code: String? = nil) -> (sub: String, value: String, needsFix: Bool) {
+        let cause = code ?? cause(of: state, open: open)
+        let value = state == .noKey || cause == "sync-key" ? "Set up" : cause == nil ? "On" : "Check"
+        guard let line = SyncLine.text(for: cause, lastSyncAt: lastSyncAt) else {
+            return healthy(open: open, lastSyncAt, value: value)
+        }
+        return (line.components(separatedBy: " \u{2014} tap")[0], value, true)
+    }
+
+    private static func cause(of state: SyncServerState, open: Bool) -> String? {
         switch state {
-        case .noKey:
-            return open ? healthy(open: true, lastSyncAt, value: "Set up") : ("This device has no sync key", "Set up", true)
-        case .refused: return ("This device\u{2019}s sync key was refused", "Check", true)
-        case .tooBig: return ("The ledger is too big for the sync server", "Check", true)
-        case .badShape: return ("The sync server refused this ledger\u{2019}s shape, so it is not backed up.", "Check", true)
-        case .unreachable: return ("The sync server could not be reached", "Check", true)
-        case .connected, .notChecked: return healthy(open: open, lastSyncAt, value: "On")
+        case .noKey: open ? nil : "sync-key"
+        case .refused: "no-access"
+        case .tooBig: "too-big"
+        case .badShape: "bad-shape"
+        case .unreachable: "unknown"
+        case .connected, .notChecked: nil
         }
     }
 
@@ -40,7 +49,7 @@ public enum SyncPanel {
         return (says + (open ? " \u{2014} tap to close" : ""), value, false)
     }
 
-    private static func isoDay(_ at: Double) -> String {
+    static func isoDay(_ at: Double) -> String {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withFullDate]
         return f.string(from: Date(timeIntervalSince1970: at / 1000))
