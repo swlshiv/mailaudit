@@ -59,10 +59,13 @@ final class DuoRecentUITests: XCTestCase {
         add(text)
         ScreenKit.attach(app, "recent-duo-\(pose)-panel-open", to: self, window: true)
 
-        // Drags in window space, and only when UNDO opened out of reach: a swipe on the app lands on the outer display.
+        // UNDO is as high as its row, so a whole reveal clears the row too. It drags in window space: a swipe on the app
+        // lands on the outer display.
         app.reveal(undo, whole: true)
+        ScreenKit.attach(app, "recent-duo-\(pose)-row-clear", to: self, window: true)
         ScreenKit.tap(app, "recent-undo", .button)
         XCTAssertTrue(app.element("recent-end").waitForExistence(timeout: 5), "the undone row shows no end state")
+        ScreenKit.attach(app, "recent-duo-\(pose)-row-undone", to: self, window: true)
         ScreenKit.tap(app, "recent", .button)
         ScreenKit.wait("label == 'Nothing to undo'", for: value, "the shut Recent cell does not read Nothing to undo")
         ScreenKit.attach(app, "recent-duo-\(pose)-cell-nothing-to-undo", to: self, window: true)
