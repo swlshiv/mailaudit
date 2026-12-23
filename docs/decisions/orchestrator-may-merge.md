@@ -12,9 +12,9 @@ Merge grant: claude-settings `standing-merge-grant`, under the session tiers (`s
 
 **Process-only, coordinator's choice, 2026-11-06 17:30 CST:** before a batch goes ready, the session that builds it runs `ste-changed origin/main` and `npm run check:docs` on the batch branch, and drops any pull request that fails. Three of four red batch runs that day were these checks. `npm run check:docs` takes about 309 s (1 run).
 
-That session also runs `npm run check:records`, `npm run check:build`, and claude-settings `lint/check_silent_undo.py --strict` and `lint/check_debt_retire.py` on the batch branch.
+That session also runs `npm run check:records`, `npm run check:build`, and two claude-settings checks on the batch branch: silent undo (with `--strict`) and debt close.
 
-A pull request that merges alone needs one local check: a session that deletes a debt file runs `lint/check_debt_retire.py` before it marks the pull request ready, because nothing else here runs it. CI runs the wording, docs, records and build checks, and the merge tool scans for silent undos.
+A pull request that merges alone needs one local check: a session that deletes a debt file runs the claude-settings debt-close check before it marks the pull request ready, because nothing else here runs it. CI runs the wording, docs, records and build checks, and the merge tool scans for silent undos.
 
 **Holds while:** the owner has not withdrawn the grant, and branch protection on `main` requires `all-jobs-passed` for every PR, admins included.
 
