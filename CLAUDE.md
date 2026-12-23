@@ -56,7 +56,7 @@ Nothing in the component touches a storage API. Three adapters do, and each fail
 - `debts-hold-known-gaps` — Known gaps live in debts, one file each. Caught tasks live in `docs/todo.md`.
 - `records-name-what-dates-them` — Each decision names the fact that would date it.
 - `dependabot-security-only` — Dependabot opens security fixes only, as in claude-settings.
-- `orchestrator-may-merge` — Each session merges its own pull request, once its run is green and its review is done.
+- `orchestrator-may-merge` — Who merges here, and what a batch checks first.
 - `session-tiers-adopted` — This repo runs the session tiers, with the record branch `roadmap`.
 - `usage-pause-at-93` — Lapsed: sessions paused at 93% of the weekly usage.
 - `invariants-cited-by-slug` — Invariants are cited by slug, never by number.
