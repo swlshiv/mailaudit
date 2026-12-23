@@ -1,0 +1,10 @@
+{
+  "title": "Native composer: the card name you type stays on screen",
+  "status": "doing",
+  "phase": "native-pins",
+  "order": 13,
+  "why": "On the Duo, the name field leaves the top of the screen while you type.",
+  "note": "Lane native-composer-inputs. Page item asks whether Save stays above the keys.",
+  "ask": "Sent by the coordinator 2026-12-23.",
+  "updatedAt": "2026-12-23T23:28:00Z"
+}
