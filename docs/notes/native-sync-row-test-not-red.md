@@ -1,0 +1,1 @@
+- native-sync-row-test-not-red: `LedgerSyncUITests/testUnreadablePhotosReadCheck` (commit 4e6aeb92) was never seen red, because it got no simulator. Idea: run it once on the product code of 4e6aeb92, where the row should read On and not Check. Governing: `ruled-head-one-advisory-entrance`. Seen: 2026-12-23 x1
