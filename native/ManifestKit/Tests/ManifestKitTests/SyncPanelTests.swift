@@ -281,6 +281,30 @@ final class SyncPanelTests: SyncTestCase {
         }
     }
 
+    /// The two causes the server state cannot name arrive as SyncLine.code's answer. The default, nil, is
+    /// "not stale, photos readable". Contract: row(_:open:lastSyncAt:code: String? = nil).
+    /// The sub line is the web's syncSays with its " \u{2014} tap" tail cut.
+    func testTheRowShowsStaleAndUnreadablePhotosAsTheWebDoes() {
+        let t = Self.t0
+        let stale = "Not backed up since \(Self.day)"
+        let photos = "This device\u{2019}s photos could not be read, so no new photos were backed up"
+        for open in [true, false] {
+            let cases: [(SyncServerState, String, String, String)] = [
+                (.connected, "stale", stale, "Check"),
+                (.connected, "photos-unreadable", photos, "Check"),
+                (.notChecked, "photos-unreadable", photos, "Check"),
+                (.noKey, "photos-unreadable", photos, "Set up"),
+            ]
+            for (state, code, sub, value) in cases {
+                let row = SyncPanel.row(state, open: open, lastSyncAt: t, code: code)
+                let name = "\(state) \(code) open=\(open)"
+                XCTAssertEqual(row.sub, sub, "\(name): sub")
+                XCTAssertEqual(row.value, value, "\(name): value")
+                XCTAssertTrue(row.needsFix, "\(name): needsFix")
+            }
+        }
+    }
+
     // MARK: the time survives a relaunch
 
     /// The web keeps workerSyncedAt in its saved state, so the Last sync row does not read "Not yet" after a relaunch.
