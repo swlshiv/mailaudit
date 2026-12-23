@@ -1,0 +1,10 @@
+{
+  "title": "Native parity: the Packages card works like the web's",
+  "status": "doing",
+  "phase": "native-pins",
+  "order": 12,
+  "why": "The phone's package card does not yet match the web's.",
+  "note": "Lane native-parity-packages. Page item asks the card header height.",
+  "ask": "Sent by the coordinator 2026-12-23.",
+  "updatedAt": "2026-12-23T15:58:00Z"
+}
