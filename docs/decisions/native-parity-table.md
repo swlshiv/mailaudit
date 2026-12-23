@@ -150,10 +150,10 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Record button, composer, suggestions, add, steppers | One composer. Six suggestions. | Same. | Same | `orphan-entry-takes-one-input` |
-| Card name keyboard | No autocorrect, capital words. | Same. | Same | — |
+| Card name keyboard | No autocorrect, capital words. | Same. | Same | `orphan-entry-takes-one-input` |
 | "Add as typed" | Hidden when the name matches after normalizing. | Same. | Same | `envelope-names-match-normname` |
 | Note value | One line, trimmed. | No line break, trimmed. The field is two lines tall. | Same | `composer-fields-two-lines` |
-| Save button | "Save Changes" on an edit. Says why it is off. | Same, the reason as a VoiceOver hint. | Same | — |
+| Save button | "Save Changes" on an edit. Says why it is off. | Same, the reason as a VoiceOver hint. | Same | `orphan-entry-takes-one-input` |
 | Two-line name and note fields | One line. | Two lines. | Purpose | `composer-fields-two-lines` |
 | Drag on the list hides the keys | None. | Yes. | Purpose | `ux-house-rules-govern` |
 | Save row held above the keys | None. | Yes. | Purpose | `no-layout-shift-under-pointer` |
