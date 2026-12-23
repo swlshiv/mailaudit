@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 3229c87e6d650bd6035f3180a0a170b74b31ed07
+Built from commit 376460f08eeb57d13e85fd2d5ae34a3836ca4864
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -331,7 +331,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-masthead-foot-row-gap` | On every tab, the masthead foot's second row sits about 4.6pt lower than the web's. | [`docs/debts/native-masthead-foot-row-gap.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-masthead-foot-row-gap.md) |
 | `native-merge-notice-unbuilt` | `SyncClient.mergeNotice` holds the merge sentence for the last adopted reply. | [`docs/debts/native-merge-notice-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-merge-notice-unbuilt.md) |
 | `native-motion-unbuilt` | The web draws the check tick, lays down an opening card in order, sweeps gold over a finished package, lands the RECEIVED and order stamps and turns the progress bar green a beat late. | [`docs/debts/native-motion-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-motion-unbuilt.md) |
-| `native-opens-on-ledger` | The web app opens on Packages, the working view for mail day. | [`docs/debts/native-opens-on-ledger.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-opens-on-ledger.md) |
 | `native-orphaned-colours-unbuilt` | The native Orphaned view paints from `shared/tokens.json` through `OrphanedPaint`, and a unit test pins the meanings (`orphaned-colours-by-meaning`). | [`docs/debts/native-orphaned-colours-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-orphaned-colours-unbuilt.md) |
 | `native-packages-labels-stay-after-failed-refresh` | `PackagesModel.load()` sets `received` and `loadedReceived` before it throws a failure from `refresh` (`Packages.swift`, the label, pill and bar read). | [`docs/debts/native-packages-labels-stay-after-failed-refresh.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-packages-labels-stay-after-failed-refresh.md) |
 | `native-photo-strip-unpinned` | No UI test shows the photo strip on an envelope card, or the Stop bar in the Ledger Sync panel. | [`docs/debts/native-photo-strip-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-photo-strip-unpinned.md) |
@@ -340,7 +339,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-pinned-card-dynamic-type` | `MastheadBackupUITests.testAccessibilityAuditWithTheRunningHeadPinned` scrolls Packages until the running head pins, then audits. | [`docs/debts/native-pinned-card-dynamic-type.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-pinned-card-dynamic-type.md) |
 | `native-restore-later-reply-unpinned` | A native restore now runs the bundle's `restampRestore` (`RestoreRestampTests`). | [`docs/debts/native-restore-later-reply-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-restore-later-reply-unpinned.md) |
 | `native-restore-pill-tap-unpinned` | `VersionsUITests` checks the armed Restore by tapping the version row's middle twice. | [`docs/debts/native-restore-pill-tap-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-restore-pill-tap-unpinned.md) |
-| `native-row-tap-box-only` | A tap anywhere on a web item row checks the line in. | [`docs/debts/native-row-tap-box-only.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-row-tap-box-only.md) |
 | `native-runner-image-unverified` | Whether the hosted runner image has xcodegen is unknown; the `xcode-27` image has Xcode 27.1. | [`docs/debts/native-runner-image-unverified.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-runner-image-unverified.md) |
 | `native-runner-keychain-unverified` | Whether the runner keychain is unlocked is unknown. | [`docs/debts/native-runner-keychain-unverified.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-runner-keychain-unverified.md) |
 | `native-seller-scale-unmeasured` | The native card seller (`PackagesView.swift`, `PackageRow.header`) carries `.minimumScaleFactor(0.5)` on 15pt Cochin. | [`docs/debts/native-seller-scale-unmeasured.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-seller-scale-unmeasured.md) |
