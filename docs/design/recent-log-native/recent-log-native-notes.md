@@ -33,7 +33,7 @@ The status bar foot is drawn at 20 pt and is unmeasured. Masthead and row height
    - Hold: the scroll can bring an UNDO under the finger, and there is no redo. So the list takes no tap for 0.5 s after a scroll on open. The 0.5 s is a choice, not a measurement.
    - Close: the page keeps its foot room until the tab is left. Without it, the shorter page slides down under the finger.
    - Gain: the whole panel shows on both Duo poses. Loss: the Recent row moves up about 350 pt after the tap.
-   - Pick: scroll. Owner grant: yes, as an exception to the invariant.
+   - Pick: scroll. It needs an owner grant, as an exception to the invariant. None is given, and the build does not scroll.
 10. **Labels, headings and end states are 11 pt, not 10.** Departs from: the web's `.rp-dh`, `.rp-rr .k`, `.end` and `.s.lost`. Reason: Apple's 11 pt minimum. The same step was taken in `native-filter-popover-notes.md`, item 3.
 11. **On the unfolded Duo, a long name ends 12 pt before the fold.** Departs from: the web, where the name runs up to the figure. Reason: the words would cross the fold. The time, the figure and UNDO sit on the right page. The tab stays full width (`DuoSpread.spreads`). Read the page width from `duoSpread`.
 12. **Paper fill, where native History has none.** This follows the web and departs from native `LedgerTab.history`. Reason: the sticky headings need an opaque fill. Loss: the two native panels differ until History takes the fill.
