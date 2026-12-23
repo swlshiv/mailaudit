@@ -26,7 +26,7 @@ Rewritten in place on each run by compliance-check.
 | Git: branch protection | unknown | in shape | gh api not run, the brief names no gh call | gh api repos/.../branches/main/protection |
 | Git: silent undo history | unknown | in shape | check_silent_undo.py --history ran past the run and was stopped | check_silent_undo.py --history |
 | Verification | out | in shape | Playwright install runs apt; two sleep-poll waiter loops; CI shape deferred by name | compliance_probes playwright |
-| Verification: playwright apt install | gap | in shape | docs/plans/cloud-setup.sh:35 runs install --with-deps | compliance_probes playwright |
+| Verification: playwright apt install | pass | in shape | docs/plans/cloud-setup.sh installs Chromium with no --with-deps since PR 477 | compliance_probes playwright |
 | Verification: waiter loops | gap | in shape | scripts/ci-sim.sh:88-92 polls with sleep 2; scripts/screen-check.sh:264-267 polls with sleep 1 | git grep -n sleep |
 | Verification: screens | pass | in shape | Packages, Tally and Orphaned checked headless at 402, 440 and 466px; no dark-theme check in the file | test/screens.mjs:8 |
 | Verification: CI shape | unknown | in shape | deferred by name to the ci-hygiene skill, not run | ci-hygiene skill |
