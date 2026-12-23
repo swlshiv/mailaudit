@@ -136,6 +136,21 @@ final class SyncAdvisoryUITests: XCTestCase {
         try assertLine(launch(["-ManifestUITestSyncStale"]), code: "stale")
     }
 
+    /// The longest line at the narrowest width the tests measure (Display Zoom), kept for the design verdict.
+    func testTheLongestLineAt320Points() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ManifestUITestSeed", "-ManifestUITestWidth", "320", "-ManifestUITestSyncStatus", "404", "-ManifestUITestPhotosUnreadable"]
+        app.launch()
+        for tab in Self.workingTabs {
+            openTab(app, tab)
+            XCTAssertTrue(line(app).waitForExistence(timeout: 10), "no sync line on \(tab) at 320")
+            ScreenKit.attach(app, "sync-320-\(tab)", to: self)
+        }
+        openTab(app, "Ledger")
+        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
+        ScreenKit.attach(app, "sync-320-row", to: self)
+    }
+
     // MARK: where the line sits
 
     /// The 375pt frame the launch argument sets, the web's 16pt column gutter, the portrait safe-area top of the one
