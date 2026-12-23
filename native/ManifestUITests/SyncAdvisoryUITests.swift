@@ -60,6 +60,7 @@ final class SyncAdvisoryUITests: XCTestCase {
         openTab(app, "Ledger")
         XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
         XCTAssertFalse(line(app).exists, "the line does not show on the Ledger tab")
+        ScreenKit.attach(app, "sync-row-\(code)", to: self)
     }
 
     func line(_ app: XCUIApplication) -> XCUIElement {
@@ -73,7 +74,10 @@ final class SyncAdvisoryUITests: XCTestCase {
     /// The line on the open tab, or a failed assertion that names it.
     func needLine(_ app: XCUIApplication, on tab: String) throws -> XCUIElement {
         let el = line(app)
-        return try XCTUnwrap(el.waitForExistence(timeout: 10) ? el : nil, "\(Self.lineId) is missing on \(tab)")
+        let found = try XCTUnwrap(el.waitForExistence(timeout: 10) ? el : nil, "\(Self.lineId) is missing on \(tab)")
+        // The design verdict reads these from the CI run's artifacts.
+        ScreenKit.attach(app, "sync-line-\(found.value as? String ?? "none")-\(tab)", to: self)
+        return found
     }
 
     // MARK: the cases
@@ -109,6 +113,7 @@ final class SyncAdvisoryUITests: XCTestCase {
         openTab(app, "Ledger")
         XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
         XCTAssertFalse(line(app).exists, "the line does not show on the Ledger tab")
+        ScreenKit.attach(app, "sync-row-no-access", to: self)
     }
 
     func testAServerErrorShowsItsLine() throws {
