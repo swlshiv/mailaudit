@@ -360,7 +360,7 @@ struct PackageRow: View {
             }
             .font(.mono(11)).lineLimit(1).textSelection(.enabled)
             .contentShape(Rectangle())  // keeps its long press off the seller line above
-            .accessibilityLabel(model.dateText(pkg.gk))
+            .accessibilityLabel("Ordered \(model.dateText(pkg.gk))")  // a bare date failed the Dynamic Type audit
             .accessibilityIdentifier("card-date:\(pkg.gk)")
         }
     }
