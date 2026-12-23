@@ -7,7 +7,7 @@
 - `csv-import-shows-a-summary` (built): after a CSV import, the app states how many lines it read. The receipt would show its counts before the merge instead.
 - `csv-import-stays-web` (ruled): the native app has no CSV import. A native receipt would cover extension orders only.
 - `undo-removes-only-its-delta` (ruled): undo removes only its own change. A CSV import clears the undo bar today. An undo for a whole import is new.
-- `recent-checks-can-be-undone` (the recent-checks log): a whole import would be one log entry. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): a whole import would be one log entry. Built on both clients.
 - `saved-state-shape` (invariant): an import tag on each card is a new field, and the owner rules that first.
 - `orders-extension` (plan, built per debt `orders-job-unbuilt`): the browser extension and the Worker's order route are built and feed one merge. The extension's orders would arrive in this receipt.
 

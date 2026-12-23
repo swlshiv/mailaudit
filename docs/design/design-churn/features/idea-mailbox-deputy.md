@@ -8,7 +8,7 @@
 - `orphaned-mail-never-decides` (invariant): the helper's tray decides nothing, as the Orphaned pile decides nothing.
 - `lost-mail-flags-use-order-date` (ruled, built): a helper's count never changes the lost-mail warning. The plan keeps that rule.
 - `saved-state-shape` (invariant): a helper's report sits beside the check-in records, not inside them, so the saved shape keeps its form.
-- `recent-checks-can-be-undone` (the recent-checks log): each helper report is one log entry with undo. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): each helper report is one log entry with undo. Built on both clients.
 
 **Question:** Should you be able to give a helper a link or fridge code that lets them log how many envelopes came in, and nothing else?
 

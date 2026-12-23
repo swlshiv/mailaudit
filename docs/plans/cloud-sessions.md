@@ -6,7 +6,7 @@
 
 ## The setup script
 
-`docs/plans/cloud-setup.sh` is a draft. It runs as root before Claude Code launches, once per environment snapshot. The snapshot is rebuilt after about seven days, and when the script or the network hosts change. A non-zero exit fails the session start, and a setup script gets no network secret.
+`docs/plans/cloud-setup.sh` is the text for the cloud environment's Setup script row. It runs as root before Claude Code launches, once per environment snapshot. The snapshot is rebuilt after about seven days, and when the script or the network hosts change. A non-zero exit fails the session start, and a setup script gets no network secret.
 
 1. Run the claude-settings installer from its `stable` branch, then from `main`, then from a local checkout, so `~/.claude` keeps one home.
 2. Link the shared commands into `/usr/local/bin`.

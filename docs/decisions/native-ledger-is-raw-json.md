@@ -43,7 +43,7 @@ The Swift client's rules, as built in PR #89. The web rules are in `saved-state-
 
 ## What an edit may touch
 
-An edit changes only `received`, `receivedAt`, `envelopes` and `stamps`. The rest of the object passes through unchanged.
+An edit changes only `received`, `receivedAt`, `checkedInAt`, `envelopes`, `stamps` and the Recent log `recent` (`recent-checks-can-be-undone`). The rest of the object passes through unchanged. A load caps the log. A restore and an adopted reply union both logs. A Reset keeps the log.
 
 - An un-check writes `receivedAt` and drops `received`, see `max-cannot-express-an-uncheck`.
 - A stamp removal writes a tombstone with `kind:""`, see `stamp-removal-writes-a-tombstone`.

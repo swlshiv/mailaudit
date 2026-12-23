@@ -8,7 +8,7 @@
 - `orphan-entry-takes-one-input` (built): saved envelopes sit in a pile, newest first. Cancel keeps the draft.
 - `envelope-names-match-normname` (built): typed card names match ledger names only after normalizing.
 - `lost-mail-flags-use-order-date`: the may-be-lost flag counts from the order date, at 14 and 30 days.
-- `recent-checks-can-be-undone` (ruled; built on the web by `recent-log-web`, native half open in `recent-log-unbuilt`): recent actions can be undone by tap.
+- `recent-checks-can-be-undone` (ruled; built on both clients): recent actions can be undone by tap.
 
 **Question:** How should the Orphaned screen hold an envelope with no known sender and help find its sender: as a list of kept envelopes, a board of open orders, or one list with clue chips?
 

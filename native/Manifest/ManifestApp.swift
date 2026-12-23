@@ -10,6 +10,7 @@ struct ManifestApp: App {
     @State private var masthead: MastheadModel?
     @State private var store: LedgerStore?
     @State private var versions: VersionsModel?
+    @State private var recent: RecentModel?
     @State private var failure: String?
     @State private var notice: String?
     @State private var handKit: HandKit?
@@ -35,7 +36,7 @@ struct ManifestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, options: options, sync: sync, versions: versions, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
+            RootView(model: model, orphaned: orphaned, tally: tally, masthead: masthead, store: store, options: options, sync: sync, versions: versions, recent: recent, onLedgerChange: { await reloadAll() }, failure: failure, notice: notice, handKit: handKit, photos: photos, width: Self.forcedWidth)
                 .environment(\.askLapse, .milliseconds(Self.askLapseMs ?? VersionsModel.defaultLapseMs))
                 .background { PressWatcher(gate: gate) }
                 .background { if let sweeper, let orphaned { SweepWatcher(sweeper: sweeper, model: orphaned, sync: sync) } }
@@ -126,6 +127,8 @@ struct ManifestApp: App {
             try await t.load()
             let o = OrphanedModel(engine: e, store: store)
             try await o.load()
+            let r = RecentModel(engine: e, store: store)
+            try r.enterTab()  // the app opens on Ledger, so the first entry is no tab change
             let mast = MastheadModel(engine: e, store: store, pinned: Self.pinnedSave)
             try await mast.refresh()
             masthead = mast
@@ -143,6 +146,7 @@ struct ManifestApp: App {
                 try? await t.load()
                 try? await o.load()
                 try? await mast.refresh()
+                try? await r.refresh()
             })
             sweeper = PhotoSweeper(
                 photos: photoStore, ledger: store, model: o, syncing: { client?.syncing ?? false },
@@ -151,6 +155,7 @@ struct ManifestApp: App {
             model = m
             tally = t
             orphaned = o
+            recent = r
             photos = kit
             await applyLinks()
         } catch {
@@ -236,6 +241,7 @@ struct ManifestApp: App {
         try? await tally?.load()
         try? await orphaned?.load()
         try? await masthead?.refresh()
+        try? await recent?.refresh()
     }
 
     /// With -ManifestUITestSeed the version store starts empty, so a run never counts an earlier one.

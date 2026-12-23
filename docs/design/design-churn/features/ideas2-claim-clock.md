@@ -7,7 +7,7 @@
 - `one-stamp-per-package`: "Mark filed" uses the one stamp a package can hold, and setting it again re-dates it.
 - `stamped-package-hides-lost-flag`: a stamp hides the lost-mail warning, so a filed claim also drops the warning.
 - `a-refund-leaves-every-count`: refunded packages leave every count. F7 shows the refunded amount beside the counts.
-- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. F6 uses that log.
+- `recent-checks-can-be-undone` (built on both clients): recent actions can be undone by tap. F6 uses that log.
 - `orphaned-mail-never-decides` (invariant): orphaned mail never decides anything, so F8 is a hint only.
 
 **Question:** Should each late order count down to its claim deadline, with one weekly claim day that turns each claim into a draft to copy?

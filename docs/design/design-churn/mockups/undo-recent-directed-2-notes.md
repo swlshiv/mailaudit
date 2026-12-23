@@ -1,6 +1,6 @@
 # Recent day log, directed designer 2: design notes
 
-Mockup: `undo-recent-directed-2.html` beside this file. Open it from disk. Designer kind: directed. Direction: audit trail: a full day log you can scrub and undo in bulk. Decision: `recent-checks-can-be-undone`. Debts: `recent-log-unbuilt`, `recent-undo-under-bar`.
+Mockup: `undo-recent-directed-2.html` beside this file. Open it from disk. Designer kind: directed. Direction: audit trail: a full day log you can scrub and undo in bulk. Decision: `recent-checks-can-be-undone`. Debt: `recent-undo-under-bar`.
 
 ## Sizes, theme and sources
 

@@ -356,6 +356,10 @@ export function rowView(entry, ledger) {
   return { subject: env?.note || names || "Envelope", figure: cardsWord(entriesQty(entry.before || env)), seller: names };
 }
 
+/* the words a row's Undo control is named by: "Undo checked Counterspell, Alpha Cards" */
+export const undoName = (e, v) =>
+  `Undo ${rowLabel(e).toLowerCase().replace(" · ", " ").replace(" → ", " to ")} ${v.subject}${v.seller ? `, ${v.seller}` : ""}`;
+
 const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const dayNum = (d) => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate();

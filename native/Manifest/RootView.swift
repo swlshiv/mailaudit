@@ -12,6 +12,7 @@ struct RootView: View {
     let options: ViewOptions
     let sync: SyncClient?
     let versions: VersionsModel?
+    let recent: RecentModel?
     let onLedgerChange: () async -> Void
     let failure: String?
     let notice: String?
@@ -43,18 +44,20 @@ struct RootView: View {
     private var selection: Binding<Tab> {
         Binding(get: { tab }, set: {
             if $0 == .ledger, tab == .ledger { canceledOpen = false }
+            // Before the tab draws, so the Recent row does not appear late and move History.
+            if $0 == .ledger, tab != .ledger { try? recent?.enterTab() }
             tab = $0
         })
     }
 
     private func showSync() {
         syncOpen = true
-        tab = .ledger
+        selection.wrappedValue = .ledger
     }
 
     var body: some View {
         TabView(selection: selection) {
-            LedgerTab(masthead: masthead, store: store, versions: versions, options: options, hasItems: model?.hasItems ?? false,
+            LedgerTab(masthead: masthead, store: store, versions: versions, recent: recent, options: options, hasItems: model?.hasItems ?? false,
                       sync: sync, photos: photos, syncOpen: $syncOpen, canceledOpen: $canceledOpen, onLedgerChange: onLedgerChange)
                 .tabItem { Label("Ledger", systemImage: "gearshape") }.tag(Tab.ledger)
             Group {
