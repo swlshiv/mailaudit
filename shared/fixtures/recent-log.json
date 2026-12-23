@@ -14,15 +14,15 @@
       "gk": "A1::Alpha Cards",
       "counts": [
         {
-          "key": "A1|0|pLightningBolt",
-          "before": 0,
-          "after": 1,
-          "checkedBefore": null
-        },
-        {
           "key": "A1|2|pBrainstorm",
           "before": 0,
           "after": 2,
+          "checkedBefore": null
+        },
+        {
+          "key": "A1|0|pLightningBolt",
+          "before": 0,
+          "after": 1,
           "checkedBefore": null
         }
       ]

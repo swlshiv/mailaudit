@@ -12,7 +12,7 @@ final class RecentModelTests: XCTestCase {
 
     private func model(_ box: OrphanedSandbox, store: LedgerStore? = nil, bundle: URL = RulesGoldenTests.bundleURL) async throws -> RecentModel {
         let m = RecentModel(engine: try RulesEngine(bundleURL: bundle), store: try store ?? box.store())
-        try await m.enterTab()
+        try m.enterTab()
         return m
     }
 
@@ -211,7 +211,7 @@ final class RecentModelTests: XCTestCase {
         try await packages.toggle(key: K.counter)
         XCTAssertFalse(m.cellShown, "no cell appears while the tab is on screen")
 
-        try await m.enterTab()
+        try m.enterTab()
         XCTAssertTrue(m.cellShown)
         XCTAssertTrue(m.cellLive)
     }
@@ -228,7 +228,7 @@ final class RecentModelTests: XCTestCase {
         try await m.close()
         XCTAssertFalse(m.cellLive, "it reads Nothing to undo")
         XCTAssertTrue(m.cellShown, "and does not leave from under the finger")
-        try await m.enterTab()
+        try m.enterTab()
         XCTAssertFalse(m.cellShown)
     }
 }

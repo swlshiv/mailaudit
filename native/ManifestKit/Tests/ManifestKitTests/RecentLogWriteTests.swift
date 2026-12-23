@@ -27,6 +27,7 @@ final class RecentLogWriteTests: XCTestCase {
     func testATallyTapThatUnchecksLogsTheCheckInTimeBefore() async throws {
         let box = try sandbox(["received": [K.counter: 1], "checkedInAt": [K.counter: K.t0 - 5_000]])
         let m = try await box.tally(try box.store())
+        try await m.setHideReceived(false)  // a received copy is hidden under Unreceived
 
         try await m.toggle(key: K.counter)
 
@@ -67,6 +68,7 @@ final class RecentLogWriteTests: XCTestCase {
     func testPackagesMarkAllAndClearEachLogOneBulkEntry() async throws {
         let box = try sandbox(["received": [K.counter: 1], "checkedInAt": [K.counter: K.t0 - 5_000]])
         let m = try await box.packages(try box.store())
+        try await m.setHideReceived(false)  // the Mark all below would drop the card under Unreceived
 
         try await m.bulk(gk: OrphanedSandbox.d1, on: false)
         try await m.bulk(gk: K.a1, on: true)
@@ -74,23 +76,23 @@ final class RecentLogWriteTests: XCTestCase {
         try await m.bulk(gk: K.a1, on: false)
 
         try assertLog(box, [
-            ["kind": "bulk", "gk": K.a1, "counts": [K.line(K.bolt, 0, 1), K.line(K.brain, 0, 2)]],
+            ["kind": "bulk", "gk": K.a1, "counts": [K.line(K.brain, 0, 2), K.line(K.bolt, 0, 1)]],
             ["kind": "bulk", "gk": K.a1, "counts": [
-                K.line(K.bolt, 1, 0, checkedBefore: K.t0), K.line(K.counter, 1, 0, checkedBefore: K.t0 - 5_000),
-                K.line(K.brain, 2, 0, checkedBefore: K.t0),
+                K.line(K.brain, 2, 0, checkedBefore: K.t0), K.line(K.counter, 1, 0, checkedBefore: K.t0 - 5_000),
+                K.line(K.bolt, 1, 0, checkedBefore: K.t0),
             ]],
         ])
     }
 
-    /// As the web's bulkSet: gk is the first line's package, whatever other packages the product spans.
+    /// As the web's bulkSet: gk is the package of the first copy, the newest, whatever other packages the product spans.
     func testTallyMarkAllLogsOneBulkEntryUnderTheFirstLinesPackage() async throws {
         let box = try sandbox()
         let m = try await box.tally(try box.store())
 
         try await m.bulk(name: "Lightning Bolt", on: true)
 
-        try assertLog(box, [["kind": "bulk", "gk": K.a1, "counts": [
-            K.line(K.bolt, 0, 1), K.line("B1|0|pLightningBolt", 0, 1), K.line(OrphanedSandbox.c1Bolt, 0, 1),
+        try assertLog(box, [["kind": "bulk", "gk": "B1::Beta Games", "counts": [
+            K.line("B1|0|pLightningBolt", 0, 1), K.line(K.bolt, 0, 1), K.line(OrphanedSandbox.c1Bolt, 0, 1),
         ]]])
     }
 
