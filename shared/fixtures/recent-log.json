@@ -1,0 +1,134 @@
+{
+  "entries": [
+    {
+      "at": 1786543380000,
+      "kind": "count",
+      "key": "A1|1|pCounterspell",
+      "before": 0,
+      "after": 1,
+      "checkedBefore": null
+    },
+    {
+      "at": 1786543381000,
+      "kind": "bulk",
+      "gk": "A1::Alpha Cards",
+      "counts": [
+        {
+          "key": "A1|0|pLightningBolt",
+          "before": 0,
+          "after": 1,
+          "checkedBefore": null
+        },
+        {
+          "key": "A1|2|pBrainstorm",
+          "before": 0,
+          "after": 2,
+          "checkedBefore": null
+        }
+      ]
+    },
+    {
+      "at": 1786543382000,
+      "kind": "stamp",
+      "gk": "D1::Delta Cards",
+      "before": null,
+      "after": {
+        "kind": "refunded",
+        "note": "",
+        "at": "2026-08-12",
+        "updatedAt": 1786543382000
+      },
+      "updatedAt": 1786543382000
+    },
+    {
+      "at": 1786543383000,
+      "kind": "envelope",
+      "op": "record",
+      "before": null,
+      "after": {
+        "id": "env-1",
+        "createdAt": 1786543383000,
+        "updatedAt": 1786543383000,
+        "note": "Blue mailer",
+        "entries": [
+          {
+            "name": "Lightning Bolt",
+            "qty": 1
+          }
+        ],
+        "photos": []
+      },
+      "updatedAt": 1786543383000
+    }
+  ],
+  "ledger": {
+    "received": {
+      "A1|0|pLightningBolt": 1,
+      "A1|1|pCounterspell": 1,
+      "A1|2|pBrainstorm": 2
+    },
+    "receivedAt": {
+      "A1|0|pLightningBolt": 1786543381000,
+      "A1|1|pCounterspell": 1786543381000,
+      "A1|2|pBrainstorm": 1786543381000
+    },
+    "checkedInAt": {
+      "A1|0|pLightningBolt": 1786543381000,
+      "A1|1|pCounterspell": 1786543380000,
+      "A1|2|pBrainstorm": 1786543381000
+    },
+    "stamps": {
+      "D1::Delta Cards": {
+        "kind": "refunded",
+        "note": "",
+        "at": "2026-08-12",
+        "updatedAt": 1786543382000
+      }
+    },
+    "envelopes": [
+      {
+        "id": "env-1",
+        "createdAt": 1786543383000,
+        "updatedAt": 1786543383000,
+        "note": "Blue mailer",
+        "entries": [
+          {
+            "name": "Lightning Bolt",
+            "qty": 1
+          }
+        ],
+        "photos": []
+      }
+    ]
+  },
+  "rows": [
+    {
+      "label": "ENVELOPE RECORDED",
+      "subject": "Blue mailer",
+      "figure": "1 card",
+      "seller": "Lightning Bolt",
+      "state": "live"
+    },
+    {
+      "label": "STAMP · REFUNDED",
+      "subject": "Delta Cards",
+      "figure": "",
+      "seller": "Order D1",
+      "state": "live"
+    },
+    {
+      "label": "PACKAGE CHECKED",
+      "subject": "Alpha Cards",
+      "figure": "2 cards",
+      "seller": "Order A1",
+      "state": "live"
+    },
+    {
+      "label": "CHECKED",
+      "subject": "Counterspell",
+      "figure": "1 of 1",
+      "seller": "Alpha Cards",
+      "state": "live"
+    }
+  ]
+}
