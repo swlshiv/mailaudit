@@ -7,6 +7,10 @@ Deep links: `#s=lines`, `#s=screens`, `#s=wrap`, `#s=arrive`, `#s=ledger`. On `#
 
 Focus ids for the waiting page: `focus-float` and `focus-inlist` (item 5).
 
+## Build target
+
+The line stays in the list, on every form, as the web and main draw it. Rows may move when it arrives or leaves, as on the web. No scroll hold and no floating line are built. Items 4 and 5 are proposals, sent to the owner through triage, and the mockup's float frames (`focus-float`) are not the design to review against. `focus-inlist` is. The press wait in item 4 is built.
+
 ## Sizes and sources
 
 - `layout.py devices` gives `unknown` for this repo. The Duo sizes are from the measurement `duo-fold-and-keyboard`: folded 466 by 678 pt, open 951 by 669 pt, fold at 455.5 to 495.5 pt. The 375 pt width is the brief's and `SyncAdvisoryUITests.column`. Its frame is a crop, because no height is written for it.
