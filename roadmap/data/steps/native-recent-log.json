@@ -1,0 +1,10 @@
+{
+  "title": "Native Recent: the recent-checks panel works like the web's",
+  "status": "doing",
+  "phase": "native-pins",
+  "order": 10,
+  "why": "The phone has no working Recent panel to undo a check.",
+  "note": "Lane native-recent-log. Page item asks whether the page scrolls when the panel opens.",
+  "ask": "Sent by the coordinator 2026-12-23.",
+  "updatedAt": "2026-12-23T09:58:00Z"
+}

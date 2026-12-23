@@ -1,0 +1,10 @@
+{
+  "title": "Native sync lines: the phone says when it has stopped syncing",
+  "status": "doing",
+  "phase": "native-pins",
+  "order": 9,
+  "why": "The phone does not say that it has stopped syncing.",
+  "note": "Lane native-sync-lines. Page item asks the wording of the no-key line.",
+  "ask": "Sent by the coordinator 2026-12-23.",
+  "updatedAt": "2026-12-23T09:58:00Z"
+}
