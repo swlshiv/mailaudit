@@ -32,6 +32,11 @@
 // The fixtures prove the checker: a good set passes, each mutant fails its named check, and the
 // scanners get the comment-opener, multi-line string and lone-quote cases.
 //
+//   st1, st3 to st7  the stacked poses (laptop and held tall): the make target, the test list, the two pose passes, their
+//       counts. Live files only, near the end of this file;
+//   sp1 to sp4  the split of the duo-ui job: every Duo test is in exactly one part and every part selects a test (sp1),
+//       the matrix, its env and the artifact names (sp2), the pose passes a part has no test for are skipped (sp3), and
+//       duo-counts reads the part's own ids (sp4). Live files only;
 //   kr5  duo-ui.yml sets KNOWN_RED=1 on PRO_A_CMD, PRO_B_CMD, PRO_C_CMD and PRO_D_CMD, the four pro shards;
 //   kr6  KNOWN_RED appears on no workflow line but those four pro command lines, in any workflow file (comment lines aside);
 // The workflow reader is a copy of the subset reader in test/ci-wiring.test.mjs. That file runs its
@@ -235,9 +240,9 @@ const CLASS_DECL = /\bclass\s+(\w+)\s*:\s*\w+/g;
 const TEST_FUNC = /\bfunc\s+(test\w*)\s*\(\s*\)[^{]*\{/g;
 const CLOSED_CALL = /\brequirePose\s*\(\s*\.closed\s*\)/;
 
-// The Class/method ids of the Duo test methods whose body calls requirePose(.closed). Only files named
+// The Class/method ids of the Duo test methods whose body matches `call`. Only files named
 // Duo*UITests.swift are read, and each method belongs to the last class declared before it.
-function swiftClosedIds(files) {
+function swiftIdsCalling(files, call) {
   const ids = [];
   for (const name of Object.keys(files).sort()) {
     if (!DUO_FILE.test(name)) continue;
@@ -246,19 +251,22 @@ function swiftClosedIds(files) {
     for (const m of code.matchAll(TEST_FUNC)) {
       const open = m.index + m[0].length - 1;
       const body = code.slice(open, matchBrace(code, open) + 1);
-      if (!CLOSED_CALL.test(body)) continue;
+      if (!call.test(body)) continue;
       const cls = classes.filter((c) => c.index < m.index).pop();
       ids.push(`${cls ? cls[1] : "?"}/${m[1]}`);
     }
   }
   return ids;
 }
+const swiftClosedIds = (files) => swiftIdsCalling(files, CLOSED_CALL);
 
 // Runs make with a Makefile given on stdin. The UI_TEST variable of the caller's environment is
 // removed, so only the arguments set it.
 function makeRun(makefile, args) {
   const env = { ...process.env };
   delete env.UI_TEST;
+  delete env.DUO_PART;
+  delete env.DUO_PARTS;
   const r = spawnSync("make", ["-f", "-", ...args], { input: makefile, cwd: ROOT, encoding: "utf8", env });
   if (r.error) return { ok: false, out: "", err: `make cannot run: ${r.error.message}` };
   return { ok: r.status === 0, out: r.stdout ?? "", err: (r.stderr ?? "").trim().split("\n")[0] };
@@ -598,7 +606,7 @@ function checkDuo(input) {
   const jobOf = (name) => (isMap(wf?.jobs) && isMap(wf.jobs[name]) ? wf.jobs[name] : null);
   const jobMiss = (name) => fail(`${WORKFLOW_PATH} has no job ${name}`);
 
-  const vars = readVars(input.makefile, ["DUO_UI_TESTS", "DUO_CLOSED_TESTS"]);
+  const vars = readVars(input.makefile, ["DUO_UI_TESTS", "DUO_CLOSED_TESTS", "DUO_STACKED_TESTS"]);
   const varWords = (name) => {
     if (vars.error) return { error: vars.error };
     const v = vars.vars[name];
@@ -720,11 +728,13 @@ function checkDuo(input) {
     if (want.error) return fail(want.error);
     return compareSets(flagsIn(flatRun.out, ONLY_FLAG), want.words, "the flat pass", "DUO_UI_TESTS");
   });
-  check("d4c", "make -n ui-duo-flat passes -skip-testing for exactly the DUO_CLOSED_TESTS ids", () => {
+  // The flat pass also skips the DUO_STACKED_TESTS ids, which run in the stacked poses (st3 holds that list).
+  check("d4c", "make -n ui-duo-flat passes -skip-testing for exactly the DUO_CLOSED_TESTS and DUO_STACKED_TESTS ids", () => {
     if (!flatRun.ok) return fail("make -n ui-duo-flat did not run, so it passes no flags");
     const want = varWords("DUO_CLOSED_TESTS");
     if (want.error) return fail(want.error);
-    return compareSets(flagsIn(flatRun.out, SKIP_FLAG), want.words, "the flat pass skip", "DUO_CLOSED_TESTS");
+    const stacked = words(vars.vars?.DUO_STACKED_TESTS?.value ?? "");
+    return compareSets(flagsIn(flatRun.out, SKIP_FLAG), [...want.words, ...stacked], "the flat pass skip", "DUO_CLOSED_TESTS and DUO_STACKED_TESTS");
   });
   check("d4d", "make -n ui-duo-closed passes -only-testing for exactly the DUO_CLOSED_TESTS ids", () => {
     if (!closedRun.ok) return fail(`make -n ui-duo-closed failed: ${closedRun.err}`);
@@ -1476,6 +1486,150 @@ const tryParse = (text) => {
 {
   const doc = tryParse("run: |\n  echo ok\n  # ${{ github.sha }}\n");
   expect("yaml: a # line inside a block scalar stays in its text", String(doc.run).includes("# ${{ github.sha }}"), `got ${show(doc.run)}`);
+}
+
+// The stacked poses (decision duo-card-in-hand, item 28): laptop (hinge half) and held tall (hinge open), each turned so
+// the window is 669 x 951 pt. The two give one window, so one list of tests runs once in each pose. The list is empty
+// until the Swift tests exist, and st3 goes red when a test calls requirePose(.stacked) and the list lacks it. Live files only.
+//   st1  make -n ui-duo-stacked passes -only-testing for exactly the DUO_STACKED_TESTS ids;
+//   st3  DUO_STACKED_TESTS lists exactly the Duo test methods that call requirePose(.stacked);
+//   st4  for each pose, duo-ui runs make ui-duo-stacked with the xcodebuild pass flags after scripts/ci-sim.sh pose <pose>;
+//   st5  the script's laptop arm half-opens the hinge and its tall arm opens it flat, and each sets an orientation;
+//   st6  duo-ui reads each pose's result as an exact count, exact:$DUO_STACKED_EXPECTED;
+//   st7  scripts/ci-sim.sh duo-counts writes DUO_STACKED_EXPECTED to GITHUB_ENV, the count st6 names.
+{
+  const STACKED_CALL = /\brequirePose\s*\(\s*\.stacked\s*\)/;
+  const STACKED_RUN = /\bmake\s+ui-duo-stacked(?![\w-])/;
+  const POSES = [["laptop", "half"], ["tall", "open"]];
+  const mk = readRepo("Makefile") ?? "";
+  const listed = words(readVars(mk, ["DUO_STACKED_TESTS"]).vars?.DUO_STACKED_TESTS?.value ?? "");
+  const run = makeRun(mk, ["-n", "ui-duo-stacked", "UI_TEST=echo"]);
+  const only = run.ok ? compareSets(flagsIn(run.out, ONLY_FLAG), listed, "the stacked pass", "DUO_STACKED_TESTS") : null;
+  expect("st1 make -n ui-duo-stacked passes -only-testing for exactly the DUO_STACKED_TESTS ids", run.ok && only.ok, !run.ok ? `make -n ui-duo-stacked failed: ${run.err}` : only.detail);
+
+  const same = compareSets(listed, swiftIdsCalling(readSwift(), STACKED_CALL), "DUO_STACKED_TESTS", "the tests");
+  expect("st3 DUO_STACKED_TESTS lists exactly the Duo tests that call requirePose(.stacked)", same.ok, same.detail);
+
+  const doc = tryParse(readRepo(WORKFLOW_PATH) ?? "");
+  const duo = doc && !doc.error && isMap(doc.jobs) && isMap(doc.jobs[DUO_JOB]) ? doc.jobs[DUO_JOB] : null;
+  const steps = duo ? stepsOf(duo) : [];
+  const textOf = (s) => (typeof s.run === "string" ? runText(s.run, envOf(doc, duo, s)) : "");
+  const script = readRepo(SCRIPT_PATH) ?? "";
+  for (const [pose, hinge] of POSES) {
+    const at = steps.findIndex((s) => new RegExp(`\\bscripts/ci-sim\\.sh\\s+pose\\s+${pose}\\b`).test(textOf(s)));
+    // The pass is the first stacked run after the pose step, with no other pose step between them.
+    const next = at < 0 ? undefined : steps.slice(at + 1).find((s) => STACKED_RUN.test(textOf(s)) || /\bci-sim\.sh\s+pose\b/.test(textOf(s)));
+    const passText = next && STACKED_RUN.test(textOf(next)) ? [Object.values(envOf(doc, duo, next)).join("\n"), next.run].join("\n") : "";
+    const flagged = passText.split("\n").some((l) => l.includes("xcodebuild test-without-building") && PASS_FLAGS.every((f) => l.includes(f)));
+    expect(
+      `st4 duo-ui runs make ui-duo-stacked with the xcodebuild pass flags after the ${pose} pose step`,
+      flagged,
+      at < 0 ? `no ${DUO_JOB} step runs scripts/ci-sim.sh pose ${pose}` : passText === "" ? `no make ui-duo-stacked step follows the ${pose} pose step` : "the stacked pass lacks the xcodebuild pass flags"
+    );
+    const arm = new RegExp(`^\\s*${pose}\\)([^\\n]*?);;`, "m").exec(script);
+    expect(
+      `st5 ${SCRIPT_PATH} pose ${pose} runs hinge ${hinge} and sets an orientation`,
+      arm !== null && new RegExp(`\\bhinge_do\\s+${hinge}\\b`).test(arm[1]) && /\bhinge_do\s+orient\s+\S/.test(arm[1]),
+      arm === null ? `${SCRIPT_PATH} pose has no ${pose} arm` : `the ${pose} arm does not run hinge ${hinge} and hinge orient`
+    );
+    const read = new RegExp(`check-results\\s+"\\$RESULT_BUNDLE"\\s+duo-${pose}\\s+"?exact:\\$\\{?DUO_STACKED_EXPECTED\\b`);
+    expect(`st6 duo-ui reads the ${pose} result as exact:$DUO_STACKED_EXPECTED`, steps.some((s) => read.test(typeof s.run === "string" ? s.run : "")), `no ${DUO_JOB} step reads duo-${pose} with that exact count`);
+  }
+  const counts = /^duo_counts\(\) \{([\s\S]*?)^\}/m.exec(script);
+  expect(
+    "st7 scripts/ci-sim.sh duo-counts writes DUO_STACKED_EXPECTED to GITHUB_ENV",
+    counts !== null && /\becho\s+"DUO_STACKED_EXPECTED=/.test(counts[1]),
+    counts === null ? `${SCRIPT_PATH} has no duo_counts function` : "duo_counts does not write DUO_STACKED_EXPECTED"
+  );
+}
+
+// The split of the duo-ui job over parts. The matrix is the one home of the number of parts.
+{
+  const MAX_PARTS = 8;
+  const mk = readRepo("Makefile") ?? "";
+  const doc = tryParse(readRepo(WORKFLOW_PATH) ?? "");
+  const duo = doc && !doc.error && isMap(doc.jobs) && isMap(doc.jobs[DUO_JOB]) ? doc.jobs[DUO_JOB] : {};
+  const matrix = listOf(duo.strategy?.matrix?.part).map(Number);
+  const total = matrix.length;
+
+  // Every test method of a Duo*UITests class or extension, in any UI test file, read without the Makefile's scan.
+  const swift = readSwift();
+  const want = [];
+  for (const name of Object.keys(swift).sort()) {
+    const code = swiftCode(swift[name]);
+    const owners = [...code.matchAll(/\b(?:class|extension)\s+(\w+)/g)];
+    for (const m of code.matchAll(TEST_FUNC)) {
+      const owner = owners.filter((c) => c.index < m.index).pop()?.[1] ?? "?";
+      if (DUO_FILE.test(`${owner}.swift`)) want.push(`${owner}/${m[1]}`);
+    }
+  }
+
+  // The ids each part's three passes would run, as make selects them. A pass with no id prints no flag.
+  const partsOf = (makefile, n) =>
+    Array.from({ length: n }, (_, i) =>
+      ["ui-duo-flat", "ui-duo-closed", "ui-duo-stacked"].flatMap((target) => {
+        const r = makeRun(makefile, ["-n", target, "UI_TEST=echo", `DUO_PART=${i + 1}`, `DUO_PARTS=${n}`]);
+        if (!r.ok) throw new Error(`make -n ${target} failed: ${r.err}`);
+        return flagsIn(r.out, ONLY_FLAG);
+      })
+    );
+  const splitFaults = (parts) => {
+    const faults = [];
+    const where = new Map();
+    parts.forEach((ids, i) => {
+      if (ids.length === 0) faults.push(`part ${i + 1} selects no test`);
+      for (const id of ids) where.set(id, [...(where.get(id) ?? []), i + 1]);
+    });
+    for (const id of want) if (!where.has(id)) faults.push(`${id} is in no part`);
+    for (const [id, at] of where) {
+      if (at.length > 1) faults.push(`${id} is in two parts or twice (${at.join(", ")})`);
+      if (!want.includes(id)) faults.push(`${id} is no Duo test`);
+    }
+    return faults;
+  };
+  const live = want.length > 0 && total > 0 ? splitFaults(partsOf(mk, total)) : ["no Duo test or no matrix"];
+  expect(`sp1 each of ${want.length} Duo tests is in exactly one of ${total} parts, and each part selects a test`, live.length === 0, live.slice(0, 5).join("; "));
+  // Seen red: each mutant of the live Makefile breaks the split one way.
+  const SELECT = "'n > 0 && (NR - 1) % n == p - 1'";
+  for (const [name, to, parts, cause] of [
+    ["a test in no part", "'n > 0 && NR > 1 && (NR - 1) % n == p - 1'", total, "is in no part"],
+    ["a test in two parts", "'n > 0 && ((NR - 1) % n == p - 1 || NR == 1)'", total, "is in two parts"],
+    ["a part with no test", SELECT, want.length + 1, `part ${want.length + 1} selects no test`],
+  ]) {
+    let faults = [];
+    try {
+      faults = splitFaults(partsOf(mk.replace(SELECT, () => to), parts));
+      if (!mk.includes(SELECT)) faults = ["the mutant did not apply"];
+    } catch (e) {
+      faults = [`could not run: ${e.message}`];
+    }
+    const hit = faults.find((f) => f.includes(cause));
+    expect(`sp1 goes red on ${name}`, hit !== undefined, `want "${cause}", got ${faults.slice(0, 3).join("; ") || "no fault"}`);
+    if (hit) console.log(`     named cause: ${hit}`);
+  }
+
+  const env = isMap(duo.env) ? duo.env : {};
+  const upload = stepsOf(duo).find((s) => String(s.uses ?? "").startsWith(`${UPLOAD}@`));
+  const shape = [
+    [total >= 1 && total <= MAX_PARTS && matrix.every((v, i) => v === i + 1), `matrix.part is ${show(matrix)}, want 1 to at most ${MAX_PARTS} in order`],
+    [String(duo.strategy?.["fail-fast"]) === "false", "strategy.fail-fast is not false, so one red part cancels the others"],
+    [env.DUO_PART === "${{ matrix.part }}", "the job env DUO_PART is not ${{ matrix.part }}"],
+    [env.DUO_PARTS === "${{ strategy.job-total }}", "the job env DUO_PARTS is not ${{ strategy.job-total }}"],
+    [upload?.with?.name === "duo-ui-${{ matrix.part }}", "the artifact name does not carry matrix.part, so the parts collide"],
+  ].filter(([ok]) => !ok);
+  expect("sp2 the duo-ui matrix, its env and its artifact name give each part one job", shape.length === 0, shape.map(([, d]) => d).join("; "));
+
+  const ungated = stepsOf(duo)
+    .map((s) => [typeof s.run === "string" ? runText(s.run, envOf(doc, duo, s)) : "", String(s.if ?? "")])
+    .filter(([run, cond]) => (/\bui-duo-closed\b|duo-closed /.test(run) && !cond.includes("env.DUO_CLOSED_EXPECTED != '0'")) || (/\bui-duo-stacked\b|duo-(laptop|tall) /.test(run) && !cond.includes("env.DUO_STACKED_EXPECTED != '0'")));
+  expect("sp3 a part with no closed or stacked test skips those passes", ungated.length === 0, `ungated: ${ungated.map(([run]) => run.trim()).join("; ")}`);
+
+  const script = readRepo(SCRIPT_PATH) ?? "";
+  expect(
+    "sp4 duo-counts reads the part's own ids for each pose",
+    script.includes('$DUO_PART_LIST_CMD POSE="$pose"') && /for pose in flat closed stacked; do/.test(script) && /^\s*DUO_PART_LIST_CMD: make -s duo-part-list$/m.test(readRepo(WORKFLOW_PATH) ?? ""),
+    "duo-counts does not count from make -s duo-part-list"
+  );
 }
 
 if (failures) {

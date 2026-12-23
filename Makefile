@@ -10,7 +10,7 @@ CONFIG := tools/ios-ship.json
 # A hosted runner has no sim-test, so the milestone and duo-ui workflows set this to xcodebuild with their own destination.
 UI_TEST ?= sim-test
 # The UI test classes, by who runs them. The Duo classes need the hinge tool and separate pose runs.
-# The duo-ui workflow runs them on a pull request, flat pass then closed pass. Neither milestone nor native-check runs them
+# The duo-ui workflow runs them on a pull request, split over its jobs (see DUO_PART below). Neither milestone nor native-check runs them
 # (debt native-ui-tests-not-in-ci); on the owner's Mac they run by hand.
 # UI_TESTS_A is the first milestone job's share. The second job (ui-b) runs every class that is in neither list.
 # The pro-ui workflow splits that second share in three: UI_TESTS_B1 (ui-b1), UI_TESTS_B2 (ui-b2, the Stamp class alone,
@@ -35,11 +35,30 @@ UI_SKIP_KNOWN_RED := $(if $(filter 1,$(KNOWN_RED)),$(addprefix -skip-testing:Man
 # The Duo test methods that call requirePose(.closed), as Class/method. They run in the closed pose; every other Duo test runs flat.
 # scripts/ci-sim.sh duo-counts proves each id names a method in the Swift sources.
 DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoSpreadUITests/testClosedTallyIsOnePage DuoSpreadUITests/testClosedOrphanedComposerSaveClearsTheKeys DuoFindPillUITests/testClosedDuoPackagesShowsThePill DuoFindPillUITests/testClosedDuoEmptyListClearSearchIsAboveTheKeyboard DuoFindPillUITests/testClosedDuoTypedSearchShowsItsFirstMatchAboveTheKeyboard
+# The Duo test methods of the stacked poses (laptop and held tall), as Class/method. The list is empty until those tests exist.
+# The flat pass skips them, and the same list runs once in each stacked pose.
+DUO_STACKED_TESTS :=
 UI_ONLY_DUO := $(addprefix -only-testing:ManifestUITests/,$(DUO_UI_TESTS))
 UI_SKIP_DUO_CLOSED := $(addprefix -skip-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))
 UI_ONLY_DUO_CLOSED := $(addprefix -only-testing:ManifestUITests/,$(DUO_CLOSED_TESTS))
+UI_SKIP_DUO_STACKED := $(addprefix -skip-testing:ManifestUITests/,$(DUO_STACKED_TESTS))
+UI_ONLY_DUO_STACKED := $(addprefix -only-testing:ManifestUITests/,$(DUO_STACKED_TESTS))
 
-.PHONY: tokens-check kit-test project app-build ui-test ui-a ui-b ui-b1 ui-b2 ui-b3 ui-duo-flat ui-duo-closed duo-closed-list native-check phone testflight
+# The duo-ui jobs: job DUO_PART of DUO_PARTS runs every DUO_PARTS-th test of the sorted list of all Duo test methods, read from
+# the sources. So a new test lands in one job with no list to edit. With no DUO_PART a pass runs its whole set.
+DUO_SCAN_AWK = /^[[:space:]]*(@MainActor[[:space:]]+)?func test[A-Za-z0-9_]*\(/ { c = FILENAME; sub(/.*\//, "", c); sub(/\.swift$$/, "", c); f = $$0; sub(/^.*func /, "", f); sub(/\(.*/, "", f); print c "/" f }
+DUO_ALL_TESTS = $(shell awk '$(DUO_SCAN_AWK)' $(DUO_UI_TESTS:%=$(NATIVE)/ManifestUITests/%.swift) | LC_ALL=C sort)
+DUO_PART_TESTS = $(shell printf '%s\n' $(DUO_ALL_TESTS) | awk -v p='$(DUO_PART)' -v n='$(DUO_PARTS)' 'n > 0 && (NR - 1) % n == p - 1')
+DUO_FLAT_IDS = $(filter-out $(DUO_CLOSED_TESTS) $(DUO_STACKED_TESTS),$(DUO_PART_TESTS))
+DUO_CLOSED_IDS = $(if $(DUO_PART),$(filter $(DUO_CLOSED_TESTS),$(DUO_PART_TESTS)),$(DUO_CLOSED_TESTS))
+DUO_STACKED_IDS = $(if $(DUO_PART),$(filter $(DUO_STACKED_TESTS),$(DUO_PART_TESTS)),$(DUO_STACKED_TESTS))
+UI_DUO_FLAT = $(if $(DUO_PART),$(addprefix -only-testing:ManifestUITests/,$(DUO_FLAT_IDS)),$(UI_ONLY_DUO) $(UI_SKIP_DUO_CLOSED) $(UI_SKIP_DUO_STACKED))
+UI_DUO_CLOSED = $(if $(DUO_PART),$(addprefix -only-testing:ManifestUITests/,$(DUO_CLOSED_IDS)),$(UI_ONLY_DUO_CLOSED))
+UI_DUO_STACKED = $(if $(DUO_PART),$(addprefix -only-testing:ManifestUITests/,$(DUO_STACKED_IDS)),$(UI_ONLY_DUO_STACKED))
+# xcodebuild with no -only-testing runs every test, so a pass that selects no test stops here.
+duo-selects = @test -n "$(strip $(1))" || { echo "$@: no test selected (DUO_PART=$(DUO_PART) DUO_PARTS=$(DUO_PARTS))"; exit 1; }
+
+.PHONY: tokens-check kit-test project app-build ui-test ui-a ui-b ui-b1 ui-b2 ui-b3 ui-duo-flat ui-duo-closed ui-duo-stacked duo-closed-list duo-part-list native-check phone testflight
 
 # index.html embeds shared/tokens.json. This check proves the committed index.html matches this repo's code.
 tokens-check:
@@ -81,18 +100,29 @@ ui-b2: project
 ui-b3: project
 	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_SKIP_DUO) $(UI_SKIP_A) $(UI_SKIP_B1) $(UI_SKIP_B2) $(UI_SKIP_KNOWN_RED)
 
-# The Duo classes in the flat pose (open Duo): every Duo test but the closed ones. No `project` step: the duo-ui workflow
+# The Duo classes in the flat pose (open Duo): every Duo test but the closed and stacked ones. No `project` step: the duo-ui workflow
 # builds once with app-build and runs this with xcodebuild test-without-building.
 ui-duo-flat:
-	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_ONLY_DUO) $(UI_SKIP_DUO_CLOSED)
+	$(call duo-selects,$(if $(DUO_PART),$(DUO_FLAT_IDS),$(DUO_UI_TESTS)))
+	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_DUO_FLAT)
 
 # The Duo tests that expect the closed pose (outer screen), run after the workflow closes the hinge.
 ui-duo-closed:
-	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_ONLY_DUO_CLOSED)
+	$(call duo-selects,$(DUO_CLOSED_IDS))
+	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_DUO_CLOSED)
+
+# The Duo tests of the stacked poses, run after the workflow sets the laptop pose and again after the held-tall pose.
+ui-duo-stacked:
+	$(call duo-selects,$(DUO_STACKED_IDS))
+	cd $(NATIVE) && $(UI_TEST) -project $(APP).xcodeproj -scheme $(APP) -derivedDataPath build CODE_SIGNING_ALLOWED=NO $(UI_DUO_STACKED)
 
 # The workflow reads the closed ids from here, so the list has one home.
 duo-closed-list:
 	@echo $(DUO_CLOSED_TESTS)
+
+# The ids one job runs in one pose (flat, closed or stacked), for the expected counts.
+duo-part-list:
+	@echo $(if $(filter flat,$(POSE)),$(DUO_FLAT_IDS)) $(if $(filter closed,$(POSE)),$(DUO_CLOSED_IDS)) $(if $(filter stacked,$(POSE)),$(DUO_STACKED_IDS))
 
 native-check: tokens-check kit-test app-build ui-test
 
