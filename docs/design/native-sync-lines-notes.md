@@ -1,6 +1,6 @@
 # Sync lines on the working screens
 
-Mockup: `native-sync-lines.html`. Decision: `ruled-head-one-advisory-entrance`. Debt: `native-advisory-lines-short`.
+Mockup: `native-sync-lines.html`. Decision: `ruled-head-one-advisory-entrance`. It closes the debt on the missing native lines.
 Designer kind: informed (the brief names no kind). This is a port: the web's behaviour is the default.
 
 Deep links: `#s=lines`, `#s=screens`, `#s=wrap`, `#s=arrive`, `#s=ledger`. On `#s=screens`, add `&line=` with `server`, `key-refused`, `too-big`, `bad-shape`, `photos-unreadable`, `sync-key`, `stale`, `healthy` or `panel-open`, and `&tab=` with `packages`, `tally` or `orphaned`. `&t=dark` or `&t=light` sets the page chrome only. No hash shows all.
@@ -70,7 +70,7 @@ The line stays in the list, on every form, as the web and main draw it. Rows may
   - Fixed: the "New" tag touched the line's text.
   - Fixed: the current section had no highlight. The fold marker had decorative stripes (the detector's one finding, an advisory).
   - Open: the shape and no-key lines do not say that they can be tapped. Both are the given words.
-  - Open: a tap on the no-key or refused-key line opens a panel with no fix in it (debt `native-advisory-lines-short` names the refused key).
+  - Open: a tap on the no-key or refused-key line opens a panel with no fix in it (note `native-sync-panel-no-fix`).
 
 ## Input needed
 
