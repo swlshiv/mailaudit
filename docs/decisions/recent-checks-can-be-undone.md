@@ -1,8 +1,8 @@
 # Recent actions can be undone by tap
 
-**Status:** ruled. The owner ruled on 2026-10-11 that the log is "Synced across devices", and accepted the reach, the gesture, the redo rule and the entrance, see Ruled. The owner ruled the shape on 2026-10-11: "Inside the ledger". The owner ruled on 2026-11-06 at 12:36 CST that the cell shows while anything can be undone, see Where the entrance sits. The owner deferred whether a Reset is a Recent row on 2026-11-06 at 13:08 CST (waiting page item 280), saying "do whichever is already built and leave deferred". A Reset stays out of Recent, and History undoes it. The question is deferred, not closed. The web client is built (plan `recent-log-web`). The native client is not. Debts: `recent-log-unbuilt` (the native half) and `recent-log-unmeasured`.
+**Status:** ruled. The owner ruled on 2026-10-11 that the log is "Synced across devices", and accepted the reach, the gesture, the redo rule and the entrance, see Ruled. The owner ruled the shape on 2026-10-11: "Inside the ledger". The owner ruled on 2026-11-06 at 12:36 CST that the cell shows while anything can be undone, see Where the entrance sits. The owner deferred whether a Reset is a Recent row on 2026-11-06 at 13:08 CST (waiting page item 280), saying "do whichever is already built and leave deferred". A Reset stays out of Recent, and History undoes it. The question is deferred, not closed. Both clients are built (the web by plan `recent-log-web`). Debt: `recent-log-unmeasured`.
 
-**Holds while:** `src/recent-rules.mjs` holds the log rules, `mergeLedger` carries the field `recent`, and `undoRecent` in `src/app.jsx` runs every undo, the Undo notice's included.
+**Holds while:** `src/recent-rules.mjs` holds the log rules, `mergeLedger` carries the field `recent`, and one function runs every undo of a client, the Undo notice's included: `undoRecent` in `src/app.jsx`, and RecentUndo in the native client.
 
 Kind: build
 
@@ -151,11 +151,14 @@ Rejected entrances:
 
 ## Both clients
 
-- The log rules are one pure module under src/: add an entry, merge same-card entries, the cap, the guards and the inverse of each kind. The web app calls it. The rules bundle does not carry it yet. Once the log lands, the bundle carries it and the Swift client runs it in JavaScriptCore (`rules-run-in-javascriptcore`). The Swift client holds no copy.
-- The merge stays on the Worker. Native never loads `src/merge-rules.mjs`, so the log union has one home.
+- The log rules are one pure module, `src/recent-rules.mjs`: add an entry, merge same-card entries, the cap, the guards, the inverse of each kind and the words of a row. The web app calls it. The native rules bundle carries it, and the Swift client runs it in JavaScriptCore (`rules-run-in-javascriptcore`). The Swift client holds no copy.
+- The merge of two devices stays on the Worker. Native never loads `src/merge-rules.mjs`. A native restore or adopted reply unions the two logs with the bundle's mergeRecent, as the web's `applyBackup` does.
 - Each client draws its own screen. The rows, the words, the grouping and the end states are the same.
+- The native store writes the log inside the same save as the write it describes. Names: LedgerStore.logAction, RecentUndo, RecentModel and RecentPanel.
+- The native Mark all notice and the assign notice run the same undo as a Recent row. A line the row would leave alone, the notice leaves alone too.
+- Card in Hand has no web counterpart. It logs one count entry per line it checks in.
+- The native panel differs from the web in two ways (mockup `docs/design/recent-log-native/`): labels are 11 pt, and on the open Duo the words end before the fold. The page does not scroll when the panel opens, as on the web, so the tab bar can cover the first Undo. The owner has not answered whether it should scroll.
 - The Worker has no new route. Its tests gain the union and the cap, because the Worker runs `mergeLedger`.
-- No lane brief exists for the log. It needs one after the S lanes, because it adds to the rules bundle.
 
 ## Not the milestone list
 

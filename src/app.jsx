@@ -22,7 +22,7 @@ import {
   canon,
 } from "./merge-rules.mjs";
 import {
-  sanitizeRecent, newEntryId, addEntry, capLog, mergeRecent, rowState, isLive, undoEntry,
+  undoName, sanitizeRecent, newEntryId, addEntry, capLog, mergeRecent, rowState, isLive, undoEntry,
   rowLabel, rowView, rowListed, groupByDay,
 } from "./recent-rules.mjs";
 
@@ -1795,9 +1795,6 @@ const hhmm = (ms) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
-/* the words a row's Undo control is named by: "Undo checked Counterspell, Alpha Cards" */
-const undoName = (e, v) =>
-  `Undo ${rowLabel(e).toLowerCase().replace(" · ", " ").replace(" → ", " to ")} ${v.subject}${v.seller ? `, ${v.seller}` : ""}`;
 const RecentPanel = ({ rows, log, ledger, onUndo }) => {
   const undone = new Map(log.filter((e) => e.kind === "undo").map((e) => [e.of, e]));
   const groups = groupByDay(rows, Date.now());

@@ -4,7 +4,7 @@
 **Mockups:** docs/design/design-churn/ideas-r2/mockups/doorstep-bench.html
 **Already ruled or built:**
 - `check-in-time-field` (built): each rising count sets the line's check-in time. A door log sets a different time, the arrival, so F2 needs its own field.
-- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. F3 uses that log.
+- `recent-checks-can-be-undone` (built on both clients): recent actions can be undone by tap. F3 uses that log.
 - `orphaned-mail-never-decides` (invariant): an envelope with no sender or no clear order goes to Orphaned and decides nothing, so F10 and F8 only set it aside.
 - `saved-state-shape` (invariant): the saved state keeps a fixed shape, so F2 needs a ruling before its arrival-time field is added.
 

@@ -5,7 +5,7 @@
 **Already ruled or built:**
 - `saved-state-shape` (invariant): a shelf is a new field on each received line. The owner rules that before the shape changes.
 - `check-in-time-field` (plan, built): a per-line field was added beside the received counts, the same way a shelf would be. It is the precedent for the change.
-- `recent-checks-can-be-undone` (the recent-checks log): a tick and its shelf would be one log entry, undone together. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): a tick and its shelf would be one log entry, undone together. Built on both clients.
 - `no-layout-shift-under-pointer` (invariant): the shelf tray keeps its space from the start, so nothing moves under the pointer.
 - `imports-merge-never-replace` (invariant): a re-import must keep the shelves already set.
 

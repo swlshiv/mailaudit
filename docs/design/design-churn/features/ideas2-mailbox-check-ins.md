@@ -4,7 +4,7 @@
 **Mockups:** docs/design/design-churn/ideas-r2/mockups/mailbox-check-ins.html
 **Already ruled or built:**
 - `lost-mail-flags-use-order-date`: lost-mail flags count days from the order date, at 14 and 30 days. F7 changes that count to mail days, so it needs a ruling.
-- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. The mockup puts each trip in Recent checks, where undo lives, so F10 uses that log.
+- `recent-checks-can-be-undone` (built on both clients): recent actions can be undone by tap. The mockup puts each trip in Recent checks, where undo lives, so F10 uses that log.
 - `saved-state-shape` (invariant): the saved state keeps a fixed shape, so the trip and empty-day records need a ruling before they are stored.
 
 **Question:** Should each trip to the mailbox be recorded, empty days included, so that lateness counts mail days?

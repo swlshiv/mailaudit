@@ -7,7 +7,7 @@
 - ruled-head-stale-clock-agreement: the staleness clock is the last time this phone agreed with the server, not its last write (built on web).
 - merge-later-change-wins: in a two-device merge the later change wins, and a merge never drops a line (built on web).
 - history-restores-a-saved-version: History lists saved versions, and a two-tap Restore brings one back (built).
-- recent-checks-can-be-undone: the Recent log does not name the device that wrote a row (web built; native unbuilt: recent-log-unbuilt). Directed-2 would name devices on rows; that change is not listed as its own feature.
+- recent-checks-can-be-undone: the Recent log does not name the device that wrote a row (both clients built). Directed-2 would name devices on rows; that change is not listed as its own feature.
 **Question:** Which mark, line, list or notice should show whether the two devices agree, and what should the owner see or undo after a merge?
 
 ## Features

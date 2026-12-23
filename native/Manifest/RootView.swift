@@ -12,6 +12,7 @@ struct RootView: View {
     let options: ViewOptions
     let sync: SyncClient?
     let versions: VersionsModel?
+    let recent: RecentModel?
     let onLedgerChange: () async -> Void
     let failure: String?
     let notice: String?
@@ -54,7 +55,7 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: selection) {
-            LedgerTab(masthead: masthead, store: store, versions: versions, options: options, hasItems: model?.hasItems ?? false,
+            LedgerTab(masthead: masthead, store: store, versions: versions, recent: recent, options: options, hasItems: model?.hasItems ?? false,
                       sync: sync, photos: photos, syncOpen: $syncOpen, canceledOpen: $canceledOpen, onLedgerChange: onLedgerChange)
                 .tabItem { Label("Ledger", systemImage: "gearshape") }.tag(Tab.ledger)
             Group {
@@ -100,6 +101,7 @@ struct RootView: View {
             model?.endBulkUndo()
             tally?.endBulkUndo()
             if new == .packages { Task { try? await model?.catchUp() } }
+            if new == .ledger { Task { try? await recent?.enterTab() } }
         }
         .duoSpine(selection: selection, items: [
             .init(id: .ledger, title: "Ledger", symbol: "gearshape"), .init(id: .orphaned, title: "Orphaned", symbol: "envelope", badge: orphaned?.badgeCount ?? 0),
