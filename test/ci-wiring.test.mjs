@@ -101,7 +101,7 @@
 //       A method-level skip (Class/method) cuts its class in k5 and k8. The one exemption is a granted id on a pro shard
 //       with KNOWN_RED=1, which skips that test alone.
 //   kr8  each method-level skip in any make target, with KNOWN_RED off and on, is a granted id on a
-//        pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS id on ui-duo-flat, and no other;
+//        pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS or DUO_STACKED_TESTS id on ui-duo-flat, and no other;
 //   kr9  no workflow file or script a UI job runs holds a method-level skip, so every skip is read through the Makefile.
 // The dispatch switch and the merge ignore list are read from the repo:
 //   m1  milestone-due's dispatch step needs MILESTONE_AUTO_DISPATCH to be 'on', and that env
@@ -1581,7 +1581,7 @@ function stringsIn(v, out = []) {
   return out;
 }
 // The method-level ids one target may skip. A pro shard takes the granted ids only with KNOWN_RED=1, and ui-duo-flat takes
-// the DUO_CLOSED_TESTS ids the Makefile lists. Every other target takes none.
+// the DUO_CLOSED_TESTS and DUO_STACKED_TESTS ids the Makefile lists. Every other target takes none.
 function methodSkipAllowed(target, args, duoClosed) {
   if (KNOWN_RED_SHARDS.includes(target)) return args.includes("KNOWN_RED=1") ? Object.keys(KNOWN_RED_GRANTS) : [];
   if (target === "ui-duo-flat") return duoClosed;
@@ -1590,7 +1590,7 @@ function methodSkipAllowed(target, args, duoClosed) {
 
 function methodSkipChecks({ makefile, ownFiles, ciFiles }) {
   const LABEL = {
-    kr8: "kr8 each method-level skip in any make target is a granted id on a pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS id on ui-duo-flat",
+    kr8: "kr8 each method-level skip in any make target is a granted id on a pro shard with KNOWN_RED=1, or a DUO_CLOSED_TESTS or DUO_STACKED_TESTS id on ui-duo-flat",
     kr9: "kr9 no workflow or script a UI job runs holds a method-level skip; a skip belongs in the Makefile, where kr8 reads it",
   };
   const out = [];
@@ -1606,7 +1606,8 @@ function methodSkipChecks({ makefile, ownFiles, ciFiles }) {
 
   add("kr8", () => {
     if (typeof makefile !== "string") return { ok: false, detail: "no Makefile" };
-    const duoClosed = listOf(makeVars(makefile, ["DUO_CLOSED_TESTS"]).DUO_CLOSED_TESTS.value);
+    const skipVars = makeVars(makefile, ["DUO_CLOSED_TESTS", "DUO_STACKED_TESTS"]);
+    const duoClosed = [...listOf(skipVars.DUO_CLOSED_TESTS.value), ...listOf(skipVars.DUO_STACKED_TESTS.value)];
     const problems = [];
     for (const target of makeTargetsOf(makefile)) {
       for (const args of [[], ["KNOWN_RED=1"]]) {
@@ -2003,7 +2004,7 @@ function fixtureMakefile(o = {}) {
   const duoFlat =
     o.duoFlat === undefined
       ? []
-      : [`DUO_CLOSED_TESTS := ${o.duoClosed ?? "DuoShellUITests/testClosedKeepsSystemBar"}`, "ui-duo-flat:", runIt(o.duoFlat)];
+      : [`DUO_CLOSED_TESTS := ${o.duoClosed ?? "DuoShellUITests/testClosedKeepsSystemBar"}`, ...(o.duoStacked ? [`DUO_STACKED_TESTS := ${o.duoStacked}`] : []), "ui-duo-flat:", runIt(o.duoFlat)];
   return [
     `DUO_UI_TESTS := ${duo}`,
     ...(o.noA ? [] : [`UI_TESTS_A := ${a}`]),
@@ -2319,6 +2320,7 @@ const MS_GREEN = [
   // skip in a YAML comment or a shell comment is text, not a skip, so it passes.
   ["the granted ids skip only with KNOWN_RED=1 on the pro shards", MS_GOOD, shardInputs({ knownRed: "PackageStampUITests/testAccessibilityAuditStampRemoveArmed" })],
   ["ui-duo-flat skips its DUO_CLOSED_TESTS id", MS_GOOD, { makefile: fixtureMakefile({ duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/DuoShellUITests/testClosedKeepsSystemBar" }) }],
+  ["ui-duo-flat skips its DUO_STACKED_TESTS id", MS_GOOD, { makefile: fixtureMakefile({ duoStacked: "DuoHandUITests/testStacked", duoFlat: "xcodebuild test -only-testing:ManifestUITests/DuoHandUITests -skip-testing:ManifestUITests/DuoHandUITests/testStacked" }) }],
   ["a method skip in a YAML comment is text", mutate(MS_GOOD, "jobs:\n", "# -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\njobs:\n")],
   ["a method skip in a shell comment in a run block is text", msWithStep("      - name: notes\n        run: |\n          # xcodebuild test -skip-testing:ManifestUITests/PackageStampUITests/testAccessibilityAuditStampEditor\n          echo ok\n")],
 ];

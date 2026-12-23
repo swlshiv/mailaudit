@@ -1549,4 +1549,72 @@ final class DuoHandUITests: XCTestCase {
         XCTAssertEqual(got.count, count, "\(message); the rows are \(got.map(\.identifier))")
         return got
     }
+
+    // MARK: stacked poses (item 28 a)
+    //
+    // Laptop (hinge half) and held tall (hinge open), both turned landscape-left, window 669 x 951 pt with the fold across it.
+    // The two poses give the same window, so each case below runs once per pose: duo-ui.yml runs the Makefile list
+    // DUO_STACKED_TESTS after `ci-sim.sh pose laptop` and again after `pose tall`. No position is pinned beyond the ruled
+    // ones: the stacked layout is not drawn yet. The keys' drawn top, 44 pt above the reported frame, is the flat pose's
+    // measured figure (duo-fold-and-keyboard); no stacked pose is measured.
+
+    /// Opens Card in Hand in a stacked pose, where the system tab bar holds Packages.
+    private func openStackedHand(_ app: XCUIApplication) {
+        let packages = app.tabBars.firstMatch.buttons["Packages"]
+        XCTAssertTrue(packages.waitForExistence(timeout: 5), "the Packages button is missing from the system tab bar")
+        packages.tap()
+        if !app.element("hand-query").waitForExistence(timeout: 3) {
+            let open = app.element("hand-open")
+            XCTAssertTrue(open.waitForExistence(timeout: 2), "Card in Hand did not open in the stacked pose: after a tap on Packages there is neither hand-query nor hand-open")
+            open.tap()
+        }
+        _ = need(app, "hand-query", "the query field of Card in Hand")
+    }
+
+    /// Pose: stacked. Card in Hand opens, the answer page is above the query field, and the system tab bar is at the bottom.
+    func testStackedHandOpensAnswerAboveQueryOverTheSystemBar() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.stacked) else { return }
+        openStackedHand(app)
+
+        let answer = need(app, "hand-answer", "the answer page of Card in Hand").frame
+        let query = app.element("hand-query").frame
+        XCTAssertLessThanOrEqual(answer.maxY, query.minY + Self.tolerance, "the answer page, frame \(answer), is not above the query field, frame \(query)")
+
+        let bar = app.tabBars.firstMatch
+        XCTAssertTrue(bar.exists, "the system tab bar is missing under Card in Hand")
+        XCTAssertFalse(app.duoBar.exists, "the custom duo-tab-bar shows in a stacked pose; the system bar belongs there")
+        let win = app.window.frame
+        XCTAssertGreaterThanOrEqual(bar.frame.maxY, win.maxY - DuoMetrics.bottomAllowance, "the system tab bar, frame \(bar.frame), is not at the bottom of the screen \(win)")
+        keepShot(app, "stacked-hand-open")
+    }
+
+    /// Pose: stacked, system keys up. The query field, the typed card's line and Post are each on screen whole, above the
+    /// keys' drawn top and hittable, with no scroll by the user. After the keys are checked, one red run reports all three.
+    func testStackedHandKeysUpShowQueryTypedLineAndPost() {
+        let app = XCUIApplication.launchedOnSeed()
+        guard app.requirePose(.stacked) else { return }
+        openStackedHand(app)
+        let post = offerPost(app)
+        let query = app.element("hand-query")
+        let line = need(app, "hand-line:\(Self.path)", "the line of the typed card")
+        let keys = app.keyboards.firstMatch
+        _ = requireKeysUp(app)
+        waitUntilStill([keys, query, line, post].filter(\.exists))
+
+        let drawnTop = keys.frame.minY - Self.keyboardDrawnAbove
+        let win = app.window.frame
+        let top = max(app.listTop, win.minY + Self.statusBarFloor)
+        continueAfterFailure = true
+        for (el, what) in [(query, "the query field"), (line, "the typed card's line"), (post, "the Post button")] {
+            guard el.exists else { XCTFail("\(what) is gone with the keys up"); continue }
+            let f = el.frame
+            XCTAssertGreaterThanOrEqual(f.minY, top, "\(what), frame \(f), starts above y \(top), the foot of the status bar")
+            XCTAssertLessThanOrEqual(f.maxY, drawnTop, "\(what), frame \(f), is under the keys' drawn top at y \(drawnTop)")
+            XCTAssertGreaterThanOrEqual(f.minX, win.minX - Self.tolerance, "\(what), frame \(f), starts left of the window")
+            XCTAssertLessThanOrEqual(f.maxX, win.maxX + Self.tolerance, "\(what), frame \(f), runs past the window's right edge")
+            XCTAssertTrue(el.isHittable, "\(what), frame \(f), is not hittable with the keys up: it is covered or off the page")
+        }
+        keepShot(app, "stacked-hand-keys")
+    }
 }
