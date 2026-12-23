@@ -5,7 +5,7 @@
 // .github/stamp.json. They prove:
 //   0  the workflow file is readable and parses in the indentation subset;
 //   1  the rollup job exists with no name key, so its check name is its id;
-//   2  its job-level if: is exactly always() && !github.event.pull_request.draft;
+//   2  its job-level if: is exactly always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft);
 //   3a its step pins the shared action at @stable;
 //   3b its with: needs is ${{ toJSON(needs) }};
 //   3c every claude-settings pin in the file names @stable, and checks.yml has one ste-lint
@@ -183,7 +183,7 @@ const steLintAtStable = (text) => {
   const refs = steLintRefsIn(text);
   return refs.length === 1 && refs[0] === ACTION_PIN;
 };
-const ROLLUP_IF = "always() && !github.event.pull_request.draft";
+const ROLLUP_IF = "always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft)";
 const DRAFT_GUARD = "!github.event.pull_request.draft";
 // A needed job may read the draft guard, since a draft run skips it on purpose. An
 // event name or a job output in its job-level if: skips a run that should pass.
@@ -1951,10 +1951,10 @@ for (const [name, text, stamp, id] of RED) {
 }
 
 const GREEN = [
-  ["bare if: always() && !github.event.pull_request.draft", wf({ ifLine: ROLLUP_IF }), GOOD_STAMP],
+  ["bare if: the rollup admits merge_group and a non-draft pull request", wf({ ifLine: ROLLUP_IF }), GOOD_STAMP],
   [
     "if: spacing inside the ${{ }} wrapper is ignored",
-    wf({ ifLine: "${{always()&&!github.event.pull_request.draft}}" }),
+    wf({ ifLine: "${{always()&&(github.event_name=='merge_group'||!github.event.pull_request.draft)}}" }),
     GOOD_STAMP,
   ],
 ];

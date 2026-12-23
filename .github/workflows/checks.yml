@@ -42,6 +42,8 @@ on:
     branches: [main]
     # A draft starts no job. ready_for_review starts the jobs once a draft is marked ready.
     types: [opened, synchronize, reopened, ready_for_review]
+  # A queued merge runs this file on the queue's group, scoped to the diff from the group's base_sha.
+  merge_group:
   # Nightly full run: the native and screens jobs run whatever the diff says.
   schedule:
     - cron: "17 5 * * *"
@@ -319,7 +321,7 @@ jobs:
       - id: d
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: |
           native=true
           screens=true
@@ -329,7 +331,7 @@ jobs:
           if [ "$EVENT" = push ]; then
             native=false
             screens=false
-          elif [ "$EVENT" = pull_request ]; then
+          elif [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then
             # NUL-separated, so a quoted path (a double quote in a name) still matches.
             # A failed or empty diff leaves files empty, and both stay true.
             files=$(git diff --no-renames --name-only -z "$BASE" HEAD | tr '\0' '\n')
@@ -483,7 +485,7 @@ jobs:
   # every other job. It has no name key, so its check name is its id.
   all-jobs-passed:
     needs: [suite, docs, screens, scope, native, zizmor, checks, milestone-due, mutation-report]
-    if: ${{ always() && !github.event.pull_request.draft }}
+    if: ${{ always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
