@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit ef5c5c37cd8044cb52811e922531f60977b94d1b
+Built from commit 915c2017e14d44abc644d739388ad48048e9cd5f
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -190,7 +190,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `null-remote-info-is-not-no-key` | A null `remoteInfo` means that the status has not loaded yet. | [`docs/decisions/null-remote-info-is-not-no-key.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/null-remote-info-is-not-no-key.md) |
 | `offline-is-decided-by-fetch` | The app decides `offline` only by a failed `fetch`, and by nothing else. | [`docs/decisions/offline-is-decided-by-fetch.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/offline-is-decided-by-fetch.md) |
 | `one-stamp-per-package` | Each package holds at most one order stamp. | [`docs/decisions/one-stamp-per-package.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/one-stamp-per-package.md) |
-| `orchestrator-may-merge` | Merge grant: claude-settings `standing-merge-grant`, under the session tiers (`session-tiers`). | [`docs/decisions/orchestrator-may-merge.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/orchestrator-may-merge.md) |
+| `orchestrator-may-merge` | Merge grant: claude-settings `standing-merge-grant`, under the session tiers (`session-tiers`, Merge duties). | [`docs/decisions/orchestrator-may-merge.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/orchestrator-may-merge.md) |
 | `orderwand-csv` | This record holds the CSV column list and every quirk found in the user's real OrderWand exports. | [`docs/decisions/orderwand-csv.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/orderwand-csv.md) |
 | `orphan-sweep-drops-unused-photos` | One sweep effect covers every path that orphans a photo. | [`docs/decisions/orphan-sweep-drops-unused-photos.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/orphan-sweep-drops-unused-photos.md) |
 | `orphaned-colours-by-meaning` | Orphaned uses the app's colour meanings. | [`docs/decisions/orphaned-colours-by-meaning.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/orphaned-colours-by-meaning.md) |
