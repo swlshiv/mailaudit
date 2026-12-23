@@ -206,7 +206,7 @@ public final class TallyModel {
             takes = on ? try await BulkRules.takes(items, received: before, engine: engine) : []
             keys = Array(counts.keys)
             let gk = try await engine.call("gkOf", "[\(String(decoding: try JSONEncoder().encode(items.first), as: UTF8.self))]")
-            entry = try store.commitBulk(items.compactMap { i in counts[i.key].map { (i.key, $0) } },
+            entry = try store.commitBulk(items.compactMap { i -> (key: String, count: Int)? in counts[i.key].map { (key: i.key, count: $0) } },
                                          gk: try JSONDecoder().decode(String.self, from: Data(gk.utf8)))
         } catch {
             checkInError = "Could not save the check-in. \(error.localizedDescription)"

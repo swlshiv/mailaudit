@@ -633,7 +633,7 @@ public final class PackagesModel {
             let before = store.received()
             let counts = try await BulkRules.counts(pkg.items, on: on, received: before, engine: engine)
             takes = on ? try await BulkRules.takes(pkg.items, received: before, engine: engine) : []
-            entry = try store.commitBulk(pkg.items.compactMap { i in counts[i.key].map { (i.key, $0) } }, gk: gk)
+            entry = try store.commitBulk(pkg.items.compactMap { i -> (key: String, count: Int)? in counts[i.key].map { (key: i.key, count: $0) } }, gk: gk)
         } catch {
             fail("Could not save the check-in. \(error.localizedDescription)")
             throw error

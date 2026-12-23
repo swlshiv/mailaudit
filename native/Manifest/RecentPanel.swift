@@ -132,7 +132,7 @@ private struct RecentRowView: View {
             .accessibilityIdentifier("recent-undo")
         } else {
             let words: [String] = switch row.state {
-            case "undone": ["UNDONE", row.undoneAt.map(clock) ?? ""]
+            case "undone": ["UNDONE", row.undoneAt.map { clock($0) } ?? ""]
             case "changed": ["CHANGED", "SINCE"]
             default: ["NOTHING", "TO UNDO"]
             }

@@ -40,7 +40,7 @@ public final class LedgerStore {
         lastEntryId = nil
         try ingest(Data(contentsOf: fileURL))
         if let log = doc["recent"] {
-            do { try putRecent(rules().call("capLog", "[\(LiveItems.json(log)),\(now())]")) } catch { loaded = false; throw error }
+            do { try putRecent(rules().call("capLog", "[\(try LiveItems.json(log)),\(now())]")) } catch { loaded = false; throw error }
         }
         // Save the mend now, so a relaunch reads it and makes no second copy.
         if droppedCount > 0 { do { try save() } catch { loaded = false; throw error } }

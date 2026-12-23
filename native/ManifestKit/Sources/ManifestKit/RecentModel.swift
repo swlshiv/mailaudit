@@ -55,7 +55,6 @@ public final class RecentModel {
     }
 
     public func open() async throws {
-        struct Listed: Decodable { let id: String }
         let log = store.recentLog().filter { $0["kind"] as? String != "undo" }
         let listed = try await map("rowListed", log, [try ledger()], as: [Bool].self)
         cellLive = try await isLive()
@@ -139,7 +138,7 @@ public final class RecentModel {
                 undoneAt: (u?["at"] as? NSNumber)?.doubleValue, photoLost: ((u?["photoLost"] as? NSNumber)?.intValue ?? 0) > 0,
                 undoName: try JSONDecoder().decode(String.self, from: Data(name.utf8)))
         }
-        let timed = entries.map { ["id": $0["id"] ?? "", "at": $0["at"] ?? 0] }
+        let timed = entries.map { ["id": $0["id"] ?? "", "at": $0["at"] ?? 0] as [String: Any] }
         let out = try await engine.call("groupByDay", "[\(try LiveItems.json(timed)),\(store.clock())]")
         let groups = try JSONDecoder().decode([Group].self, from: Data(out.utf8))
         guard mine == epoch else { return }
