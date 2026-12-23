@@ -1,0 +1,66 @@
+{
+  "added": "2026-12-23T04:54:53-06:00",
+  "context": "Goal: Card in Hand works with the Duo in the laptop pose.\nProblem (rule): the keys cover the whole bottom page, but your ruling puts the search page there, so it needs your word.\nBased on (measured): the lane's measurements.md:19 the laptop pose leaves 10 points of the bottom page above the keys.\nDeparts from: your ruling that the search page stays below the fold \u2014 the search row, or a copy of your typing, shows on the top page while the keys are up.\nWaiting on: nothing stopped; the lane sends pictures later, then acts on your pick.",
+  "designs": [
+    {
+      "drawn": 720,
+      "file": "docs/design/page-item-179/a.html",
+      "label": "Laptop, the search row rises",
+      "option": "a",
+      "slug": "item-179-a"
+    },
+    {
+      "drawn": 720,
+      "file": "docs/design/page-item-179/b.html",
+      "label": "Laptop, a copy of your typing on top",
+      "option": "b",
+      "slug": "item-179-b"
+    }
+  ],
+  "home": "step duo-stacked-pose-28a",
+  "kind": "decision",
+  "look": true,
+  "n": 179,
+  "options": [
+    {
+      "design": "item-179-a",
+      "gain": "You see the box, the matches and New Envelope.",
+      "how": "While you type, the search row and its matches show on the top page.",
+      "id": "row-rises",
+      "key": "a",
+      "label": "The search row rises above the fold",
+      "lose": "The search row moves 193 points when the keys open, and only two of three cards stay in view."
+    },
+    {
+      "design": "item-179-b",
+      "gain": "Nothing moves.",
+      "how": "The page stays put and the top page shows what you type, read only.",
+      "id": "read-copy",
+      "key": "b",
+      "label": "Stay below, show a copy of your typing on top",
+      "lose": "The matches, New Envelope and Close are under the keys."
+    }
+  ],
+  "owner": "local_cadb5bde-e371-4a29-8d2a-4e409149c103",
+  "rank": 10,
+  "rankWhy": "It covers only the laptop pose, so it follows the held-tall pick.",
+  "recommended": "a",
+  "ref": "Search row in the Duo laptop pose",
+  "repo": "swlshiv/mailaudit",
+  "short": "Search row, laptop",
+  "shown": [
+    {
+      "id": "row-rises",
+      "key": "a",
+      "label": "The search row rises above the fold"
+    },
+    {
+      "id": "read-copy",
+      "key": "b",
+      "label": "Stay below, show a copy of your typing on top"
+    }
+  ],
+  "status": "open",
+  "title": "In the laptop pose, should the search row move above the fold while you type?",
+  "why": "It is the only one where you can reach the matches while typing."
+}

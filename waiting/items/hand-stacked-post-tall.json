@@ -1,0 +1,66 @@
+{
+  "added": "2026-12-23T04:54:53-06:00",
+  "context": "Goal: Card in Hand works with the Duo held tall.\nProblem (rule): Post fits best at the foot of the top page, but your ruling pins it just above the keys, so it needs your word.\nBased on (measured): the lane's measurements.md:19 held tall leaves 105 points of the bottom page above the keys.\nDeparts from: your ruling that Post sits just above the keys \u2014 held tall, it moves to the foot of the top page.\nWaiting on: nothing stopped; the lane sends pictures later, then acts on your pick.",
+  "designs": [
+    {
+      "drawn": 720,
+      "file": "docs/design/page-item-178/a.html",
+      "label": "Held tall, Post at the foot of the top page",
+      "option": "a",
+      "slug": "item-178-a"
+    },
+    {
+      "drawn": 720,
+      "file": "docs/design/page-item-178/b.html",
+      "label": "Held tall, Post just above the keys",
+      "option": "b",
+      "slug": "item-178-b"
+    }
+  ],
+  "home": "step duo-stacked-pose-28a",
+  "kind": "decision",
+  "look": true,
+  "n": 178,
+  "options": [
+    {
+      "design": "item-178-a",
+      "gain": "Post never moves and one matching card shows.",
+      "how": "Post stays at the bottom edge of the top page, keys up or down.",
+      "id": "top-foot",
+      "key": "a",
+      "label": "Post at the foot of the top page",
+      "lose": "Post is across the hinge from the keys."
+    },
+    {
+      "design": "item-178-b",
+      "gain": "Post sits right above the keys, so your thumb reaches it without crossing the hinge.",
+      "how": "Post rides on top of the keys while you type, which is where you asked for it on the other Duo screens.",
+      "id": "on-keys",
+      "key": "b",
+      "label": "Post just above the keys",
+      "lose": "Every matching card is hidden while you type, Post moves with the keys, and at the largest text size the keys cut 11 points off it."
+    }
+  ],
+  "owner": "local_cadb5bde-e371-4a29-8d2a-4e409149c103",
+  "rank": 9,
+  "rankWhy": "It decides where the main button of Card in Hand sits, so it comes ahead of the other stacked-pose pick.",
+  "recommended": "a",
+  "ref": "Post button with the Duo held tall",
+  "repo": "swlshiv/mailaudit",
+  "short": "Post, Duo held tall",
+  "shown": [
+    {
+      "id": "top-foot",
+      "key": "a",
+      "label": "Post at the foot of the top page"
+    },
+    {
+      "id": "on-keys",
+      "key": "b",
+      "label": "Post just above the keys"
+    }
+  ],
+  "status": "open",
+  "title": "With the Duo held tall, where should Card in Hand put the Post button?",
+  "why": "It keeps a matching card in view while you type."
+}

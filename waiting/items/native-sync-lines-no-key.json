@@ -1,0 +1,48 @@
+{
+  "added": "2026-12-23T03:56:49-06:00",
+  "context": "Goal: the phone says when it has stopped syncing.\nProblem (goal): the web's line tells you to tap and paste the key, but the phone has no paste field, so only you can pick the words it shows.\nBased on (read): docs/decisions/native-parity-table.md:41 the key paste field is web-only.\nDeparts from: main web copy \"This device has no sync key \u2014 tap to paste it\" \u2014 the phone line changes to one of the two below.\nWaiting on: nothing stopped; the lane builds the shorter line meanwhile.",
+  "home": "step native-sync-lines",
+  "kind": "decision",
+  "look": false,
+  "n": 176,
+  "options": [
+    {
+      "gain": "Nothing on screen is false.",
+      "how": "The line reads \"This device has no sync key\".",
+      "id": "short-line",
+      "key": "a",
+      "label": "Just say there is no key",
+      "lose": "It does not say how to fix it."
+    },
+    {
+      "gain": "It says the fix.",
+      "how": "The line reads \"This device has no sync key \u2014 scan the key QR code\".",
+      "id": "say-scan",
+      "key": "b",
+      "label": "Say to scan the QR code",
+      "lose": "These words appear on no other screen."
+    }
+  ],
+  "owner": "local_4aadd314-87b2-4f5f-880f-723af41ad8e5",
+  "rank": 11,
+  "rankWhy": "It comes first of the two because it is about whether the phone tells you sync has stopped.",
+  "recommended": "a",
+  "ref": "Phone line for a missing sync key",
+  "repo": "swlshiv/mailaudit",
+  "short": "No sync key line",
+  "shown": [
+    {
+      "id": "short-line",
+      "key": "a",
+      "label": "Just say there is no key"
+    },
+    {
+      "id": "say-scan",
+      "key": "b",
+      "label": "Say to scan the QR code"
+    }
+  ],
+  "status": "open",
+  "title": "What should the phone say when it has no sync key?",
+  "why": "It puts nothing false on screen, and the lane is building it now."
+}

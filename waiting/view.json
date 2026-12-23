@@ -6746,6 +6746,138 @@
       "title": "Which screen and warnings should show each tracked package's carrier verdict, so that \"delivered but not here\" is seen the same day?, tick the features to build",
       "why": "Tick a feature to build it. Leave it unticked and it stays undecided. Tick the last box to delete every feature you left unticked."
     },
+    "hand-stacked-post-tall": {
+      "added": "2026-12-23T04:54:53-06:00",
+      "context": "Goal: Card in Hand works with the Duo held tall.\nProblem (rule): Post fits best at the foot of the top page, but your ruling pins it just above the keys, so it needs your word.\nBased on (measured): the lane's measurements.md:19 held tall leaves 105 points of the bottom page above the keys.\nDeparts from: your ruling that Post sits just above the keys \u2014 held tall, it moves to the foot of the top page.\nWaiting on: nothing stopped; the lane sends pictures later, then acts on your pick.",
+      "designs": [
+        {
+          "drawn": 720,
+          "file": "docs/design/page-item-178/a.html",
+          "label": "Held tall, Post at the foot of the top page",
+          "option": "a",
+          "slug": "item-178-a"
+        },
+        {
+          "drawn": 720,
+          "file": "docs/design/page-item-178/b.html",
+          "label": "Held tall, Post just above the keys",
+          "option": "b",
+          "slug": "item-178-b"
+        }
+      ],
+      "home": "step duo-stacked-pose-28a",
+      "kind": "decision",
+      "look": true,
+      "n": 178,
+      "options": [
+        {
+          "design": "item-178-a",
+          "gain": "Post never moves and one matching card shows.",
+          "how": "Post stays at the bottom edge of the top page, keys up or down.",
+          "id": "top-foot",
+          "key": "a",
+          "label": "Post at the foot of the top page",
+          "lose": "Post is across the hinge from the keys."
+        },
+        {
+          "design": "item-178-b",
+          "gain": "Post sits right above the keys, so your thumb reaches it without crossing the hinge.",
+          "how": "Post rides on top of the keys while you type, which is where you asked for it on the other Duo screens.",
+          "id": "on-keys",
+          "key": "b",
+          "label": "Post just above the keys",
+          "lose": "Every matching card is hidden while you type, Post moves with the keys, and at the largest text size the keys cut 11 points off it."
+        }
+      ],
+      "owner": "local_cadb5bde-e371-4a29-8d2a-4e409149c103",
+      "rank": 9,
+      "rankWhy": "It decides where the main button of Card in Hand sits, so it comes ahead of the other stacked-pose pick.",
+      "recommended": "a",
+      "ref": "Post button with the Duo held tall",
+      "repo": "swlshiv/mailaudit",
+      "short": "Post, Duo held tall",
+      "shown": [
+        {
+          "id": "top-foot",
+          "key": "a",
+          "label": "Post at the foot of the top page"
+        },
+        {
+          "id": "on-keys",
+          "key": "b",
+          "label": "Post just above the keys"
+        }
+      ],
+      "status": "open",
+      "title": "With the Duo held tall, where should Card in Hand put the Post button?",
+      "why": "It keeps a matching card in view while you type."
+    },
+    "hand-stacked-search-laptop": {
+      "added": "2026-12-23T04:54:53-06:00",
+      "context": "Goal: Card in Hand works with the Duo in the laptop pose.\nProblem (rule): the keys cover the whole bottom page, but your ruling puts the search page there, so it needs your word.\nBased on (measured): the lane's measurements.md:19 the laptop pose leaves 10 points of the bottom page above the keys.\nDeparts from: your ruling that the search page stays below the fold \u2014 the search row, or a copy of your typing, shows on the top page while the keys are up.\nWaiting on: nothing stopped; the lane sends pictures later, then acts on your pick.",
+      "designs": [
+        {
+          "drawn": 720,
+          "file": "docs/design/page-item-179/a.html",
+          "label": "Laptop, the search row rises",
+          "option": "a",
+          "slug": "item-179-a"
+        },
+        {
+          "drawn": 720,
+          "file": "docs/design/page-item-179/b.html",
+          "label": "Laptop, a copy of your typing on top",
+          "option": "b",
+          "slug": "item-179-b"
+        }
+      ],
+      "home": "step duo-stacked-pose-28a",
+      "kind": "decision",
+      "look": true,
+      "n": 179,
+      "options": [
+        {
+          "design": "item-179-a",
+          "gain": "You see the box, the matches and New Envelope.",
+          "how": "While you type, the search row and its matches show on the top page.",
+          "id": "row-rises",
+          "key": "a",
+          "label": "The search row rises above the fold",
+          "lose": "The search row moves 193 points when the keys open, and only two of three cards stay in view."
+        },
+        {
+          "design": "item-179-b",
+          "gain": "Nothing moves.",
+          "how": "The page stays put and the top page shows what you type, read only.",
+          "id": "read-copy",
+          "key": "b",
+          "label": "Stay below, show a copy of your typing on top",
+          "lose": "The matches, New Envelope and Close are under the keys."
+        }
+      ],
+      "owner": "local_cadb5bde-e371-4a29-8d2a-4e409149c103",
+      "rank": 10,
+      "rankWhy": "It covers only the laptop pose, so it follows the held-tall pick.",
+      "recommended": "a",
+      "ref": "Search row in the Duo laptop pose",
+      "repo": "swlshiv/mailaudit",
+      "short": "Search row, laptop",
+      "shown": [
+        {
+          "id": "row-rises",
+          "key": "a",
+          "label": "The search row rises above the fold"
+        },
+        {
+          "id": "read-copy",
+          "key": "b",
+          "label": "Stay below, show a copy of your typing on top"
+        }
+      ],
+      "status": "open",
+      "title": "In the laptop pose, should the search row move above the fold while you type?",
+      "why": "It is the only one where you can reach the matches while typing."
+    },
     "ledger-tab-panels-overlay": {
       "added": "2026-12-09T20:13:00-06:00",
       "context": "Goal: restart every pick you made that was never built, without building one that a later change replaced.\nProblem (rule): your 11 October ruling that an opened panel lies over the list was never built, and the only panels left (Sync and History in the Ledger tab) have no list under them, so only you can say if it still covers them.\nBased on (ruling): motion-disclosure-panels-arrive (2026-10-11), may be stale: the screen it was ruled for has since been reshaped.\nDeparts from: main \u2014 the record says panels lie over the list, and the web still pushes what is below an opened Sync or History panel; one of the two changes.\nWaiting on: this one pick is held, nothing else stops; the coordinator acts next.",
@@ -6886,6 +7018,102 @@
       "status": "open",
       "title": "On the open Duo, should the merge notice float at the foot of the list or sit inside it?",
       "why": "It keeps your no-moving-rows rule today, and you can dismiss it in one tap."
+    },
+    "native-recent-log-scroll": {
+      "added": "2026-12-23T03:56:49-06:00",
+      "context": "Goal: Recent on the phone works like the web's.\nProblem (rule): should the page scroll when Recent opens on a Duo, where the tab bar covers the first Undo, given your rule that nothing moves under a finger?\nBased on (read): docs/design/recent-log-native/recent-log-native-notes.md:30 the page scrolls on open when the tab bar would cover the first Undo, figures from the mockup and not measured in the app.\nDeparts from: the web, which stays put when Recent opens \u2014 a yes makes the phone's page scroll and ignore taps for half a second.\nWaiting on: nothing stopped; the lane builds No meanwhile.",
+      "home": "step native-recent-log",
+      "kind": "decision",
+      "look": false,
+      "n": 177,
+      "options": [
+        {
+          "gain": "The whole panel is in view at once.",
+          "how": "The page scrolls until the whole panel shows.",
+          "id": "scroll",
+          "key": "a",
+          "label": "Yes",
+          "lose": "The Recent row jumps about 350 points after your tap."
+        },
+        {
+          "gain": "Nothing moves under your finger.",
+          "how": "Nothing moves, and you scroll to the Undo yourself.",
+          "id": "stay",
+          "key": "b",
+          "label": "No",
+          "lose": "You scroll to reach the first Undo."
+        }
+      ],
+      "owner": "local_fdb679a5-4651-4aea-aa76-57074ed44084",
+      "rank": 12,
+      "rankWhy": "It comes after the sync line because scrolling by hand already reaches the button.",
+      "recommended": "b",
+      "ref": "Recent panel and the tab bar on the Duo",
+      "repo": "swlshiv/mailaudit",
+      "short": "Scroll on Recent open",
+      "shown": [
+        {
+          "id": "scroll",
+          "key": "a",
+          "label": "Yes"
+        },
+        {
+          "id": "stay",
+          "key": "b",
+          "label": "No"
+        }
+      ],
+      "status": "open",
+      "title": "Should the page scroll by itself when Recent opens and the tab bar covers the first Undo?",
+      "why": "It keeps your rule that nothing moves under a finger, though the designer prefers Yes."
+    },
+    "native-sync-lines-no-key": {
+      "added": "2026-12-23T03:56:49-06:00",
+      "context": "Goal: the phone says when it has stopped syncing.\nProblem (goal): the web's line tells you to tap and paste the key, but the phone has no paste field, so only you can pick the words it shows.\nBased on (read): docs/decisions/native-parity-table.md:41 the key paste field is web-only.\nDeparts from: main web copy \"This device has no sync key \u2014 tap to paste it\" \u2014 the phone line changes to one of the two below.\nWaiting on: nothing stopped; the lane builds the shorter line meanwhile.",
+      "home": "step native-sync-lines",
+      "kind": "decision",
+      "look": false,
+      "n": 176,
+      "options": [
+        {
+          "gain": "Nothing on screen is false.",
+          "how": "The line reads \"This device has no sync key\".",
+          "id": "short-line",
+          "key": "a",
+          "label": "Just say there is no key",
+          "lose": "It does not say how to fix it."
+        },
+        {
+          "gain": "It says the fix.",
+          "how": "The line reads \"This device has no sync key \u2014 scan the key QR code\".",
+          "id": "say-scan",
+          "key": "b",
+          "label": "Say to scan the QR code",
+          "lose": "These words appear on no other screen."
+        }
+      ],
+      "owner": "local_4aadd314-87b2-4f5f-880f-723af41ad8e5",
+      "rank": 11,
+      "rankWhy": "It comes first of the two because it is about whether the phone tells you sync has stopped.",
+      "recommended": "a",
+      "ref": "Phone line for a missing sync key",
+      "repo": "swlshiv/mailaudit",
+      "short": "No sync key line",
+      "shown": [
+        {
+          "id": "short-line",
+          "key": "a",
+          "label": "Just say there is no key"
+        },
+        {
+          "id": "say-scan",
+          "key": "b",
+          "label": "Say to scan the QR code"
+        }
+      ],
+      "status": "open",
+      "title": "What should the phone say when it has no sync key?",
+      "why": "It puts nothing false on screen, and the lane is building it now."
     },
     "order-status-screen": {
       "added": "2026-12-09T20:17:34-06:00",

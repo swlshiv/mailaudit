@@ -1,0 +1,48 @@
+{
+  "added": "2026-12-23T03:56:49-06:00",
+  "context": "Goal: Recent on the phone works like the web's.\nProblem (rule): should the page scroll when Recent opens on a Duo, where the tab bar covers the first Undo, given your rule that nothing moves under a finger?\nBased on (read): docs/design/recent-log-native/recent-log-native-notes.md:30 the page scrolls on open when the tab bar would cover the first Undo, figures from the mockup and not measured in the app.\nDeparts from: the web, which stays put when Recent opens \u2014 a yes makes the phone's page scroll and ignore taps for half a second.\nWaiting on: nothing stopped; the lane builds No meanwhile.",
+  "home": "step native-recent-log",
+  "kind": "decision",
+  "look": false,
+  "n": 177,
+  "options": [
+    {
+      "gain": "The whole panel is in view at once.",
+      "how": "The page scrolls until the whole panel shows.",
+      "id": "scroll",
+      "key": "a",
+      "label": "Yes",
+      "lose": "The Recent row jumps about 350 points after your tap."
+    },
+    {
+      "gain": "Nothing moves under your finger.",
+      "how": "Nothing moves, and you scroll to the Undo yourself.",
+      "id": "stay",
+      "key": "b",
+      "label": "No",
+      "lose": "You scroll to reach the first Undo."
+    }
+  ],
+  "owner": "local_fdb679a5-4651-4aea-aa76-57074ed44084",
+  "rank": 12,
+  "rankWhy": "It comes after the sync line because scrolling by hand already reaches the button.",
+  "recommended": "b",
+  "ref": "Recent panel and the tab bar on the Duo",
+  "repo": "swlshiv/mailaudit",
+  "short": "Scroll on Recent open",
+  "shown": [
+    {
+      "id": "scroll",
+      "key": "a",
+      "label": "Yes"
+    },
+    {
+      "id": "stay",
+      "key": "b",
+      "label": "No"
+    }
+  ],
+  "status": "open",
+  "title": "Should the page scroll by itself when Recent opens and the tab bar covers the first Undo?",
+  "why": "It keeps your rule that nothing moves under a finger, though the designer prefers Yes."
+}
