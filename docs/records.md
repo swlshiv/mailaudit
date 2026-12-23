@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 27f1ac319597b9af045ea3820c493098090ab6db
+Built from commit e1ac6e4e08d9a88de2a132cce7c5678a01e80fdd
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -362,7 +362,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `photo-put-unrun-on-github` | `pushPhoto` and `pullPhoto` on `window.remote` (`src/entry.jsx`) have never run against real GitHub. | [`docs/debts/photo-put-unrun-on-github.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/photo-put-unrun-on-github.md) |
 | `photoget-throw-counts-as-kill` | In `test/photoget.test.mjs`, `runCase` turns a throw into a red case, and a red case counts as a mutant kill. | [`docs/debts/photoget-throw-counts-as-kill.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/photoget-throw-counts-as-kill.md) |
 | `received-at-size-unmeasured` | `receivedAt` is never pruned, and its size has not been measured. | [`docs/debts/received-at-size-unmeasured.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/received-at-size-unmeasured.md) |
-| `recent-log-unbuilt` | The web client ships the log, its merge rule, its panel and its undo (plan `recent-log-web`). | [`docs/debts/recent-log-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/recent-log-unbuilt.md) |
 | `recent-log-unmeasured` | How many actions a heavy day's mail makes is unmeasured. | [`docs/debts/recent-log-unmeasured.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/recent-log-unmeasured.md) |
 | `recent-undo-under-bar` | At 375px with the page at the top, the first open Recent row's UNDO cell spans y 705 to 777. | [`docs/debts/recent-undo-under-bar.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/recent-undo-under-bar.md) |
 | `reimport-refresh-stays-on-device` | A CSV re-import renames a line (`refreshName`, owner item 90) on the device that imports it. | [`docs/debts/reimport-refresh-stays-on-device.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/reimport-refresh-stays-on-device.md) |
