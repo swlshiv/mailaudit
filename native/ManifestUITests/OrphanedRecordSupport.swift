@@ -91,7 +91,7 @@ extension XCUIApplication {
         shot("composer-edit")
         byID("orphaned-cancel").tap()
         // At a large size on the closed Duo, closing the composer can leave the record button under the head.
-        reveal(byID("orphaned-record"))
+        for _ in 0..<5 where !byID("orphaned-record").isHittable { swipeDown() }
         typeInComposer("urza\u{2019}s saga")
         let row = byID("suggestion:Urza's Saga")
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the typed name suggests nothing")
