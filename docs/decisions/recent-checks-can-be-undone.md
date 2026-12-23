@@ -152,7 +152,7 @@ Rejected entrances:
 ## Both clients
 
 - The log rules are one pure module, `src/recent-rules.mjs`: add an entry, merge same-card entries, the cap, the guards, the inverse of each kind and the words of a row. The web app calls it. The native rules bundle carries it, and the Swift client runs it in JavaScriptCore (`rules-run-in-javascriptcore`). The Swift client holds no copy.
-- The merge of two devices stays on the Worker. The native rules bundle takes only `restampRestore`, `mergeSummary` and `tombstoneOf` from `src/merge-rules.mjs`, not the merge. A native restore or adopted reply unions the two logs with the bundle's mergeRecent, as the web's `applyBackup` does.
+- The merge of two devices stays on the Worker. The native rules bundle takes single functions from `src/merge-rules.mjs`, not the merge (`rules-run-in-javascriptcore`). A native restore or adopted reply unions the two logs with the bundle's mergeRecent, as the web's `applyBackup` does.
 - Each client draws its own screen. The rows, the words, the grouping and the end states are the same.
 - The native store writes the log inside the same save as the write it describes. Names: LedgerStore.logAction, RecentUndo, RecentModel and RecentPanel.
 - The native assign notice runs the same undo as a Recent row. The native Mark all notice, which the web does not have, keeps its own take-back (`native-bulk-check-in`) and then logs an undo entry that names its bulk row.
