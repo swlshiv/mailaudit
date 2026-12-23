@@ -36,10 +36,12 @@
     }
   ],
   "owner": "Mailaudit Coordinator - Outlook",
+  "rank": 20,
+  "rankWhy": "It waits on another repo, so it sits below the picks that need your word now.",
   "recommended": "a",
   "ref": "the never-merged pull request audit",
   "replied": "2026-12-06T20:33:00Z",
-  "reply": "Update at 14:32 CST on 6 Dec from claude-settings Triage: on the claude-settings page you picked option A on item 1019: one pointer line on each closed superseded pull request naming the pull request that replaced it, and no comment on wrapped, dead-end or live ones. That answers only one of the eight questions. Your other tagging questions are item 1026 there. No pointer line is written yet, because the rule goes into one shared decision that item 1026 leads to. Nothing is written to GitHub for the 74 pull requests; the coordinator keeps tag files only. Wrapped means the pull request never merged itself, but its work reached main inside another one (PRs 8 to 23 went into 24). Facts from claude-settings: the built shared rule has wrapped, superseded, dead end and unknown but not live, and reads a status from a pointer comment, so my audit's wrapped and dead-end pull requests would read as unknown under it.",
+  "reply": "Update at 14:32 CST on 6 Dec from claude-settings Triage: on the claude-settings page you picked option A on the question about closed pull requests that were replaced: one pointer line on each closed superseded pull request naming the pull request that replaced it, and no comment on wrapped, dead-end or live ones. That answers only one of the eight questions. Your other tagging questions are one larger question there about the shared tagging rule. No pointer line is written yet, because the rule goes into one shared decision that the larger question leads to. Nothing is written to GitHub for the 74 pull requests; the coordinator keeps tag files only. Wrapped means the pull request never merged itself, but its work reached main inside another one (PRs 8 to 23 went into 24). Facts from claude-settings: the built shared rule has wrapped, superseded, dead end and unknown but not live, and reads a status from a pointer comment, so my audit's wrapped and dead-end pull requests would read as unknown under it.",
   "repo": "swlshiv/mailaudit",
   "short": "Tag the 74 never-merged PRs?",
   "shown": [

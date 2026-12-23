@@ -1,0 +1,218 @@
+{
+  "added": "2026-12-04T05:58:00Z",
+  "closed": "2026-12-05T04:26:00Z",
+  "context": "Goal: a round filter button left of the bottom search pill opens Showing, Sorted by, Orders from and Stamped over the list; Canceled becomes a Ledger entry with its own page.\nProblem (goal): a record you read must be easy to find and must not look like an action.\nBased on (read): filter-informed-2-notes.md, section 1 and Ranking: own group ranked first.\nBased on (read): filter-informed-2-notes.md, section 2: the label Records is the brief's word and may be renamed.\nDeparts from: main \u2014 Showing, Sorted by and Orders from sit in the Ledger tab's View group, and the Packages band holds 35 canceled and 30 stamped; this lane moves them to the filter button and a Canceled entry on the Ledger tab.\nWaiting on: your answer; the lane ledger-canceled-stamped holds phase 2 until then.",
+  "designs": [
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"records\"] .screen",
+      "label": "Own group, Records, above Data (recommended), 375",
+      "option": "a",
+      "size": {
+        "h": 812,
+        "w": 375
+      },
+      "slug": "flt-filter-informed-2-w-375-s-full-o-records"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"records\"] .screen",
+      "label": "Own group, Records, above Data (recommended), 760",
+      "option": "a",
+      "size": {
+        "h": 812,
+        "w": 760
+      },
+      "slug": "flt-filter-informed-2-w-760-s-full-o-records"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"records\"] .screen",
+      "label": "Own group, Records, above Data (recommended) at 0, 375",
+      "option": "a",
+      "size": {
+        "h": 812,
+        "w": 375
+      },
+      "slug": "flt-filter-informed-2-w-375-s-zero-o-records"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"records\"] .screen",
+      "label": "Own group, Records, above Data (recommended) at 0, 760",
+      "option": "a",
+      "size": {
+        "h": 812,
+        "w": 760
+      },
+      "slug": "flt-filter-informed-2-w-760-s-zero-o-records"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"datafirst\"] .screen",
+      "label": "First row of Data, 375",
+      "option": "b",
+      "size": {
+        "h": 812,
+        "w": 375
+      },
+      "slug": "flt-filter-informed-2-w-375-s-full-o-datafirst"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"datafirst\"] .screen",
+      "label": "First row of Data, 760",
+      "option": "b",
+      "size": {
+        "h": 812,
+        "w": 760
+      },
+      "slug": "flt-filter-informed-2-w-760-s-full-o-datafirst"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"datafirst\"] .screen",
+      "label": "First row of Data at 0, 375",
+      "option": "b",
+      "size": {
+        "h": 812,
+        "w": 375
+      },
+      "slug": "flt-filter-informed-2-w-375-s-zero-o-datafirst"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"datafirst\"] .screen",
+      "label": "First row of Data at 0, 760",
+      "option": "b",
+      "size": {
+        "h": 812,
+        "w": 760
+      },
+      "slug": "flt-filter-informed-2-w-760-s-zero-o-datafirst"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"topcard\"] .screen",
+      "label": "Card under the heading, 375",
+      "option": "c",
+      "size": {
+        "h": 812,
+        "w": 375
+      },
+      "slug": "flt-filter-informed-2-w-375-s-full-o-topcard"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"topcard\"] .screen",
+      "label": "Card under the heading, 760",
+      "option": "c",
+      "size": {
+        "h": 812,
+        "w": 760
+      },
+      "slug": "flt-filter-informed-2-w-760-s-full-o-topcard"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"topcard\"] .screen",
+      "label": "Card under the heading at 0, 375",
+      "option": "c",
+      "size": {
+        "h": 812,
+        "w": 375
+      },
+      "slug": "flt-filter-informed-2-w-375-s-zero-o-topcard"
+    },
+    {
+      "drawn": 1200,
+      "file": "docs/design/filter-informed-2.html",
+      "focus": "figure[data-o=\"topcard\"] .screen",
+      "label": "Card under the heading at 0, 760",
+      "option": "c",
+      "size": {
+        "h": 812,
+        "w": 760
+      },
+      "slug": "flt-filter-informed-2-w-760-s-zero-o-topcard"
+    }
+  ],
+  "holds": "The lane ledger-canceled-stamped waits for your answer; phase 2 starts on the answers.",
+  "home": "branch claude/ledger-canceled-stamped-2bcca4, commit 29a62e51",
+  "id": "canceled-entry-place",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-05T04:24:08Z",
+    "choice": "c",
+    "note": "c: Card under the heading (saved on the page)."
+  },
+  "n": 156,
+  "options": [
+    {
+      "design": "flt-filter-informed-2-w-375-s-full-o-records",
+      "gain": "The entry is first under the heading, and its group keeps a record you read apart from actions that change the ledger.",
+      "how": "A new group, Records, holds one row: Canceled 35.",
+      "id": "canceled-entry-place-records",
+      "key": "a",
+      "label": "Own group, Records, above Data (recommended)",
+      "lose": "A group of one row, and one new label."
+    },
+    {
+      "design": "flt-filter-informed-2-w-375-s-full-o-datafirst",
+      "gain": "It adds no group and no new label, and has the shortest page.",
+      "how": "The row leads the Data card, above Sync.",
+      "id": "canceled-entry-place-datafirst",
+      "key": "b",
+      "label": "First row of Data",
+      "lose": "A list you read sits among actions; Sync loses first place, and test 63.4 pins that order."
+    },
+    {
+      "design": "flt-filter-informed-2-w-375-s-full-o-topcard",
+      "gain": "It is the easiest to find, and the count reads at a glance.",
+      "how": "A card of its own, count set at 44 px, sub line Kept for cross-checking refunds.",
+      "id": "canceled-entry-place-topcard",
+      "key": "c",
+      "label": "Card under the heading",
+      "lose": "It is the loudest figure on the tab for orders that count nowhere, needs a new component, and is 36 px taller at 375."
+    }
+  ],
+  "owner": "ledger-canceled-stamped lane local_09889043-234b-418e-a24c-6cb188764594",
+  "pick": "c",
+  "recommended": "a",
+  "ref": "docs/design/filter-informed-2.html; docs/design/filter-informed-2-notes.md",
+  "replied": "2026-12-05T04:26:00Z",
+  "reply": "You picked c (saved on the page, 2026-12-04 22:24 CST): the Canceled entry is a card of its own under the heading on the Ledger tab, with the count set large. I told the lane ledger-canceled-stamped. Closed. 22:26 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Where does the Canceled entry sit on the Ledger tab?",
+  "shown": [
+    {
+      "id": "canceled-entry-place-records",
+      "key": "a",
+      "label": "Own group, Records, above Data (recommended)"
+    },
+    {
+      "id": "canceled-entry-place-datafirst",
+      "key": "b",
+      "label": "First row of Data"
+    },
+    {
+      "id": "canceled-entry-place-topcard",
+      "key": "c",
+      "label": "Card under the heading"
+    }
+  ],
+  "status": "closed",
+  "title": "Where on the Ledger tab should the Canceled entry sit?",
+  "why": "Canceled leaves the Packages band and opens as its own page from the Ledger tab."
+}

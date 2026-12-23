@@ -1,5 +1,5 @@
 {
-  "checked": "live docs of the Gmail-account page, read 2026-12-05 15:39 CST",
+  "checked": "origin/roadmap e17125e8 waiting copy, compared 2026-12-02 18:40 CST",
   "identity": {
     "brand": "#6f5ca6",
     "face": "serif",
@@ -13,5 +13,5 @@
       "ref": "claude-settings ruling r45, cloud environment settings: the GitHub token that lets sessions delete branches (was page item 108)"
     }
   ],
-  "writer": "Mailaudit Triage - Outlook"
+  "writer": "Mailaudit Triage - Gmail (local session)"
 }

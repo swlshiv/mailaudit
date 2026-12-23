@@ -1,10 +1,10 @@
 {
-  "added": "2026-12-06T19:03:34Z",
-  "context": "Goal: you decide which features of the claim-a-lost-package idea get built and which get deleted.\nProblem (goal): only you can decide which of the 17 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): an order with no tracking is flagged as maybe lost 14 days after the order date, and as refund window closing at 30 days (lost-mail-flags-use-order-date).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no claim-a-lost-package feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "added": "2026-12-03T05:40:00Z",
+  "context": "Goal: you decide which features of the claim-a-lost-package idea get built and which get deleted.\nProblem (goal): Should the app hold a drafted claim message for each late order, and which layout should carry it?; only you decide which of its 17 features to build.\nBased on (read): the set's feature file and its mockups, listed there (lane mockup-features, draft PR 435).\nBased on (ruling): lost-mail-flags-use-order-date, ruled or built (more in the file).\nDeparts from: main has no claim-a-lost-package feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
   "designs": [
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=folded]",
       "label": "F1 Claim desk list",
       "option": "a",
@@ -16,7 +16,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-docket",
       "label": "F1 Claim desk list",
       "option": "a",
@@ -28,7 +28,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-the-letter [data-slot=folded]",
       "label": "F2 Letter first",
       "option": "b",
@@ -40,7 +40,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-letters",
       "label": "F2 Letter first",
       "option": "b",
@@ -52,7 +52,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-runway",
       "label": "F3 Runway chart",
       "option": "c",
@@ -64,7 +64,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=phone] textarea.msg",
       "label": "F4 Message that matches what is known",
       "option": "d",
@@ -76,7 +76,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=right] .group",
       "label": "F5 Editable message kept per order",
       "option": "e",
@@ -88,7 +88,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=folded] .bar",
       "label": "F6 Copy, then mark as sent or asked",
       "option": "f",
@@ -100,7 +100,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=phone] .sheet",
       "label": "F7 Share through the system sheet",
       "option": "g",
@@ -112,7 +112,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-docket .seg",
       "label": "F8 Refund or replacement ask",
       "option": "h",
@@ -124,7 +124,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-the-letter [data-slot=right] section.ev.lit",
       "label": "F9 Card list in the message",
       "option": "i",
@@ -136,7 +136,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-docket .letter",
       "label": "F9 Card list in the message",
       "option": "i",
@@ -148,7 +148,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=folded] .banner.closed",
       "label": "F10 Closed-window notice",
       "option": "j",
@@ -160,7 +160,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=phone] button[data-act=arrived]",
       "label": "F11 Close an order as arrived or lost, with Undo",
       "option": "k",
@@ -172,7 +172,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-docket",
       "label": "F11 Close an order as arrived or lost, with Undo",
       "option": "k",
@@ -184,7 +184,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-the-letter [data-slot=folded] article.letter",
       "label": "F12 Serif type for the message",
       "option": "l",
@@ -196,10 +196,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-the-letter [data-slot=phone]",
       "label": "F13 Deadline bar above the letter",
-      "option": "m",
+      "option": "f13",
       "size": {
         "h": 932,
         "w": 430
@@ -208,10 +208,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-the-letter [data-slot=folded]",
       "label": "F14 Letter pager",
-      "option": "n",
+      "option": "f14",
       "size": {
         "h": 678,
         "w": 466
@@ -220,10 +220,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-letters",
       "label": "F15 No tab bar on the letter and runway screens",
-      "option": "o",
+      "option": "f15",
       "size": {
         "h": 678,
         "w": 466
@@ -232,10 +232,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-1.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-1.html",
       "focus": "#opt-claim-desk [data-slot=folded]",
       "label": "F16 Empty state for no late order",
-      "option": "p",
+      "option": "f16",
       "size": {
         "h": 678,
         "w": 466
@@ -244,10 +244,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-docket",
       "label": "F16 Empty state for no late order",
-      "option": "p",
+      "option": "f16",
       "size": {
         "h": 678,
         "w": 466
@@ -256,10 +256,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/claim-a-lost-package-blind-2.html",
+      "file": "docs/design-churn/mockups/claim-a-lost-package-blind-2.html",
       "focus": "#focus-letters",
       "label": "F17 Follow-up message after asking",
-      "option": "q",
+      "option": "f17",
       "size": {
         "h": 678,
         "w": 466
@@ -276,7 +276,7 @@
     {
       "design": "claim-a-lost-package-blind-1",
       "gain": "Every late order sits in one list, soonest deadline first, with its days left in a warning tone, and a tap opens that order's claim page.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (Claim desk), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (Docket). Alternative to F2 and F3. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (Claim desk), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (Docket). Alternative to F2 and F3. (tag: claim-helper; the same idea in other sets)",
       "id": "f1-claim-desk-list",
       "key": "a",
       "label": "F1 Claim desk list",
@@ -285,7 +285,7 @@
     {
       "design": "claim-a-lost-package-blind-1",
       "gain": "The first screen is the finished message to the seller, and each fact in it is underlined and opens the source of that fact.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (The letter), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (Letters). Alternative to F1 and F3. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (The letter), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (Letters). Alternative to F1 and F3. (tag: claim-helper; the same idea in other sets)",
       "id": "f2-letter-first",
       "key": "b",
       "label": "F2 Letter first",
@@ -294,7 +294,7 @@
     {
       "design": "claim-a-lost-package-blind-2-s-list-c-runway",
       "gain": "One chart shows every late order from its order date to its claim deadline, with a Today line, and a tap opens the claim kit in a sheet.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html (Runway). Alternative to F1 and F2. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html (Runway). Alternative to F1 and F2. (tag: claim-helper; the same idea in other sets)",
       "id": "f3-runway-chart",
       "key": "c",
       "label": "F3 Runway chart",
@@ -303,7 +303,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-notrack",
       "gain": "The message drops the tracking line when there is no tracking number, makes no claim about where the package is when the carrier read failed or is still loading, and says the carrier shows delivered but the package never arrived when the carrier says delivered.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (carrier states), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (message variants). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (carrier states), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (message variants). (tag: claim-helper; the same idea in other sets)",
       "id": "f4-message-that-matches-what-is-k",
       "key": "d",
       "label": "F4 Message that matches what is known",
@@ -312,7 +312,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-edited",
       "gain": "The owner can edit the drafted message, the edits stay when they leave and come back, and \"Use the drafted text\" or \"Undo edits\" puts the draft back.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "f5-editable-message-kept-per-orde",
       "key": "e",
       "label": "F5 Editable message kept per order",
@@ -321,7 +321,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-copied",
       "gain": "Copy puts the message on the clipboard, then the bar offers \"Mark as sent\" (or, in the other layout, \"I sent it, mark as asked\"), so the app never says a message went out when it was only copied.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "f6-copy-then-mark-as-sent-or-aske",
       "key": "f",
       "label": "F6 Copy, then mark as sent or asked",
@@ -330,7 +330,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-share",
       "gain": "A Share button opens the iPhone share sheet with the message, so the owner can send it from Mail, Messages or Notes.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html (drawn as a stub). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html (drawn as a stub). (tag: claim-helper; the same idea in other sets)",
       "id": "f7-share-through-the-system-sheet",
       "key": "g",
       "label": "F7 Share through the system sheet",
@@ -339,7 +339,7 @@
     {
       "design": "claim-a-lost-package-blind-2-s-detail",
       "gain": "A two-choice control sets whether the message asks for a refund or a replacement, with refund as the default.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "f8-refund-or-replacement-ask",
       "key": "h",
       "label": "F8 Refund or replacement ask",
@@ -348,7 +348,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-evidence",
       "gain": "The message lists each card to be refunded, and switches let the owner leave the carrier line or the card list out.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (switches), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (card list). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html (switches), docs/design-churn/mockups/claim-a-lost-package-blind-2.html (card list). (tag: claim-helper; the same idea in other sets)",
       "id": "f9-card-list-in-the-message",
       "key": "i",
       "label": "F9 Card list in the message",
@@ -358,7 +358,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-expired",
       "gain": "A claim whose window has closed says so and says the seller may refuse, and the owner can still copy the message.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "f10-closed-window-notice",
       "key": "j",
       "label": "F10 Closed-window notice",
@@ -367,7 +367,7 @@
     {
       "design": "claim-a-lost-package-blind-1-s-claim",
       "gain": "\"It arrived\" or \"Mark as lost\" removes the order from the open list, and an Undo control brings it back.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: undo-log; the same idea in other sets)",
       "id": "f11-close-an-order-as-arrived-or-l",
       "key": "k",
       "label": "F11 Close an order as arrived or lost, with Undo",
@@ -377,7 +377,7 @@
     {
       "design": "claim-a-lost-package-blind-1",
       "gain": "The message is set in the system serif, and the rest of the screen stays in the system font.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "f12-serif-type-for-the-message",
       "key": "l",
       "label": "F12 Serif type for the message",
@@ -386,45 +386,45 @@
     {
       "design": "claim-a-lost-package-blind-1-s-late",
       "gain": "A bar above the letter shows how much of the claim window is left, in days and in the date.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html. (tag: claim-helper; the same idea in other sets)",
       "id": "deadline-bar-above-letter",
-      "key": "m",
+      "key": "f13",
       "label": "F13 Deadline bar above the letter",
       "lose": "none found by the designer."
     },
     {
       "design": "claim-a-lost-package-blind-1-s-sent",
       "gain": "The owner moves between one letter per late order by swipe or arrow, in a fixed order, and a sent letter keeps its place with a stamp.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "letter-pager",
-      "key": "n",
+      "key": "f14",
       "label": "F14 Letter pager",
       "lose": "none found by the designer."
     },
     {
       "design": "claim-a-lost-package-blind-2-c-letters-s-list",
       "gain": "The letter and runway screens drop the bottom tab bar, so the letter and chart keep the screen.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "no-tab-bar-on-letter-runway",
-      "key": "o",
+      "key": "f15",
       "label": "F15 No tab bar on the letter and runway screens",
       "lose": "none found by the designer."
     },
     {
       "design": "claim-a-lost-package-blind-1-s-empty",
       "gain": "A screen with no late order says so in one sentence with one control.",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-1.html, docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "empty-state-no-late-order",
-      "key": "p",
+      "key": "f16",
       "label": "F16 Empty state for no late order",
       "lose": "none found by the designer."
     },
     {
       "design": "claim-a-lost-package-blind-2-c-letters-s-asked",
       "gain": "Once the owner marks a seller as asked, the message becomes a short follow-up, and the main button reads \"Copy follow-up\".",
-      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/claim-a-lost-package-blind-2.html. (tag: claim-helper; the same idea in other sets)",
       "id": "follow-up-after-asking",
-      "key": "q",
+      "key": "f17",
       "label": "F17 Follow-up message after asking",
       "lose": "none found by the designer."
     },
@@ -432,18 +432,15 @@
       "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
       "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
       "id": "delete-all-unticked",
-      "key": "r",
+      "key": "m",
       "label": "Delete every feature in this set that I left unticked",
       "lose": "A feature you skipped by mistake is deleted too."
     }
   ],
-  "owner": "Mailaudit Coordinator - Outlook",
-  "recommended": [
-    "a",
-    "d",
-    "g"
-  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
   "ref": "docs/design-churn/features/claim-a-lost-package.md; item 110",
+  "replied": "2026-12-05T21:53:00Z",
+  "reply": "This question moved. Answer on https://claude.ai/artifact/SUuQ8v7dBDCexif7doGLtj",
   "repo": "swlshiv/mailaudit",
   "short": "claim-a-lost-package",
   "shown": [
@@ -509,36 +506,36 @@
     },
     {
       "id": "deadline-bar-above-letter",
-      "key": "m",
+      "key": "f13",
       "label": "F13 Deadline bar above the letter"
     },
     {
       "id": "letter-pager",
-      "key": "n",
+      "key": "f14",
       "label": "F14 Letter pager"
     },
     {
       "id": "no-tab-bar-on-letter-runway",
-      "key": "o",
+      "key": "f15",
       "label": "F15 No tab bar on the letter and runway screens"
     },
     {
       "id": "empty-state-no-late-order",
-      "key": "p",
+      "key": "f16",
       "label": "F16 Empty state for no late order"
     },
     {
       "id": "follow-up-after-asking",
-      "key": "q",
+      "key": "f17",
       "label": "F17 Follow-up message after asking"
     },
     {
       "id": "delete-all-unticked",
-      "key": "r",
+      "key": "m",
       "label": "Delete every feature in this set that I left unticked"
     }
   ],
   "status": "open",
   "title": "Should the app hold a drafted claim message for each late order, and which layout should carry it?, tick the features to build",
-  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: shortest path from a late order to a sent claim."
+  "why": "Tick a feature to build it. Leave it unticked and it stays undecided. Tick the last box to delete every feature you left unticked."
 }

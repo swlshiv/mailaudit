@@ -1,0 +1,72 @@
+{
+  "added": "2026-12-03T16:05:00Z",
+  "closed": "2026-12-03T23:20:00Z",
+  "context": "Goal: after a check-in on Packages, refocus keeps you typing the next search (\"refocus after check-in as a toggle\", owner 02:41 CST Nov 29, fb-0241-2; PR 426).\nProblem (rule): on the folded Duo, with a search typed, if you put the keys away and check in a line near the bottom, refocus raises the keys again. The search pill then lands over the line you just checked and the keys cover the rest. You only see a green strip, so you can't tell you checked the right line. Your ruling (decision find-refocus-after-check-in) says refocus happens whenever the setting is on and the search has text, so changing it needs your word.\nBased on (measured): design review shot 23 on the folded Duo, 10:03 CST Dec 3: count moved 4/14 to 5/14, the checked line hidden under the pill (coordinator).\nBased on (read): ManifestKit `requestRefocus()` checks only the setting and the search text, not whether the keys were up (coordinator).\nDeparts from: decision find-refocus-after-check-in \u2014 refocus fires only when the keyboard was already up when you pressed.\nWaiting on: your answer; the coordinator holds PR 426's merge on this, and the lane prepares option a meanwhile without pushing.",
+  "holds": "PR 426's merge waits for your answer.",
+  "home": "decision find-refocus-after-check-in; PR 426",
+  "id": "refocus-only-if-keys-were-up",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T23:13:20Z",
+    "choice": "a",
+    "note": "a: Refocus only if the keyboard was up when you pressed check-in (saved on the page)."
+  },
+  "n": 151,
+  "options": [
+    {
+      "gain": "Putting the keys away keeps them away, and the line you checked stays in view.",
+      "how": "Refocus fires only when the keyboard was already up at the press; with the keys away, the check-in leaves them away.",
+      "id": "only-if-keys-were-up",
+      "key": "a",
+      "label": "Refocus only if the keyboard was up when you pressed check-in",
+      "lose": "After you put the keys away, you tap the pill once to type again."
+    },
+    {
+      "gain": "Always back to typing with no extra tap.",
+      "how": "Refocus stays as built; the list scrolls by the least amount that keeps the checked line above the keys.",
+      "id": "scroll-to-keep-line",
+      "key": "b",
+      "label": "Keep refocusing, but scroll the list just enough to keep the checked line above the rising keys",
+      "lose": "The list moves under your finger, which breaks your no-layout-shift rule (invariant no-layout-shift-under-pointer) and needs an exception."
+    },
+    {
+      "gain": "Nothing changes.",
+      "how": "Refocus keeps raising the keys whenever the setting is on and the search has text.",
+      "id": "leave-as-built",
+      "key": "c",
+      "label": "Leave it as built",
+      "lose": "The checked line can hide on the folded Duo."
+    }
+  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "pick": "a",
+  "recommended": "a",
+  "ref": "PR 426; fb-0241-2; decision find-refocus-after-check-in",
+  "replied": "2026-12-03T23:20:00Z",
+  "reply": "You picked a (saved on the page, 2026-12-03 17:13 CST): refocus fires only when the keyboard was already up when you pressed check-in. I told the coordinator, who holds PR 426's merge on this. Closed. 17:20 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Refocus: only if the keys were up?",
+  "shown": [
+    {
+      "id": "only-if-keys-were-up",
+      "key": "a",
+      "label": "Refocus only if the keyboard was up when you pressed check-in"
+    },
+    {
+      "id": "scroll-to-keep-line",
+      "key": "b",
+      "label": "Keep refocusing, but scroll the list just enough to keep the checked line above the rising keys"
+    },
+    {
+      "id": "leave-as-built",
+      "key": "c",
+      "label": "Leave it as built"
+    }
+  ],
+  "status": "closed",
+  "stops": [
+    "PR 426"
+  ],
+  "title": "Should refocus raise the keyboard you put away?",
+  "why": "Putting the keys away should keep them away, and the line you just checked should stay in view (coordinator's recommendation)."
+}

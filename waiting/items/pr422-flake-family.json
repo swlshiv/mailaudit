@@ -1,0 +1,72 @@
+{
+  "added": "2026-12-03T03:31:00Z",
+  "closed": "2026-12-03T04:40:00Z",
+  "context": "Goal: PR 422, the iPhone 18 Pro UI test fixes, lands.\nProblem (rule): your grant (item 139, \"stop the test flaking, approved\") names the Clear test; on the new head fa262ed0 a different test went red 2/2 in one run (PackageStampUITests.testRemoveIsTwoTapsAndTheAskHangsBelowTheRowMovingNothing) and passed in the sibling run of the same head; a grant covers only the act it names, so a fix to this test needs your word.\nBased on (measured): run 47022743957 job 143968234644: the remove ask lives 4 s and slow-runner lookups outlast it; draft run 47022170067 on the same head is green (coordinator).\nBased on (read): three shards are still running, so more of the same kind may show (coordinator).\nDeparts from: PR 422 head fa262ed0 \u2014 gains test-side wait fixes in PackageStampUITests.swift (about lines 265 to 273), same assertions, no product code.\nWaiting on: your answer; the coordinator waits on this for PR 422 only.",
+  "holds": "PR 422 waits for your answer.",
+  "home": "PR 422 round-4 record; item 139",
+  "id": "pr422-flake-family",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T04:32:05Z",
+    "choice": "a",
+    "note": "a: widen the grant to every slow-runner pro-ui flake on PR 422 (saved on the page)."
+  },
+  "n": 140,
+  "options": [
+    {
+      "gain": "PR 422 can land without a new ask per flake.",
+      "how": "The grant covers every pro-ui test on PR 422 that fails on slow-runner timing: test-side waits only, same assertions, no product code, each fix named in the round-4 record.",
+      "id": "widen-to-family",
+      "key": "a",
+      "label": "Widen the grant to every pro-ui test on PR 422 that fails on slow-runner timing",
+      "lose": "Round 4's diff grows by a few test waits."
+    },
+    {
+      "gain": "The smallest diff.",
+      "how": "The grant covers this one test only.",
+      "id": "widen-to-one-test",
+      "key": "b",
+      "label": "Widen it to this one test only",
+      "lose": "Another ask if a third test flakes."
+    },
+    {
+      "gain": "No wider grant.",
+      "how": "The flaky tests move into their own lane PR, and PR 422 lands without them.",
+      "id": "split-flaky-tests",
+      "key": "c",
+      "label": "Split the flaky tests into their own lane PR and land PR 422 without them",
+      "lose": "Those tests stay red on main's pro-ui runs until that lane lands."
+    }
+  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "pick": "a",
+  "recommended": "a",
+  "ref": "PR 422; item 139; head fa262ed0; run 47022743957",
+  "replied": "2026-12-03T04:40:00Z",
+  "reply": "You picked a (saved on the page, 2026-12-02 22:32 CST): the round-4 grant widens to every pro-ui test on PR 422 that fails on slow-runner timing: test-side waits only, same assertions, no product code, each fix named in the round-4 record. I told the coordinator. Closed. 22:40 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "PR 422: widen round-4 grant to the flake family?",
+  "shown": [
+    {
+      "id": "widen-to-family",
+      "key": "a",
+      "label": "Widen the grant to every pro-ui test on PR 422 that fails on slow-runner timing"
+    },
+    {
+      "id": "widen-to-one-test",
+      "key": "b",
+      "label": "Widen it to this one test only"
+    },
+    {
+      "id": "split-flaky-tests",
+      "key": "c",
+      "label": "Split the flaky tests into their own lane PR and land PR 422 without them"
+    }
+  ],
+  "status": "closed",
+  "stops": [
+    "PR 422"
+  ],
+  "title": "Widen PR 422's round-4 grant to the other slow-runner test flakes?",
+  "why": "The fixes are test-side waits with the same assertions and no product code, so a wider grant keeps PR 422 from asking again for each flake (coordinator's recommendation)."
+}

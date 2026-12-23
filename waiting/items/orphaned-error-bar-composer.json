@@ -1,0 +1,61 @@
+{
+  "added": "2026-12-10T23:43:52-06:00",
+  "context": "Goal: a failed check-in save never hides the composer's card count, Cancel and Save envelope.\nProblem (rule): on the phone, with the Orphaned composer open and the keyboard up, the red error bar covers the composer's footer, and only you can say which way it should give.\nBased on (read): native/Manifest/OrphanedView.swift:36 the error bar is an overlay at the bottom of the list, over the composer.\nDeparts from: the phone's error bar (OrphanedView.swift:36, an overlay on the composer footer) \u2014 it would make room or float clear, or hide on a tap; the web shows no such bar (none found in app.jsx).\nWaiting on: nothing stopped; the lane keeps building and the coordinator acts next.",
+  "home": "step native-merge-notice-screen",
+  "kind": "decision",
+  "look": false,
+  "n": 175,
+  "options": [
+    {
+      "gain": "Save, Cancel and the count are always reachable.",
+      "how": "While the bar shows, the composer moves up by the bar's height, so nothing is covered.",
+      "id": "make-room",
+      "key": "a",
+      "label": "The bar takes room",
+      "lose": "The composer jumps up when a save fails, though never under a finger."
+    },
+    {
+      "gain": "The footer stays put.",
+      "how": "The bar sits just above the footer and the list scrolls so nothing is hidden.",
+      "id": "float-clear",
+      "key": "b",
+      "label": "The bar floats above the footer",
+      "lose": "The list is shorter while the bar shows, so a row can scroll away."
+    },
+    {
+      "gain": "Nothing to build.",
+      "how": "The bar still covers the footer, and a tap on it hides it.",
+      "id": "tap-hides",
+      "key": "c",
+      "label": "Leave it, tap to hide the bar",
+      "lose": "The footer stays hidden until you tap, and Save is blocked meanwhile."
+    }
+  ],
+  "owner": "Mailaudit Coordinator - C1",
+  "rank": 14,
+  "rankWhy": "It sits last because nothing waits on it and the others do.",
+  "recommended": "a",
+  "ref": "Phone error bar over the Orphaned composer",
+  "repo": "swlshiv/mailaudit",
+  "short": "Error bar and composer",
+  "shown": [
+    {
+      "id": "make-room",
+      "key": "a",
+      "label": "The bar takes room"
+    },
+    {
+      "id": "float-clear",
+      "key": "b",
+      "label": "The bar floats above the footer"
+    },
+    {
+      "id": "tap-hides",
+      "key": "c",
+      "label": "Leave it, tap to hide the bar"
+    }
+  ],
+  "status": "open",
+  "title": "When a check-in fails to save, how should the error bar and the open composer share the screen?",
+  "why": "It is the only choice that never hides Save, and the jump happens only on a failed save."
+}

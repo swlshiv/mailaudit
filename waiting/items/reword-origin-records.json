@@ -1,0 +1,55 @@
+{
+  "added": "2026-12-03T00:41:00Z",
+  "closed": "2026-12-03T04:40:00Z",
+  "context": "Goal: the records say the true thing about where the app is served, so no session plans around a move that already happened.\nProblem (rule): three records still describe the site's origin as one that never changes (sync-revamp-cloudflare line 30: \"no device moves to a new origin\"; a-host-migration-resets-storage and every-origin-has-own-storage), while the README and the dev server name the live site as swlshiv.github.io; records hold your rulings, so only you OK rewording them.\nBased on (read): origin/main README.md line 7 and dev-server.mjs line 10 name https://swlshiv.github.io/mailaudit/; docs/decisions/sync-revamp-cloudflare.md line 30 was last written on 2026-11-08, before the move to the swlshiv account (read by the outlook triage, 2026-12-02; I did not re-read the full records).\nDeparts from: main's three records \u2014 option a rewords their origin lines to the current site; no ruling's meaning changes.\nWaiting on: your answer; nothing runs meanwhile, and the other lanes continue.",
+  "home": "docs/decisions: a-host-migration-resets-storage, every-origin-has-own-storage, sync-revamp-cloudflare",
+  "id": "reword-origin-records",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T04:32:05Z",
+    "choice": "a",
+    "note": "a: reword the three records (saved on the page)."
+  },
+  "n": 138,
+  "options": [
+    {
+      "gain": "The records match the live site, so a session reads the true origin.",
+      "how": "A docs-only pull request rewords the origin lines in the three records to the current site, and changes no ruling.",
+      "id": "reword-records",
+      "key": "a",
+      "label": "Reword the three records to the current site",
+      "lose": "A docs pull request to review, and your old wording on those lines is replaced."
+    },
+    {
+      "gain": "No change to records you ruled on.",
+      "how": "The three records stay as they are.",
+      "id": "leave-records",
+      "key": "b",
+      "label": "Leave them as they are",
+      "lose": "The records keep saying no device moves to a new origin."
+    }
+  ],
+  "owner": "Mailaudit Triage - Gmail local_8f81e3cb-b696-45b2-ae19-8d260e012a7e",
+  "pick": "a",
+  "recommended": "a",
+  "ref": "sync-revamp-cloudflare line 30; a-host-migration-resets-storage; every-origin-has-own-storage",
+  "replied": "2026-12-03T04:40:00Z",
+  "reply": "You picked a (saved on the page, 2026-12-02 22:32 CST): reword the three records. Draft PR 434 does it: each record now names the 2026-11-26 move to swlshiv.github.io, and no ruling changes. check:records has not run; CI runs it. Merge waits for the batch runner or your word. Closed. 22:40 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Reword origin records to the current site",
+  "shown": [
+    {
+      "id": "reword-records",
+      "key": "a",
+      "label": "Reword the three records to the current site"
+    },
+    {
+      "id": "leave-records",
+      "key": "b",
+      "label": "Leave them as they are"
+    }
+  ],
+  "status": "closed",
+  "title": "May the three records about the site's origin be reworded to say where the app is served now?",
+  "why": "The records are docs only and the reword changes no ruling's meaning; it keeps a future session from planning around a move that already happened."
+}

@@ -45,7 +45,8 @@
       "lose": "Capitals and the caret sit high, the test needs a new target, and the largest text size is not yet shown."
     }
   ],
-  "owner": "Mailaudit Coordinator - Outlook",
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "pick": "a",
   "port": false,
   "recommended": "a",
   "ref": "PR 421 (the search pill)",

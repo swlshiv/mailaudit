@@ -1,0 +1,56 @@
+{
+  "added": "2026-12-05T00:07:00Z",
+  "closed": "2026-12-05T04:26:00Z",
+  "context": "Goal: checking cards off at the mailbox never makes the list jump under your thumb.\nProblem (rule): with Showing on Unreceived (the default), pressing the check that completes a package's last owed line removes the whole package from the list at once, under your thumb, on the web and on the native app. A line checked inside a package that still owes something stays put. No record rules on this case, so it needs your word.\nBased on (read): src/view-rules.mjs:426 says a package in full drops at once under hideDone, even with sticky lines; the native copy is pinned by PackagesShowingTests.testAFullyInPackageDropsAtOnceEvenWhileALineIsSticky.\nBased on (read): ruled-head-showing-unreceived says Showing starts on Unreceived every load and avoids breaking no-layout-shift-under-pointer, but is silent on a completed package leaving.\nBased on (read): the web's sticky set already keeps a checked line listed until the query, Showing, view or stamped filter changes, or after RESUME_RESET_MS (60 s) away.\nDeparts from: main \u2014 a completed package leaves the Unreceived list on the press (web and native); option b changes that on both clients.\nWaiting on: your answer; non-blocking: PR 426 does not wait on it and work goes on with option a.",
+  "holds": "Nothing waits; the lane works on with option a.",
+  "home": "lane showing-refocus (PR 426); src/view-rules.mjs:426",
+  "id": "completed-package-drop",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-05T04:24:08Z",
+    "choice": "a",
+    "note": "a: Keep the drop on press (saved on the page)."
+  },
+  "n": 159,
+  "options": [
+    {
+      "gain": "No new rule or test; the list shows only what is still outstanding the moment you finish a package.",
+      "how": "A package whose last owed line is checked leaves the Unreceived list at once, as both clients do today.",
+      "id": "completed-package-drop-keep",
+      "key": "a",
+      "label": "Keep the drop on press (recommended)",
+      "lose": "The row under your thumb disappears and the rows below slide up when you finish a package."
+    },
+    {
+      "gain": "Nothing moves under your thumb when you finish a package; you see it turn complete.",
+      "how": "A completed package stays listed as done until the filters change or RESUME_RESET_MS passes, on both clients.",
+      "id": "completed-package-drop-hold",
+      "key": "b",
+      "label": "Hold a finished package, listed as done",
+      "lose": "Touches the shared rule in view-rules.mjs, the web and the native app, and their tests; finished packages linger in the Unreceived list, so it stops showing only outstanding work. No mockup frame drawn: it needs a held-complete row state that does not exist yet."
+    }
+  ],
+  "owner": "lane showing-refocus local_d6b51f25-228f-45d4-986d-3ccf25f71866 (for the Mailaudit Coordinator)",
+  "pick": "a",
+  "recommended": "a",
+  "ref": "PR 426; src/view-rules.mjs:426; ruled-head-showing-unreceived",
+  "replied": "2026-12-05T04:26:00Z",
+  "reply": "You picked a (saved on the page, 2026-12-04 22:24 CST): a finished package leaves the Unreceived list at once, as both clients do today. I told the lane showing-refocus. Closed. 22:26 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Finished package: drop at once or hold?",
+  "shown": [
+    {
+      "id": "completed-package-drop-keep",
+      "key": "a",
+      "label": "Keep the drop on press (recommended)"
+    },
+    {
+      "id": "completed-package-drop-hold",
+      "key": "b",
+      "label": "Hold a finished package, listed as done"
+    }
+  ],
+  "status": "closed",
+  "title": "When you check off the last owed line of a package, should the package leave the Unreceived list at once, or stay listed as done?",
+  "why": "No record rules on this one case, and the invariant no-layout-shift-under-pointer says nothing moves under the pointer."
+}

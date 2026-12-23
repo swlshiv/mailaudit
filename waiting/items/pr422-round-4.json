@@ -1,0 +1,72 @@
+{
+  "added": "2026-12-03T02:38:00Z",
+  "closed": "2026-12-03T02:45:00Z",
+  "context": "Goal: PR 422, the iPhone 18 Pro UI test fixes, lands, and the PRs behind it move.\nProblem (rule): PR 422 now conflicts with main in one docs file (debt orphaned-composer-contrast, edited by PR 429, which merged at 19:42 CST); fixing the conflict moves the head past its round-3 review, and a move after round 3 needs your grant for round 4.\nBased on (measured): pro-ui-b failed 2/2 on one run of head 0999977e and passed on its sibling run of the same head, both today: a slow runner, not a logic bug (coordinator).\nBased on (read): every other check is green, 24 pass (coordinator).\nDeparts from: PR 422 head 0999977e \u2014 gains one merge of main that resolves the docs conflict; no code or test change.\nWaiting on: your answer; the coordinator waits on this for PR 422 only, and other lanes keep working.",
+  "holds": "PR 422 waits for your answer.",
+  "home": "PR 422; decision hold-unsafe-after-round-3",
+  "id": "pr422-round-4",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-03T02:43:00Z",
+    "choice": "b",
+    "note": "In the coordinator's chat: \"stop the test flaking, approved\" (relayed by the coordinator)."
+  },
+  "n": 139,
+  "options": [
+    {
+      "gain": "PR 422 and the four PRs behind it can land tonight.",
+      "how": "Round 4 is granted for exactly the merge of main into PR 422, then pro-ui-b is rerun.",
+      "id": "round-4-merge-only",
+      "key": "a",
+      "label": "Grant round 4 for exactly that merge of main, then rerun pro-ui-b",
+      "lose": "One more review round, on a docs-only merge."
+    },
+    {
+      "gain": "pro-ui-b may stop flaking.",
+      "how": "Round 4 is granted for the merge plus a longer wait on the flaky masthead check (PackageBulkUITests.swift line 290).",
+      "id": "round-4-merge-and-wait",
+      "key": "b",
+      "label": "Grant round 4 for the merge plus a longer wait on the flaky masthead check",
+      "lose": "A test change, so a wider review and one more CI run."
+    },
+    {
+      "gain": "No round 4 needed.",
+      "how": "PR 422's passing part ships as a new PR, and the Clear-search test moves into its own lane.",
+      "id": "split-pr",
+      "key": "c",
+      "label": "Split: ship the passing part as a new PR and move the Clear-search test to its own lane",
+      "lose": "Two PRs and more CI runs, landing later."
+    }
+  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "pick": "b",
+  "recommended": "a",
+  "ref": "PR 422; PR 429; debt orphaned-composer-contrast; head 0999977e",
+  "replied": "2026-12-03T02:45:00Z",
+  "reply": "You picked b in the coordinator's chat at 20:43 CST: \"stop the test flaking, approved\" (relayed by the coordinator; I did not see it myself). Round 4 is granted for the merge of main plus a longer wait on the flaky masthead check. The coordinator relayed it to lane pro-ui-red-fix, which writes the round-4 record in PR 422. Closed. 20:45 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "PR 422: grant round 4?",
+  "shown": [
+    {
+      "id": "round-4-merge-only",
+      "key": "a",
+      "label": "Grant round 4 for exactly that merge of main, then rerun pro-ui-b"
+    },
+    {
+      "id": "round-4-merge-and-wait",
+      "key": "b",
+      "label": "Grant round 4 for the merge plus a longer wait on the flaky masthead check"
+    },
+    {
+      "id": "split-pr",
+      "key": "c",
+      "label": "Split: ship the passing part as a new PR and move the Clear-search test to its own lane"
+    }
+  ],
+  "status": "closed",
+  "stops": [
+    "PR 422"
+  ],
+  "title": "Grant round 4 so PR 422 can merge?",
+  "why": "The merge is docs only and the failing check passed on its sibling run of the same head (coordinator's recommendation)."
+}

@@ -1,10 +1,10 @@
 {
-  "added": "2026-12-06T19:03:34Z",
-  "context": "Goal: you decide which features of the duo-poses idea get built and which get deleted.\nProblem (goal): only you can decide which of the 23 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): on the iPhone Duo you check a card in by its name, with the card in your hand (duo-card-in-hand, your 2026-10-27 12:25 CDT ruling).\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no duo-poses feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "added": "2026-12-03T05:40:00Z",
+  "context": "Goal: you decide which features of the duo-poses idea get built and which get deleted.\nProblem (goal): Which pose layout should the Duo use for the mail-day screens, and should the presses sit on the lower page or the answer page?; only you decide which of its 23 features to build.\nBased on (read): the set's feature file and its mockups, listed there (lane mockup-features, draft PR 435).\nBased on (ruling): duo-card-in-hand, ruled (more in the file).\nDeparts from: main has no duo-poses feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
   "designs": [
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-1.html",
       "focus": "#concept-desk .screen[data-pose=\"laptop\"]",
       "label": "F1 Stacked laptop and held-tall poses",
       "option": "a",
@@ -16,7 +16,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-informed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-informed-1.html",
       "focus": "#turned-book",
       "label": "F1 Stacked laptop and held-tall poses",
       "option": "a",
@@ -28,7 +28,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-2.html",
       "focus": "#focus-turning",
       "label": "F1 Stacked laptop and held-tall poses",
       "option": "a",
@@ -40,7 +40,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-2.html",
       "focus": "#focus-facing",
       "label": "F2 Facing leaves",
       "option": "b",
@@ -52,7 +52,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#calculator-tall",
       "label": "F3 Desk calculator keys",
       "option": "c",
@@ -64,7 +64,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-1.html",
       "focus": "#concept-adder .screen[data-pose=\"laptop\"]",
       "label": "F3 Desk calculator keys",
       "option": "c",
@@ -76,7 +76,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#ledger-tall",
       "label": "F4 Ledger list of orders",
       "option": "d",
@@ -88,7 +88,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-informed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-informed-1.html",
       "focus": "#desk-board",
       "label": "F5 Desk board: every act under the thumbs",
       "option": "e",
@@ -100,7 +100,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-1.html",
       "focus": "#focus-typewriter",
       "label": "F6 Typewriter: a read-only standing page",
       "option": "f",
@@ -112,7 +112,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-1.html",
       "focus": "#focus-desk",
       "label": "F7 Desk keeps today's press places",
       "option": "g",
@@ -124,7 +124,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-2.html",
       "focus": "#f-laptop",
       "label": "F8 Index tabs at the page spine",
       "option": "h",
@@ -136,7 +136,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-2.html",
       "focus": "#f-laptop .spine[aria-label=\"Desk page\"]",
       "label": "F8 Index tabs at the page spine",
       "option": "h",
@@ -148,7 +148,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#calculator-book",
       "label": "F9 No tab bar in the calculator pose",
       "option": "i",
@@ -160,7 +160,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#ledger-book",
       "label": "F9 No tab bar in the calculator pose",
       "option": "i",
@@ -172,7 +172,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-1.html",
       "focus": "#concept-desk .screen[data-pose=\"laptop\"] *:has(> .rowbtn .flag.late)",
       "label": "F10 May be lost at 21 days",
       "option": "j",
@@ -184,7 +184,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-1.html",
       "focus": "#focus-tw-folded",
       "label": "F11 Card in Hand on one folded page",
       "option": "k",
@@ -196,7 +196,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-informed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-informed-1.html",
       "focus": ".snap[data-snap=\"desk:folded:l\"]",
       "label": "F11 Card in Hand on one folded page",
       "option": "k",
@@ -208,7 +208,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-2.html",
       "focus": "#f-folded",
       "label": "F11 Card in Hand on one folded page",
       "option": "k",
@@ -220,7 +220,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-2.html",
       "focus": "#f-laptop",
       "label": "F12 Packages stacked: list on top, control below",
       "option": "l",
@@ -232,7 +232,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-informed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-informed-1.html",
       "focus": "#turned-book .dev",
       "label": "F12 Packages stacked: list on top, control below",
       "option": "l",
@@ -244,10 +244,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#calculator-folded",
       "label": "F13 Owed total on the calculator",
-      "option": "m",
+      "option": "f13",
       "size": {
         "h": 704,
         "w": 466
@@ -256,10 +256,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-1.html",
       "focus": "#concept-adder .screen[data-pose=\"folded\"]",
       "label": "F14 The app's own keys, not the system keyboard",
-      "option": "n",
+      "option": "f14",
       "size": {
         "h": 678,
         "w": 466
@@ -268,10 +268,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-1.html",
       "focus": "#concept-adder .screen[data-pose=\"laptop\"]",
       "label": "F15 Match an order by its last digits",
-      "option": "o",
+      "option": "f15",
       "size": {
         "h": 951,
         "w": 669
@@ -280,10 +280,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#ledger-folded",
       "label": "F16 Tab bar as a capsule",
-      "option": "p",
+      "option": "f16",
       "size": {
         "h": 704,
         "w": 466
@@ -292,10 +292,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-2.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-2.html",
       "focus": "#calculator-tall .keys",
       "label": "F17 Echo line on the keys page",
-      "option": "q",
+      "option": "f17",
       "size": {
         "h": 436,
         "w": 669
@@ -304,10 +304,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-blind-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-blind-1.html",
       "focus": "#concept-desk .screen[data-pose=\"book\"]",
       "label": "F18 Undo instead of a confirm on Mark arrived",
-      "option": "r",
+      "option": "f18",
       "size": {
         "h": 669,
         "w": 951
@@ -316,10 +316,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-1.html",
       "focus": "#focus-desk",
       "label": "F19 Post bar at the answer page foot",
-      "option": "s",
+      "option": "f19",
       "size": {
         "h": 951,
         "w": 669
@@ -328,10 +328,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-1.html",
       "focus": "#focus-desk",
       "label": "F21 Packages search below the fold",
-      "option": "u",
+      "option": "f21",
       "size": {
         "h": 951,
         "w": 669
@@ -340,10 +340,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-directed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-directed-1.html",
       "focus": "#focus-desk .pg.top",
       "label": "F22 Larger type on the answer page",
-      "option": "v",
+      "option": "f22",
       "size": {
         "h": 436,
         "w": 669
@@ -352,10 +352,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/duo-poses-informed-1.html",
+      "file": "docs/design-churn/mockups/duo-poses-informed-1.html",
       "focus": "#turned-book .dev",
       "label": "F23 Released box for a released card",
-      "option": "w",
+      "option": "f23",
       "size": {
         "h": 807,
         "w": 568
@@ -372,7 +372,7 @@
     {
       "design": "duo-poses-blind-1",
       "gain": "The answer page sits on top and the keys or acts sit below, in the laptop pose and the held-tall pose alike.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html (laptop pose), docs/design-churn/mockups/duo-poses-blind-2.html (tall pose), docs/design-churn/mockups/duo-poses-informed-1.html (turned book), docs/design-churn/mockups/duo-poses-directed-2.html (Turning leaves). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html (laptop pose), docs/design-churn/mockups/duo-poses-blind-2.html (tall pose), docs/design-churn/mockups/duo-poses-informed-1.html (turned book), docs/design-churn/mockups/duo-poses-directed-2.html (Turning leaves). (tag: duo-layout; the same idea in other sets)",
       "id": "f1-stacked-laptop-and-held-tall-p",
       "key": "a",
       "label": "F1 Stacked laptop and held-tall poses",
@@ -381,7 +381,7 @@
     {
       "design": "duo-poses-directed-2",
       "gain": "The keys sit on the desk page, and the answer stays on the other page, as the literal reading of the pose rule.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-2.html (Facing leaves). Alternative to F1. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-2.html (Facing leaves). Alternative to F1. (tag: duo-layout; the same idea in other sets)",
       "id": "f2-facing-leaves",
       "key": "b",
       "label": "F2 Facing leaves",
@@ -390,7 +390,7 @@
     {
       "design": "duo-poses-blind-2",
       "gain": "The owner marks arrivals on a calculator screen, with the keys on one page and a paper roll of orders above them.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html (Desk calculator), docs/design-churn/mockups/duo-poses-blind-1.html (adding machine). Alternative to F4. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html (Desk calculator), docs/design-churn/mockups/duo-poses-blind-1.html (adding machine). Alternative to F4. (tag: calculator; the same idea in other sets)",
       "id": "f3-desk-calculator-keys",
       "key": "c",
       "label": "F3 Desk calculator keys",
@@ -399,7 +399,7 @@
     {
       "design": "duo-poses-blind-2",
       "gain": "The screen stays a list of orders with search, and each row holds its mark until the next act.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html (Ledger). Alternative to F3. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html (Ledger). Alternative to F3. (tag: calculator; the same idea in other sets)",
       "id": "f4-ledger-list-of-orders",
       "key": "d",
       "label": "F4 Ledger list of orders",
@@ -408,7 +408,7 @@
     {
       "design": "duo-poses-informed-1",
       "gain": "The lower page holds one fixed stack from the fold: the field and Close, a strip of matches with New envelope, then the acts.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-informed-1.html (Desk board). Alternative to F6 and F7. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-informed-1.html (Desk board). Alternative to F6 and F7. (tag: duo-layout; the same idea in other sets)",
       "id": "f5-desk-board-every-act-under-the",
       "key": "e",
       "label": "F5 Desk board: every act under the thumbs",
@@ -417,7 +417,7 @@
     {
       "design": "duo-poses-directed-1-c-typewriter-p-laptop-s-two",
       "gain": "The page that stands in the laptop pose only shows lines and takes no tap, and each match row has its own check box.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html (Typewriter). Alternative to F5 and F7. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html (Typewriter). Alternative to F5 and F7. (tag: duo-layout; the same idea in other sets)",
       "id": "f6-typewriter-a-read-only-standin",
       "key": "f",
       "label": "F6 Typewriter: a read-only standing page",
@@ -426,7 +426,7 @@
     {
       "design": "duo-poses-directed-1-c-desk-p-laptop-s-one",
       "gain": "Each press stays where it is today, and the pages turn to reach the acts.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html (Desk). Alternative to F5 and F6. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html (Desk). Alternative to F5 and F6. (tag: duo-layout; the same idea in other sets)",
       "id": "f7-desk-keeps-today-s-press-place",
       "key": "g",
       "label": "F7 Desk keeps today's press places",
@@ -435,7 +435,7 @@
     {
       "design": "duo-poses-directed-2-c-turning-p-laptop",
       "gain": "The answer page gets tabs for Envelope, All copies and Late, and the desk page gets tabs for Desk and Held, each with a badge.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-2.html (index tabs, All copies, Held). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-2.html (index tabs, All copies, Held). (tag: card-in-hand; the same idea in other sets)",
       "id": "f8-index-tabs-at-the-page-spine",
       "key": "h",
       "label": "F8 Index tabs at the page spine",
@@ -444,7 +444,7 @@
     {
       "design": "duo-poses-blind-2",
       "gain": "The calculator screen drops the bottom tab bar.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html (no tab bar). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html (no tab bar). (tag: calculator; the same idea in other sets)",
       "id": "f9-no-tab-bar-in-the-calculator-p",
       "key": "i",
       "label": "F9 No tab bar in the calculator pose",
@@ -453,7 +453,7 @@
     {
       "design": "duo-poses-blind-1",
       "gain": "An order not arrived 21 days after ordering gets a \"may be lost\" mark.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html (May be lost after 21 days). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html (May be lost after 21 days). (tag: lost-mail-flag; the same idea in other sets)",
       "id": "f10-may-be-lost-at-21-days",
       "key": "j",
       "label": "F10 May be lost at 21 days",
@@ -462,7 +462,7 @@
     {
       "design": "duo-poses-directed-1-s-one",
       "gain": "Card in Hand opens on the folded screen, with the answer above and the field, matches and keys below.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-informed-1.html (desk board option), docs/design-churn/mockups/duo-poses-directed-1.html (Typewriter on the folded screen), docs/design-churn/mockups/duo-poses-directed-2.html (one screen). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-informed-1.html (desk board option), docs/design-churn/mockups/duo-poses-directed-1.html (Typewriter on the folded screen), docs/design-churn/mockups/duo-poses-directed-2.html (one screen). (tag: card-in-hand; the same idea in other sets)",
       "id": "f11-card-in-hand-on-one-folded-pag",
       "key": "k",
       "label": "F11 Card in Hand on one folded page",
@@ -471,7 +471,7 @@
     {
       "design": "duo-poses-directed-2-c-turning-p-laptop-s-packages",
       "gain": "Packages in the stacked poses shows the masthead and list on the top page and the Card in Hand control on the lower page.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-2.html (Packages stacked), docs/design-churn/mockups/duo-poses-informed-1.html (Packages stacked). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-2.html (Packages stacked), docs/design-churn/mockups/duo-poses-informed-1.html (Packages stacked). (tag: duo-layout; the same idea in other sets)",
       "id": "f12-packages-stacked-list-on-top-c",
       "key": "l",
       "label": "F12 Packages stacked: list on top, control below",
@@ -480,45 +480,45 @@
     {
       "design": "duo-poses-blind-2",
       "gain": "The calculator page shows the total cost of orders not yet arrived.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html, docs/design-churn/mockups/duo-poses-directed-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html, docs/design-churn/mockups/duo-poses-directed-2.html. (tag: calculator; the same idea in other sets)",
       "id": "owed-total-on-the-calculator",
-      "key": "m",
+      "key": "f13",
       "label": "F13 Owed total on the calculator",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-blind-1-c-adder-p-folded",
       "gain": "The calculator uses the app's own keys instead of the system keyboard.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html. (tag: calculator; the same idea in other sets)",
       "id": "the-app-s-own-keys-not-the-syste",
-      "key": "n",
+      "key": "f14",
       "label": "F14 The app's own keys, not the system keyboard",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-blind-1-c-adder-p-laptop-s-typing",
       "gain": "The owner types the last digits of an order number and the matching order comes up.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html. (tag: search; the same idea in other sets)",
       "id": "match-an-order-by-its-last-digit",
-      "key": "o",
+      "key": "f15",
       "label": "F15 Match an order by its last digits",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-blind-2",
       "gain": "The tab bar floats as a rounded capsule instead of the house bar with 8 px corners.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html. (tag: duo-layout; the same idea in other sets)",
       "id": "tab-bar-as-a-capsule",
-      "key": "p",
+      "key": "f16",
       "label": "F16 Tab bar as a capsule",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-blind-2",
       "gain": "When the keys sit a hinge away from the answer, a line on the keys page repeats the answer.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-2.html. (tag: calculator; the same idea in other sets)",
       "id": "echo-line-on-the-keys-page",
-      "key": "q",
+      "key": "f17",
       "label": "F17 Echo line on the keys page",
       "lose": "none found by the designer.",
       "note": "Picture shows the nearest part, not the press."
@@ -526,9 +526,9 @@
     {
       "design": "duo-poses-blind-1-c-desk-p-book-s-arrived",
       "gain": "Mark arrived needs no confirm: the marked row holds its place until the next act, and Undo takes the mark back.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html, docs/design-churn/mockups/duo-poses-blind-2.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-blind-1.html, docs/design-churn/mockups/duo-poses-blind-2.html. (tag: undo-log; the same idea in other sets)",
       "id": "undo-instead-of-a-confirm-on-mar",
-      "key": "r",
+      "key": "f18",
       "label": "F18 Undo instead of a confirm on Mark arrived",
       "lose": "none found by the designer.",
       "note": "Picture shows the nearest part, not the press."
@@ -536,44 +536,44 @@
     {
       "design": "duo-poses-directed-1-c-desk-p-laptop-s-offer",
       "gain": "The Post button sits at the foot of the answer page in the stacked poses, above the keys.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html, docs/design-churn/mockups/duo-poses-informed-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html, docs/design-churn/mockups/duo-poses-informed-1.html. (tag: duo-layout; the same idea in other sets)",
       "id": "post-bar-at-the-answer-page-foot",
-      "key": "s",
+      "key": "f19",
       "label": "F19 Post bar at the answer page foot",
       "lose": "none found by the designer."
     },
     {
       "gain": "After a row tick the bar still offers \"Post the held card here\", so a held card is never stranded.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html. (tag: card-in-hand; the same idea in other sets)",
       "id": "offer-to-post-the-held-card-afte",
-      "key": "t",
+      "key": "f20",
       "label": "F20 Offer to post the held card after a row tick",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-directed-1-c-desk-p-laptop-s-search",
       "gain": "Packages gets a search below the fold that filters by seller, order id or card name, with \"No order matches\" and Clear search.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html. (tag: search; the same idea in other sets)",
       "id": "packages-search-below-the-fold",
-      "key": "u",
+      "key": "f21",
       "label": "F21 Packages search below the fold",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-directed-1-c-desk-p-laptop-s-offer",
       "gain": "On the answer page in the stacked poses, the seller reads as a large title, the lines as body text, and the day figures at 34 points.",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html. (tag: large-type; the same idea in other sets)",
       "id": "larger-type-on-the-answer-page",
-      "key": "v",
+      "key": "f22",
       "label": "F22 Larger type on the answer page",
       "lose": "none found by the designer."
     },
     {
       "design": "duo-poses-informed-1-c-turned-p-laptop-s-released",
       "gain": "When a new envelope releases a card still held, a Released box shows below the field, and a chip reads \"1 released\".",
-      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html, docs/design-churn/mockups/duo-poses-informed-1.html. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/duo-poses-directed-1.html, docs/design-churn/mockups/duo-poses-informed-1.html. (tag: card-in-hand; the same idea in other sets)",
       "id": "released-box-for-a-released-card",
-      "key": "w",
+      "key": "f23",
       "label": "F23 Released box for a released card",
       "lose": "none found by the designer."
     },
@@ -581,16 +581,15 @@
       "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
       "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
       "id": "delete-all-unticked",
-      "key": "x",
+      "key": "m",
       "label": "Delete every feature in this set that I left unticked",
       "lose": "A feature you skipped by mistake is deleted too."
     }
   ],
-  "owner": "Mailaudit Coordinator - Outlook",
-  "recommended": [
-    "k"
-  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
   "ref": "docs/design-churn/features/duo-poses.md; item 110",
+  "replied": "2026-12-05T21:53:00Z",
+  "reply": "This question moved. Answer on https://claude.ai/artifact/SUuQ8v7dBDCexif7doGLtj",
   "repo": "swlshiv/mailaudit",
   "short": "duo-poses",
   "shown": [
@@ -656,66 +655,66 @@
     },
     {
       "id": "owed-total-on-the-calculator",
-      "key": "m",
+      "key": "f13",
       "label": "F13 Owed total on the calculator"
     },
     {
       "id": "the-app-s-own-keys-not-the-syste",
-      "key": "n",
+      "key": "f14",
       "label": "F14 The app's own keys, not the system keyboard"
     },
     {
       "id": "match-an-order-by-its-last-digit",
-      "key": "o",
+      "key": "f15",
       "label": "F15 Match an order by its last digits"
     },
     {
       "id": "tab-bar-as-a-capsule",
-      "key": "p",
+      "key": "f16",
       "label": "F16 Tab bar as a capsule"
     },
     {
       "id": "echo-line-on-the-keys-page",
-      "key": "q",
+      "key": "f17",
       "label": "F17 Echo line on the keys page"
     },
     {
       "id": "undo-instead-of-a-confirm-on-mar",
-      "key": "r",
+      "key": "f18",
       "label": "F18 Undo instead of a confirm on Mark arrived"
     },
     {
       "id": "post-bar-at-the-answer-page-foot",
-      "key": "s",
+      "key": "f19",
       "label": "F19 Post bar at the answer page foot"
     },
     {
       "id": "offer-to-post-the-held-card-afte",
-      "key": "t",
+      "key": "f20",
       "label": "F20 Offer to post the held card after a row tick"
     },
     {
       "id": "packages-search-below-the-fold",
-      "key": "u",
+      "key": "f21",
       "label": "F21 Packages search below the fold"
     },
     {
       "id": "larger-type-on-the-answer-page",
-      "key": "v",
+      "key": "f22",
       "label": "F22 Larger type on the answer page"
     },
     {
       "id": "released-box-for-a-released-card",
-      "key": "w",
+      "key": "f23",
       "label": "F23 Released box for a released card"
     },
     {
       "id": "delete-all-unticked",
-      "key": "x",
+      "key": "m",
       "label": "Delete every feature in this set that I left unticked"
     }
   ],
   "status": "open",
   "title": "Which pose layout should the Duo use for the mail-day screens, and should the presses sit on the lower page or the answer page?, tick the features to build",
-  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: one small gain; the pose layouts are far more work."
+  "why": "Tick a feature to build it. Leave it unticked and it stays undecided. Tick the last box to delete every feature you left unticked."
 }

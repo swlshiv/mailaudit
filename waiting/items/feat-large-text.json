@@ -1,10 +1,10 @@
 {
-  "added": "2026-12-06T19:07:23Z",
-  "context": "Goal: you decide which features of the large-text idea get built and which get deleted.\nProblem (goal): only you can decide which of the 22 drawn features on this card get built.\nBased on (notes): every feature here comes from this set's drawings, which are on a draft branch and not built.\nBased on (ruling): debts/native-masthead-axl-clips (2026-11-28), may be stale: it records two top lines breaking at the largest text sizes, and does not choose among these features.\nBased on (ruling): decisions/phone-nav-is-bottom-bar (2026-10-11), may be stale: you chose a bottom tab bar then, before the Duo layouts, and it does not settle what these features do.\nDeparts from: the live app has no large-text feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
+  "added": "2026-12-03T05:40:00Z",
+  "context": "Goal: you decide which features of the large-text idea get built and which get deleted.\nProblem (goal): How should the count, the money and the main button stay readable and reachable at the largest text size?; only you decide which of its 22 features to build.\nBased on (read): the set's feature file and its mockups, listed there (lane mockup-features, draft PR 435).\nBased on (ruling): masthead-running-head-sticky, built (more in the file).\nDeparts from: main has no large-text feature \u2014 each ticked feature is built; an unticked one stays undecided; only the last box deletes the unticked ones.\nWaiting on: your ticks; nothing builds from this set until then.",
   "designs": [
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-1.html",
+      "file": "docs/design-churn/mockups/large-text-blind-1.html",
       "focus": "#focus-dock",
       "label": "F1 Facts and button in a band above the tab bar",
       "option": "a",
@@ -16,7 +16,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "[data-state=\"foot-folded-ax5\"] .dev",
       "label": "F1 Facts and button in a band above the tab bar",
       "option": "a",
@@ -28,7 +28,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-informed-1.html",
+      "file": "docs/design-churn/mockups/large-text-informed-1.html",
       "focus": "#dock-facts",
       "label": "F1 Facts and button in a band above the tab bar",
       "option": "a",
@@ -40,7 +40,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-2.html",
+      "file": "docs/design-churn/mockups/large-text-blind-2.html",
       "focus": "#pick-ledger",
       "label": "F2 Facts pinned at the top while the list scrolls",
       "option": "b",
@@ -52,7 +52,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-1.html",
+      "file": "docs/design-churn/mockups/large-text-blind-1.html",
       "focus": "#focus-tabs",
       "label": "F3 The facts are the tabs",
       "option": "c",
@@ -64,7 +64,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-1.html",
+      "file": "docs/design-churn/mockups/large-text-blind-1.html",
       "focus": "#focus-ask",
       "label": "F4 One card per screen",
       "option": "d",
@@ -76,7 +76,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-2.html",
+      "file": "docs/design-churn/mockups/large-text-blind-2.html",
       "focus": "#pick-ledger",
       "label": "F5 Batch save with draft marks",
       "option": "e",
@@ -88,7 +88,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-2.html",
+      "file": "docs/design-churn/mockups/large-text-blind-2.html",
       "focus": "#pick-queue",
       "label": "F6 Undo after each check-in",
       "option": "f",
@@ -100,7 +100,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-1.html",
+      "file": "docs/design-churn/mockups/large-text-blind-1.html",
       "focus": "#focus-ask .facts",
       "label": "F7 Shorter figures at large sizes",
       "option": "g",
@@ -112,7 +112,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-2.html",
+      "file": "docs/design-churn/mockups/large-text-blind-2.html",
       "focus": "#pick-ledger",
       "label": "F8 Names wrap at spaces only",
       "option": "h",
@@ -124,7 +124,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "#rows-ax5 .pair:nth-of-type(3)",
       "label": "F9 Rows and Reset stack instead of clipping",
       "option": "i",
@@ -136,7 +136,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "#rows-ax5 .pair:nth-of-type(1)",
       "label": "F9 Rows and Reset stack instead of clipping",
       "option": "i",
@@ -148,7 +148,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "[data-state=\"core-open-ax5\"]",
       "label": "F10 Open Duo: facts on the left page, work on the right",
       "option": "j",
@@ -160,7 +160,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "[data-state=\"size-half\"] .dev",
       "label": "F11 Band text steps down to keep half the screen",
       "option": "k",
@@ -172,7 +172,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "[data-state=\"size-grows\"] .dev",
       "label": "F11 Band text steps down to keep half the screen",
       "option": "k",
@@ -184,7 +184,7 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-1.html",
+      "file": "docs/design-churn/mockups/large-text-blind-1.html",
       "focus": "#focus-dock",
       "label": "F12 Button reads \"Check in 7\"",
       "option": "l",
@@ -196,10 +196,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-blind-2.html",
+      "file": "docs/design-churn/mockups/large-text-blind-2.html",
       "focus": "#pick-sentence",
       "label": "F13 Rows read as sentences",
-      "option": "m",
+      "option": "f13",
       "size": {
         "h": 618,
         "w": 466
@@ -208,10 +208,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-1.html",
+      "file": "docs/design-churn/mockups/large-text-directed-1.html",
       "focus": "#concept-flow [data-dev=\"folded\"] .dev",
       "label": "F15 Count line holds its tallest tab",
-      "option": "o",
+      "option": "f15",
       "size": {
         "h": 678,
         "w": 466
@@ -220,10 +220,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-1.html",
+      "file": "docs/design-churn/mockups/large-text-directed-1.html",
       "focus": "#concept-flow [data-dev=\"open\"] .dev",
       "label": "F16 Tally set names wrap",
-      "option": "p",
+      "option": "f16",
       "size": {
         "h": 669,
         "w": 951
@@ -232,10 +232,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-informed-1.html",
+      "file": "docs/design-churn/mockups/large-text-informed-1.html",
       "focus": "#opt-stacked .dev",
       "label": "F17 Press and hold for the large viewer",
-      "option": "q",
+      "option": "f17",
       "size": {
         "h": 678,
         "w": 466
@@ -244,10 +244,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-1.html",
+      "file": "docs/design-churn/mockups/large-text-directed-1.html",
       "focus": "#concept-flow [data-dev=\"open\"] .dev",
       "label": "F18 Card in Hand pinned at the top of the right page",
-      "option": "r",
+      "option": "f18",
       "size": {
         "h": 669,
         "w": 951
@@ -256,10 +256,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-directed-2.html",
+      "file": "docs/design-churn/mockups/large-text-directed-2.html",
       "focus": "[data-state=\"foot-folded-l\"] .dev",
       "label": "F19 Progress bar on the band's edge",
-      "option": "s",
+      "option": "f19",
       "size": {
         "h": 678,
         "w": 466
@@ -268,10 +268,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-informed-1.html",
+      "file": "docs/design-churn/mockups/large-text-informed-1.html",
       "focus": "#opt-stacked .dev",
       "label": "F20 Tallies as label and figure rows",
-      "option": "t",
+      "option": "f20",
       "size": {
         "h": 678,
         "w": 466
@@ -280,10 +280,10 @@
     },
     {
       "drawn": 1200,
-      "file": "docs/design/design-churn/mockups/large-text-informed-1.html",
+      "file": "docs/design-churn/mockups/large-text-informed-1.html",
       "focus": "#opt-stacked .dev",
       "label": "F21 Money line moves under the cards row",
-      "option": "u",
+      "option": "f21",
       "size": {
         "h": 678,
         "w": 466
@@ -291,7 +291,7 @@
       "slug": "large-text-informed-1-d-folded-ts-ax5-tab-packages"
     }
   ],
-  "home": "docs/design/design-churn/features/large-text.md on branch claude/mockup-features (draft PR 435)",
+  "home": "docs/design-churn/features/large-text.md on branch claude/mockup-features (draft PR 435)",
   "id": "feat-large-text",
   "kind": "decision",
   "multi": true,
@@ -300,25 +300,25 @@
     {
       "design": "large-text-blind-1",
       "gain": "The count, the money still owed and the main button sit in one band above the tab bar, and the list scrolls above it.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (concept Thumb dock), docs/design/design-churn/mockups/large-text-blind-2.html (concept Sentence dock), docs/design/design-churn/mockups/large-text-directed-1.html (concept Facts at the thumb), docs/design/design-churn/mockups/large-text-directed-2.html (concept Foot band), docs/design/design-churn/mockups/large-text-informed-1.html (concept Facts dock). Alternative to F2. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (concept Thumb dock), docs/design-churn/mockups/large-text-blind-2.html (concept Sentence dock), docs/design-churn/mockups/large-text-directed-1.html (concept Facts at the thumb), docs/design-churn/mockups/large-text-directed-2.html (concept Foot band), docs/design-churn/mockups/large-text-informed-1.html (concept Facts dock). Alternative to F2. (tag: masthead-glance; the same idea in other sets)",
       "id": "f1-facts-and-button-in-a-band-abo",
       "key": "a",
       "label": "F1 Facts and button in a band above the tab bar",
-      "lose": "At the largest text size on the folded Duo the band takes about 90 to 207 points of height, and its text steps down or grows with your size (see the band-size feature)."
+      "lose": "at AX5 on the folded Duo the band takes about 90 to 207 pt, and its text steps down or grows with the reader's size (see F11)."
     },
     {
       "design": "large-text-blind-2",
       "gain": "The count, the money and a meter stay in a fixed strip at the top, and the list scrolls under it.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-2.html (concept Pinned ledger), docs/design/design-churn/mockups/large-text-directed-1.html (concept One column), docs/design/design-churn/mockups/large-text-informed-1.html (concept Stacked letterhead). Alternative to F1. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-2.html (concept Pinned ledger), docs/design-churn/mockups/large-text-directed-1.html (concept One column), docs/design-churn/mockups/large-text-informed-1.html (concept Stacked letterhead). Alternative to F1. (tag: masthead-glance; the same idea in other sets)",
       "id": "f2-facts-pinned-at-the-top-while",
       "key": "b",
       "label": "F2 Facts pinned at the top while the list scrolls",
-      "lose": "at AX5 (the largest accessibility text size) the pinned head can take about three lines on the folded Duo, and it changes the fixed 46 pt running head. Fixes the known gap where two top lines break at the largest text sizes, in its one-column form."
+      "lose": "at AX5 the pinned head can take about three lines on the folded Duo, and it changes the fixed 46 pt running head. Closes debt `native-masthead-axl-clips` in its one-column form."
     },
     {
       "design": "large-text-blind-1",
       "gain": "Tapping the money shows the cards still coming, and tapping the count shows the cards that arrived, so the facts also move you around.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (concept Fact tabs). Alternative to F1 and F2. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (concept Fact tabs). Alternative to F1 and F2. (tag: masthead-glance; the same idea in other sets)",
       "id": "f3-the-facts-are-the-tabs",
       "key": "c",
       "label": "F3 The facts are the tabs",
@@ -327,16 +327,16 @@
     {
       "design": "large-text-blind-1",
       "gain": "Each screen asks about one card, with the answers All, Some (a stepper) and None, and the full list moves to a sheet.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (concept One card at a time), docs/design/design-churn/mockups/large-text-blind-2.html (concept One at a time, where Came in adds one copy and Back and Next walk the cards). Alternative to F1 and F2. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (concept One card at a time), docs/design-churn/mockups/large-text-blind-2.html (concept One at a time, where Came in adds one copy and Back and Next walk the cards). Alternative to F1 and F2. (tag: card-in-hand; the same idea in other sets)",
       "id": "f4-one-card-per-screen",
       "key": "d",
       "label": "F4 One card per screen",
-      "lose": "slower for a person who ticks many rows at once, and at accessibility text sizes the question screen drops the words \"arrived\" and \"still owed\"."
+      "lose": "slower for a person who ticks many rows at once, and at AX sizes the question screen drops the words \"arrived\" and \"still owed\"."
     },
     {
       "design": "large-text-blind-2-c-ledger-d-folded-ts-ax5-s-editing",
       "gain": "Each tap adds one unsaved mark, Save commits the batch, and Cancel drops the marks, so a tap is not final until Save.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-2.html (item 5, draft until Save). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-2.html (item 5, draft until Save). (tag: undo-log; the same idea in other sets)",
       "id": "f5-batch-save-with-draft-marks",
       "key": "e",
       "label": "F5 Batch save with draft marks",
@@ -345,7 +345,7 @@
     {
       "design": "large-text-blind-2-c-queue-d-folded-ts-large-s-editing",
       "gain": "Every check-in can be undone where the press was: Undo takes the Cancel slot, a minus or \"+1 \u2715\" chip takes one back, and \"Saved 3 cards. Undo.\" sits after a save.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (item 10, Undo takes the Cancel slot), docs/design/design-churn/mockups/large-text-blind-2.html (item 9, minus chip and Undo after a save), docs/design/design-churn/mockups/large-text-directed-2.html (item 6, Undo takes the action slot). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (item 10, Undo takes the Cancel slot), docs/design-churn/mockups/large-text-blind-2.html (item 9, minus chip and Undo after a save), docs/design-churn/mockups/large-text-directed-2.html (item 6, Undo takes the action slot). (tag: undo-log; the same idea in other sets)",
       "id": "f6-undo-after-each-check-in",
       "key": "f",
       "label": "F6 Undo after each check-in",
@@ -354,16 +354,16 @@
     {
       "design": "large-text-blind-1",
       "gain": "Large text shows the count as \"1,284/2,031\" and drops the words \"cards here\" beside it, while a screen reader still hears the label.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (item 6), docs/design/design-churn/mockups/large-text-blind-2.html (item 11). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (item 6), docs/design-churn/mockups/large-text-blind-2.html (item 11). (tag: large-type; the same idea in other sets)",
       "id": "f7-shorter-figures-at-large-sizes",
       "key": "g",
       "label": "F7 Shorter figures at large sizes",
-      "lose": "a first-time reader may ask \"of what\", and the slash form is terser. Fixes the known gap where the count line is cut off at the largest text sizes, in its reserved-line form."
+      "lose": "a first-time reader may ask \"of what\", and the slash form is terser. Closes debt `native-count-line-clips` in its reserved-line form."
     },
     {
       "design": "large-text-blind-2-c-ledger-d-folded-ts-ax5-s-loaded",
       "gain": "A card or set name wraps only at spaces, and a single word wider than the line breaks once, with a hyphen, never mid-letter.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (item 7), docs/design/design-churn/mockups/large-text-blind-2.html (item 6), docs/design/design-churn/mockups/large-text-directed-1.html (items 2 and 15), docs/design/design-churn/mockups/large-text-informed-1.html (item 7). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (item 7), docs/design-churn/mockups/large-text-blind-2.html (item 6), docs/design-churn/mockups/large-text-directed-1.html (items 2 and 15), docs/design-churn/mockups/large-text-informed-1.html (item 7). (tag: large-type; the same idea in other sets)",
       "id": "f8-names-wrap-at-spaces-only",
       "key": "h",
       "label": "F8 Names wrap at spaces only",
@@ -372,25 +372,25 @@
     {
       "design": "large-text-directed-2-s-rows-ax5",
       "gain": "At large sizes a row's count moves under its name, Tally names take the full width, the armed Reset wraps with Cancel full width below it, and the envelope header breaks at its dots.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (item 8), docs/design/design-churn/mockups/large-text-blind-2.html (item 8), docs/design/design-churn/mockups/large-text-directed-1.html (items 1, 9 and 14), docs/design/design-churn/mockups/large-text-directed-2.html (item 9), docs/design/design-churn/mockups/large-text-informed-1.html (items 7 to 9). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (item 8), docs/design-churn/mockups/large-text-blind-2.html (item 8), docs/design-churn/mockups/large-text-directed-1.html (items 1, 9 and 14), docs/design-churn/mockups/large-text-directed-2.html (item 9), docs/design-churn/mockups/large-text-informed-1.html (items 7 to 9). (tag: large-type; the same idea in other sets)",
       "id": "f9-rows-and-reset-stack-instead-o",
       "key": "i",
       "label": "F9 Rows and Reset stack instead of clipping",
-      "lose": "rows are taller, and at rest a blank slot sits under Reset. Fixes the known gap where three rows break or clip at the largest text size."
+      "lose": "rows are taller, and at rest a blank slot sits under Reset. Closes debt `native-axl-rows-break`."
     },
     {
       "design": "large-text-directed-2-s-core-open-ax5",
       "gain": "On the open Duo the facts take the left page and the list or Card in Hand takes the right, so Packages and Ledger use both pages.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-1.html (item 11), docs/design/design-churn/mockups/large-text-informed-1.html (item 11), docs/design/design-churn/mockups/large-text-directed-2.html (concept Core page). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-1.html (item 11), docs/design-churn/mockups/large-text-informed-1.html (item 11), docs/design-churn/mockups/large-text-directed-2.html (concept Core page). (tag: duo-layout; the same idea in other sets)",
       "id": "f10-open-duo-facts-on-the-left-pag",
       "key": "j",
       "label": "F10 Open Duo: facts on the left page, work on the right",
-      "lose": "it departs from the default that Packages keeps one page, and it changes the Ledger layout you ruled for Card in Hand on the open Duo. Fixes the known gap where the open Duo hand sits under the bottom bar at large text."
+      "lose": "it departs from the default that Packages keeps one page, and it changes the Ledger layout that the owner ruled in `duo-card-in-hand`. Closes debt `hand-open-under-bar-at-l`."
     },
     {
       "design": "large-text-directed-2-s-size-half",
       "gain": "The facts band starts at the reader's text size and steps down one Dynamic Type size at a time until it fits in half the screen, so the list keeps more than half.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-2.html (item 3, Holds at half). Alternative to a band that grows with the text. The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-2.html (item 3, Holds at half). Alternative to a band that grows with the text. (tag: large-type; the same idea in other sets)",
       "id": "f11-band-text-steps-down-to-keep-h",
       "key": "k",
       "label": "F11 Band text steps down to keep half the screen",
@@ -399,7 +399,7 @@
     {
       "design": "large-text-blind-1-c-dock-s-picking",
       "gain": "The main button names the act \"Check in 7\", and at large sizes it reads \"Tap the cards that came\" while nothing is picked.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-1.html (items 4 and 5). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-1.html (items 4 and 5). (tag: large-type; the same idea in other sets)",
       "id": "f12-button-reads-check-in-7",
       "key": "l",
       "label": "F12 Button reads \"Check in 7\"",
@@ -408,88 +408,88 @@
     {
       "design": "large-text-blind-2-c-sentence-d-folded-ts-xxxl-s-loaded",
       "gain": "Each row is a sentence, such as \"Thalia, Guardian of Thraben: 2 of 4 here.\", that wraps at any size.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-2.html (item 4). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-2.html (item 4). (tag: large-type; the same idea in other sets)",
       "id": "rows-read-as-sentences",
-      "key": "m",
+      "key": "f13",
       "label": "F13 Rows read as sentences",
       "lose": "none found by the designer."
     },
     {
       "gain": "A hidden copy of the widest figure holds each figure's space, so the line height never follows the live number.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-1.html (item 3). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-1.html (item 3). (tag: large-type; the same idea in other sets)",
       "id": "reserve-the-widest-figure",
-      "key": "n",
+      "key": "f14",
       "label": "F14 Reserve the widest figure",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-directed-1-c-flow-d-folded-ts-ax3-tab-packages",
       "gain": "The count line reserves the height of the longest tab's line, so a tab change moves nothing.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-1.html (item 4), docs/design/design-churn/mockups/large-text-informed-1.html (item 4). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-1.html (item 4), docs/design-churn/mockups/large-text-informed-1.html (item 4). (tag: masthead-glance; the same idea in other sets)",
       "id": "count-line-holds-tallest-tab",
-      "key": "o",
+      "key": "f15",
       "label": "F15 Count line holds its tallest tab",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-directed-1-c-flow-d-open-ts-ax1-tab-tally",
       "gain": "Set names on a Tally row wrap instead of cutting to an ellipsis, while the counts stay first.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-1.html (item 8). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-1.html (item 8). (tag: large-type; the same idea in other sets)",
       "id": "tally-set-names-wrap",
-      "key": "p",
+      "key": "f16",
       "label": "F16 Tally set names wrap",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-informed-1-d-folded-ts-ax5-tab-packages-s-viewer",
       "gain": "A press and hold on a figure or the band opens it at full size in the large content viewer.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-2.html (item 3), docs/design/design-churn/mockups/large-text-informed-1.html (item 5). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-2.html (item 3), docs/design-churn/mockups/large-text-informed-1.html (item 5). (tag: large-type; the same idea in other sets)",
       "id": "press-hold-large-viewer",
-      "key": "q",
+      "key": "f17",
       "label": "F17 Press and hold for the large viewer",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-directed-1-c-flow-d-open-ts-ax3-tab-packages",
       "gain": "The Card in Hand opener stays pinned at the top of the right page on the open Duo, out of the scroll.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-informed-1.html (item 10), docs/design/design-churn/mockups/large-text-directed-1.html (item 11). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-informed-1.html (item 10), docs/design-churn/mockups/large-text-directed-1.html (item 11). (tag: card-in-hand; the same idea in other sets)",
       "id": "card-in-hand-pinned-right",
-      "key": "r",
+      "key": "f18",
       "label": "F18 Card in Hand pinned at the top of the right page",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-directed-2",
       "gain": "A thin bar along the band's edge fills from accent to green as the count rises.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-directed-2.html (item 7). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-directed-2.html (item 7). (tag: masthead-glance; the same idea in other sets)",
       "id": "progress-bar-on-band-edge",
-      "key": "s",
+      "key": "f19",
       "label": "F19 Progress bar on the band's edge",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-informed-1-d-folded-ts-ax3-tab-packages",
       "gain": "At accessibility sizes each tally becomes a row with its label left and its figure right, instead of a centred block.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-informed-1.html (item 2). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-informed-1.html (item 2). (tag: large-type; the same idea in other sets)",
       "id": "tallies-as-label-figure-rows",
-      "key": "t",
+      "key": "f20",
       "label": "F20 Tallies as label and figure rows",
       "lose": "none found by the designer."
     },
     {
       "design": "large-text-informed-1-d-folded-ts-ax5-tab-packages",
       "gain": "At accessibility sizes the money-still-out line moves up under the cards row, so both facts show on the first screen.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-informed-1.html (item 3). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-informed-1.html (item 3). (tag: large-type; the same idea in other sets)",
       "id": "money-line-under-cards-row",
-      "key": "u",
+      "key": "f21",
       "label": "F21 Money line moves under the cards row",
       "lose": "none found by the designer."
     },
     {
       "gain": "Unsaved marks stay as a draft when the person leaves and comes back.",
-      "how": "Seen in: docs/design/design-churn/mockups/large-text-blind-2.html (item 15). The same idea is drawn in other sets.",
+      "how": "Seen in: docs/design-churn/mockups/large-text-blind-2.html (item 15). (tag: undo-log; the same idea in other sets)",
       "id": "unsaved-marks-survive-leaving",
-      "key": "v",
+      "key": "f22",
       "label": "F22 Unsaved marks survive leaving",
       "lose": "none found by the designer."
     },
@@ -497,18 +497,15 @@
       "gain": "Every unticked idea in this set is dropped for good, and nothing is left to decide later.",
       "how": "Counts only when you tick this box. With it unticked, an unticked feature stays undecided.",
       "id": "delete-all-unticked",
-      "key": "w",
+      "key": "m",
       "label": "Delete every feature in this set that I left unticked",
       "lose": "A feature you skipped by mistake is deleted too."
     }
   ],
-  "owner": "Mailaudit Coordinator - Outlook",
-  "recommended": [
-    "h",
-    "i",
-    "p"
-  ],
-  "ref": "docs/design/design-churn/features/large-text.md; item 110",
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "ref": "docs/design-churn/features/large-text.md; item 110",
+  "replied": "2026-12-05T21:53:00Z",
+  "reply": "This question moved. Answer on https://claude.ai/artifact/SUuQ8v7dBDCexif7doGLtj",
   "repo": "swlshiv/mailaudit",
   "short": "large-text",
   "shown": [
@@ -574,61 +571,61 @@
     },
     {
       "id": "rows-read-as-sentences",
-      "key": "m",
+      "key": "f13",
       "label": "F13 Rows read as sentences"
     },
     {
       "id": "reserve-the-widest-figure",
-      "key": "n",
+      "key": "f14",
       "label": "F14 Reserve the widest figure"
     },
     {
       "id": "count-line-holds-tallest-tab",
-      "key": "o",
+      "key": "f15",
       "label": "F15 Count line holds its tallest tab"
     },
     {
       "id": "tally-set-names-wrap",
-      "key": "p",
+      "key": "f16",
       "label": "F16 Tally set names wrap"
     },
     {
       "id": "press-hold-large-viewer",
-      "key": "q",
+      "key": "f17",
       "label": "F17 Press and hold for the large viewer"
     },
     {
       "id": "card-in-hand-pinned-right",
-      "key": "r",
+      "key": "f18",
       "label": "F18 Card in Hand pinned at the top of the right page"
     },
     {
       "id": "progress-bar-on-band-edge",
-      "key": "s",
+      "key": "f19",
       "label": "F19 Progress bar on the band's edge"
     },
     {
       "id": "tallies-as-label-figure-rows",
-      "key": "t",
+      "key": "f20",
       "label": "F20 Tallies as label and figure rows"
     },
     {
       "id": "money-line-under-cards-row",
-      "key": "u",
+      "key": "f21",
       "label": "F21 Money line moves under the cards row"
     },
     {
       "id": "unsaved-marks-survive-leaving",
-      "key": "v",
+      "key": "f22",
       "label": "F22 Unsaved marks survive leaving"
     },
     {
       "id": "delete-all-unticked",
-      "key": "w",
+      "key": "m",
       "label": "Delete every feature in this set that I left unticked"
     }
   ],
   "status": "open",
   "title": "How should the count, the money and the main button stay readable and reachable at the largest text size?, tick the features to build",
-  "why": "The coordinator's picks, judged from the option text only and not checked against what the app already has: fixes clipping with no new layout."
+  "why": "Tick a feature to build it. Leave it unticked and it stays undecided. Tick the last box to delete every feature you left unticked."
 }

@@ -1,0 +1,56 @@
+{
+  "added": "2026-12-04T00:15:00Z",
+  "closed": "2026-12-04T01:35:00Z",
+  "context": "Goal: the sidebar shows only lanes that still have work.\nProblem (goal): five lane sessions are finished and every pull request they own is merged: claude-md-trim (PR 433), mockup-features (PR 435), native-photos (PR 430), orphaned-save-fix (PRs 431 and 437), contrast-audit-split (PR 424). Archiving a session is the owner's call.\nBased on (read): the coordinator's check of those pull requests, 18:10 CST Dec 3 (coordinator). Before archiving, it checks each checkout for unpushed work and pushes any to archive/<branch> (rule shared-trees-archive-then-delete).\nDeparts from: main \u2014 adds one owner answer; no repo file changes.\nWaiting on: your answer; whoever gets it first closes it: an answer in chat closes this page item.",
+  "holds": "The five sessions stay in the sidebar until you answer.",
+  "home": "coordinator chat, 18:10 CST Dec 3",
+  "id": "archive-five-finished-lanes",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-04T01:28:00Z",
+    "choice": "a",
+    "note": "Answered in chat at 19:28 CST Dec 3 (relayed by the coordinator): archive the five lanes."
+  },
+  "n": 152,
+  "options": [
+    {
+      "gain": "A shorter sidebar.",
+      "how": "The coordinator checks each checkout for unpushed work, pushes any to archive/<branch>, then archives the five sessions.",
+      "id": "archive-all-five",
+      "key": "a",
+      "label": "Archive all five",
+      "lose": "Nothing: the pull requests are merged and any leftover branch is pushed first."
+    },
+    {
+      "gain": "A lane stays open to be messaged.",
+      "how": "The five sessions stay as they are.",
+      "id": "keep-them",
+      "key": "b",
+      "label": "Keep them",
+      "lose": "The sidebar clutter stays."
+    }
+  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "pick": "a",
+  "recommended": "a",
+  "ref": "lanes claude-md-trim, mockup-features, native-photos, orphaned-save-fix, contrast-audit-split",
+  "replied": "2026-12-04T01:35:00Z",
+  "reply": "You answered in chat at 19:28 CST Dec 3 (relayed by the coordinator); the coordinator archived all five: claude-md-trim, mockup-features, native-photos, orphaned-save-fix, contrast-audit-split. Closed. 19:35 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Archive five finished lane sessions?",
+  "shown": [
+    {
+      "id": "archive-all-five",
+      "key": "a",
+      "label": "Archive all five"
+    },
+    {
+      "id": "keep-them",
+      "key": "b",
+      "label": "Keep them"
+    }
+  ],
+  "status": "closed",
+  "title": "Should the coordinator archive the five finished lane sessions?",
+  "why": "Every pull request they own is merged, and any leftover branch is pushed to archive/<branch> first, so archiving loses nothing (coordinator's recommendation)."
+}

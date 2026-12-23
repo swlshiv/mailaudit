@@ -1,0 +1,56 @@
+{
+  "added": "2026-12-05T02:12:00Z",
+  "closed": "2026-12-05T04:25:00Z",
+  "context": "Goal: native PRs merge on green UI tests.\nProblem (rule): the iOS accessibility audit fails MastheadBackupUITests.testAccessibilityAuditWithTheRunningHeadPinned on hosted CI in some runs and passes in others on the same commit (PRs 445 and 446), so a rerun can clear it. It flags the pinned running head's \"MANIFEST\" title and \"0/14 \u00b7 $67.50\" figure: \"User will not be able to change the font size\". Both texts do scale (Cochin relativeTo .headline, Menlo relativeTo .caption), but the head is a fixed 46 pt, so at the largest sizes .minimumScaleFactor shrinks them back (floor 10 pt, MastheadScreen.swift RunningHead). A skip needs your word.\nBased on (read): the web head is 46 px fixed too (coordinator).\nBased on (ruling): audit-skips-measured-flags: owner-ruled skips only.\nDeparts from: main \u2014 option a adds a skip of one finding on the two head texts; option b makes the head grow in height at accessibility sizes.\nWaiting on: your answer; non-blocking: native PRs 445, 426 and 446 can merge after a rerun (coordinator, 21:38 CST Dec 4).",
+  "holds": "Nothing waits; native PRs 445 and 446 pass on a rerun.",
+  "home": "coordinator chat, 20:12 CST Dec 4; MastheadScreen.swift RunningHead",
+  "id": "running-head-dynamic-type",
+  "kind": "decision",
+  "lastAnswer": {
+    "at": "2026-12-05T04:22:00Z",
+    "choice": "a",
+    "note": "In the coordinator's chat at 22:22 CST Dec 4: \"approved\" for option a (relayed by the coordinator; I did not see it myself)."
+  },
+  "n": 160,
+  "options": [
+    {
+      "gain": "The random audit reds stop, and the head stays 46 pt like the web.",
+      "how": "The audit skips the Dynamic Type finding on the head's title and figure only, as an owner-ruled skip.",
+      "id": "skip-the-finding",
+      "key": "a",
+      "label": "Owner-ruled skip of that one finding on the two head texts (recommended)",
+      "lose": "At the largest text sizes the head's text stops growing; the cards and body still scale."
+    },
+    {
+      "gain": "The head text keeps growing with the reader's size.",
+      "how": "The running head's height follows the text size at accessibility sizes. No mockup yet; it would get one.",
+      "id": "head-grows",
+      "key": "b",
+      "label": "The head grows in height at accessibility sizes",
+      "lose": "Departs from the web's fixed head, needs a design and a lane, and the audit stays flaky until it lands."
+    }
+  ],
+  "owner": "coordinator local_8ad76297-f67b-45ae-863a-398a0664ebfe",
+  "pick": "a",
+  "recommended": "a",
+  "ref": "MastheadBackupUITests.testAccessibilityAuditWithTheRunningHeadPinned; audit-skips-measured-flags",
+  "replied": "2026-12-05T04:25:00Z",
+  "reply": "You picked a in the coordinator's chat at 22:22 CST Dec 4 (relayed by the coordinator; I did not see it myself): an owner-ruled skip of the Dynamic Type finding on the running head's two texts. Its home will be a decision record in the next PR from lane duo-folded-search. Closed. 22:25 CST.",
+  "repo": "swlshiv/mailaudit",
+  "short": "Running head: skip the Dynamic Type finding?",
+  "shown": [
+    {
+      "id": "skip-the-finding",
+      "key": "a",
+      "label": "Owner-ruled skip of that one finding on the two head texts (recommended)"
+    },
+    {
+      "id": "head-grows",
+      "key": "b",
+      "label": "The head grows in height at accessibility sizes"
+    }
+  ],
+  "status": "closed",
+  "title": "May the running head's two texts be exempt from the accessibility audit's font-size finding, or should the head grow with the text?",
+  "why": "The audit fails some runs and passes others on the same commit, so a skip would stop the random reds; a skip needs your word (audit-skips-measured-flags)."
+}
