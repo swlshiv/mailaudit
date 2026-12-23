@@ -253,12 +253,23 @@ final class DuoShellUITests: XCTestCase {
     // MARK: the sync line's pictures
 
     /// The longest sync line on each working tab, kept for the design verdict. The app is locked to light, so there is one theme.
-    func testFlatSyncLineShots() { syncLineShots(.flat) }
-    func testClosedSyncLineShots() { syncLineShots(.closed) }
+    func testFlatSyncLineShots() {
+        let app = launchUnreadablePhotos()
+        guard app.requirePose(.flat) else { return }
+        syncLineShots(app, .flat)
+    }
 
-    private func syncLineShots(_ pose: DuoPose) {
-        let app = XCUIApplication.launchedOnSeed(extra: ["-ManifestUITestSyncStatus", "404", "-ManifestUITestPhotosUnreadable"])
-        guard app.requirePose(pose) else { return }
+    func testClosedSyncLineShots() {
+        let app = launchUnreadablePhotos()
+        guard app.requirePose(.closed) else { return }
+        syncLineShots(app, .closed)
+    }
+
+    private func launchUnreadablePhotos() -> XCUIApplication {
+        .launchedOnSeed(extra: ["-ManifestUITestSyncStatus", "404", "-ManifestUITestPhotosUnreadable"])
+    }
+
+    private func syncLineShots(_ app: XCUIApplication, _ pose: DuoPose) {
         for tab in ["Packages", "Tally", "Orphaned"] {
             let bar = pose == .flat ? customBar(app) : app.tabBars.firstMatch
             XCTAssertTrue(bar.waitForExistence(timeout: 5), "no tab bar")
