@@ -9,7 +9,14 @@ Deep links: `#s=open`, `closed`, `glyphs`, `maybe`, `deadline`, `stamped`, `comp
 
 ## Departures
 
-None from the web. Three things look like departures and are already recorded, so they are not asked again:
+Departs from: the clear space around the order link. The web keeps 13.5 px of plain header above and below the link's touch area, in a 115 px header (`PackageCard`, the order id line; `order-id-button-stops-propagate`). This card keeps today's native header, 88 pt, where the link's 45 pt box touches the date line and the Stamp row.
+
+- Gain: each card is about 27 pt shorter, and the header keeps its shipped geometry.
+- Loss: the date line now takes a tap, so a tap a little low on it opens TCGplayer and does not fold the card.
+- Other way, not drawn: the web's spacing, with a header of about 115 pt.
+- Pick: 88 pt. The web's gap was sized for Chromium's touch adjustment, and iOS is unmeasured (`ios-touch-adjust-unmeasured`). Not blocking. Owner grant: no.
+
+Three more differences are already recorded, so they are not asked again:
 
 - Mark All Received and Clear Check-ins sit in a row under Stamp, and a control that cannot apply keeps its slot (`native-bulk-check-in`).
 - The seller shrinks before it truncates, and the order link's 45 pt frame is in the layout (`order-id-button-stops-propagate`).
@@ -47,11 +54,13 @@ None from the web. Three things look like departures and are already recorded, s
    - Folded, the column is 243 pt wide. The amber line needs 305 pt, so it loses "untracked". The red line needs 477 pt, so it loses "contact seller", the date and "untracked".
    - Unfolded, both fit whole.
    - Loss: folded, the order date is out of sight on a red card. VoiceOver must still read the whole line.
+   - The widths hold for a bare date such as 2026-07-01, the form in the fixtures (`parseItems` stores `Ordered At` as written).
    - Pick: as the web. A second line would change the card's height when the warning goes.
 7. **The date line keeps its height.**
    - A hidden copy of the glyphs ⚠ ● ○ sets the line's height, as the invisible widest pill does in `statusSlot`. It scales with Dynamic Type, where a fixed height would not.
    - In the mockup the line is 13 pt in every state, and completing or stamping the order moves no line.
    - Reason: `ItemRow` in `src/app.jsx` records that ⚠ can fall back to a taller font and grow its line.
+   - Unproven here: Chromium measured 13 pt with and without the hidden copy, so the mockup does not show the growth. The builder's test must go red on iOS without the copy, or the copy is not needed.
 8. **Tracked and untracked.**
    - Read from: `tracked` in `PackageCard`. A green ● and "tracked", or a manila ○ and "untracked". Neither value in the file shows the date alone.
    - The shape and the word carry the meaning, not the colour alone.
@@ -68,6 +77,7 @@ None from the web. Three things look like departures and are already recorded, s
 - Hold the open state by `gk`, and seed it again when the tab comes back (`PackagesModel.viewOpened`). The web's cards are made again on a view change, so a completed card is closed on return. Unverified: whether `@State` in a `LazyVStack` row survives a long scroll.
 - Use a tap gesture on the header, not a button around it. A button would swallow the link and the selection.
 - Unverified on a device: that a tap on selectable text reaches the header's gesture. Also, from iOS 27 a touch and hold gives a real range selection. The web ignores a click that ends with header text selected. Check that dragging a selection handle does not toggle the card. `native-card-gestures-unpinned` has no test for either.
+- Sweep taps on the date line and the Stamp row, close to the order link, on a device. If they open TCGplayer, take the web's spacing.
 - ⚠ and ▶ can draw as emoji on iOS. Use the text form (U+FE0E) or an SF Symbol.
 - `lostMail` is in the shared bundle and `Package.tracking` is decoded already. Missing are a model entry per package and the view.
 - The rows come and go at once. The web's laid-down opening is `native-motion-unbuilt`, not this card.

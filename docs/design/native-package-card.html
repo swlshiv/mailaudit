@@ -99,6 +99,8 @@ button.stamp { cursor:pointer; }
 .mini { font:11.5px var(--mono); color:var(--ink); padding:8px 12px; border:1px solid var(--line); border-radius:5px; background:var(--card); white-space:nowrap; cursor:pointer; position:relative; }
 .mini::after { content:""; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%); }
 .mini.gone { visibility:hidden; }
+/* Mark All and its Undo share one slot, as wide as the longer label */
+.mark { display:inline-grid; text-align:center; } .mark > * { grid-area:1/1; } .mark .w { visibility:hidden; }
 /* the 48 pt bulk row (BulkViews.swift BulkRow): each control keeps its slot */
 .bulk { height:48px; display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:0 12px; }
 /* item lines (ItemLine.swift) */
@@ -316,7 +318,7 @@ function card(c, k) {
         <div class="idrow"><a class="oid" data-do="order" href="https://store.tcgplayer.com/myaccount/orderhistory?SearchString=${c.orderId}" aria-label="Order ${c.orderId} on TCGplayer">${c.orderId}</a></div></div>
       ${z(1, 'left:12px;bottom:12px')}${z(2, 'right:16px;bottom:12px')}${z(3, 'left:212px;bottom:12px')}${z(4, 'left:276px;top:13px')}
     </div>${band}
-    ${c.open ? `<div class="bulk${tag(c, 'bulk')}"><button class="mini${done ? ' gone' : ''}" data-do="mark">Mark All Received</button><button class="mini${got ? '' : ' gone'}" data-do="clear">Clear Check&#8209;ins</button></div>
+    ${c.open ? `<div class="bulk${tag(c, 'bulk')}"><button class="mini mark${done && !c.undo ? ' gone' : ''}" data-do="${c.undo ? 'undo' : 'mark'}"><span class="w" aria-hidden="true">Mark All Received</span><span>${c.undo ? '<b>Undo Mark All</b>' : 'Mark All Received'}</span></button><button class="mini${got ? '' : ' gone'}" data-do="clear">Clear Check&#8209;ins</button></div>
     <div class="lines">${c.items.map(line).join('')}</div>` : ''}</div>`;
 }
 
@@ -335,7 +337,7 @@ document.querySelectorAll('.dev').forEach(dev => {
   const log = dev.closest('.cell').querySelector('.log');
   dev.innerHTML = `<div class="status" aria-hidden="true"><span>9:41</span><span>100%</span></div><div class="head" aria-hidden="true"><i></i><b>MANIFEST</b><span>214/301 · $38.16</span></div>
     <div class="scroll"><div class="track"></div></div>${open ? '<div class="fold"></div>' : ''}
-    ${find(open ? 'left:511.5px;top:537px;width:407.5px' : 'left:16px;top:539px;width:434px')}<div class="${open ? 'duobar' : 'tabbar'}" aria-hidden="true">${tabs}</div>`;
+    ${find(open ? 'left:511.5px;top:537px;width:423.5px' : 'left:16px;top:539px;width:434px')}<div class="${open ? 'duobar' : 'tabbar'}" aria-hidden="true">${tabs}</div>`;
   const track = dev.querySelector('.track');
   const draw = () => { track.innerHTML = cards.map(card).join(''); };
   const tops = k => [...track.children[k].querySelectorAll('.ln')].map(e => e.getBoundingClientRect().top);
@@ -345,6 +347,7 @@ document.querySelectorAll('.dev').forEach(dev => {
     const act = hit.dataset.do, el = hit.closest('.card'), k = +el.dataset.k, c = cards[k], i = +hit.dataset.i;
     if (act === 'order') { e.preventDefault(); log.textContent = 'Order id: the app opens this order on TCGplayer. The card did not open or close.'; return; }
     if (act === 'stamp') { log.textContent = 'Stamp: the app opens the stamp editor, as today. It is not drawn here. The card did not open or close.'; return; }
+    if (act === 'clear') { log.textContent = 'Clear Check-ins: the app asks first, as today. The ask is not drawn here.'; return; }
     if (act === 'header') {
       const sel = getSelection();
       if (!sel.isCollapsed && (hit.contains(sel.anchorNode) || hit.contains(sel.focusNode))) { log.textContent = 'Header text selected. The card did not open or close.'; return; }
@@ -361,8 +364,9 @@ document.querySelectorAll('.dev').forEach(dev => {
     if (act === 'check') l.got = l.got >= l.qty ? 0 : l.qty;
     if (act === 'less') l.got = Math.max(0, l.got - 1);
     if (act === 'more') l.got = Math.min(l.qty, l.got + 1);
+    if (act === 'undo') { c.items.forEach((x, n) => { x.got = c.undo[n]; }); c.undo = null; }
+    else c.undo = act === 'mark' ? c.items.map(x => x.got) : null;
     if (act === 'mark') c.items.forEach(x => { x.got = x.qty; });
-    if (act === 'clear') c.items.forEach(x => { x.got = 0; });
     draw();
     const moved = Math.max(...tops(k).map((y, n) => Math.abs(y - was[n])));
     log.textContent = `${isDone(c) && !wasDone ? 'Package complete. The card stays open. ' : ''}Lines moved ${moved.toFixed(1)} pt.`;
