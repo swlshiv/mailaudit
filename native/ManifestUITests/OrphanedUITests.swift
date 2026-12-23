@@ -416,6 +416,15 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertEqual(el(app, "orphaned-input").value as? String, "Teh Light ")
     }
 
+    /// A smart quote is no difference from the ledger's straight one, so there is nothing to add as typed.
+    func testASmartQuoteOffersNoAddAsTyped() throws {
+        let app = launch()
+        openOrphaned(app)
+        app.typeInComposer("urza\u{2019}s saga")
+        XCTAssertTrue(el(app, "suggestion:Urza's Saga").waitForExistence(timeout: 5), "anchor: the suggestion shows")
+        XCTAssertFalse(el(app, "orphaned-add-typed").exists, "Add as Typed shows beside its own match")
+    }
+
     /// The note is one line: Return adds nothing.
     func testReturnAddsNoLineToTheNote() throws {
         let app = launch()
@@ -424,7 +433,9 @@ final class OrphanedUITests: XCTestCase {
         let note = el(app, "orphaned-note")
         XCTAssertTrue(note.waitForExistence(timeout: 5), "the composer has no note")
         note.tap()
-        note.typeText("Ann\nbob")
+        note.typeText("Ann\n")
+        XCTAssertEqual((note.value as? String)?.lowercased(), "ann", "a trailing Return stayed in the field")
+        note.typeText("bob")
         XCTAssertEqual((note.value as? String)?.lowercased(), "annbob")
     }
 
