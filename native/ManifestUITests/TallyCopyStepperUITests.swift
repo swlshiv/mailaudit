@@ -145,12 +145,15 @@ final class TallyCopyStepperUITests: XCTestCase {
         let app = launch()
         try open(app, "Brainstorm", firstCopy: Self.brainstormA)
         let key = Self.brainstormA
-        let copy = element(app, "tally-copy:\(key)")
-        let plus = element(app, "step-plus:\(key)")
+        // Scoped to the Tally row, as in testACopyOfTwoHasTheStepper: Packages draws the same stepper identifiers.
+        let tallyRow = element(app, "tally-row:Brainstorm")
+        func inRow(_ id: String) -> XCUIElement { tallyRow.descendants(matching: .any).matching(identifier: id).firstMatch }
+        let copy = inRow("tally-copy:\(key)")
+        let plus = inRow("step-plus:\(key)")
         XCTAssertTrue(plus.waitForExistence(timeout: 3), "the Brainstorm copy has no + button")
         let before = [copy.frame, plus.frame]
         plus.tap()
-        wait("label == '1/2'", for: element(app, "got-qty:\(key)"), "+ did not raise the copy to 1/2")
+        wait("label == '1/2'", for: inRow("got-qty:\(key)"), "+ did not raise the copy to 1/2")
         XCTAssertEqual([copy.frame, plus.frame], before, "a tap on + moved the copy or the button")
     }
 
@@ -158,8 +161,11 @@ final class TallyCopyStepperUITests: XCTestCase {
     func testACopyOfOneHasNoStepper() throws {
         let app = launch()
         try open(app, "Lightning Bolt", firstCopy: Self.boltA)
-        XCTAssertTrue(element(app, "tally-checkin:\(Self.boltA)").waitForExistence(timeout: 3), "the check-in control is missing")
-        XCTAssertFalse(element(app, "step-plus:\(Self.boltA)").exists, "a qty 1 copy must have no + button")
-        XCTAssertFalse(element(app, "got-qty:\(Self.boltA)").exists, "a qty 1 copy must have no read-out")
+        // Scoped to the Tally row: an absence read app-wide would also see Packages' elements.
+        let tallyRow = element(app, "tally-row:Lightning Bolt")
+        func inRow(_ id: String) -> XCUIElement { tallyRow.descendants(matching: .any).matching(identifier: id).firstMatch }
+        XCTAssertTrue(inRow("tally-checkin:\(Self.boltA)").waitForExistence(timeout: 3), "the check-in control is missing")
+        XCTAssertFalse(inRow("step-plus:\(Self.boltA)").exists, "a qty 1 copy must have no + button")
+        XCTAssertFalse(inRow("got-qty:\(Self.boltA)").exists, "a qty 1 copy must have no read-out")
     }
 }
