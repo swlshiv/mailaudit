@@ -157,7 +157,8 @@ struct LedgerTab: View {
 
     private func syncRow(_ sync: SyncClient) -> some View {
         let state = sync.serverState
-        let says = SyncPanel.row(state, open: syncOpen, lastSyncAt: sync.lastSyncAt)
+        let code = sync.lineCode(panelOpen: syncOpen, photosUnreadable: photos?.run.unreadable ?? false)
+        let says = SyncPanel.row(state, open: syncOpen, lastSyncAt: sync.lastSyncAt, code: code)
         return VStack(alignment: .leading, spacing: 0) {
             LedgerRow(title: "Sync", sub: says.sub, value: says.value, valueNeedsFix: says.needsFix, open: syncOpen,
                       id: "sync", valueID: "sync-value", first: true, expandedValue: syncOpen ? "expanded" : "collapsed") {

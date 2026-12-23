@@ -39,7 +39,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 - `native-card-no-collapse` — A native package card does not collapse.
 - `native-composer-name-under-head` — The card name field scrolls out of view while the keys are up.
-- `native-advisory-lines-short` — Native working screens show two sync advisory lines.
+- `native-sync-line-moves-rows` — The native sync line moves rows when it arrives or leaves.
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-labels-sentence-case` — Some native button labels stay sentence case.
 - `native-apply-no-holds` — A native sync reply holds for a press only.
