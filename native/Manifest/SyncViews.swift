@@ -3,41 +3,77 @@ import SwiftUI
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
-/// The one advisory line on the working screens (ruled-head-one-advisory-entrance). It shows the 401
-/// and 413 failures, and a tap opens the Ledger tab with the Sync panel open. Its value is the failure's code,
+/// The one advisory line on the working screens (ruled-head-one-advisory-entrance). It shows what SyncLine.code
+/// names, and a tap opens the Ledger tab with the Sync panel open. Its value is that code,
 /// so a test does not depend on the wording. Manila with manilaInk text, a rule above and a rule below, never red:
 /// an unbacked-up ledger is a state to fix (ControlPaint's advisory parts, LedgerPaint's rule).
 struct SyncAdvisoryLine: View {
     let sync: SyncClient
     let open: () -> Void
 
+    @Environment(\.syncPanelOpen) private var panelOpen
+    @Environment(\.photosUnreadable) private var photosUnreadable
+    /// What the line holds while it is on screen, so that it changes only when no press is in progress
+    /// (no-layout-shift-under-pointer). Read only while `onScreen`: a line that appears shows the current state at once.
+    @State private var held: Shown?
+    @State private var onScreen = false
+
+    private struct Shown: Equatable { let code, text: String }
+
+    private var current: Shown? {
+        guard let code = sync.lineCode(panelOpen: panelOpen, photosUnreadable: photosUnreadable),
+              let text = SyncLine.text(for: code, lastSyncAt: sync.lastSyncAt) else { return nil }
+        return Shown(code: code, text: text)
+    }
+
     var body: some View {
-        if let code = sync.advisory, let text = SyncLine.text(for: code) {
-            Button(action: open) {
-                Text(text)
-                    .font(.cochin(13.5, relativeTo: .footnote)).lineSpacing(3)
-                    .foregroundStyle(paint(.advisoryText))
-                    .multilineTextAlignment(.leading)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    // A background ignores the safe area by default and would paint under the status bar.
-                    .background(paint(.advisoryFill), ignoresSafeAreaEdges: [])
-                    .overlay(alignment: .top) { rule }
-                    .overlay(alignment: .bottom) { rule }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text)
-            .accessibilityValue(code)
-            .accessibilityIdentifier("sync-advisory")
-            .padding(.horizontal, 16)  // the web's column gutter, outside the element so its frame is the fill
+        let current = current
+        // A stack, so the task has a view to live on while there is no line.
+        VStack(spacing: 0) {
+            if let shown = onScreen ? held : current { line(shown) }
         }
+        .task(id: current) {
+            if onScreen { await sync.pressGate?.waitClear() }
+            guard !Task.isCancelled else { return }
+            held = current
+            onScreen = true
+        }
+        .onDisappear { onScreen = false }
+    }
+
+    private func line(_ shown: Shown) -> some View {
+        Button(action: open) {
+            Text(shown.text)
+                .font(.cochin(13.5, relativeTo: .footnote)).lineSpacing(3)
+                .foregroundStyle(paint(.advisoryText))
+                .multilineTextAlignment(.leading)
+                .padding(8)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                // A background ignores the safe area by default and would paint under the status bar.
+                .background(paint(.advisoryFill), ignoresSafeAreaEdges: [])
+                .overlay(alignment: .top) { rule }
+                .overlay(alignment: .bottom) { rule }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(shown.text)
+        .accessibilityValue(shown.code)
+        .accessibilityIdentifier("sync-advisory")
+        .padding(.horizontal, 16)  // the web's column gutter, outside the element so its frame is the fill
+        .padding(.bottom, 16)  // the web's marginBottom
     }
 
     private var rule: some View {
         Rectangle().fill(LedgerPaint.token(.advisoryRule, armed: false).map(Parchment.color) ?? .clear).frame(height: 1)
     }
+}
+
+extension EnvironmentValues {
+    /// The Ledger tab's Sync panel is open, on whichever tab is shown.
+    @Entry var syncPanelOpen = false
+    /// The last photo run could not read this device's photos (PhotoRun.unreadable).
+    @Entry var photosUnreadable = false
 }
 
 /// Tells the press gate when a finger is down and when it is up, anywhere in the window. It watches
