@@ -3,7 +3,9 @@
 //
 // Red-first. The builder adds this API to ManifestKit:
 //   PackagesModel.isOpen(_ gk: String) -> Bool       seeded when a card enters `rows`: open unless every line it shows
-//                                                    is in. Kept while it stays in `rows`. viewOpened() seeds again.
+//                                                    is in. Kept while it stays in `rows`. A return to the tab seeds
+//                                                    again (viewOpened()). The app's foreground resume also calls
+//                                                    viewOpened() (ManifestApp.showingChanged), and must not seed again.
 //   PackagesModel.toggleOpen(_ gk: String)
 //   PackagesModel.lostFlags: [String: LostFlag]      gk to the bundle's lostMail, at the store's clock. No entry
 //                                                    for a package that is done, stamped or not flagged.
@@ -78,11 +80,12 @@ final class PackageCardCollapseTests: XCTestCase {
     func testSearchKeepsAListedCardsStateAndSeedsAReturningOneFromItsShownLines() async throws {
         let model = try await loaded(received: [F.alpha: 1])
         model.toggleOpen(F.p1)
-        try await model.setQuery("alpha")
-        XCTAssertFalse(model.isOpen(F.p1), "a search that keeps the card listed reopened it")
         try await model.setHideReceived(true)
+        XCTAssertTrue(model.rows.contains { $0.gk == F.p1 }, "scope: P1 still owes Beta, so it stays listed under Unreceived")
         try await model.setHideReceived(false)
         XCTAssertFalse(model.isOpen(F.p1), "a Showing change reopened a card that stayed listed")
+        try await model.setQuery("alpha")
+        XCTAssertFalse(model.isOpen(F.p1), "a search that keeps the card listed reopened it")
         try await model.setQuery("delta")
         try await model.setQuery("")
         XCTAssertTrue(model.isOpen(F.p1), "a card that left under a search and came back was not seeded again")
