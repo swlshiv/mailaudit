@@ -92,7 +92,12 @@ extension XCUIApplication {
         byID("orphaned-cancel").tap()
         // At a large size on the closed Duo, closing the composer can leave the record button under the head.
         for _ in 0..<5 where !byID("orphaned-record").isHittable { swipeDown() }
-        typeInComposer("urza\u{2019}s saga")
+        // At a large size on the closed Duo this tap opens no composer, so the two new-composer pictures are left out.
+        byID("orphaned-record").tap()
+        let again = byID("orphaned-input")
+        guard again.waitForExistence(timeout: 5) else { return }
+        if !keyboards.element.exists { again.tap() }
+        again.typeText("urza\u{2019}s saga")
         let row = byID("suggestion:Urza's Saga")
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the typed name suggests nothing")
         shot("composer-new-quote")
