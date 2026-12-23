@@ -1,0 +1,64 @@
+{
+  "added": "2026-12-23T10:02:23-06:00",
+  "context": "Goal: the phone's package card works like the web's.\nProblem (goal): the order link's tap area touches the date line, so a tap slightly low on the date can open TCGplayer instead of the card, and only you can trade that against card height.\nBased on (read): docs/design/page-item-180/a.html:13 the order link's tap area is 45 points tall and sits right under the date line.\nDeparts from: the web card header, with 13.5 points clear above and below the order link \u2014 the phone would keep its 88 point header without that space.\nWaiting on: nothing stopped; the lane builds the 88 point header meanwhile.",
+  "designs": [
+    {
+      "file": "docs/design/page-item-180/a.html",
+      "label": "88 point header",
+      "option": "a",
+      "slug": "item-180-a"
+    },
+    {
+      "file": "docs/design/page-item-180/b.html",
+      "label": "115 point header",
+      "option": "b",
+      "slug": "item-180-b"
+    }
+  ],
+  "home": "step native-parity-packages",
+  "kind": "decision",
+  "look": true,
+  "n": 180,
+  "options": [
+    {
+      "design": "item-180-a",
+      "gain": "Cards are shorter, so more packages fit on screen.",
+      "how": "The card stays as the phone draws it now.",
+      "id": "keep-88",
+      "key": "a",
+      "label": "Keep the 88 point header",
+      "lose": "A tap slightly low on the date can open TCGplayer."
+    },
+    {
+      "design": "item-180-b",
+      "gain": "A tap on the date never opens TCGplayer.",
+      "how": "The order link gets the web's clear space above and below.",
+      "id": "tall-115",
+      "key": "b",
+      "label": "Use the web's spacing, about 115 points",
+      "lose": "Each card is about 27 points taller."
+    }
+  ],
+  "owner": "local_31098244-5e32-4b53-a1e4-76debc9db69d",
+  "rank": 13,
+  "rankWhy": "It is a spacing choice that can change after shipping, so it follows the other open picks.",
+  "recommended": "a",
+  "ref": "Phone package card header height",
+  "repo": "swlshiv/mailaudit",
+  "short": "Card header height",
+  "shown": [
+    {
+      "id": "keep-88",
+      "key": "a",
+      "label": "Keep the 88 point header"
+    },
+    {
+      "id": "tall-115",
+      "key": "b",
+      "label": "Use the web's spacing, about 115 points"
+    }
+  ],
+  "status": "open",
+  "title": "How tall should the phone's package card header be?",
+  "why": "More packages on screen helps every visit, and a wrong tap is easy to back out of."
+}

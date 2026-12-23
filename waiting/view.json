@@ -7021,7 +7021,7 @@
     },
     "native-recent-log-scroll": {
       "added": "2026-12-23T03:56:49-06:00",
-      "context": "Goal: Recent on the phone works like the web's.\nProblem (rule): should the page scroll when Recent opens on a Duo, where the tab bar covers the first Undo, given your rule that nothing moves under a finger?\nBased on (read): docs/design/recent-log-native/recent-log-native-notes.md:30 the page scrolls on open when the tab bar would cover the first Undo, figures from the mockup and not measured in the app.\nDeparts from: the web, which stays put when Recent opens \u2014 a yes makes the phone's page scroll and ignore taps for half a second.\nWaiting on: nothing stopped; the lane builds No meanwhile.",
+      "context": "Goal: Recent on the phone works like the web's.\nProblem (rule): should the page scroll when Recent opens on a Duo, where the tab bar covers the first Undo, given your rule that nothing moves under a finger?\nBased on (read): docs/design/recent-log-native/recent-log-native-notes.md:30 the page scrolls on open when the tab bar would cover the first Undo, and the lane has since measured the cover in the app on both Duo poses.\nDeparts from: the web, which stays put when Recent opens \u2014 a yes makes the phone's page scroll and ignore taps for half a second.\nWaiting on: nothing stopped; Recent has shipped without the scroll, and a yes adds it.",
       "home": "step native-recent-log",
       "kind": "decision",
       "look": false,
@@ -7267,6 +7267,70 @@
       "status": "open",
       "title": "When a check-in fails to save, how should the error bar and the open composer share the screen?",
       "why": "It is the only choice that never hides Save, and the jump happens only on a failed save."
+    },
+    "package-card-header-height": {
+      "added": "2026-12-23T10:02:23-06:00",
+      "context": "Goal: the phone's package card works like the web's.\nProblem (goal): the order link's tap area touches the date line, so a tap slightly low on the date can open TCGplayer instead of the card, and only you can trade that against card height.\nBased on (read): docs/design/page-item-180/a.html:13 the order link's tap area is 45 points tall and sits right under the date line.\nDeparts from: the web card header, with 13.5 points clear above and below the order link \u2014 the phone would keep its 88 point header without that space.\nWaiting on: nothing stopped; the lane builds the 88 point header meanwhile.",
+      "designs": [
+        {
+          "file": "docs/design/page-item-180/a.html",
+          "label": "88 point header",
+          "option": "a",
+          "slug": "item-180-a"
+        },
+        {
+          "file": "docs/design/page-item-180/b.html",
+          "label": "115 point header",
+          "option": "b",
+          "slug": "item-180-b"
+        }
+      ],
+      "home": "step native-parity-packages",
+      "kind": "decision",
+      "look": true,
+      "n": 180,
+      "options": [
+        {
+          "design": "item-180-a",
+          "gain": "Cards are shorter, so more packages fit on screen.",
+          "how": "The card stays as the phone draws it now.",
+          "id": "keep-88",
+          "key": "a",
+          "label": "Keep the 88 point header",
+          "lose": "A tap slightly low on the date can open TCGplayer."
+        },
+        {
+          "design": "item-180-b",
+          "gain": "A tap on the date never opens TCGplayer.",
+          "how": "The order link gets the web's clear space above and below.",
+          "id": "tall-115",
+          "key": "b",
+          "label": "Use the web's spacing, about 115 points",
+          "lose": "Each card is about 27 points taller."
+        }
+      ],
+      "owner": "local_31098244-5e32-4b53-a1e4-76debc9db69d",
+      "rank": 13,
+      "rankWhy": "It is a spacing choice that can change after shipping, so it follows the other open picks.",
+      "recommended": "a",
+      "ref": "Phone package card header height",
+      "repo": "swlshiv/mailaudit",
+      "short": "Card header height",
+      "shown": [
+        {
+          "id": "keep-88",
+          "key": "a",
+          "label": "Keep the 88 point header"
+        },
+        {
+          "id": "tall-115",
+          "key": "b",
+          "label": "Use the web's spacing, about 115 points"
+        }
+      ],
+      "status": "open",
+      "title": "How tall should the phone's package card header be?",
+      "why": "More packages on screen helps every visit, and a wrong tap is easy to back out of."
     },
     "pr447-zizmor-bump": {
       "added": "2026-12-06T07:17:45Z",

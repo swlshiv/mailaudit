@@ -1,6 +1,6 @@
 {
   "added": "2026-12-23T03:56:49-06:00",
-  "context": "Goal: Recent on the phone works like the web's.\nProblem (rule): should the page scroll when Recent opens on a Duo, where the tab bar covers the first Undo, given your rule that nothing moves under a finger?\nBased on (read): docs/design/recent-log-native/recent-log-native-notes.md:30 the page scrolls on open when the tab bar would cover the first Undo, figures from the mockup and not measured in the app.\nDeparts from: the web, which stays put when Recent opens \u2014 a yes makes the phone's page scroll and ignore taps for half a second.\nWaiting on: nothing stopped; the lane builds No meanwhile.",
+  "context": "Goal: Recent on the phone works like the web's.\nProblem (rule): should the page scroll when Recent opens on a Duo, where the tab bar covers the first Undo, given your rule that nothing moves under a finger?\nBased on (read): docs/design/recent-log-native/recent-log-native-notes.md:30 the page scrolls on open when the tab bar would cover the first Undo, and the lane has since measured the cover in the app on both Duo poses.\nDeparts from: the web, which stays put when Recent opens \u2014 a yes makes the phone's page scroll and ignore taps for half a second.\nWaiting on: nothing stopped; Recent has shipped without the scroll, and a yes adds it.",
   "home": "step native-recent-log",
   "kind": "decision",
   "look": false,
