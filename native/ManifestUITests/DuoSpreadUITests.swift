@@ -540,4 +540,30 @@ final class DuoSpreadUITests: XCTestCase {
                                  "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard frame from y \(keys.minY))")
         XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard frame \(keys))")
     }
+
+    // MARK: composer pictures for the design reviewer
+
+    private func composerPictures(_ pose: String) {
+        for (size, tag) in [(nil, "default"), (DuoHandUITests.accessibilityXL, "axl")] as [(String?, String)] {
+            let app = XCUIApplication.launchedOnSeed(extra: size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+            let tab = app.tabBars.buttons["Orphaned"]
+            let item = tab.waitForExistence(timeout: 5) ? tab : app.byID("tab:Orphaned")
+            item.tap()
+            XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "Orphaned did not open")
+            app.composerShots { keepShot(app, "\(pose)-\(tag)-\($0)") }
+            app.terminate()
+        }
+    }
+
+    /// Pose: flat (open Duo).
+    func testFlatOrphanedComposerPictures() {
+        guard XCUIApplication().requirePose(.flat) else { return }
+        composerPictures("open")
+    }
+
+    /// Pose: closed (outer screen).
+    func testClosedOrphanedComposerPictures() {
+        guard XCUIApplication().requirePose(.closed) else { return }
+        composerPictures("closed")
+    }
 }

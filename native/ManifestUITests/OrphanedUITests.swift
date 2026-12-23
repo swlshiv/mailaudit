@@ -454,6 +454,18 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertEqual(save.label, "Save Changes")
     }
 
+    /// Pictures for the design reviewer, at the default text size and at one accessibility size.
+    func testComposerDesignShots() throws {
+        for (size, tag) in [(nil, "default"), ("UICTContentSizeCategoryAccessibilityXL", "axl")] as [(String?, String)] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-ManifestUITestSeed"] + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+            app.launch()
+            openOrphaned(app)
+            app.composerShots { ScreenKit.attach(app, "\(tag)-\($0)", to: self) }
+            app.terminate()
+        }
+    }
+
     func testAccessibilityAuditOrphanedEnvelopeWithATie() throws {
         let app = launch()
         openOrphaned(app)

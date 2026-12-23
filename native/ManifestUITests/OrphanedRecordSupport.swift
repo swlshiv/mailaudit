@@ -71,6 +71,31 @@ extension XCUIApplication {
     }
 }
 
+extension XCUIApplication {
+    /// The composer states the design reviewer reads: an edit, a new one with a smart-quote name typed, and a new one with a
+    /// wrapped note. Each is handed to `shot`. A step the screen cannot take is left out, so its picture is missing, not wrong.
+    @MainActor func composerShots(shot: (String) -> Void) {
+        recordEnvelope([("urza", "Urza's Saga")])
+        let edit = descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "orphaned-edit:")).firstMatch
+        guard edit.waitForExistence(timeout: 5) else { return XCTFail("the envelope has no Edit") }
+        reveal(edit)
+        edit.tap()
+        XCTAssertTrue(byID("orphaned-save").waitForExistence(timeout: 5), "Edit opened no composer")
+        shot("composer-edit")
+        byID("orphaned-cancel").tap()
+        typeInComposer("urza\u{2019}s saga")
+        let row = byID("suggestion:Urza's Saga")
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the typed name suggests nothing")
+        shot("composer-new-quote")
+        row.tap()
+        let note = byID("orphaned-note")
+        guard note.waitForExistence(timeout: 5), note.isHittable else { return }
+        note.tap()
+        note.typeText("Ann sent a blue bubble mailer with no tracking number on it\n")
+        shot("composer-new-note")
+    }
+}
+
 extension XCUIElement {
     /// The element's frame once it has held for 3 reads, 0.2 s apart, or after 8 s at most. A read never lands in a
     /// scroll or the keys' slide, and the cap keeps a page that never settles from hanging the run.
