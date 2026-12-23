@@ -32,6 +32,23 @@ public final class SyncClient {
     /// Called with each new lastSyncAt, so the app can keep it across a relaunch. Nothing is stored here.
     public var onLastSync: (@MainActor (Double) -> Void)?
 
+    /// Whether a key is saved, looked at when the client is built and when a key is saved. nil: the Keychain
+    /// could not be read, which is not "no key".
+    public private(set) var hasKey: Bool?
+    /// SYNC_STALE_MS from the rules bundle. nil until it is read, or if it cannot be: then nothing is stale.
+    private var staleMs: Double?
+
+    /// The one answer to "what is wrong with sync": the advisory line and the Ledger Sync row both read it.
+    /// The stale state has no timer, as on the web: it is seen when something else redraws.
+    public func lineCode(panelOpen: Bool, photosUnreadable: Bool) -> String? {
+        SyncLine.code(advisory: advisory, photosUnreadable: photosUnreadable, hasKey: hasKey, panelOpen: panelOpen,
+                      lastSyncAt: lastSyncAt, now: Date().timeIntervalSince1970 * 1000, staleMs: staleMs ?? .infinity)
+    }
+
+    private func lookForKey() {
+        do { hasKey = try keys.key() != nil } catch { hasKey = nil }
+    }
+
     /// Where the Worker stands, read on demand (src/app.jsx serverStatus). The web's ladder, first match wins.
     public var serverState: SyncServerState {
         let key: String?
@@ -110,6 +127,8 @@ public final class SyncClient {
         self.engine = engine
         self.sleep = sleep
         store.onLocalSave = { [weak self] in Task { @MainActor in self?.armPost() } }
+        lookForKey()
+        Task { [weak self] in self?.staleMs = (try? await engine.constant("SYNC_STALE_MS")).flatMap { Double($0) } }
     }
 
     /// SYNC_POST_MS after a local save, one POST. A save while the timer waits does not move it. If
@@ -155,6 +174,7 @@ public final class SyncClient {
     /// saveSyncKey does, clears the failure state, reconnects the socket and pulls. The reply to that
     /// pull applies at once: the person just tapped Save, and a press must not hold it.
     public func keySaved() async -> SyncOutcome {
+        lookForKey()
         refusedKey = nil
         failures = 0
         advisory = nil

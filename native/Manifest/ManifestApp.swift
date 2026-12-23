@@ -134,6 +134,8 @@ struct ManifestApp: App {
             let photoFolder = PhotoStore.folder(besideLedger: ledgerURL)
             // As with the versions folder, a seeded run starts with no photos, so it never meets an earlier run's.
             if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { try? FileManager.default.removeItem(at: photoFolder) }
+            // A file where the folder goes: the store cannot list it, so a photo run reads it as unreadable.
+            if UITestSync.photosUnreadable { _ = FileManager.default.createFile(atPath: photoFolder.path, contents: Data()) }
             let photoStore = PhotoStore(folder: photoFolder, engine: e)
             let kit = PhotoKit(store: photoStore, capture: PhotoCapture(store: photoStore, ledger: store))
             let client = startSync(engine: e, store: store, photos: kit, reload: {
@@ -162,10 +164,17 @@ struct ManifestApp: App {
         let client: SyncClient
         // The web pushes photos after each sync (pushPhotos in src/app.jsx). Nothing to push in a stubbed or seeded run.
         var pushPhotos: @MainActor () async -> Void = {}
-        if let status = Self.syncStatus {
-            client = SyncClient(
-                baseURL: URL(string: "https://sync.test.invalid")!, session: StatusURLProtocol.session(status: status),
-                keys: .memory(holding: "ui-test-made-up-key"), store: store, engine: engine, sleep: sleep)
+        let stale = UITestSync.stale
+        if Self.syncStatus != nil || stale {
+            let url = URL(string: "https://sync.test.invalid")!
+            let session = StatusURLProtocol.session(status: Self.syncStatus ?? StatusURLProtocol.silent)
+            let keys = KeyStore.memory(holding: UITestSync.noKey ? nil : "ui-test-made-up-key")
+            client = SyncClient(baseURL: url, session: session, keys: keys, store: store, engine: engine, sleep: sleep)
+            if UITestSync.photosUnreadable {
+                let transport = HTTPPhotoTransport(baseURL: url, session: session, keys: keys, engine: engine)
+                let photoSync = PhotoSync(store: photos.store, transport: transport, engine: engine)
+                pushPhotos = { await photos.run.run(push: photoSync, ledger: store) }
+            }
         } else if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") {
             return nil
         } else {
@@ -182,6 +191,7 @@ struct ManifestApp: App {
         }
         // A seeded UI run starts without a saved time, as it starts with no saved versions, so a run never reads an earlier one's.
         if ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed") { UserDefaults.standard.removeObject(forKey: SyncClient.lastSyncKey) }
+        if stale { UserDefaults.standard.set((Date().timeIntervalSince1970 - 2 * 86_400) * 1000, forKey: SyncClient.lastSyncKey) }
         client.persistLastSync(in: .standard)
         let pressGate = PressGate(engine: engine, now: { Date().timeIntervalSince1970 * 1000 }, sleep: sleep)
         client.pressGate = pressGate
@@ -193,9 +203,12 @@ struct ManifestApp: App {
         gate = pressGate
         sync = client
         client.connect()
-        Task {
-            _ = await client.pull()
-            await push()
+        // The stale test needs a run where nothing agrees and nothing fails, so it makes no first call.
+        if !stale {
+            Task {
+                _ = await client.pull()
+                await push()
+            }
         }
         return client
     }
