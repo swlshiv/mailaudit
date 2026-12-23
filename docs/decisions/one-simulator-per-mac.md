@@ -6,13 +6,13 @@ Home: docs/decisions/one-simulator-per-mac.md
 
 **Status:** ruled. The owner ruled on 2026-10-26 at 16:35 CDT that the global load brake governs mailaudit. The owner ruled on 2026-10-28 at 02:31 CDT that simulator tests run through the shared `sim-test`.
 
-**Holds while:** the global load brake and the `sim-lease` queue stay in force and no rule checks load outside a lane. Also, `bin/sim-test` in claude-settings still reuses a booted iPhone and shuts down only what it booted.
+**Holds while:** the global load brake and the `sim-lease` queue stay in force. Also, `bin/sim-test` in claude-settings still reuses a booted iPhone and shuts down only what it booted.
 
 Mailaudit's load and simulator rules come from the owner's global settings. This record keeps only the steps those rules do not cover.
 
 ## Global homes
 
-- Load at lane start: `machine-load-brake`. It reads memory and free disk at lane start, never CPU.
+- Load: `machine-load-brake`. It reads memory, free disk and, on the Mac, CPU load. It governs lane starts, running agents and heavy shell commands.
 - Simulator boots, in `sweep-shuts-down-idle-simulators`: `simulator-boot-twin` (refuses a boot when an idle twin exists).
 - Worktree removal: `when-a-worktree-may-be-removed`.
 
@@ -30,7 +30,7 @@ These stay with the lane:
 2. Batch simulator work into as few runs as possible.
 3. When a lane start is refused, wait, then retry. Use a bounded wait. Never use an endless sleep loop.
 4. Never end the turn while waiting.
-5. If `sim-test` exits 1 without printing a `sim-test: using` line, its boot failed and no test ran. Read the `simctl` error. Retry once after a bounded wait only when the error says the machine is busy. Never rerun in a loop.
+5. If `sim-test` exits 1 without printing a `sim-test: using` line, no test ran. Read its error line: it names a wait that ran out (a lease or a lock) or a failed `simctl` call. Retry once after a bounded wait when a wait ran out or the error says the machine is busy. Never rerun in a loop.
 
 No count of booted simulators stops a boot. The owner removed the cap of two on 2026-12-21 at 19:35 CST (`sim-lease-tool`, ruling 3).
 
