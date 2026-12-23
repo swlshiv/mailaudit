@@ -8,9 +8,11 @@
 
 `docs/plans/cloud-setup.sh` is a draft. It runs as root before Claude Code launches, once per environment snapshot. The snapshot is rebuilt after about seven days, and when the script or the network hosts change. A non-zero exit fails the session start, and a setup script gets no network secret.
 
-1. Run the claude-settings paste block, so `~/.claude` keeps one home.
-2. Install Chromium for Playwright 1.63.0, the version pinned in `package.json`, with its system libraries.
-3. Print one verdict line per step and always exit 0.
+1. Run the claude-settings installer from its `stable` branch, then from `main`, then from a local checkout, so `~/.claude` keeps one home.
+2. Link the shared commands into `/usr/local/bin`.
+3. Install Chromium for the Playwright version pinned in `package.json`, only when a part of it is missing from the image's `/opt/pw-browsers`.
+
+Each step logs its own failure, and the script always exits 0. A run with stubbed downloads passed on 2026-12-23. No cloud session has run it.
 
 `npm ci` is project setup, so it belongs in a SessionStart hook, which is unbuilt. Until then each cloud session runs `npm ci` first. Setup must finish in about five minutes, or no snapshot is taken.
 
@@ -31,7 +33,7 @@ Never set `GH_TOKEN` or `GITHUB_TOKEN` to a real token: the GitHub proxy authent
 
 Custom: tick the default list, then add the hosts a work kind needs.
 
-- `cdn.playwright.dev` and `playwright.download.prss.microsoft.com`, for the Chromium download (the two hosts in `playwright-core` 1.63.0's `lib/coreBundle.js`, read 2026-11-08). Whether the Ubuntu mirrors for `--with-deps` are on the default list is unmeasured.
+- `cdn.playwright.dev` and `playwright.download.prss.microsoft.com`, for the Chromium download (the two hosts in `playwright-core` 1.63.0's `lib/coreBundle.js`, read 2026-11-08).
 - `api.cloudflare.com`, only if Worker deploys move to the cloud.
 - `*.blob.core.windows.net`, to download CI artifacts into a cloud session (home PR 588 measured the need).
 
