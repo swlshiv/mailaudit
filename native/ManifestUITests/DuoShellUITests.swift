@@ -249,4 +249,36 @@ final class DuoShellUITests: XCTestCase {
         keepShot(app, "closed-packages")
         XCTAssertFalse(customBar(app).exists, "the custom tab bar shows on a closed Duo")
     }
+
+    // MARK: the sync line's pictures
+
+    /// The longest sync line on each working tab, kept for the design verdict. The app is locked to light, so there is one theme.
+    func testFlatSyncLineShots() {
+        let app = launchUnreadablePhotos()
+        guard app.requirePose(.flat) else { return }
+        syncLineShots(app, .flat)
+    }
+
+    func testClosedSyncLineShots() {
+        let app = launchUnreadablePhotos()
+        guard app.requirePose(.closed) else { return }
+        syncLineShots(app, .closed)
+    }
+
+    private func launchUnreadablePhotos() -> XCUIApplication {
+        .launchedOnSeed(extra: ["-ManifestUITestSyncStatus", "404", "-ManifestUITestPhotosUnreadable"])
+    }
+
+    private func syncLineShots(_ app: XCUIApplication, _ pose: DuoPose) {
+        for tab in ["Packages", "Tally", "Orphaned"] {
+            let bar = pose == .flat ? customBar(app) : app.tabBars.firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 5), "no tab bar")
+            bar.buttons[tab].tap()
+            XCTAssertTrue(element(app, "sync-advisory").waitForExistence(timeout: 10), "no sync line on \(tab)")
+            let shot = XCTAttachment(screenshot: app.window.screenshot())
+            shot.name = "sync-duo-\(pose)-\(tab)"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+    }
 }
