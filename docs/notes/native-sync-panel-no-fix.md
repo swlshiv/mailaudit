@@ -1,0 +1,1 @@
+- native-sync-panel-no-fix: The native refused-key and no-key lines open a Sync panel with no fix in it. The key arrives by URL scheme, and the panel does not say how. Idea: one panel line that says to scan the key QR code. Governing: `native-key-via-url-scheme`, `ruled-head-one-advisory-entrance`. Seen: 2026-12-23 x1

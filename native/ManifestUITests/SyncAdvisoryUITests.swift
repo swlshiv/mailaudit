@@ -11,14 +11,20 @@
 //     A flag that set the advisory directly would pass while the client stayed unwired, which is the
 //     gap these tests exist to close.
 //     401 -> advisory "no-access". 413 -> "too-big". 404 -> the store is empty, no failure.
+//     500 -> "unknown". 400 -> "bad-shape".
+//   -ManifestUITestSyncNoKey (with -ManifestUITestSyncStatus 404): the key store is empty. Code "sync-key".
+//   -ManifestUITestPhotosUnreadable (with -ManifestUITestSyncStatus 404): the photo store reads as unreadable.
+//     Code "photos-unreadable".
+//   -ManifestUITestSyncStale (no status flag): the app builds its own stubbed client with a made-up key, and
+//     lastSyncAt two days old (set after the seeded run clears the saved time). Nothing agrees and nothing fails
+//     while the test runs. A stub that only hangs is not enough: SYNC_TIMEOUT_MS (10 s) turns it into "unknown".
+//     Code "stale".
 //   The line is one element with the identifier "sync-advisory" on Packages, Tally and Orphaned, and not
 //   on the Ledger tab (ruled-head-one-advisory-entrance: on the Ledger tab the Sync row shows the state).
-//   Its accessibility value is the syncStatus code of the failure ("no-access", "too-big"), so a test
-//   does not depend on the wording. Its label is the line (SyncLine.text, see SyncLineTests).
+//   Its accessibility value is the code SyncLine.code answers, so a test does not depend on the wording. Its label is the line (SyncLine.text, see SyncLineTests).
 //   With no failure the element does not exist.
 //
-// The wording of the native lines is not ruled, so no test reads the prose. A 401 and a 413 line that
-// differ are pinned in SyncLineTests.
+// No test here reads the prose. The wording is pinned in SyncLineTests.
 //
 // Every key here is fake. The tests read no Keychain item. No request leaves the process.
 
@@ -33,10 +39,28 @@ final class SyncAdvisoryUITests: XCTestCase {
     // MARK: helpers
 
     func launch(status: Int) -> XCUIApplication {
+        launch(["-ManifestUITestSyncStatus", String(status)])
+    }
+
+    func launch(_ flags: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ManifestUITestSeed", "-ManifestUITestWidth", "375", "-ManifestUITestSyncStatus", String(status)]
+        app.launchArguments = ["-ManifestUITestSeed", "-ManifestUITestWidth", "375"] + flags
         app.launch()
         return app
+    }
+
+    /// The line with `code` on every working tab, and no line on the Ledger tab.
+    func assertLine(_ app: XCUIApplication, code: String) throws {
+        for tab in Self.workingTabs {
+            openTab(app, tab)
+            let el = try needLine(app, on: tab)
+            XCTAssertEqual(el.value as? String, code, "the \(tab) line")
+            XCTAssertFalse(el.label.isEmpty, "the \(tab) line says something")
+        }
+        openTab(app, "Ledger")
+        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
+        XCTAssertFalse(line(app).exists, "the line does not show on the Ledger tab")
+        ScreenKit.attach(app, "sync-row-\(code)", to: self)
     }
 
     func line(_ app: XCUIApplication) -> XCUIElement {
@@ -50,7 +74,10 @@ final class SyncAdvisoryUITests: XCTestCase {
     /// The line on the open tab, or a failed assertion that names it.
     func needLine(_ app: XCUIApplication, on tab: String) throws -> XCUIElement {
         let el = line(app)
-        return try XCTUnwrap(el.waitForExistence(timeout: 10) ? el : nil, "\(Self.lineId) is missing on \(tab)")
+        let found = try XCTUnwrap(el.waitForExistence(timeout: 10) ? el : nil, "\(Self.lineId) is missing on \(tab)")
+        // The design verdict reads these from the CI run's artifacts.
+        ScreenKit.attach(app, "sync-line-\(found.value as? String ?? "none")-\(tab)", to: self)
+        return found
     }
 
     // MARK: the cases
@@ -86,6 +113,42 @@ final class SyncAdvisoryUITests: XCTestCase {
         openTab(app, "Ledger")
         XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
         XCTAssertFalse(line(app).exists, "the line does not show on the Ledger tab")
+        ScreenKit.attach(app, "sync-row-no-access", to: self)
+    }
+
+    func testAServerErrorShowsItsLine() throws {
+        try assertLine(launch(status: 500), code: "unknown")
+    }
+
+    func testARefusedShapeShowsItsLine() throws {
+        try assertLine(launch(status: 400), code: "bad-shape")
+    }
+
+    func testAMissingKeyShowsItsLine() throws {
+        try assertLine(launch(["-ManifestUITestSyncStatus", "404", "-ManifestUITestSyncNoKey"]), code: "sync-key")
+    }
+
+    func testUnreadablePhotosShowTheirLine() throws {
+        try assertLine(launch(["-ManifestUITestSyncStatus", "404", "-ManifestUITestPhotosUnreadable"]), code: "photos-unreadable")
+    }
+
+    func testAnOldBackupShowsItsLine() throws {
+        try assertLine(launch(["-ManifestUITestSyncStale"]), code: "stale")
+    }
+
+    /// The longest line at the narrowest width the tests measure (Display Zoom), kept for the design verdict.
+    func testTheLongestLineAt320Points() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ManifestUITestSeed", "-ManifestUITestWidth", "320", "-ManifestUITestSyncStatus", "404", "-ManifestUITestPhotosUnreadable"]
+        app.launch()
+        for tab in Self.workingTabs {
+            openTab(app, tab)
+            XCTAssertTrue(line(app).waitForExistence(timeout: 10), "no sync line on \(tab) at 320")
+            ScreenKit.attach(app, "sync-320-\(tab)", to: self)
+        }
+        openTab(app, "Ledger")
+        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
+        ScreenKit.attach(app, "sync-320-row", to: self)
     }
 
     // MARK: where the line sits

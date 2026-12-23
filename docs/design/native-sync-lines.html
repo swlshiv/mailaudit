@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Native sync lines</title>
+<style>
+/* Tokens: shared/tokens.json. Every device frame uses the light set: the native app is held to light
+   (design-parchment-ledger). Only this page's own chrome follows the dark set. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2B7358; --red:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --cochin: Cochin, Georgia, serif;
+  --mono: Menlo, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+    --green:#6DBB98; --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#1E1B24; --card:#27232E; --ink:#EFE6D6; --inkSoft:#B1A6BB; --line:#443D4D; --accent:#A796DA;
+  --green:#6DBB98; --red:#E3857B; --manila:#3A3122; --manilaInk:#E2CB96; color-scheme: dark;
+}
+.dev, .native {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2B7358; --greenSoft:#E6E7D7; --red:#A8443C; --wax:#A8443C; --manila:#EADBBA; --manilaInk:#695832;
+  --shadow:rgba(28,43,36,0.06);
+  --glass:rgba(242,233,218,0.78); /* the tab bar's material, not an app colour */
+  color-scheme: light;
+}
+
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system, system-ui, sans-serif; font-size:15px; line-height:1.45; }
+main { max-width:1120px; margin:0 auto; padding:16px; }
+.banner { background:var(--manila); color:var(--manilaInk); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-family:var(--cochin); font-size:32px; line-height:1.15; margin:24px 0 4px; }
+h2 { font-family:var(--cochin); font-size:24px; line-height:1.2; margin:0; }
+h3 { font-family:var(--cochin); font-size:19px; line-height:1.25; margin:28px 0 0; }
+.sub { color:var(--inkSoft); margin:4px 0 0; max-width:74ch; }
+code { font-size:.92em; }
+.controls { display:grid; gap:8px; margin:16px 0 0; }
+.row { display:grid; grid-template-columns:48px minmax(0,1fr); gap:8px; }
+.row > .lbl { font-size:13px; line-height:44px; color:var(--inkSoft); }
+.row > .btns { display:flex; flex-wrap:wrap; gap:8px; }
+.row a, .row button, button.tog { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
+.row a[aria-current="true"], .row button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+section { border-top:1px solid var(--line); padding-top:24px; margin-top:32px; }
+[hidden] { display:none !important; }
+.opthead { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:28px; }
+.opthead h3 { margin:0; }
+.frames { display:flex; flex-wrap:wrap; gap:24px 28px; align-items:flex-start; margin-top:16px; }
+figure { margin:0; display:flex; flex-direction:column; gap:8px; max-width:100%; }
+figcaption { font-size:13.5px; color:var(--inkSoft); max-width:466px; }
+figcaption.wide { max-width:80ch; }
+figcaption b { color:var(--ink); font-weight:600; }
+.read { display:block; margin-top:2px; font-variant-numeric:tabular-nums; }
+.scaler { overflow:hidden; max-width:100%; }
+
+/* ---- the seven lines, one per row ---- */
+.sheet { display:grid; gap:0; margin-top:16px; }
+.srow { display:grid; grid-template-columns:minmax(180px,1fr) 343px 343px; gap:16px 24px; padding:16px 0; border-top:1px solid var(--line); align-items:start; }
+.srow:first-child { border-top:0; }
+.shead { font-size:13px; color:var(--inkSoft); padding:0 0 8px; }
+.srow .when b { display:block; }
+.srow .when span { font-size:13.5px; color:var(--inkSoft); display:block; }
+.none { font-size:13.5px; color:var(--inkSoft); border:1px dashed var(--line); border-radius:8px; min-height:44px; display:flex; align-items:center; padding:0 12px; }
+.narrowlbl { display:none; font-size:13px; color:var(--inkSoft); margin-bottom:4px; }
+@media (max-width:980px) {
+  .srow { grid-template-columns:minmax(0,1fr); }
+  .shead { display:none; }
+  .narrowlbl { display:block; }
+  .srow .native { max-width:343px; }
+}
+.tag { display:inline-block; font:600 12px/18px -apple-system, system-ui, sans-serif; border:1px dashed var(--accent); color:var(--accent); border-radius:6px; padding:0 6px; }
+.srow .when .tag { display:inline-block; font-size:12px; color:var(--accent); margin-top:4px; }
+.srow .when .tag.today, .tag.today { border-color:var(--red); color:var(--red); }
+
+/* ---- the advisory line: SyncAdvisoryLine in SyncViews.swift. Cochin 13.5, 3 pt line spacing, 8 pt pad, 44 pt floor,
+   1 pt rule above and below, manilaInk on manila. --pitch is Cochin's own line height plus 3 (set by the script). ---- */
+.adv { display:flex; align-items:center; width:100%; min-height:44px; padding:8px; text-align:left; border:0; border-radius:0;
+  background:var(--manila); color:var(--manilaInk); box-shadow:inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+  font-family:var(--cochin); font-size:13.5px; line-height:var(--pitch, 19px); }
+.adv > span { margin-block:-1.5px; }
+.dev.ax3 .adv { font-size:34px; line-height:43px; }
+.advslot { padding:0 16px 16px; }
+
+/* ---- device frames: 1 CSS px = 1 pt ---- */
+.dev { position:relative; overflow:hidden; background:var(--paper); color:var(--ink); border:1px solid var(--ink); border-radius:16px;
+  font-family:-apple-system, system-ui, sans-serif; transform-origin:0 0; box-sizing:content-box; }
+.dev[data-device="iphone-duo-folded"] { width:466px; height:678px; }
+.dev[data-device="iphone-duo-unfolded"] { width:951px; height:669px; }
+.dev[data-device="column-375"] { width:375px; height:560px; border-bottom-style:dashed; border-radius:16px 16px 0 0; }
+.status { position:absolute; left:0; right:0; top:0; height:max(env(safe-area-inset-top), 20px); display:flex; justify-content:space-between;
+  align-items:center; padding:0 20px; font-size:12px; font-weight:600; z-index:9; background:var(--paper); }
+.page { position:absolute; top:0; bottom:0; overflow:hidden; }
+.track { position:absolute; left:0; right:0; }
+.mast { height:168px; margin:0 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-bottom:1px solid var(--line); }
+.seal { width:40px; height:40px; border-radius:50%; background:var(--wax); }
+.mast .title { font-family:var(--cochin); font-size:31px; letter-spacing:4px; line-height:36px; }
+.tallies { display:flex; gap:16px; font:12px var(--mono); color:var(--inkSoft); }
+.tallies b { color:var(--ink); font-weight:600; }
+.slotgap { height:47px; }
+.handrow { height:44px; display:flex; justify-content:flex-end; align-items:center; margin:0 16px; }
+.mini { font:12px var(--mono); border:1px solid var(--line); background:var(--card); border-radius:8px; padding:0 10px; min-height:44px; display:inline-flex; align-items:center; white-space:nowrap; }
+.cards { padding:0 16px 160px; display:flex; flex-direction:column; gap:8px; }
+.cards.tally, .cards.orph { gap:12px; }
+.card { position:relative; background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 1px var(--shadow); overflow:hidden; }
+.spread .card.sel { border-color:var(--accent); }
+.hd { display:flex; align-items:center; gap:8px; padding:12px 12px 8px; }
+.who { flex:1; min-width:0; display:flex; flex-direction:column; }
+.who b { font-family:var(--cochin); font-size:15px; line-height:18px; }
+.who span { font:11px/14px var(--mono); color:var(--inkSoft); }
+.slot { font-family:var(--cochin); font-weight:700; font-size:12.5px; padding:4px 8px; border-radius:999px; background:var(--manila); color:var(--manilaInk); }
+.line { display:flex; gap:8px; height:64px; padding-left:4px; border-top:1px solid var(--line); position:relative; }
+.box { flex:0 0 45px; height:45px; margin-top:9px; display:grid; place-items:center; }
+.box i { width:30px; height:30px; border:1.5px solid var(--inkSoft); border-radius:6px; display:block; }
+.line .t { flex:1; min-width:0; padding:12px 12px 12px 0; font-family:var(--cochin); }
+.line .t b { font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+.line .t b span { font:12px var(--mono); color:var(--inkSoft); }
+.line .t small { font-size:12px; color:var(--inkSoft); display:block; margin-top:4px; }
+.line.done { background:var(--greenSoft); }
+.line.done .box i { background:var(--green); border-color:var(--green); position:relative; }
+.line.done .box i::after { content:""; position:absolute; left:9px; top:4px; width:8px; height:14px; border:solid var(--card); border-width:0 3px 3px 0; transform:rotate(45deg); }
+.trow { height:56px; display:flex; align-items:center; gap:12px; padding:0 12px; font-family:var(--cochin); font-size:15px; }
+.trow .n { flex:1; } .trow .c { font:12px var(--mono); color:var(--inkSoft); }
+.record { min-height:52px; display:grid; place-items:center; border-radius:8px; background:var(--accent); color:var(--card); font-family:var(--cochin); font-weight:700; font-size:15px; }
+.env { height:72px; padding:12px; font-family:var(--cochin); font-size:15px; }
+.env span { display:block; font:11px/16px var(--mono); color:var(--inkSoft); margin-top:4px; }
+.detail { padding:36px 16px 0; font-family:var(--cochin); }
+.detail > b { display:block; font-size:22px; line-height:28px; }
+.detail > p { margin:4px 0 0; font-size:14px; color:var(--inkSoft); }
+.lines { margin-top:16px; }
+
+.runhead { position:absolute; left:0; top:20px; height:47px; background:var(--paper); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:0 16px; z-index:7; }
+.runhead .seal { width:22px; height:22px; }
+.runhead b { font-family:var(--cochin); font-size:16px; letter-spacing:2px; flex:1; }
+.runhead span { font:11px var(--mono); color:var(--inkSoft); }
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:max(83px, env(safe-area-inset-bottom)); z-index:6; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 8px 0; }
+.tab { width:72px; min-height:44px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--inkSoft); }
+.tab.on { color:var(--accent); }
+.tab svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.duobar { position:absolute; left:519.5px; top:593px; width:407.5px; height:64px; z-index:6; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  border:1px solid var(--line); box-shadow:0 4px 8px var(--shadow); display:flex; gap:4px; padding:4px; }
+.duobar .tab { flex:1; width:auto; justify-content:center; border-radius:999px; font-family:var(--cochin); font-size:12px; }
+.duobar .tab.on { background:var(--card); }
+.find { position:absolute; z-index:5; height:48px; display:flex; align-items:center; gap:8px; padding:4px 16px;
+  background:var(--paper); border:1px solid var(--line); border-radius:999px; font-family:var(--cochin); font-size:16px; color:var(--inkSoft); }
+.find svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.fold { position:absolute; top:0; bottom:0; left:455.5px; width:40px; z-index:4; background:rgba(51,46,63,.06); pointer-events:none; }
+.float { position:absolute; left:0; width:455.5px; z-index:5; }
+
+/* Ledger tab rows (LedgerRow in LedgerTab.swift) */
+.ledger { padding:0 16px 120px; }
+.ltitle { font-family:var(--cochin); font-size:28px; line-height:36px; }
+.glabel { font:11px/16px var(--mono); letter-spacing:2.2px; text-transform:uppercase; color:var(--inkSoft); padding:16px 0 8px 4px; }
+.lcard { background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 1px var(--shadow); overflow:hidden; }
+.lrow { display:flex; align-items:center; gap:12px; min-height:52px; padding:8px 16px; border-top:1px solid var(--line); font-family:var(--cochin); }
+.lrow:first-child { border-top:0; }
+.lrow .l { flex:1; min-width:0; }
+.lrow .l b { display:block; font-weight:400; font-size:20px; line-height:24px; }
+.lrow .l small { display:block; margin-top:4px; font-size:13.5px; line-height:17px; color:var(--inkSoft); }
+.lrow .v { font:14px var(--mono); color:var(--ink); }
+.lrow .v.fix { color:var(--manilaInk); }
+.lrow .go { font-size:22px; line-height:22px; color:var(--inkSoft); }
+.lrow .go.open { transform:rotate(90deg); }
+
+/* ---- annotations: not app paint ---- */
+.thumb { position:absolute; width:36px; height:36px; border-radius:50%; border:2px dashed var(--accent); background:rgba(111,92,166,.14); z-index:8; }
+.note { position:absolute; white-space:nowrap; z-index:10; font:600 11px/16px -apple-system, system-ui, sans-serif; color:var(--accent); background:var(--card); border:1px dashed var(--accent); border-radius:6px; padding:0 6px; }
+.note.today { color:var(--red); border-color:var(--red); }
+.kept { margin:0 16px; border:1px dashed var(--accent); display:grid; place-items:center; font:600 11px/16px -apple-system, system-ui, sans-serif; color:var(--accent); }
+@media (max-width:520px) { h1 { font-size:27px; } .row { grid-template-columns:minmax(0,1fr); gap:0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" role="note">Sample. No figure, seller, card, date or order on this page is real.</div>
+  <h1>Sync lines on the working screens</h1>
+  <p class="sub">Packages, Tally and Orphaned show one manila line when sync has stopped. Today iOS draws it for two causes. This page draws every cause the web has, in the web's words except for the no-key line. A tap opens the Ledger tab with its Sync panel open.</p>
+
+  <nav class="controls" aria-label="Sections and theme">
+    <div class="row"><span class="lbl">Show</span><div class="btns">
+      <a href="#" data-s="">Everything</a><a href="#s=lines" data-s="lines">All lines</a><a href="#s=screens" data-s="screens">On the screens</a>
+      <a href="#s=wrap" data-s="wrap">Longest line</a><a href="#s=arrive" data-s="arrive">Arriving and leaving</a><a href="#s=ledger" data-s="ledger">Ledger tab</a></div></div>
+  </nav>
+
+  <section data-sec="lines">
+    <h2>All lines, first match wins</h2>
+    <p class="sub">The first four come from the last call to the server, so only one of them can be true at a time. Each line is drawn at 343 pt, the text column of a 375 pt screen.</p>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <section data-sec="screens">
+    <h2>On the screens</h2>
+    <p class="sub">Pick a line and a tab. The line is in the list under the masthead. On the open Duo, Tally and Orphaned use two pages. There the line is drawn in the recommended place, floating at the foot of the left page. That place is still open: see Arriving and leaving.</p>
+    <div class="controls">
+      <div class="row"><span class="lbl">Line</span><div class="btns" id="pickline"></div></div>
+      <div class="row"><span class="lbl">Tab</span><div class="btns" id="picktab"></div></div>
+    </div>
+    <div class="frames">
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-main="1" data-tag="1"></div></div><figcaption><b>Duo folded, 466 by 678 pt.</b><span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-main="1" data-tag="1"></div></div><figcaption class="wide"><b>Duo open, 951 by 669 pt.</b><span class="read"></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section data-sec="wrap">
+    <h2>The longest line</h2>
+    <p class="sub">The unreadable-photos line has no line limit, as on the web. It wraps and the box grows.</p>
+    <div class="frames">
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-tab="packages" data-line="photos-unreadable"></div></div><figcaption><b>Duo folded.</b><span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="column-375" data-tab="packages" data-line="photos-unreadable"></div></div><figcaption><b>A 375 pt wide column.</b> The width is the brief's and the UI tests'. The frame is a crop, not a device height.<span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="tally" data-line="photos-unreadable"></div></div><figcaption class="wide"><b>Duo open, Tally.</b> Two pages: the line keeps to the left page.<span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="packages" data-line="photos-unreadable"></div></div><figcaption class="wide"><b>Duo open, Packages.</b> One page: the text runs across the fold, as the package cards do.<span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev ax3" data-device="iphone-duo-folded" data-tab="packages" data-line="photos-unreadable"></div></div><figcaption><b>Duo folded, line at the AX3 text size, estimated.</b> The rest of the screen is at the default size.<span class="read"></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section data-sec="arrive">
+    <h2>Arriving and leaving</h2>
+    <p class="sub">The dashed ring is your thumb. The rule: the row under it does not move. The web does not hold its rows for this line: at the top of the list, they drop when it arrives and jump up when it leaves.</p>
+
+    <h3>One page: the scroll makes room</h3>
+    <p class="sub">When the line arrives, the list scrolls by the line's height, so the masthead moves up and the rows stay. When the line leaves, the list scrolls back.</p>
+    <div class="frames">
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-tab="packages" data-line="server" data-phase="before"></div></div><figcaption><b>Before.</b><span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" id="focus-one-page" data-device="iphone-duo-folded" data-tab="packages" data-line="server" data-phase="arrived" data-tag="1"></div></div><figcaption><b>The line has arrived.</b><span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-tab="packages" data-line="server" data-phase="arrived" data-at="scrolled"></div></div><figcaption><b>It arrives while you are down the list.</b> It is above the view, as on the web, and you meet it when you scroll up.<span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-tab="packages" data-line="server" data-phase="kept"></div></div><figcaption><b>It leaves while the list is at its top.</b> The list cannot scroll back, so the space stays empty until you leave the tab.<span class="read"></span></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="packages" data-line="server" data-phase="arrived"></div></div><figcaption class="wide"><b>Duo open, Packages, the line has arrived.</b> Packages stays one page on the open Duo, so it works the same way.<span class="read"></span></figcaption></figure>
+    </div>
+
+    <h3>Open Duo, Tally and Orphaned: two pages</h3>
+    <p class="sub">The left page's list cannot be scrolled by a distance today (<code>ScrollByTracking</code> is off on the spread), so the scroll cannot make room there. Two ways to place the line:</p>
+
+    <div data-opt="float">
+      <div class="opthead"><h3>Floating at the foot of the left page</h3><button class="tog" type="button" data-hide="float">Hide this option</button></div>
+      <p class="sub">Recommended. The same place that the merge notice of PR 459 takes. No row moves. The list keeps room at its end, so its last row can scroll clear of the line.</p>
+      <div class="frames">
+        <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="tally" data-line="server" data-phase="before"></div></div><figcaption class="wide"><b>Before.</b><span class="read"></span></figcaption></figure>
+        <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="tally" data-line="server" data-phase="arrived" data-focus="focus-float" data-tag="1"></div></div><figcaption class="wide"><b>The line has arrived.</b> When it leaves, the first frame returns.<span class="read"></span></figcaption></figure>
+      </div>
+    </div>
+    <div data-opt="inlist">
+      <div class="opthead"><h3>In the list, as the web</h3><button class="tog" type="button" data-hide="inlist">Hide this option</button></div>
+      <p class="sub">The web's place. Every row on the left page moves when the line arrives and again when it leaves.</p>
+      <div class="frames">
+        <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="tally" data-line="server" data-phase="arrived" data-place="web" data-focus="focus-inlist" data-tag="1"></div></div><figcaption class="wide"><b>The line has arrived.</b> The ring is still where the thumb was.<span class="read"></span></figcaption></figure>
+      </div>
+    </div>
+    <p id="allhidden" class="sub" hidden>Both options are hidden. <button class="tog" type="button" data-hide="">Show both again</button></p>
+  </section>
+
+  <section data-sec="ledger">
+    <h2>Ledger tab</h2>
+    <p class="sub">The Ledger tab never shows the line. Its Sync row says the same sentence without "tap to fix", and its value reads Check in the manila ink.</p>
+    <div class="frames">
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-tab="ledger" data-line="stale" data-tag="1"></div></div><figcaption><b>Not backed up for over a day.</b></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-folded" data-tab="ledger" data-line="photos-unreadable" data-tag="1"></div></div><figcaption><b>Photos could not be read.</b></figcaption></figure>
+      <figure><div class="scaler"><div class="dev" data-device="iphone-duo-unfolded" data-tab="ledger" data-line="stale" data-tag="1"></div></div><figcaption class="wide"><b>Duo open.</b> Ledger stays one page.</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Copy: syncSays in src/app.jsx, in the order syncBroken checks. `sub` is the Ledger row's text, the line with " — tap…" cut off.
+  // The no-key line has the brief's words: the web adds "— tap to paste it", and iOS has no field to paste a key into.
+  const LINES = [
+    { k: "server", name: "Server unreachable", when: "The last call failed for an unknown reason.", line: "The sync server could not be reached — tap to fix", value: "Check", today: { line: false, row: true } },
+    { k: "key-refused", name: "Key refused", when: "The server answered 401.", line: "This device’s sync key was refused — tap to fix", value: "Check", today: { line: true, row: true } },
+    { k: "too-big", name: "Ledger too big", when: "The server answered 413.", line: "The ledger is too big for the sync server — tap to fix", value: "Check", today: { line: true, row: true } },
+    { k: "bad-shape", name: "Shape refused", when: "The server refused what it was sent. The web's sentence has no “tap to fix”, and the line still opens Sync.", line: "The sync server refused this ledger’s shape, so it is not backed up.", value: "Check", today: { line: false, row: true } },
+    { k: "photos-unreadable", name: "Photos unreadable", when: "The last photo run could not read this device's photos.", line: "This device’s photos could not be read, so no new photos were backed up — tap to fix", value: "Check", today: { line: false, row: false } },
+    { k: "sync-key", name: "No sync key", when: "No key on this device. Hidden while the Sync panel is open. The web adds “— tap to paste it”, but iOS has no field to paste a key into.", line: "This device has no sync key", value: "Set up", today: { line: false, row: true } },
+    { k: "stale", name: "Backup over 24 hours old", when: "The last agreement with the server is more than 24 hours old.", line: "Not backed up since 2026-08-30 — tap to fix", value: "Check", today: { line: false, row: false } },
+    { k: "healthy", name: "Nothing wrong", when: "No line, and no empty space for one.", line: null, sub: "Backed up 2026-08-30", value: "On", today: null },
+    { k: "panel-open", name: "No sync key, Sync panel open", when: "The panel already shows the problem, so the line goes while it is open.", line: null, sub: "Not synced yet — tap to close", value: "Set up", fix: false, open: true, today: null },
+  ];
+  const by = (k) => LINES.find((l) => l.k === k);
+  const subOf = (l) => l.sub || l.line.replace(/ — tap.*$/, "");
+  const isFix = (l) => !!l.line;
+
+  const el = (cls, html) => { const e = document.createElement("div"); e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const adv = (text) => `<div class="adv" role="button" tabindex="-1"><span>${text}</span></div>`;
+  const syncRow = (l) => `<div class="lrow"><span class="l"><b>Sync</b><small>${subOf(l)}</small></span><span class="v${isFix(l) ? " fix" : ""}">${l.value}</span><span class="go${l.open ? " open" : ""}" aria-hidden="true">›</span></div>`;
+
+  /* ---- sheet ---- */
+  document.getElementById("sheet").innerHTML =
+    `<div class="srow shead"><span>Cause</span><span>Line on Packages, Tally and Orphaned</span><span>Sync row on the Ledger tab</span></div>` +
+    LINES.map((l) => {
+      const what = !l.today ? "" : l.today.line ? '<span class="tag today">Today: line and row</span>'
+        : l.today.row ? '<span class="tag">New: line</span>' : '<span class="tag">New: line and row</span>';
+      return `<div class="srow" data-k="${l.k}"><div class="when"><b>${l.name}</b><span>${l.when}</span>${what}</div>
+        <div class="native"><span class="narrowlbl">Line on the working screens</span>${l.line ? adv(l.line) : '<div class="none">No line</div>'}</div>
+        <div class="native"><span class="narrowlbl">Sync row on the Ledger tab</span><div class="lcard">${syncRow(l)}</div></div></div>`;
+    }).join("");
+
+  /* ---- sample screens ---- */
+  const CARDS = [
+    ["Sample Seller One", "2026-07-01", "3 left", [["Sample Card A", "$0.42"], ["Sample Card B", "$0.31", 1], ["Sample Card C", "$0.55"], ["Sample Card D", "$0.18"]]],
+    ["Sample Seller Two", "2026-07-03", "4 left", [["Sample Card E", "$0.25"], ["Sample Card F", "$0.60"], ["Sample Card G", "$0.12"], ["Sample Card H", "$0.20"]]],
+    ["Sample Seller Three", "2026-07-04", "3 left", [["Sample Card J", "$0.35"], ["Sample Card K", "$0.15"], ["Sample Card L", "$1.05"]]],
+    ["Sample Seller Four", "2026-07-06", "3 left", [["Sample Card M", "$0.22"], ["Sample Card N", "$0.48"], ["Sample Card P", "$0.09"]]],
+  ];
+  const lineRow = ([n, p, d]) => `<div class="line${d ? " done" : ""}" data-row="${n}"><span class="box"><i></i></span><span class="t"><b>${n}<span>${p}</span></b><small>Sample Set, Near Mint</small></span></div>`;
+  const BODY = {
+    packages: (open) => (open ? '<div class="handrow"><span class="mini">Card in Hand</span></div>' : "") +
+      `<div class="cards">${CARDS.map(([s, d, left, ls]) => `<div class="card"><div class="hd"><div class="who"><b>${s}</b><span>${d}</span></div><span class="slot">${left}</span></div>${ls.map(lineRow).join("")}</div>`).join("")}</div>`,
+    tally: () => `<div class="cards tally">${[["Sample Card A", "1 / 4"], ["Sample Card C", "0 / 2"], ["Sample Card E", "0 / 3"], ["Sample Card G", "2 / 3"], ["Sample Card J", "0 / 1"], ["Sample Card M", "0 / 4"], ["Sample Card N", "0 / 2"], ["Sample Card P", "0 / 1"]]
+      .map(([n, c], i) => `<div class="card trow${i ? "" : " sel"}" data-row="${n}"><span class="n">${n}</span><span class="c">${c}</span></div>`).join("")}</div>`,
+    orphaned: () => `<div class="cards orph"><div class="record">+ Record an Envelope</div>${[["Plain white envelope", "2 cards, 2026-07-08"], ["Bubble mailer", "1 card, 2026-07-09"], ["Blue envelope", "3 cards, 2026-07-11"], ["Torn corner", "1 card, 2026-07-12"], ["No return address", "2 cards, 2026-07-13"]]
+      .map(([n, c], i) => `<div class="card env${i ? "" : " sel"}" data-row="${n}">${n}<span>${c}</span></div>`).join("")}</div>`,
+    ledger: (_, l) => `<div class="ledger"><div class="ltitle">Ledger</div><div class="glabel">Data</div><div class="lcard">${syncRow(l)}
+      <div class="lrow"><span class="l"><b>History</b></span><span class="v">Saved versions</span><span class="go">›</span></div><div class="lrow"><span class="l"><b>Backup</b></span></div></div></div>`,
+  };
+  const DETAIL = {
+    tally: `<div class="detail"><b>Sample Card A</b><p>4 copies from 3 sellers, 1 received</p><div class="lines">${[["Sample Seller One", "$0.42", 1], ["Sample Seller Two", "$0.40"], ["Sample Seller Three", "$0.38"], ["Sample Seller Four", "$0.44"]].map(lineRow).join("")}</div></div>`,
+    orphaned: '<div class="detail"><b>Plain white envelope</b><p>2 cards, recorded 2026-07-08</p><p>Sample Card F</p><p>Sample Card K</p></div>',
+  };
+  const ANCHOR = { packages: "Sample Card C", tally: "Sample Card E", orphaned: "Bubble mailer" };
+  const ICON = {
+    ledger: '<circle cx="11" cy="11" r="3.5"/><path d="M11 2.5v3M11 16.5v3M2.5 11h3M16.5 11h3M5 5l2 2M15 15l2 2M5 17l2-2M15 7l2-2"/>',
+    orphaned: '<rect x="2.5" y="5" width="17" height="12" rx="1.5"/><path d="M3 6l8 6 8-6"/>',
+    tally: '<path d="M8 3l-2 16M16 3l-2 16M3.5 8h16M2.5 14h16"/>',
+    packages: '<path d="M11 2.5l8 4v9l-8 4-8-4v-9z"/><path d="M3 6.5l8 4 8-4M11 10.5v9"/>',
+  };
+  const TABS = [["ledger", "Ledger"], ["orphaned", "Orphaned"], ["tally", "Tally"], ["packages", "Packages"]];
+  const tabs = (cls, on) => el(cls, TABS.map(([k, t]) => `<span class="tab${k === on ? " on" : ""}"><svg viewBox="0 0 22 22" aria-hidden="true">${ICON[k]}</svg>${t}</span>`).join(""));
+  const FIND = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><span>Find card, set, seller, order</span>';
+
+  const STATUS = 20, MAST = 168;
+  /* y of an element inside its frame, from layout offsets, so a scaled frame reads the same. */
+  const yIn = (e, dev) => { let y = 0; for (; e && e !== dev; e = e.offsetParent) y += e.offsetTop; return y; };
+
+  function fill(dev) {
+    const d = dev.dataset, open = d.device === "iphone-duo-unfolded", crop = d.device === "column-375";
+    const l = by(d.line), tab = d.tab, phase = d.phase || "steady";
+    const W = open ? 951 : crop ? 375 : 466, H = open ? 669 : crop ? 560 : 678;
+    const spread = open && (tab === "tally" || tab === "orphaned");
+    const pageW = spread ? 455.5 : W;
+    const hasLine = !!l.line && tab !== "ledger" && phase !== "before" && phase !== "kept";
+    const floats = spread && d.place !== "web";
+    dev.innerHTML = "";
+    dev.append(el("status", "<span>9:41</span><span>100%</span>"));
+    const page = el(spread ? "page spread" : "page"); page.style.left = "0"; page.style.width = pageW + "px";
+    const track = el("track"); page.append(track); dev.append(page);
+    track.append(el("mast", '<div class="seal"></div><div class="title">MANIFEST</div><div class="tallies"><span><b>41</b> in</span><span><b>23</b> out</span><span><b>$18.40</b> owed</span></div>'), el("slotgap"));
+    const slot = el("advslot", l.line ? adv(l.line) : "");
+    const body = el("body", BODY[tab](open && !spread, l));
+    if (l.line && tab !== "ledger") track.append(slot);
+    track.append(body);
+    const lineH = l.line && tab !== "ledger" ? slot.offsetHeight : 0;
+    const anchor = track.querySelector(`[data-row="${ANCHOR[tab]}"]`);
+
+    /* Where the row under the thumb sits before the line, at the top of the list or part way down. */
+    if (!hasLine || floats) slot.remove();
+    if (phase === "kept") { const k = el("kept", `Empty until you leave the tab, ${lineH} pt`); k.style.height = lineH + "px"; body.before(k); }
+    const inTrack = anchor ? yIn(anchor, track) - (slot.isConnected || phase === "kept" ? lineH : 0) : 0;
+    const off0 = d.at === "scrolled" ? Math.max(0, inTrack - 200) : 0;
+    const held = phase === "arrived" && !spread;
+    const off = off0 + (held ? lineH : 0);
+    track.style.top = STATUS - off + "px";
+    const before = STATUS + inTrack - off0 + (phase === "kept" ? lineH : 0), after = anchor ? yIn(anchor, dev) : 0;
+    if (off >= MAST) { const r = el("runhead", '<div class="seal"></div><b>MANIFEST</b><span>23 out, $18.40</span>'); r.style.width = pageW + "px"; dev.append(r); }
+
+    if (spread) {
+      const right = el("page", DETAIL[tab]); right.style.left = "495.5px"; right.style.width = "455.5px"; dev.append(right);
+    }
+    if (open) { dev.append(el("fold"), tabs("duobar", tab)); }
+    else if (!crop) dev.append(tabs("tabbar", tab));
+    let findTop = null;
+    if (tab === "packages" || tab === "tally") {
+      if (!crop) {
+        const f = el("find", FIND); findTop = open ? H - 132 : H - 83 - 8 - 48;
+        f.style.top = findTop + "px"; f.style.left = (open && !spread ? 511.5 : 16) + "px"; f.style.width = (open && !spread ? 423.5 : pageW - 32) + "px"; dev.append(f);
+      }
+    }
+    let shown = hasLine && !floats ? slot.firstElementChild : null;
+    if (hasLine && floats) {
+      const fl = el("float"); fl.append(slot); dev.append(fl);
+      slot.style.paddingBottom = tab === "orphaned" ? "max(env(safe-area-inset-bottom), 16px)" : "8px"; // 8 pt above the Find row, as the row is above the bar
+      fl.style.top = (findTop ?? H) - fl.offsetHeight + "px"; shown = slot.firstElementChild;
+    }
+    if (shown && d.focus) shown.id = d.focus;
+
+    /* Annotations: the thumb ring, a dashed tag, and "above the view". */
+    if (d.phase && anchor) { const t = el("thumb"); t.style.top = before + Math.round((anchor.offsetHeight - 36) / 2) + "px"; t.style.left = (tab === "packages" ? 26 : 200) + "px"; dev.append(t); }
+    const ly = shown ? yIn(shown, dev) : 0, viewTop = STATUS + (off >= MAST ? 47 : 0);
+    const above = shown && ly + shown.offsetHeight <= viewTop;
+    if (above) { const n = el("note", "New: the line is above the view"); n.style.top = viewTop + 6 + "px"; n.style.right = "16px"; dev.append(n); }
+    else if (d.tag && (shown || (tab === "ledger" && !l.today.row))) {
+      const target = shown || track.querySelector(".lcard");
+      const old = l.today.line && shown && !floats;
+      const n = el("note" + (old ? " today" : ""), old ? "Today: sync line" : l.today.line && shown ? "New: place of the line" : shown ? "New: sync line" : "New: Sync row text");
+      n.style.top = yIn(target, dev) - 15 + "px"; n.style.left = (shown ? pageW : W) - 16 + "px"; n.style.transform = "translateX(-100%)"; dev.append(n);
+    }
+
+    /* Readings, from this drawing. */
+    const read = dev.closest("figure").querySelector(".read"); if (!read) return;
+    const out = [];
+    if (shown) {
+      const rows = Math.round(shown.firstElementChild.offsetHeight ? shown.firstElementChild.getClientRects().length : 1);
+      const range = document.createRange(); range.selectNodeContents(shown.firstElementChild);
+      const n = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size || rows;
+      out.push(`The line is ${shown.offsetHeight} pt tall on ${n} row${n === 1 ? "" : "s"} of text${above ? "" : `, y ${ly} to ${ly + shown.offsetHeight}`}.`);
+    } else if (d.main) out.push("No line.");
+    if (d.phase === "before") out.push(`${ANCHOR[tab]} is at y ${after}.`);
+    if (d.phase === "arrived") out.push(after === before ? `${ANCHOR[tab]} was at y ${before} and is still at y ${after}.` : `${ANCHOR[tab]} was at y ${before} and is now at y ${after}: it moved ${after - before} pt.`);
+    if (d.phase === "kept") out.push(`${ANCHOR[tab]} stays at y ${after}.`);
+    read.textContent = out.join(" ");
+  }
+
+  /* ---- pickers, hash and fit ---- */
+  const lineRowEl = document.getElementById("pickline"), tabRowEl = document.getElementById("picktab");
+  const hash = () => new URLSearchParams(location.hash.slice(1));
+  const link = (key, val, text) => { const b = document.createElement("button"); b.type = "button"; b.dataset.key = key; b.dataset.val = val; b.textContent = text; return b; };
+  for (const l of LINES) lineRowEl.append(link("line", l.k, l.name));
+  for (const [k, t] of [["packages", "Packages"], ["tally", "Tally"], ["orphaned", "Orphaned"]]) tabRowEl.append(link("tab", k, t));
+  const hidden = new Set();
+
+  function fit() {
+    for (const sc of document.querySelectorAll(".scaler")) {
+      const d = sc.firstElementChild, w = d.offsetWidth, h = d.offsetHeight; if (!w) continue;
+      const k = Math.min(1, sc.closest(".frames").clientWidth / w);
+      d.style.transform = k < 1 ? `scale(${k})` : ""; sc.style.width = w * k + "px"; sc.style.height = h * k + "px";
+    }
+  }
+  function route() {
+    const p = hash(), s = p.get("s") || "", t = p.get("t"), line = by(p.get("line")) ? p.get("line") : "server", tab = BODY[p.get("tab")] && p.get("tab") !== "ledger" ? p.get("tab") : "packages";
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    for (const x of document.querySelectorAll("[data-sec], [data-opt]")) x.hidden = false; // a hidden frame has no size to read
+    for (const d of document.querySelectorAll("[data-main]")) { d.dataset.line = line; d.dataset.tab = tab; }
+    for (const d of document.querySelectorAll(".dev")) { d.style.transform = ""; fill(d); }
+    for (const x of document.querySelectorAll("[data-sec]")) x.hidden = !!s && x.dataset.sec !== s;
+    for (const x of document.querySelectorAll("[data-opt]")) x.hidden = hidden.has(x.dataset.opt);
+    document.getElementById("allhidden").hidden = hidden.size === 0;
+    document.getElementById("allhidden").firstChild.textContent = hidden.size > 1 ? "Both options are hidden. " : "One option is hidden. ";
+    for (const a of document.querySelectorAll("a[data-s]")) a.setAttribute("aria-current", String(a.dataset.s === s));
+    for (const b of document.querySelectorAll("button[data-key]")) b.setAttribute("aria-pressed", String(b.dataset.val === (b.dataset.key === "line" ? line : tab)));
+    fit();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.key) { const p = hash(); p.set(b.dataset.key, b.dataset.val); const y = scrollY; history.replaceState(null, "", "#" + p); route(); scrollTo(0, y); }
+    else if ("hide" in b.dataset) { b.dataset.hide ? hidden.add(b.dataset.hide) : hidden.clear(); route(); }
+  });
+  addEventListener("hashchange", route);
+  addEventListener("resize", fit);
+  document.fonts.ready.then(() => {
+    /* SwiftUI's lineSpacing(3) adds 3 pt to the font's own line height. */
+    const m = document.createElement("span"); m.textContent = "Hg"; m.style.cssText = "position:absolute;visibility:hidden;line-height:normal;font-size:13.5px;font-family:var(--cochin)";
+    document.body.append(m); document.documentElement.style.setProperty("--pitch", m.getBoundingClientRect().height + 3 + "px"); m.remove();
+    route();
+  });
+})();
+</script>
+</body>
+</html>
