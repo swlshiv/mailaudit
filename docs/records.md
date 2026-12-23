@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit cd875900afbadbea9f1c9c5042f8335d84164188
+Built from commit ef5c5c37cd8044cb52811e922531f60977b94d1b
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -299,7 +299,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `lost-tile-waits-for-first-post` | The lost tile shows only after the push survey that follows a successful POST. | [`docs/debts/lost-tile-waits-for-first-post.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/lost-tile-waits-for-first-post.md) |
 | `mac-target-unbuilt` | The native app builds for the iPhone only. | [`docs/debts/mac-target-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/mac-target-unbuilt.md) |
 | `n11-device-check-not-run` | Lane N11 is the owner's check on a device, as ruled in `native-build-lanes`, and it has run in part. | [`docs/debts/n11-device-check-not-run.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/n11-device-check-not-run.md) |
-| `native-advisory-lines-short` | The web shows an advisory line on its working views for no key, an unreachable server, a refused ledger shape, a backup older than a day and unreadable photos. | [`docs/debts/native-advisory-lines-short.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-advisory-lines-short.md) |
 | `native-apply-no-holds` | The web holds a sync reply while an envelope draft is open or a Reset or Restore ask is armed, and keeps the row in view in place when the reply lands. | [`docs/debts/native-apply-no-holds.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-apply-no-holds.md) |
 | `native-armed-audit-misses-ask` | `PackageStampUITests.testAccessibilityAuditStampRemoveArmed` audits the editor with Remove armed. | [`docs/debts/native-armed-audit-misses-ask.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-armed-audit-misses-ask.md) |
 | `native-ask-focus-list-by-hand` | `npm run test:ask-focus` reads the asks it lists, in three files. | [`docs/debts/native-ask-focus-list-by-hand.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-ask-focus-list-by-hand.md) |
@@ -345,6 +344,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-shots-at-test-width` | `ScreenKit.launch` passes `-ManifestUITestWidth 375` unless told otherwise, so a screenshot taken through it shows a 375 pt column that the shipped app never draws. | [`docs/debts/native-shots-at-test-width.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-shots-at-test-width.md) |
 | `native-stamp-load-unmeasured` | Step 6 adds stamp work to `PackagesModel.load()` (`native/ManifestKit/Sources/ManifestKit/Packages.swift`): eight or more hops into JavaScriptCore, three of them one call per stored stamp. | [`docs/debts/native-stamp-load-unmeasured.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-stamp-load-unmeasured.md) |
 | `native-sync-glue-unpinned` | The tests run `SyncClient` and `PressGate` on fakes. | [`docs/debts/native-sync-glue-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-sync-glue-unpinned.md) |
+| `native-sync-line-moves-rows` | The sync advisory line is in the list, under the masthead, as on the web. | [`docs/debts/native-sync-line-moves-rows.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-sync-line-moves-rows.md) |
 | `native-sync-live-unrun` | The tests of lanes N4a and N4b run `SyncClient` on a stub URL protocol, a fake socket, a fake Keychain and a sleep gate. | [`docs/debts/native-sync-live-unrun.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-sync-live-unrun.md) |
 | `native-sync-tally-rules-in-swift` | Six pieces of view logic live in Swift, and `rules-run-in-javascriptcore` says Swift holds no copy of a view rule. | [`docs/debts/native-sync-tally-rules-in-swift.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-sync-tally-rules-in-swift.md) |
 | `native-tally-copy-no-flags` | A native Tally copy is drawn by the item line Packages draws, so a copy of two or more has the got/qty stepper. | [`docs/debts/native-tally-copy-no-flags.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-tally-copy-no-flags.md) |
