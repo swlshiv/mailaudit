@@ -9,7 +9,8 @@
 // Contract the tests name, besides the identifiers of PackagesShellUITests:
 //   order-link:<gk>   one per package, an XCUIElement of type link whose label holds the order id and
 //                     "TCGplayer". At least 44pt each way, and inside its package row. A tap on it
-//                     must not check anything in (never tapped here: it would leave the app).
+//                     must not check anything in or close the card. One case taps it and brings the app back.
+//   card-date:<gk>    the header's date line. Its label holds the whole line, the lost-mail warning included.
 //   bulk-clear:<gk>   Clear Check-ins (PackageBulkUITests holds the rest of its contract). There only while a copy
 //                     is in. Its value is "N of M copies in", the fact the card's progress bar draws. The bar
 //                     itself is hidden from the accessibility tree (the audit flagged the 3pt bar), so the
@@ -402,6 +403,12 @@ final class PackageCardUITests: XCTestCase {
         ScreenKit.tap(app, "stamp-button:\(gk)", .button)
         XCTAssertTrue(element(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open its editor")
         XCTAssertTrue(line.exists, "the Stamp control closed the card")
+
+        ScreenKit.tap(app, "order-link:\(gk)", .link)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20) || app.state != .runningForeground, "the order link did not leave the app")
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app did not come back")
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "the order link closed the card")
     }
 
     /// The card the user completes stays open under them, also after a scroll away and back. Made again on the next view
@@ -444,6 +451,7 @@ final class PackageCardUITests: XCTestCase {
         let flag = row.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "refund window closing")).firstMatch
         XCTAssertTrue(flag.waitForExistence(timeout: 5), "an untracked order over 30 days old shows no refund-window warning")
+        guard flag.exists else { return }
         let date = element(app, "card-date:\(gk)")
         XCTAssertTrue(date.label.contains("untracked"), "the date line does not say untracked: \(date.label)")
         let height = date.frame.height
