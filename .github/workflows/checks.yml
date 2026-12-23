@@ -325,7 +325,7 @@ jobs:
         run: |
           native=true
           screens=true
-          # A push to main follows a batch PR whose run already tested that merge tree
+          # A push to main follows a PR whose run already tested that merge tree
           # (decision orchestrator-may-merge), so it starts no Mac: the shared macOS slots
           # go to PR runs. A failed scope job still runs both on macOS (fail safe).
           if [ "$EVENT" = push ]; then
@@ -460,8 +460,8 @@ jobs:
 
   # Decision mutation-ci-report-and-replay (claude-settings): reports how well the suites catch a wrong edit in
   # the lines a change adds, and replays the known defects in .github/known-defects.json. Only the replay can
-  # fail it. The job starts on every non-draft run, because here only integration pull requests go ready and
-  # their branch names vary (int-batch-*, batch/*), so no branch filter fits. The shared action itself skips
+  # fail it. The job starts on every non-draft run, because each pull request that goes ready may
+  # merge and branch names vary, so no branch filter fits. The shared action itself skips
   # on a push or a schedule.
   mutation-report:
     if: ${{ !github.event.pull_request.draft }}

@@ -1,0 +1,1 @@
+- native-sync-line-reads-code: VoiceOver reads the sync line's accessibility value, a raw code such as `bad-shape` (`SyncAdvisoryLine` in `native/Manifest/SyncViews.swift`). The UI tests read that value. Idea: hold the code where only tests read it. Governing: `ux-house-rules-govern`, `ruled-head-one-advisory-entrance`. Seen: 2026-12-23 x1

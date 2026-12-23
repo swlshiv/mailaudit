@@ -10,7 +10,7 @@ import {
 } from "./view-rules.mjs";
 import { photoPlan } from "./photo-rules.mjs";
 import { shouldSnapshot } from "./version-rules.mjs";
-import { KEY_RE, SYNC_POST_MS, SYNC_COLD_POST_MS, SYNC_TIMEOUT_MS, pressHeld, backoffMs } from "./sync-rules.mjs";
+import { KEY_RE, SYNC_POST_MS, SYNC_COLD_POST_MS, SYNC_TIMEOUT_MS, SYNC_STALE_MS, pressHeld, backoffMs } from "./sync-rules.mjs";
 import {
   mergeItems,
   mergeLedger,
@@ -75,12 +75,6 @@ const BAR_ICONS = {
   ),
 };
 
-
-/* How long a ledger may go unpushed before the app says so. A day, because the
-   push is automatic and idle-debounced: anything shorter fires on an ordinary
-   evening with the phone face down, and anything longer stops being a warning
-   and starts being an obituary. */
-const SYNC_STALE_MS = 24 * 60 * 60 * 1000;
 
 /* Today gets a clock, anything older gets a date too. The list is read for
    "which of these is from before lunch" far more often than for the year, and

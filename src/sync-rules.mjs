@@ -55,3 +55,9 @@ export const pressHeld = (downAt, lastAt, now) =>
 
 /* reconnect wait: 1 s, doubling, capped at 60 s */
 export const backoffMs = (attempt) => Math.min(1000 * 2 ** attempt, 60000);
+
+/* How long a ledger may go unpushed before the app says so. A day, because the
+   push is automatic and idle-debounced: anything shorter fires on an ordinary
+   evening with the phone face down, and anything longer stops being a warning
+   and starts being an obituary. */
+export const SYNC_STALE_MS = 24 * 60 * 60 * 1000;
