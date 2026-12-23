@@ -7,15 +7,17 @@ private func paint(_ part: LedgerPaint.Part, armed: Bool = false) -> Color {
     LedgerPaint.token(part, armed: armed).map(Parchment.color) ?? .clear
 }
 
-/// The Ledger tab: the Canceled card, the Data group (Sync, History, Backup), the Find group (Keep typing) and the Reset
+/// The Ledger tab: the Canceled card, the Data group (Sync, Recent, History, Backup), the Find group (Keep typing) and the Reset
 /// box (ledger-tab-holds-options). The card and the Find group show only with items. The Canceled page is pushed over it.
 /// History and Reset read their stores whether or not the ledger opened (recovery-control-not-state-gated);
 /// Sync has no row when the ledger will not open, because the app then starts no sync client.
-/// An ask arms in place and has its own Cancel; no native dialog appears (no-native-dialogs). Sync and History close each other (history-sync-close-each-other).
+/// An ask arms in place and has its own Cancel; no native dialog appears (no-native-dialogs). Sync, Recent and History close one another (history-sync-close-each-other).
 struct LedgerTab: View {
     let masthead: MastheadModel?
     let store: LedgerStore?
     let versions: VersionsModel?
+    /// The Recent cell and panel; nil while the ledger is not open.
+    let recent: RecentModel?
     /// The canceled orders and "Keep typing", shared with the Packages and Tally models.
     let options: ViewOptions
     /// Whether the ledger holds any item: the Canceled card and the Find group are drawn only then.
@@ -33,6 +35,7 @@ struct LedgerTab: View {
     @State private var shared: SharedFile?
     @State private var failure: String?
     @State private var historyOpen = false
+    @State private var undoFailure: String?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var openRow: String?
 
@@ -60,8 +63,9 @@ struct LedgerTab: View {
                 groupLabel("Data", id: "ledger-group-data")
                 VStack(alignment: .leading, spacing: 0) {
                     if let sync { syncRow(sync) }
-                    if let versions { history(versions, first: sync == nil) }
-                    backup(first: sync == nil && versions == nil)
+                    if let recent, recent.cellShown { recentRow(recent, first: sync == nil) }
+                    if let versions { history(versions, first: sync == nil && recent?.cellShown != true) }
+                    backup(first: sync == nil && versions == nil && recent?.cellShown != true)
                 }
                 .modifier(LedgerCard())
                 if hasItems { findGroup }
@@ -72,13 +76,49 @@ struct LedgerTab: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .sheet(item: $shared) { ShareSheet(url: $0.url) }
-        .onChange(of: syncOpen) { _, open in if open { closeHistory() } }
+        .onChange(of: syncOpen) { _, open in if open { closeHistory(); closeRecent() } }
     }
 
     private func closeHistory() {
         historyOpen = false
         openRow = nil
         versions?.cancelAsk()
+    }
+
+    private func closeRecent() {
+        undoFailure = nil
+        Task { try? await recent?.close() }  // an open still in flight too
+    }
+
+    // MARK: Recent
+
+    /// The web's Recent row and its panel (src/app.jsx `toggleRecent`), in the page flow above History.
+    private func recentRow(_ model: RecentModel, first: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LedgerRow(title: "Recent", value: model.cellLive ? "Undo a tap" : "Nothing to undo", open: model.isOpen, id: "recent",
+                      first: first, expandedValue: model.isOpen ? "expanded" : "collapsed") {
+                if model.isOpen { closeRecent() } else {
+                    syncOpen = false
+                    closeHistory()
+                    undoFailure = nil
+                    Task {
+                        do { try await model.open() } catch { undoFailure = "Could not read the list. \(error.localizedDescription)" }
+                    }
+                }
+            }
+            if model.isOpen {
+                RecentPanel(days: model.days, failure: undoFailure ?? model.refreshError) { id in
+                    Task {
+                        do {
+                            undoFailure = nil
+                            if try await model.undo(id) { await onLedgerChange() }
+                        } catch { undoFailure = "Could not undo. \(error.localizedDescription)" }
+                    }
+                }
+            } else if let undoFailure {
+                ErrorBox(text: undoFailure).padding(8)
+            }
+        }
     }
 
     private func groupLabel(_ title: String, id: String) -> some View {
@@ -121,7 +161,7 @@ struct LedgerTab: View {
         return VStack(alignment: .leading, spacing: 0) {
             LedgerRow(title: "Sync", sub: says.sub, value: says.value, valueNeedsFix: says.needsFix, open: syncOpen,
                       id: "sync", valueID: "sync-value", first: true, expandedValue: syncOpen ? "expanded" : "collapsed") {
-                if !syncOpen { closeHistory() }
+                if !syncOpen { closeHistory(); closeRecent() }
                 syncOpen.toggle()
             }
             if syncOpen { syncPanel(sync, state: state) }
@@ -183,6 +223,7 @@ struct LedgerTab: View {
                       expandedValue: historyOpen ? "expanded" : "collapsed") {
                 if historyOpen { closeHistory() } else {
                     syncOpen = false
+                    closeRecent()
                     historyOpen = true
                     model.refresh()
                 }

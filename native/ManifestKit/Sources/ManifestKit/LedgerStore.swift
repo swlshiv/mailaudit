@@ -1,11 +1,14 @@
 import Foundation
 
 /// Keeps ledger.json as raw JSON. An edit touches only `received`, `receivedAt`,
-/// `stamps` and `envelopes`; every other field passes through (native-ledger-is-raw-json).
+/// `checkedInAt`, `stamps`, `envelopes` and the Recent log `recent`; every other field passes through (native-ledger-is-raw-json).
 public final class LedgerStore {
     let fileURL: URL  // internal, for Backup.swift
     let now: () -> Double
-    private let rulesURL: URL?
+    let rulesURL: URL?  // internal, for RecentLog.swift
+    var core: RulesCore?
+    /// The log entry this session wrote last, which lets a count merge into it (the web's lastEntryId).
+    var lastEntryId: String?
     let versions: VersionStore?
     var doc: [String: Any] = [:]
     var loaded = false
@@ -34,7 +37,11 @@ public final class LedgerStore {
     public func load() throws {
         loaded = false
         droppedCount = 0
+        lastEntryId = nil
         try ingest(Data(contentsOf: fileURL))
+        if let log = doc["recent"] {
+            do { try putRecent(rules().call("capLog", "[\(try LiveItems.json(log)),\(now())]")) } catch { loaded = false; throw error }
+        }
         // Save the mend now, so a relaunch reads it and makes no second copy.
         if droppedCount > 0 { do { try save() } catch { loaded = false; throw error } }
     }
@@ -63,14 +70,17 @@ public final class LedgerStore {
     /// A restore uses it to restamp the mended ledger, so a kept copy holds the bytes given to ingest,
     /// not restamped ones.
     func adoptRaw(_ ledger: Data, transform: (([String: Any]) throws -> [String: Any])? = nil) throws {
-        let (oldDoc, oldGen, oldDropped, oldLoaded) = (doc, generation, droppedCount, loaded)
+        let (oldDoc, oldGen, oldDropped, oldLoaded, oldLast) = (doc, generation, droppedCount, loaded, lastEntryId)
         do {
             try ingest(ledger)
             if let transform { doc = try transform(doc) }
+            // The logs of both ledgers, one union and one cap (the web's applyBackup). The next count starts a row.
+            try mergeLog(oldDoc["recent"])
+            lastEntryId = nil
             try save()
             generation += 1
         } catch {
-            (doc, generation, droppedCount, loaded) = (oldDoc, oldGen, oldDropped, oldLoaded)
+            (doc, generation, droppedCount, loaded, lastEntryId) = (oldDoc, oldGen, oldDropped, oldLoaded, oldLast)
             throw error
         }
     }
@@ -160,19 +170,18 @@ public final class LedgerStore {
         generation += 1
     }
 
-    /// setReceived then save. If the save fails, the store goes back to what it was.
+    /// One line to `count`, then save, as the web's setCount: a count that moved logs one entry. If the save fails, the
+    /// store goes back to what it was.
     public func commitReceived(_ key: String, count: Int) throws {
-        let (oldDoc, oldGen) = (doc, generation)
-        setReceived(key, count: count)
-        do { try save() } catch { doc = oldDoc; generation = oldGen; throw error }
-        onLocalSave?()
+        let time = now()
+        try commit { try writeCount(key, count: count, at: time) }
     }
 
-    /// Mark all, Clear and an Undo: every key goes to its count (0 un-checks it) in one save at one clock reading, as the
-    /// web's single touchReceived call stamps every key. A failed save leaves the ledger as it was.
-    /// `checkedInBack` is the Undo of a Mark all: a key whose count the Undo lowers gets back its time from before the Mark
-    /// all, unless a later check-in has moved it (see `CheckedInHeld`).
-    public func commitReceived(_ counts: [String: Int], checkIn: Bool = true, checkedInBack: CheckedInHeld? = nil) throws {
+    /// The take-back of a Mark all (native-bulk-check-in): every key goes to its count in one save at one clock reading.
+    /// `checkedInBack` gives a key whose count it lowers its time from before the Mark all, unless a later check-in has
+    /// moved it (see `CheckedInHeld`). `undoing` is the Mark all's log entry, which then reads UNDONE.
+    public func commitReceived(_ counts: [String: Int], checkIn: Bool = true, checkedInBack: CheckedInHeld? = nil,
+                               undoing: String? = nil) throws {
         guard !counts.isEmpty else { return }
         let time = now()
         try commit {
@@ -181,6 +190,7 @@ public final class LedgerStore {
                 setReceived(key, count: count, at: time, checkIn: checkIn)
                 if let back = checkedInBack, count < before { giveBackCheckedIn(key, back) }
             }
+            if let undoing { try logUndo(of: undoing, at: time) }
         }
     }
 
@@ -190,12 +200,45 @@ public final class LedgerStore {
         if checkedInAt()[key] == held.stamped[key] { setCheckedIn(key, to: held.before[key]) }
     }
 
-    /// Puts one line's check-in time to `time`, or removes it when `time` is nil: the Undo of a check-in gives the line the
-    /// time it held before (the web's undoEntry). With setReceived, the only writer of `checkedInAt`.
+    /// Puts one line's check-in time to `time`, or removes it when `time` is nil. With setReceived, the only writer of
+    /// `checkedInAt` outside an Undo that replaces the whole field.
     func setCheckedIn(_ key: String, to time: Double?) {
         var ci = doc["checkedInAt"] as? [String: Any] ?? [:]
         if let time { ci[key] = time } else { ci.removeValue(forKey: key) }
         doc["checkedInAt"] = ci
+    }
+
+    /// setReceived and its log entry, for a save that holds more than one (Card in Hand).
+    func writeCount(_ key: String, count: Int, at time: Double) throws {
+        let line = countChange(key, count)
+        setReceived(key, count: count, at: time)
+        guard line.before != line.after else { return }
+        var entry = line.entry
+        entry["kind"] = "count"
+        try logAction(entry, at: time)
+    }
+
+    /// Mark all and Clear, as the web's bulkSet: every line goes to its count (0 un-checks it) in one save at one clock
+    /// reading, and the lines that moved are one bulk entry, in the order given. Returns that entry's id, nil when no
+    /// line moved.
+    @discardableResult
+    func commitBulk(_ counts: [(key: String, count: Int)], gk: String) throws -> String? {
+        guard !counts.isEmpty else { return nil }
+        let time = now()
+        var id: String?
+        try commit {
+            let moved = counts.map { countChange($0.key, $0.count) }.filter { $0.before != $0.after }
+            for (key, count) in counts { setReceived(key, count: count, at: time) }
+            if !moved.isEmpty { id = try logAction(["kind": "bulk", "gk": gk, "counts": moved.map(\.entry)], at: time) }
+        }
+        return id
+    }
+
+    /// What an entry holds for one line, read before the write.
+    private func countChange(_ key: String, _ count: Int) -> (before: Int, after: Int, entry: [String: Any]) {
+        let before = received()[key] ?? 0
+        let after = max(count, 0)
+        return (before, after, ["key": key, "before": before, "after": after, "checkedBefore": checkedInAt()[key] ?? NSNull()])
     }
 
     public func setStamp(_ key: String, kind: String, note: String, at: String) {
@@ -212,14 +255,17 @@ public final class LedgerStore {
 
     /// A removal keeps the key as a tombstone with kind, note and date cleared, so it wins a merge and a restore or
     /// a backup cannot bring the old note back (stamp-removal-writes-a-tombstone). The web writes the same record.
-    public func removeStamp(_ key: String) {
-        putStamp(key, ["kind": "", "note": "", "at": "", "updatedAt": now()])
+    public func removeStamp(_ key: String) { removeStamp(key, at: now()) }
+
+    func removeStamp(_ key: String, at time: Double) {
+        putStamp(key, ["kind": "", "note": "", "at": "", "updatedAt": time])
     }
 
     /// A discard leaves a tombstone: deletedAt set, entries and photos emptied.
-    public func discardEnvelope(_ id: String) {
+    public func discardEnvelope(_ id: String) { discardEnvelope(id, at: now()) }
+
+    func discardEnvelope(_ id: String, at t: Double) {
         var list = doc["envelopes"] as? [[String: Any]] ?? []
-        let t = now()
         if let i = list.firstIndex(where: { ($0["id"] as? String) == id }) {
             list[i]["deletedAt"] = t
             list[i]["updatedAt"] = t
@@ -227,6 +273,22 @@ public final class LedgerStore {
             list[i]["photos"] = [Any]()
         }
         doc["envelopes"] = list
+        generation += 1
+    }
+
+    /// The fields an Undo writes, whole, as the bundle gave them.
+    func replace(_ fields: [String], from next: [String: Any]) {
+        for field in fields {
+            if field == "envelopes" {
+                doc[field] = (next[field] as? [[String: Any]] ?? []).map { e in
+                    var e = e
+                    if e["photos"] == nil { e["photos"] = [Any]() }
+                    return e
+                }
+            } else {
+                doc[field] = next[field]
+            }
+        }
         generation += 1
     }
 
@@ -250,18 +312,17 @@ public final class LedgerStore {
         generation += 1
     }
 
-    /// Runs the edits, then saves once. If the save fails, every edit is undone,
+    /// Runs the edits, then saves once. If an edit or the save fails, every edit is undone,
     /// the generation too. One assign touches three fields and may not land in part.
-    func commit(_ edits: () -> Void) throws {
-        let (oldDoc, oldGen) = (doc, generation)
-        edits()
-        do { try save() } catch { doc = oldDoc; generation = oldGen; throw error }
+    func commit(_ edits: () throws -> Void) throws {
+        let (oldDoc, oldGen, oldLast) = (doc, generation, lastEntryId)
+        do { try edits(); try save() } catch { (doc, generation, lastEntryId) = (oldDoc, oldGen, oldLast); throw error }
         onLocalSave?()
     }
 
     /// The save path of a model that shows its failure (OrphanedModel, HandModel): one home for the "Could not save." line.
     /// A good save clears `failure`; a bad one sets it and rethrows.
-    func commit(noting failure: inout String?, _ edits: () -> Void) throws {
+    func commit(noting failure: inout String?, _ edits: () throws -> Void) throws {
         do { try commit(edits); failure = nil } catch {
             failure = "Could not save. \(error.localizedDescription)"
             throw error
@@ -269,8 +330,8 @@ public final class LedgerStore {
     }
 }
 
-/// The check-in times around one act that an Undo may reverse (a Mark all, an assign): each line's time `before` the act, and
-/// the time the act left (`stamped`). A line absent from a map has no time.
+/// The check-in times around a Mark all, which its Undo may reverse: each line's time `before` the act, and the time the
+/// act left (`stamped`). A line absent from a map has no time.
 public struct CheckedInHeld: Equatable, Sendable {
     let before: [String: Double]
     let stamped: [String: Double]

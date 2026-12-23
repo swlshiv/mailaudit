@@ -72,6 +72,8 @@ public final class TallyModel {
     /// The product the held Mark all Undo is for, as PackagesModel.bulkUndoGk is for a package. nil when there is none.
     public private(set) var bulkUndoName: String?
     private var bulkUndoTakes: [BulkTake] = []
+    /// The log entry of the held Mark all, which its take-back's `undo` entry names.
+    private var bulkUndoEntry: String?
     /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
     /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
     @ObservationIgnored private var undoEpoch = 0
@@ -196,6 +198,7 @@ public final class TallyModel {
     /// the Undo and a Clear ends it. A failure lands in checkInError and is thrown.
     public func bulk(name: String, on: Bool) async throws {
         let takes: [BulkTake]
+        let entry: String?
         let keys: [String]
         let checkedBefore = store.checkedInAt()
         do {
@@ -206,7 +209,9 @@ public final class TallyModel {
             let counts = try await BulkRules.counts(items, on: on, received: before, engine: engine)
             takes = on ? try await BulkRules.takes(items, received: before, engine: engine) : []
             keys = Array(counts.keys)
-            try store.commitReceived(counts)
+            let gk = try await engine.call("gkOf", "[\(String(decoding: try JSONEncoder().encode(items.first), as: UTF8.self))]")
+            entry = try store.commitBulk(items.compactMap { i -> (key: String, count: Int)? in counts[i.key].map { (key: i.key, count: $0) } },
+                                         gk: try JSONDecoder().decode(String.self, from: Data(gk.utf8)))
         } catch {
             checkInError = "Could not save the check-in. \(error.localizedDescription)"
             throw error
@@ -229,6 +234,7 @@ public final class TallyModel {
                 bulkUndoHeld = n
                 if !takes.isEmpty {
                     bulkUndoName = name
+                    bulkUndoEntry = entry
                     bulkUndoChecked = CheckedInHeld(before: checkedBefore, stamped: stamped)
                 }
             }
@@ -242,10 +248,11 @@ public final class TallyModel {
         guard bulkUndoName != nil else { return }
         let takes = bulkUndoTakes
         let checked = bulkUndoChecked
+        let entry = bulkUndoEntry
         endBulkUndo()
         do {
             try store.commitReceived(
-                try await BulkRules.undone(takes, received: store.received(), engine: engine), checkIn: false, checkedInBack: checked)
+                try await BulkRules.undone(takes, received: store.received(), engine: engine), checkIn: false, checkedInBack: checked, undoing: entry)
         } catch {
             checkInError = "Could not take back the check-ins. \(error.localizedDescription)"
             throw error
@@ -259,6 +266,7 @@ public final class TallyModel {
         undoEpoch += 1
         bulkUndoName = nil
         bulkUndoTakes = []
+        bulkUndoEntry = nil
         bulkUndoChecked = .none
         bulkUndoHeld = 0
     }

@@ -9,7 +9,7 @@
 - `saved-state-shape` (invariant): per-card outcomes and photo tags are new synced fields. The owner rules that first.
 - `photos-stay-out-of-the-ledger` (ruled, built): photo blobs stay out of the ledger JSON, with only ids inside. Photo tags and times must follow that rule.
 - `photo-thumbnails-and-viewer` (ruled, built): package photos already show as thumbnails and open in a full-screen viewer.
-- `recent-checks-can-be-undone` (the recent-checks log): outcomes go into the log, so undo covers them. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log): outcomes go into the log, so undo covers them. Built on both clients.
 
 **Question:** Should opening an envelope record each card as right, wrong, damaged or missing, and take a timed photo of the envelope and its contents?
 
