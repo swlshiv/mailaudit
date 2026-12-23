@@ -437,6 +437,11 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertEqual((note.value as? String)?.lowercased(), "ann", "a trailing Return stayed in the field")
         note.typeText("bob")
         XCTAssertEqual((note.value as? String)?.lowercased(), "annbob")
+        // A note long enough to wrap: its Return left the line break on screen.
+        note.typeText(" sent a blue bubble mailer with no tracking number on it")
+        let wrapped = note.value as? String
+        note.typeText("\n")
+        XCTAssertEqual(note.value as? String, wrapped, "Return added a line to a wrapped note")
     }
 
     func testEditingAnEnvelopeSaysSaveChanges() throws {
