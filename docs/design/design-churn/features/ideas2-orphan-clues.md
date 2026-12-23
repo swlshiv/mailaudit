@@ -6,7 +6,7 @@
 - `orphaned-mail-never-decides` (invariant): the app may rank the sellers an envelope could come from, but it never auto-assigns a match. Every clue feature here only ranks, and the owner still picks.
 - `orphan-entry-takes-one-input` (decision): recording an envelope takes one input, and an optional note or photo never blocks that path. The clue sheet must stay optional, after the one input.
 - `saved-state-shape` (invariant): the saved state keeps a fixed shape, so the clue record needs a ruling before it is stored.
-- `recent-checks-can-be-undone` (built on web; native half open as debt `recent-log-unbuilt`): recent actions can be undone by tap. The clues save with the check-in and undo removes both together, so the clues need that log.
+- `recent-checks-can-be-undone` (built on both clients): recent actions can be undone by tap. The clues save with the check-in and undo removes both together, so the clues need that log.
 
 **Question:** Should the owner tap how each orphaned envelope was packed and posted, so the app ranks the likely sellers while the owner still picks?
 

@@ -111,11 +111,14 @@ extension LedgerStore {
     public func reset() throws {
         let (bytes, lines, checked) = try heldBytes()
         if let v = versions { try v.put(bytes, label: "before reset", kind: "milestone", lines: lines, checked: checked) }
-        let (oldDoc, oldGen, oldLoaded) = (doc, generation, loaded)
+        let (oldDoc, oldGen, oldLoaded, oldLast) = (doc, generation, loaded, lastEntryId)
         doc = ["mailday": 1, "items": [Any](), "received": [String: Any](), "receivedAt": [String: Any](), "checkedInAt": [String: Any](), "stamps": [String: Any](), "envelopes": [Any]()]
+        // The log stays: a synced log could not clear, and each row guards itself (recent-checks-can-be-undone).
+        doc["recent"] = oldDoc["recent"]
+        lastEntryId = nil
         loaded = true
         generation += 1
-        do { try save() } catch { (doc, generation, loaded) = (oldDoc, oldGen, oldLoaded); throw error }
+        do { try save() } catch { (doc, generation, loaded, lastEntryId) = (oldDoc, oldGen, oldLoaded, oldLast); throw error }
         replacements += 1
         onLocalSave?()
     }

@@ -69,6 +69,13 @@ enum ScreenKit {
         e.tap()
     }
 
+    /// A tap at a point in the app's own coordinate space, whatever sits there. It scrolls nothing, so a point at or below
+    /// the list's foot (the Find pill or the tab bar) fails here and is not tapped on a control that covers the list.
+    @MainActor static func tap(_ app: XCUIApplication, at point: CGPoint, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertLessThan(point.y, app.listBottom, "the point \(point) is under the Find pill or the tab bar", file: file, line: line)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+    }
+
     /// Room for an ask: the control that arms it is scrolled whole into reach, then up by the shortfall of `room` points below
     /// it (at least `leastDrag`) (the ask's height, unmeasured) above the Find pill. Run it before the arming tap, since the ask's window
     /// starts at that tap and tapAsk then runs no query.

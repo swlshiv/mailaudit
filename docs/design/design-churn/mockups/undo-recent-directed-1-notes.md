@@ -4,7 +4,7 @@ Designer kind: directed. Direction: shake-free undo: always one tap away from an
 
 Mockup: `undo-recent-directed-1.html` beside this file. Open it from disk. Every frame works: tick a card box, press Undo, change tab, open a row. All frames share one sample ledger and one log, as the synced log would.
 
-Governing records: decision `recent-checks-can-be-undone`, debts `recent-log-unbuilt` and `recent-undo-under-bar`, invariant `no-layout-shift-under-pointer`, the earlier mockup `recent-log/recent-log.html`.
+Governing records: decision `recent-checks-can-be-undone`, debt `recent-undo-under-bar`, invariant `no-layout-shift-under-pointer`, the earlier mockup `recent-log/recent-log.html`.
 
 ## Sizes, themes, deep links
 

@@ -5,7 +5,7 @@
 // .github/stamp.json. They prove:
 //   0  the workflow file is readable and parses in the indentation subset;
 //   1  the rollup job exists with no name key, so its check name is its id;
-//   2  its job-level if: is exactly always() && !github.event.pull_request.draft;
+//   2  its job-level if: is exactly always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft);
 //   3a its step pins the shared action at @stable;
 //   3b its with: needs is ${{ toJSON(needs) }};
 //   3c every claude-settings pin in the file names @stable, and checks.yml has one ste-lint
@@ -57,6 +57,12 @@
 //      import step exits non-zero and its output names ASC_DEV_CERT_P12, so no run quietly lets Xcode create
 //      a certificate. With both blank after trimming, it prints the notice and exits 0, the optional case.
 //      A P12 with content still imports. The sandbox runs the step for each state.
+//
+// main has a merge queue that requires all-jobs-passed, so a queued pull request merges only if checks.yml
+// runs on the queue's group. These ids read it from the parsed workflow, so a comment does not count:
+//  35  checks.yml has merge_group under on:;
+//  36  the scope job's BASE env reads github.event.merge_group.base_sha;
+//  37  the if or elif line of that step's script that sends pull_request to the diff sends merge_group too.
 //
 // The milestone workflow (.github/workflows/milestone.yml) and its job in checks.yml
 // are checked the same way, with letter ids:
@@ -183,7 +189,7 @@ const steLintAtStable = (text) => {
   const refs = steLintRefsIn(text);
   return refs.length === 1 && refs[0] === ACTION_PIN;
 };
-const ROLLUP_IF = "always() && !github.event.pull_request.draft";
+const ROLLUP_IF = "always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft)";
 const DRAFT_GUARD = "!github.event.pull_request.draft";
 // A needed job may read the draft guard, since a draft run skips it on purpose. An
 // event name or a job output in its job-level if: skips a run that should pass.
@@ -334,6 +340,9 @@ function parseWorkflow(text) {
   return doc;
 }
 
+// A shell test that "$EVENT" equals one event name.
+const isEvent = (name) => new RegExp(`\\[ "\\$EVENT" = "?${name}"? \\]`);
+
 function workflowChecks(text) {
   const out = [];
   const add = (id, what, ok, detail = "") =>
@@ -450,6 +459,30 @@ function workflowChecks(text) {
     `screens job needs scope and its job-level if: reads no .outputs.`,
     isMap(screens) && needsOf(screens).includes("scope") && !screensIf.includes(".outputs."),
     `needs: ${JSON.stringify(needsOf(screens))}; if: ${JSON.stringify(screensIf)}`
+  );
+
+  add(
+    "35",
+    "on: has the merge_group trigger",
+    isMap(doc.on) && Object.hasOwn(doc.on, "merge_group"),
+    `triggers: ${isMap(doc.on) ? Object.keys(doc.on).join(", ") : "none"}`
+  );
+
+  const baseStep = steps(jobs.scope).find((s) => isMap(s.env) && typeof s.env.BASE === "string");
+  const base = baseStep?.env.BASE;
+  add(
+    "36",
+    "scope job's BASE reads github.event.merge_group.base_sha",
+    base !== undefined && normIf(base).split("||").includes("github.event.merge_group.base_sha"),
+    `BASE is ${JSON.stringify(base ?? null)}`
+  );
+
+  const prBranches = shellLines(baseStep?.run ?? "").filter((l) => /^(el)?if\b/.test(l) && isEvent("pull_request").test(l));
+  add(
+    "37",
+    "scope script treats the merge_group event as a diff event, as it does pull_request",
+    prBranches.length > 0 && prBranches.every((l) => isEvent("merge_group").test(l) && l.includes("||")),
+    `pull_request condition: ${JSON.stringify(prBranches)}`
   );
   return out;
 }
@@ -1758,6 +1791,11 @@ const STE_IF_NO_DRAFT =
 const STE_IF_RED =
   "    if: \"${{ needs.suite.result == 'success' && !github.event.pull_request.draft && github.ref != 'refs/heads/x # y' && github.event_name == 'push' }}\"";
 
+const MERGE_GROUP = "  merge_group:";
+const BASE_LINE =
+  "          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}";
+const DIFF_IF = '          if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then';
+
 const PRE_TEXT =
   [
     "name: test",
@@ -1768,6 +1806,7 @@ const PRE_TEXT =
     "    branches: [main]",
     "    # ready_for_review starts the native job once a draft is marked ready.",
     "    types: [opened, synchronize, reopened, ready_for_review]",
+    MERGE_GROUP,
     "permissions:",
     "  contents: read",
     "jobs:",
@@ -1791,7 +1830,14 @@ const PRE_TEXT =
     "      native: ${{ steps.d.outputs.native }}",
     "    steps:",
     "      - id: d",
-    "        run: echo \"native=true\" >> \"$GITHUB_OUTPUT\"",
+    "        env:",
+    "          EVENT: ${{ github.event_name }}",
+    BASE_LINE,
+    "        run: |",
+    DIFF_IF,
+    "            git diff --name-only \"$BASE\" HEAD",
+    "          fi",
+    "          echo \"native=true\" >> \"$GITHUB_OUTPUT\"",
     "  screens:",
     "    needs: scope",
     DRAFT_IF,
@@ -1938,6 +1984,20 @@ const RED = [
     GOOD_STAMP,
     "8",
   ],
+  ["no merge_group trigger", mutate(GOOD, MERGE_GROUP + "\n", ""), GOOD_STAMP, "35"],
+  ["merge_group trigger only in a comment", mutate(GOOD, MERGE_GROUP, "  # merge_group:"), GOOD_STAMP, "35"],
+  [
+    "BASE names the merge_group base_sha only in a comment",
+    mutate(GOOD, BASE_LINE, "          BASE: ${{ github.event.pull_request.base.sha || github.event.before }} # github.event.merge_group.base_sha"),
+    GOOD_STAMP,
+    "36",
+  ],
+  [
+    "scope script names merge_group only in a comment",
+    mutate(GOOD, DIFF_IF, '          if [ "$EVENT" = pull_request ]; then # || [ "$EVENT" = merge_group ]'),
+    GOOD_STAMP,
+    "37",
+  ],
   ["stamp requiredChecks names protection", GOOD, '{"merge":{"requiredChecks":["protection"]}}\n', "6"],
   ["stamp file missing", GOOD, null, "6"],
 ];
@@ -1952,12 +2012,13 @@ for (const [name, text, stamp, id] of RED) {
 }
 
 const GREEN = [
-  ["bare if: always() && !github.event.pull_request.draft", wf({ ifLine: ROLLUP_IF }), GOOD_STAMP],
+  ["bare if: the rollup admits merge_group and a non-draft pull request", wf({ ifLine: ROLLUP_IF }), GOOD_STAMP],
   [
     "if: spacing inside the ${{ }} wrapper is ignored",
-    wf({ ifLine: "${{always()&&!github.event.pull_request.draft}}" }),
+    wf({ ifLine: "${{always()&&(github.event_name=='merge_group'||!github.event.pull_request.draft)}}" }),
     GOOD_STAMP,
   ],
+  ["a merge_group trigger with types", mutate(GOOD, MERGE_GROUP, MERGE_GROUP + "\n    types: [checks_requested]"), GOOD_STAMP],
 ];
 
 for (const [name, text, stamp] of GREEN) {

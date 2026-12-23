@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 enum LiveItems {
     /// A value as JSON text, for a rules call.
-    static func json(_ v: Any) throws -> String {
+    nonisolated static func json(_ v: Any) throws -> String {
         String(decoding: try JSONSerialization.data(withJSONObject: v, options: [.fragmentsAllowed]), as: UTF8.self)
     }
 

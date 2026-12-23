@@ -113,6 +113,8 @@ public final class PackagesModel {
     /// that adds a copy, a Clear or endBulkUndo() ends it (undo-removes-only-its-delta). A Worker apply does not.
     public private(set) var bulkUndoGk: String?
     private var bulkUndoTakes: [BulkTake] = []
+    /// The log entry of the held Mark all, which its take-back's `undo` entry names.
+    private var bulkUndoEntry: String?
     /// Counts the endings of the held Undo. A press captures it after its own ending, and its Undo count, awaited after,
     /// lands only if no later write ended the Undo meanwhile: else the late set would re-offer the Undo over that write.
     @ObservationIgnored private var undoEpoch = 0
@@ -167,6 +169,7 @@ public final class PackagesModel {
         undoEpoch += 1
         bulkUndoGk = nil
         bulkUndoTakes = []
+        bulkUndoEntry = nil
         bulkUndoChecked = .none
         bulkUndoHeld = 0
     }
@@ -633,12 +636,13 @@ public final class PackagesModel {
     public func bulk(gk: String, on: Bool) async throws {
         guard let pkg = rows.first(where: { $0.gk == gk }) else { return }
         let takes: [BulkTake]
+        let entry: String?
         let checkedBefore = store.checkedInAt()
         do {
             let before = store.received()
             let counts = try await BulkRules.counts(pkg.items, on: on, received: before, engine: engine)
             takes = on ? try await BulkRules.takes(pkg.items, received: before, engine: engine) : []
-            try store.commitReceived(counts)
+            entry = try store.commitBulk(pkg.items.compactMap { i -> (key: String, count: Int)? in counts[i.key].map { (key: i.key, count: $0) } }, gk: gk)
         } catch {
             fail("Could not save the check-in. \(error.localizedDescription)")
             throw error
@@ -666,6 +670,7 @@ public final class PackagesModel {
                 bulkUndoHeld = n
                 if !takes.isEmpty {
                     bulkUndoGk = gk
+                    bulkUndoEntry = entry
                     bulkUndoChecked = CheckedInHeld(before: checkedBefore, stamped: stamped)
                 }
             }
@@ -680,10 +685,11 @@ public final class PackagesModel {
         guard let gk = bulkUndoGk else { return }
         let takes = bulkUndoTakes
         let checked = bulkUndoChecked
+        let entry = bulkUndoEntry
         dropHeld()  // not endBulkUndo(): the lapsed notices keep their slots (no-layout-shift-under-pointer)
         do {
             let counts = try await BulkRules.undone(takes, received: store.received(), engine: engine)
-            try store.commitReceived(counts, checkIn: false, checkedInBack: checked)
+            try store.commitReceived(counts, checkIn: false, checkedInBack: checked, undoing: entry)
         } catch {
             fail("Could not take back the check-ins. \(error.localizedDescription)")
             throw error

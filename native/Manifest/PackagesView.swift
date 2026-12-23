@@ -258,7 +258,8 @@ struct PackageRow: View {
                         masthead.saving()
                         await model.step(key: item.key, by: delta)  // a failure shows in model.checkInError
                         await masthead.finished(failed: model.checkInError != nil)
-                    })
+                    },
+                    rowTap: true)
             }
             revealFooter
         }

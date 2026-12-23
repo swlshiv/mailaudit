@@ -60,13 +60,22 @@ enum StampWriter {
     static func write(_ gk: String, kind: String, note: String? = nil, store: LedgerStore, engine: RulesEngine) async throws {
         let held = store.stamps()[gk]?["note"] as? String ?? ""
         guard let record = try await next(gk, patch: ["kind": kind, "note": note ?? held], store: store, engine: engine) else { return }
-        try store.commit { store.putStamp(gk, record) }
+        let before = store.stamps()[gk]
+        try store.commit {
+            store.putStamp(gk, record)
+            try store.logStamp(gk, before: before, at: (record["updatedAt"] as? NSNumber)?.doubleValue ?? store.clock())
+        }
     }
 
     /// Writes the tombstone, or nothing when the package holds no stamp (stamp-removal-writes-a-tombstone). The store
     /// writes the record, because its own removal is pinned by a test; the bundle decides whether there is one to write.
     static func remove(_ gk: String, store: LedgerStore, engine: RulesEngine) async throws {
-        guard try await next(gk, patch: nil, store: store, engine: engine) != nil else { return }
-        try store.commit { store.removeStamp(gk) }
+        guard let record = try await next(gk, patch: nil, store: store, engine: engine) else { return }
+        let before = store.stamps()[gk]
+        let time = (record["updatedAt"] as? NSNumber)?.doubleValue ?? store.clock()
+        try store.commit {
+            store.removeStamp(gk, at: time)
+            try store.logStamp(gk, before: before, at: time)
+        }
     }
 }

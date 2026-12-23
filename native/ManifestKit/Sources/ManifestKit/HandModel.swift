@@ -180,7 +180,8 @@ public final class HandModel {
         }
         let got = store.received()
         try store.commit(noting: &error) {
-            for s in o.plan { store.setReceived(s.itemKey, count: (got[s.itemKey] ?? 0) + s.take) }
+            let time = store.clock()
+            for s in o.plan { try store.writeCount(s.itemKey, count: (got[s.itemKey] ?? 0) + s.take, at: time) }
         }
         store.postsSaved += 1
         offer = nil

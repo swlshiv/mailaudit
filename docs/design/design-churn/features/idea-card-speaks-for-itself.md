@@ -4,7 +4,7 @@
 **Mockups:** docs/design/design-churn/ideas/mockups/card-speaks-for-itself.html, docs/design/design-churn/ideas/plans/mail-day.md (its "Phase 2: card-speaks-for-itself, fleshed out" section; no -notes.md file sits beside the mockups)
 **Already ruled or built:**
 - `duo-card-in-hand` (Card in Hand on the iPhone Duo): finds a line by typing a few letters of its name, then shows its envelope. Built. Nothing is checked in until the user taps Post.
-- `recent-checks-can-be-undone` (the recent-checks log with undo): every tick is logged and can be undone. Built on web. The native half is open (ruled, unbuilt: `recent-log-unbuilt`).
+- `recent-checks-can-be-undone` (the recent-checks log with undo): every tick is logged and can be undone. Built on both clients.
 - `orphaned-mail-never-decides` (the rule that orphaned mail never decides): a card with no open order can be suggested for Orphaned, never assigned.
 - `envelope-names-match-normname` (name matching): names match after apostrophes and case are normalised. A camera read needs the same step.
 - `native-photo-screens-unwired` (debt): no native screen takes a photo or has a camera control.

@@ -10,7 +10,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs";
    restore stamps its change times with the rule the web uses (owner ruling,
    waiting page item 43, 2026-11-08; decision `a-restore-is-not-local`).
    `mergeSummary`: the native merge notice says what the web says (owner
-   ruling, waiting page item 60, 2026-11-08).
+   ruling, waiting page item 60, 2026-11-08). `tombstoneOf`: the Recent log
+   records a discard as the web does.
    Only those exports are named, so esbuild leaves the rest of the merge out. Built in
    memory (write:false), so --check-rules compares bytes without touching the
    tree. This runs before the app
@@ -19,9 +20,9 @@ const RULES_OUT = "native/ManifestKit/Sources/ManifestKit/rules.js";
 async function buildRules() {
   const r = await build({
     stdin: {
-      contents: ["view", "sync", "version", "photo"]
+      contents: ["view", "sync", "version", "photo", "recent"]
         .map((m) => `export * from "./src/${m}-rules.mjs";`)
-        .concat(`export { restampRestore, mergeSummary } from "./src/merge-rules.mjs";`)
+        .concat(`export { restampRestore, mergeSummary, tombstoneOf } from "./src/merge-rules.mjs";`)
         .join("\n"),
       resolveDir: process.cwd(),
     },

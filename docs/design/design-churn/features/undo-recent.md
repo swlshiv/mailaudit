@@ -3,7 +3,7 @@
 **Set:** undo-recent | **Change size:** large | **Where:** native
 **Mockups:** docs/design/design-churn/mockups/undo-recent-blind-1.html, docs/design/design-churn/mockups/undo-recent-blind-1-notes.md, docs/design/design-churn/mockups/undo-recent-blind-2.html, docs/design/design-churn/mockups/undo-recent-blind-2-notes.md, docs/design/design-churn/mockups/undo-recent-directed-1.html, docs/design/design-churn/mockups/undo-recent-directed-1-notes.md, docs/design/design-churn/mockups/undo-recent-directed-2.html, docs/design/design-churn/mockups/undo-recent-directed-2-notes.md, docs/design/design-churn/mockups/undo-recent-informed-1.html, docs/design/design-churn/mockups/undo-recent-informed-1-notes.md
 **Already ruled or built:**
-- recent-checks-can-be-undone: the Recent log is one tap per row, with no arm and no redo; it sits as a cell in the Ledger tab with its panel in the page flow; it keeps 200 rows or 14 days; rows freeze while it is open; rows do not name a device; any device's tap is logged and its undo syncs (web built; native unbuilt: recent-log-unbuilt).
+- recent-checks-can-be-undone: the Recent log is one tap per row, with no arm and no redo; it sits as a cell in the Ledger tab with its panel in the page flow; it keeps 200 rows or 14 days; rows freeze while it is open; rows do not name a device; any device's tap is logged and its undo syncs (both clients built).
 - undo-removes-only-its-delta: an undo subtracts only its own change, so a later hand edit survives (built).
 - phone-nav-is-bottom-bar: the phone's bottom bar has four tabs in the ruled order (built).
 
