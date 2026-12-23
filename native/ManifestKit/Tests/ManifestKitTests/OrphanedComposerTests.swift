@@ -14,6 +14,56 @@ import XCTest
 
 @MainActor
 final class OrphanedComposerTests: XCTestCase {
+    // MARK: input rules (the web composer, EnvelopeComposer in src/app.jsx)
+
+    /// "Add as Typed" compares normalized names, as the web's exactHit does: a smart quote, case and punctuation are no difference.
+    func testATypedNameThatNormalizesToASuggestionIsExact() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, _) = try await box.open()
+
+        for typed in ["Urza\u{2019}s Saga", "urza's  saga", " URZA-S SAGA "] {
+            let got = await model.search(for: typed)
+            XCTAssertEqual(got.found.map(\.name), ["Urza's Saga"], typed)
+            XCTAssertTrue(got.exact, "\(typed) is Urza's Saga, so Add as Typed stays hidden")
+        }
+        let part = await model.search(for: "urza")
+        XCTAssertFalse(part.exact, "a partial name still offers Add as Typed")
+    }
+
+    /// The web saves note.trim().
+    func testSaveTrimsTheNoteOnANewAndAnEditedEnvelope() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write(extra: ["envelopes": [OrphanedSandbox.env("e1", [("Urza's Saga", 1)])]])
+        let (model, _) = try await box.open()
+
+        try await model.addName("Urza's Saga", for: .new)
+        model.setNote("  from Ann  ", for: .new)
+        try await model.save(.new)
+        model.setNote("\u{00A0}blue mailer ", for: .edit("e1"))
+        try await model.save(.edit("e1"))
+
+        let notes = try box.savedEnvelopes().compactMap { $0["note"] as? String }.sorted()
+        XCTAssertEqual(notes, ["blue mailer", "from Ann"])
+    }
+
+    /// The web's note is a one-line input, which drops line breaks.
+    func testTheNoteTakesNoLineBreak() async throws {
+        let box = try makeOrphanedSandbox()
+        try box.write()
+        let (model, _) = try await box.open()
+
+        model.setNote("from\r\nAnn\n", for: .new)
+        XCTAssertEqual(model.draft(for: .new).note, "fromAnn")
+    }
+
+    func testSaveNamesTheEditAndSaysWhyItIsOff() {
+        XCTAssertEqual(OrphanedModel.saveTitle(.new), "Save Envelope")
+        XCTAssertEqual(OrphanedModel.saveTitle(.edit("e1")), "Save Changes")
+        XCTAssertEqual(OrphanedModel.saveReason(cards: 0), "Add a card first.")
+        XCTAssertEqual(OrphanedModel.saveReason(cards: 1), "")
+    }
+
     // MARK: suggestions
 
     /// The input suggests cards that are still outstanding. Each check-in lowers the count

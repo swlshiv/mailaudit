@@ -150,6 +150,19 @@ public final class OrphanedModel {
 
     // MARK: composer
 
+    /// The suggestions for `text`, and whether one of those shown already is it (hides "Add … as Typed").
+    public func search(for text: String) async -> (found: [Suggestion], exact: Bool) {
+        let found = await suggestions(for: text)
+        // The web's exactHit: normName of each shown suggestion against normName of the text.
+        let q = (try? await norm(text)) ?? ""
+        return (found, found.contains { norms[$0.name] == q })
+    }
+
+    public static func saveTitle(_ target: ComposerTarget) -> String { target == .new ? "Save Envelope" : "Save Changes" }
+
+    /// Why Save is off, "" when it is on.
+    public static func saveReason(cards: Int) -> String { cards == 0 ? "Add a card first." : "" }
+
     public func open(_ target: ComposerTarget) { composing = target }
 
     /// Closes the composer and keeps its draft. Only a save ends one (ux-keep-what-was-made).
@@ -169,7 +182,8 @@ public final class OrphanedModel {
     }
 
     public func setNote(_ text: String, for target: ComposerTarget) {
-        var d = draft(for: target); d.note = text; drafts[target] = d
+        // The web's note is a one-line input, which drops line breaks.
+        var d = draft(for: target); d.note = String(text.filter { !$0.isNewline }); drafts[target] = d
     }
 
     /// The photos every draft holds, open or closed, so the sweep keeps them.
@@ -224,6 +238,7 @@ public final class OrphanedModel {
     public func save(_ target: ComposerTarget) async throws {
         let d = draft(for: target)
         guard !d.entries.isEmpty else { throw refuse(.emptyEnvelope) }
+        let note = d.note.trimmingCharacters(in: .whitespacesAndNewlines)
         var edited: [String: Any]?
         if case .edit(let id) = target {
             guard let rec = liveRecords().first(where: { ($0["id"] as? String) == id }) else { throw refuse(.unknownEnvelope) }
@@ -235,14 +250,14 @@ public final class OrphanedModel {
                 let before = rec
                 // An edit changes only what it names, so unknown fields stay.
                 rec["entries"] = Self.raw(d.entries)
-                rec["note"] = d.note
+                rec["note"] = note
                 rec["photos"] = d.photos
                 rec["updatedAt"] = t
                 store.replaceEnvelope(rec)
                 try store.logEnvelope("edit", before: before, after: rec, at: t)
             } else {
                 let made: [String: Any] = [
-                    "id": newId(t), "createdAt": t, "updatedAt": t, "note": d.note,
+                    "id": newId(t), "createdAt": t, "updatedAt": t, "note": note,
                     "entries": Self.raw(d.entries), "photos": d.photos,
                 ]
                 store.addEnvelope(made)

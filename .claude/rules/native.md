@@ -38,7 +38,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 ## Native debts
 
 - `native-card-no-collapse` — A native package card does not collapse.
-- `native-composer-input-rules` — The native envelope composer differs on input.
+- `native-composer-name-under-head` — The card name field scrolls out of view while the keys are up.
 - `native-sync-line-moves-rows` — The native sync line moves rows when it arrives or leaves.
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-labels-sentence-case` — Some native button labels stay sentence case.
