@@ -174,6 +174,10 @@ private struct ComposerView: View {
     let viewer: PhotoViewerModel
     let onChange: () async -> Void
     @State private var found: [Suggestion] = []
+    /// One of `found` is the typed text already, so there is nothing to add as typed.
+    @State private var exact = false
+    /// The note field's own text. The draft drops a line break, so the field must change its text itself to drop it on screen.
+    @State private var noteText = ""
     private enum Field { case name, note }
     @FocusState private var focused: Field?
     @Environment(\.scrollTo) private var scrollTo
@@ -200,7 +204,7 @@ private struct ComposerView: View {
     var body: some View {
         let d = draft
         let typed = d.input.trimmingCharacters(in: .whitespacesAndNewlines)
-        let asTyped = !typed.isEmpty && !found.contains(where: { $0.name.caseInsensitiveCompare(typed) == .orderedSame })
+        let asTyped = !typed.isEmpty && !exact
         let cards = d.entries.reduce(0) { $0 + $1.qty }
         VStack(alignment: .leading, spacing: 8) {
             micro(target == .new ? "New envelope" : "Edit envelope", size: 11, tracking: 0.14)
@@ -216,6 +220,7 @@ private struct ComposerView: View {
                 } else { model.setInput(v, for: target) }
             }), prompt: Text("Type a card name\u{2026}").foregroundStyle(paint(.note)), axis: .vertical)
                 .lineLimit(2...3).inputBox().focused($focused, equals: .name).submitLabel(.done)
+                .autocorrectionDisabled().textInputAutocapitalization(.words)
                 .onSubmit { Task { try? await model.addName(model.draft(for: target).input, for: target) } }
                 .accessibilityLabel("Card name")
                 .accessibilityIdentifier("orphaned-input")
@@ -265,9 +270,16 @@ private struct ComposerView: View {
                 }
                 .padding(.top, 8)
             }
-            TextField("Note", text: Binding(get: { model.draft(for: target).note }, set: { model.setNote($0, for: target) }),
+            TextField("Note", text: $noteText,
                       prompt: Text("Note (optional) \u{2014} tracking #, sender, mailer\u{2026}").foregroundStyle(paint(.note)), axis: .vertical)
                 .lineLimit(2...3).inputBox().focused($focused, equals: .note).accessibilityIdentifier("orphaned-note")
+                .onChange(of: noteText) { _, text in
+                    let line = String(text.filter { !$0.isNewline })
+                    if line != text { noteText = line }
+                    // Only a real change makes a draft, so opening an edit holds nothing.
+                    if line != model.draft(for: target).note { model.setNote(line, for: target) }
+                }
+                .onChange(of: d.note, initial: true) { _, note in if note != noteText { noteText = note } }
             if let photos {
                 // The button row and its strip sit in a zero-gap stack: the strip's own 20pt top room (the Remove marks' reach)
                 // is the whole 20pt from the button row to the tile tops, as the mockup draws it.
@@ -291,12 +303,14 @@ private struct ComposerView: View {
                     .buttonStyle(.plain).accessibilityIdentifier("orphaned-cancel")
                 // Empty Save is disabled, so VoiceOver reports it Disabled.
                 let ready = !d.entries.isEmpty
+                let title = OrphanedModel.saveTitle(target)
                 Button { Task { try? await model.save(target); await onChange() } } label: {
                     ready
-                        ? MiniLabel(title: "Save Envelope", bold: true, text: paint(.saveReadyText), fill: paint(.saveReadyFill), border: paint(.saveReadyFill))
-                        : MiniLabel(title: "Save Envelope", text: paint(.saveEmptyText), border: paint(.saveEmptyBorder))
+                        ? MiniLabel(title: title, bold: true, text: paint(.saveReadyText), fill: paint(.saveReadyFill), border: paint(.saveReadyFill))
+                        : MiniLabel(title: title, text: paint(.saveEmptyText), border: paint(.saveEmptyBorder))
                 }
                 .buttonStyle(.plain).disabled(!ready).accessibilityIdentifier("orphaned-save")
+                .accessibilityHint(OrphanedModel.saveReason(cards: cards))
             }
             .padding(.top, 4)
             .padding(.bottom, Self.keyMargin)
@@ -322,7 +336,10 @@ private struct ComposerView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
             if onSpread { if focused != nil { scrollTo(Self.saveRow) } } else { keepSaveClear() }
         }
-        .task(id: d.input) { found = await model.suggestions(for: d.input) }
+        .task(id: d.input) {
+            let got = await model.search(for: d.input)
+            if !Task.isCancelled { (found, exact) = (got.found, got.exact) }
+        }
         .onAppear { focused = .name }
     }
 

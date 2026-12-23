@@ -540,4 +540,27 @@ final class DuoSpreadUITests: XCTestCase {
                                  "Save \(f) reaches under the keys' drawn top at y \(drawnTop) (keyboard frame from y \(keys.minY))")
         XCTAssertTrue(save.isHittable, "Save \(f) is not hittable with the keys up (keyboard frame \(keys))")
     }
+
+    // MARK: composer pictures for the design reviewer
+
+    private func composerPictures(_ pose: DuoPose, _ name: String) {
+        for (size, tag) in [(nil, "default"), (DuoHandUITests.accessibilityXL, "axl")] as [(String?, String)] {
+            let app = XCUIApplication.launchedOnSeed(extra: size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+            guard app.requirePose(pose) else { return }
+            let button = pose == .flat ? app.duoBar.buttons["Orphaned"] : app.tabBars.buttons["Orphaned"]
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "no Orphaned tab button")
+            button.tap()
+            XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "Orphaned did not open")
+            app.composerShots { ScreenKit.attach(app, "\(name)-\(tag)-\($0)", to: self) }
+            app.terminate()
+        }
+    }
+
+    func testFlatOrphanedComposerPictures() { composerPictures(.flat, "duo-open") }
+
+    /// The pose check stands in the body: test/duo-ui-wiring.test.mjs reads it there to know the test runs closed.
+    func testClosedOrphanedComposerPictures() {
+        guard XCUIApplication.launchedOnSeed().requirePose(.closed) else { return }
+        composerPictures(.closed, "duo-closed")
+    }
 }

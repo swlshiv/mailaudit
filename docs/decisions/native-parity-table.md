@@ -150,10 +150,10 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Record button, composer, suggestions, add, steppers | One composer. Six suggestions. | Same. | Same | `orphan-entry-takes-one-input` |
-| Card name keyboard | No autocorrect, capital words. | System autocorrect. | Gap | `native-composer-input-rules` |
-| "Add as typed" | Hidden when the name matches after normalizing. | Compares raw text, so a smart quote shows it. | Gap | `native-composer-input-rules`, `envelope-names-match-normname` |
-| Note value | One line, trimmed. | Not trimmed. Return adds a line. | Gap | `native-composer-input-rules` |
-| Save button | "Save Changes" on an edit. Says why it is off. | Always "Save Envelope", no reason. | Gap | `native-composer-input-rules` |
+| Card name keyboard | No autocorrect, capital words. | Same. | Same | — |
+| "Add as typed" | Hidden when the name matches after normalizing. | Same. | Same | `envelope-names-match-normname` |
+| Note value | One line, trimmed. | No line break, trimmed. The field is two lines tall. | Same | `composer-fields-two-lines` |
+| Save button | "Save Changes" on an edit. Says why it is off. | Same, the reason as a VoiceOver hint. | Same | — |
 | Two-line name and note fields | One line. | Two lines. | Purpose | `composer-fields-two-lines` |
 | Drag on the list hides the keys | None. | Yes. | Purpose | `ux-house-rules-govern` |
 | Save row held above the keys | None. | Yes. | Purpose | `no-layout-shift-under-pointer` |
@@ -243,7 +243,6 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Envelope note placeholder | Ends "mailer type…" | Ends "mailer…" |
 | Envelope note label | "Envelope note" | "Note" |
 | Stepper at one | "One fewer" and the name | "Remove" and the name |
-| Empty envelope Save | "Add a card first." | No words. |
 
 ## See also
 
