@@ -43,7 +43,7 @@ struct ManifestApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .background, let store { options.leftForeground(in: store) }
                     if phase == .active {
-                        Task { _ = await sync?.resume() }
+                        if !UITestSync.stale { Task { _ = await sync?.resume() } }
                         Task { await resumeShowing() }
                     }
                 }

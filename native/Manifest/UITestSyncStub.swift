@@ -12,7 +12,7 @@ enum UITestSync {
         let a = ProcessInfo.processInfo.arguments
         return a.contains(flag) && a.contains("-ManifestUITestSeed")
         #else
-        false
+        return false
         #endif
     }
 }
