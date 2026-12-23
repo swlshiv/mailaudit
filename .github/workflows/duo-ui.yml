@@ -111,11 +111,19 @@ jobs:
       - name: open the Duo
         run: scripts/ci-sim.sh pose flat
       - name: flat pass
+        # Temporary, to read the log of a hung pass. Removed before merge.
+        timeout-minutes: 35
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/flat.xcresult
         run: |
           mkdir -p "$(dirname "$RESULT_BUNDLE")"
           scripts/ci-sim.sh run $DUO_FLAT_CMD
+      - name: look at the runner after the flat pass (temporary)
+        if: ${{ !cancelled() }}
+        run: |
+          ps -arwwx -o pcpu,pmem,etime,command | head -20 | cut -c1-200
+          vm_stat | head -12
+          df -h .
       - name: read the flat result
         if: ${{ !cancelled() && env.SIM_UDID != '' }}
         env:
