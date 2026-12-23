@@ -9,6 +9,7 @@ func paint(_ part: PackageCard.Part, _ state: LineState) -> Color {
 /// One item line, the web's ItemRow: a 45pt check-in frame holding a 30pt square box, the title and detail in
 /// Cochin, the price in mono, and a got/qty stepper for a line of more than one copy. Packages and Tally both
 /// draw it (one home); the caller supplies the line's state, its text and its actions. Nothing here reads a model.
+/// With `rowTap`, a tap anywhere on the row is the box's tap, but for the stepper's row and the order id's line.
 struct ItemLine: View {
     let state: LineState
     /// The product name, for the control's spoken label.
@@ -30,6 +31,8 @@ struct ItemLine: View {
     let key: String
     let onTap: () async -> Void
     let onStep: (Int) async -> Void
+    /// Packages and Tally set it, as the web's ItemRow (src/app.jsx). Card in Hand does not: only its box checks in.
+    var rowTap = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -42,7 +45,7 @@ struct ItemLine: View {
             .accessibilityValue(checkInValue)
             .accessibilityIdentifier(checkInID)
             VStack(alignment: .leading, spacing: 4) {
-                text
+                tappableText
                 if let readout { stepper(readout) }
             }
             .padding(.vertical, 12)  // as the web row: 12 above and below
@@ -50,8 +53,22 @@ struct ItemLine: View {
         }
         .padding(.leading, 4)
         .frame(minHeight: 45, alignment: .top)
+        .background { if rowTap { rowButton } }  // above the fill, behind the content
         .background(paint(.rowFill, state))
         .overlay(alignment: .top) { paint(.rule, state).frame(height: 1) }
+    }
+
+    /// The row's own tap, behind the content: a tap on anything that takes no hit of its own lands here. The box and the
+    /// stepper's buttons sit in front, so one tap never toggles twice.
+    private var rowButton: some View {
+        Button { Task { await onTap() } } label: { Color.clear.contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)  // the box is the spoken control
+    }
+
+    /// The text takes the row's tap on its own glyphs. No content shape, so the space around them falls to rowButton.
+    @ViewBuilder private var tappableText: some View {
+        if rowTap { text.onTapGesture { Task { await onTap() } } } else { text }
     }
 
     @ViewBuilder private var text: some View {
@@ -76,6 +93,8 @@ struct ItemLine: View {
             if let orderID {
                 Text(orderID).font(.mono(10.5)).foregroundStyle(paint(.orderId, state)).fixedSize()
                     .accessibilityLabel("Order \(orderID)")  // a bare id failed the Dynamic Type audit, as a bare date did
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tapArea(rowTap)  // the whole line, as the web's full-width order button stops the row's tap
             }
         }
     }
@@ -88,6 +107,8 @@ struct ItemLine: View {
             count(readout).frame(minWidth: 44)
             stepButton("+", by: 1, label: "One more received", id: "step-plus")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tapArea(rowTap)  // as the web's stepper wrapper, which stops the row's tap across its whole width
         .padding(.top, 4)  // with the column's 4pt spacing, the web's 8pt margin
     }
 
@@ -130,5 +151,13 @@ struct ItemLine: View {
             }
         }
         .frame(width: 30, height: 30)
+    }
+}
+
+private extension View {
+    /// Takes a tap anywhere in this view's frame and runs `action`, which by default does nothing: the tap stops here.
+    /// Off, the view is as it was.
+    @ViewBuilder func tapArea(_ on: Bool, _ action: @escaping () -> Void = {}) -> some View {
+        if on { contentShape(Rectangle()).onTapGesture(perform: action) } else { self }
     }
 }

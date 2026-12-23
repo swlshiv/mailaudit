@@ -211,7 +211,7 @@ final class MastheadBackupUITests: XCTestCase {
 
     // MARK: step 5, the masthead on every tab
 
-    /// The tabs in the order the tests visit them. Ledger is first because the app opens on it.
+    /// The tabs in the order the tests visit them.
     static let tabs = ["Ledger", "Orphaned", "Tally", "Packages"]
     /// The parts that must hold their place when the tab changes.
     static let partIds = ["masthead", "tally-cards", "tally-packages", "tally-value", "masthead-count", "masthead-missing", "save-slot"]
@@ -317,7 +317,7 @@ final class MastheadBackupUITests: XCTestCase {
     /// calls saving and finished as Packages does. The Lightning Bolt row is opened and its first copy is
     /// scrolled fully into view first, as in the Packages test above. The Tally count line keeps its count.
     /// The masthead parts are bound with `live`, before the scroll, so they are the Tally tab's copies
-    /// (the app opens on Ledger, and a first match could be that tab's masthead).
+    /// (another tab holds a masthead too, and a first match could be that tab's).
     func testATallyCheckInMovesTheMastheadFiguresWithoutMovingIt() throws {
         let app = launch(width: 375)
         show(app, "Tally")

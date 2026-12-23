@@ -61,7 +61,7 @@ DERIVED="$WORK/derived"
 WAIT="${SCREEN_WAIT:-6}"
 ALL_SCREENS="ledger orphaned tally packages"
 # The tab the app opens on by default. It is shot first, as the baseline every other screen is compared with.
-BASELINE_SCREEN="ledger"
+BASELINE_SCREEN="packages"
 # hinge v0.3.0 (MIT), pinned: it folds the iPhone Duo simulator and captures the display that hosts the UI.
 # The same pin as HINGE_SHA in .github/workflows/duo-ui.yml.
 HINGE_REPO="https://github.com/artemnovichkov/hinge"
@@ -283,7 +283,7 @@ BASE_HASH=""
 PREV_HASH=""
 PREV_SCREEN=""
 
-# check_identical <label> <screen> <hash>: a screen equal to the baseline (Ledger, the tab the app opens on) or to the shot
+# check_identical <label> <screen> <hash>: a screen equal to the baseline (Packages, the tab the app opens on) or to the shot
 # before it never opened (an ignored -ManifestUITestTab shows the default tab, or the screen the app was on). Adds the failure
 # to FAILED. The baseline screen is shot first, so it sets the baseline.
 check_identical() {

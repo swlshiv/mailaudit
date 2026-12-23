@@ -84,6 +84,7 @@ final class DuoShellUITests: XCTestCase {
 
         // Ledger has no running head: the masthead shows on Packages only. The Backup row is drawn on every Ledger page,
         // with or without a sync client or saved versions, and it is the anchor the other Ledger tests use.
+        customBar(app).buttons["Ledger"].tap()
         let row = element(app, "backup")
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the Ledger Backup row is missing")
 
@@ -102,7 +103,9 @@ final class DuoShellUITests: XCTestCase {
         let ledger = bar.buttons["Ledger"]
         let tally = bar.buttons["Tally"]
         XCTAssertTrue(ledger.exists && tally.exists, "the custom tab bar has no Ledger or no Tally button")
-        XCTAssertTrue(element(app, "backup").waitForExistence(timeout: 5), "the app does not open on Ledger (the Backup row is missing)")
+        XCTAssertTrue(bar.buttons["Packages"].isSelected, "the app does not open on Packages: its button lacks the selected trait")
+        ledger.tap()
+        XCTAssertTrue(element(app, "backup").waitForExistence(timeout: 5), "a tap on the Ledger button did not open Ledger (the Backup row is missing)")
         XCTAssertTrue(ledger.isSelected, "the Ledger button lacks the selected trait on Ledger")
         XCTAssertFalse(tally.isSelected, "the Tally button has the selected trait on Ledger")
         keepShot(app, "flat-ledger")
@@ -243,7 +246,7 @@ final class DuoShellUITests: XCTestCase {
         for title in Self.tabTitles {
             XCTAssertTrue(system.buttons[title].exists, "the system tab bar has no \(title) tab")
         }
-        keepShot(app, "closed-ledger")
+        keepShot(app, "closed-packages")
         XCTAssertFalse(customBar(app).exists, "the custom tab bar shows on a closed Duo")
     }
 

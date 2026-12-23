@@ -35,11 +35,12 @@ final class PackagesShellUITests: XCTestCase {
 
     // MARK: helpers
 
-    func launch(width: Int? = nil, seed: String? = nil) -> XCUIApplication {
+    func launch(width: Int? = nil, seed: String? = nil, startTab: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         var args = ["-ManifestUITestSeed"]
         if let seed { args.append(seed) }
         if let width { args += ["-ManifestUITestWidth", String(width)] }
+        if let startTab { args += ["-ManifestUITestTab", startTab] }
         app.launchArguments = args
         app.launch()
         return app
@@ -93,6 +94,30 @@ final class PackagesShellUITests: XCTestCase {
         }
         XCTAssertEqual(xs, xs.sorted(), "tabs are not in the order \(Self.tabTitles)")
         XCTAssertEqual(app.tabBars.buttons.count, 4, "the tab bar should hold exactly four tabs")
+    }
+
+    // MARK: the opening tab
+
+    /// The launched app has `title` selected, with `anchor`, an element only that tab draws. No tab is tapped.
+    func assertOpens(on title: String, anchor: String, startTab: String?, _ why: String) {
+        let app = launch(width: 375, startTab: startTab)
+        XCTAssertTrue(tab(app, title).waitForExistence(timeout: 5), "the tab bar has no \(title) tab")
+        XCTAssertTrue(tab(app, title).isSelected, "\(why): the app did not open on \(title)")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: anchor).firstMatch.waitForExistence(timeout: 5),
+                      "\(why): \(title) is selected, but its \(anchor) is missing")
+    }
+
+    /// As the web app, which opens on Packages.
+    func testTheAppOpensOnPackagesWithNoTabArgument() {
+        assertOpens(on: "Packages", anchor: "filters-button", startTab: nil, "no tab argument")
+    }
+
+    func testAnUnknownTabArgumentOpensPackages() {
+        assertOpens(on: "Packages", anchor: "filters-button", startTab: "nonsense", "an unknown tab argument")
+    }
+
+    func testTheLedgerTabArgumentStillOpensLedger() {
+        assertOpens(on: "Ledger", anchor: "backup", startTab: "ledger", "-ManifestUITestTab ledger")
     }
 
     /// Each tab button, each package row, and each check-in control has a hit region of at least 44pt.
