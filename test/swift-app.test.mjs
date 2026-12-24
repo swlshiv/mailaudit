@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { check, done, skip } from "./expect.mjs";
+import { failLine } from "./fail-line.mjs";
 import { tempDir } from "./run-folder.mjs";
 import { swiftCode } from "./swift-code.mjs";
 
@@ -57,7 +58,7 @@ else {
     if (gen.status !== 0) return `xcodegen failed: ${gen.error ?? gen.stderr}`;
     const run = spawnSync("xcodebuild", ["build-for-testing", "-project", "Manifest.xcodeproj", "-scheme", "Manifest",
       "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", tempDir("derived"), "CODE_SIGNING_ALLOWED=NO"], opts);
-    return run.status !== 0 && `xcodebuild failed:\n${`${run.stdout}${run.stderr}`.slice(-4000)}`;
+    return run.status !== 0 && `xcodebuild failed:\n${run.error?.message ?? `${run.stdout}${run.stderr}`.slice(-4000)}`;
   });
 }
-done();
+done((failed, total) => failLine(failed, total));

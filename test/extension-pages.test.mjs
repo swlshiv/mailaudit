@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { check, done } from "./expect.mjs";
+import { failLine } from "./fail-line.mjs";
 
 const dir = fileURLToPath(new URL("../extension/", import.meta.url));
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -84,4 +85,4 @@ await check("the options page with no key says so and keeps Pull Now off", async
   const want = ["No key saved.", true, "Save a device key first."];
   return JSON.stringify(got) !== JSON.stringify(want) && `drew ${JSON.stringify(got)}`;
 });
-done();
+done((failed, total) => failLine(failed, total));

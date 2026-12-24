@@ -7,15 +7,22 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { check, done } from "./expect.mjs";
+import { failLine } from "./fail-line.mjs";
 import { tempDir } from "./run-folder.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SCREEN_CHECK = join(root, "scripts", "screen-check.sh");
 
+// A child that did not start or was stopped has no exit status, and often no output.
+const ended = (run) => run.error ? `did not run: ${run.error.message}` : `exit ${run.status}: ${run.stdout}${run.stderr}`;
+
 await check("every shell script parses", () => {
   const scripts = readdirSync(join(root, "scripts")).filter((f) => f.endsWith(".sh"));
   if (!scripts.length) return "no shell script found";
-  return scripts.map((f) => spawnSync("bash", ["-n", join(root, "scripts", f)], { encoding: "utf8" }).stderr).join("");
+  return scripts.map((f) => {
+    const run = spawnSync("bash", ["-n", join(root, "scripts", f)], { encoding: "utf8", timeout: 120000 });
+    return run.status === 0 ? "" : `${f}: ${ended(run)}\n`;
+  }).join("");
 });
 
 // `check-count` only, never a shoot. The caller's inputs are stripped.
@@ -29,19 +36,19 @@ function countRun(pngs, actions = true) {
 
 await check("screen-check.sh refuses to run outside GitHub Actions", () => {
   const run = countRun(2, false);
-  return run.status !== 2 && `exit ${run.status}, expected 2: ${run.stdout}${run.stderr}`;
+  return run.status !== 2 && `expected exit 2, ${ended(run)}`;
 });
 
 for (const [pngs, want] of [[0, 1], [1, 1], [2, 0]]) {
   await check(`check-count with ${pngs} of 2 shots exits ${want}`, () => {
     const run = countRun(pngs);
-    return run.status !== want && `exit ${run.status}: ${run.stdout}${run.stderr}`;
+    return run.status !== want && ended(run);
   });
 }
 
 await check("screens.mjs parses", () => {
   const run = spawnSync(process.execPath, ["--check", join(root, "test", "screens.mjs")], { encoding: "utf8", timeout: 120000 });
-  return run.status !== 0 && run.stderr;
+  return run.status !== 0 && ended(run);
 });
 
 await check("the base boxes hold each width, the same states at each, and a whole box per control", () => {
@@ -63,4 +70,4 @@ await check("the base boxes hold each width, the same states at each, and a whol
     }
   }
 });
-done();
+done((failed, total) => failLine(failed, total));

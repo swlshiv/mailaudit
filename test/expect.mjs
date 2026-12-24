@@ -22,9 +22,10 @@ export async function check(label, run) {
 
 export const skip = (label, why) => console.log(`skip ${label}: ${why}`);
 
-export function done() {
+// A suite the mutation report reads passes its own failLine call (fail-line.test.mjs, B1).
+export function done(line = failLine) {
   if (failures) {
-    console.log(failLine(failures, checks));
+    console.log(line(failures, checks));
     process.exit(1);
   }
   console.log("all green");
