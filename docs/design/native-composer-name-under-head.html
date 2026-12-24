@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Composer Name Field Stays on Screen</title>
+<style>
+/* Tokens: shared/tokens.json. The native app is held to light (native/project.yml, UIUserInterfaceStyle: Light), so this page has one theme. */
+:root {
+  --paper:#F2E9DA; --card:#FCF6EA; --ink:#332E3F; --inkSoft:#6E6379; --line:#DCCDB6; --accent:#6F5CA6;
+  --green:#2B7358; --red:#A8443C; --redSoft:#F4E4D9; --manila:#EADBBA; --manilaInk:#695832; --shadow:rgba(28,43,36,0.06);
+  --ui: -apple-system, system-ui, sans-serif;
+  /* The drawn app's own faces (decision typography-cochin-and-mono). */
+  --cochin: Cochin, "Liberation Serif", Georgia, serif;
+  --mono: Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+  --z:1;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:#fff; color:var(--ink); font-family:var(--ui); font-size:15px; line-height:1.45; }
+main { margin:0 auto; max-width:1920px; padding:16px max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.banner { background:var(--manila); color:var(--manilaInk); border-radius:8px; padding:8px 12px; font-weight:600; }
+h1 { font-size:26px; line-height:1.2; margin:20px 0 6px; text-wrap:balance; }
+h2 { font-size:20px; margin:32px 0 6px; }
+p { margin:0 0 10px; max-width:78ch; }
+.soft { color:var(--inkSoft); font-size:14px; }
+nav { display:flex; flex-wrap:wrap; gap:8px 24px; margin:14px 0; }
+.group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.group > span { font-size:13px; color:var(--inkSoft); margin-right:2px; }
+nav a, nav button { font:inherit; font-size:14px; min-height:44px; padding:0 12px; display:inline-flex; align-items:center; border:1px solid var(--line);
+  border-radius:8px; background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
+nav a[aria-current="true"], nav button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.scroller { overflow-x:auto; }
+table { border-collapse:collapse; font-size:14px; margin:8px 0 12px; }
+th, td { border-bottom:1px solid var(--line); padding:7px 16px 7px 0; text-align:left; }
+td { font-variant-numeric:tabular-nums; }
+.no { color:var(--red); font-weight:600; } .yes { color:var(--green); font-weight:600; }
+
+/* Frames: 1 CSS px = 1 pt, zoomed down on the overview so the three folded screens stand side by side. */
+.frames { display:flex; flex-wrap:wrap; gap:28px 24px; align-items:flex-start; }
+figure { margin:0; } .stage { zoom:var(--z); }
+figcaption { margin:0 0 10px; font-size:14px; min-height:7em; } #unfolded figcaption { min-height:0; }
+figcaption strong { display:block; font-size:18px; }
+.tag { display:inline-block; font-size:12.5px; font-weight:600; padding:1px 7px; border:1.5px dashed currentColor; border-radius:5px; margin:4px 0; }
+.tag.today { color:var(--inkSoft); } .tag.new { color:var(--green); }
+.stage { position:relative; }
+.screen { position:relative; overflow:hidden; background:var(--paper); border-radius:26px; outline:1px solid #b9b2a8; line-height:normal; }
+.abs, .screen .b { position:absolute; }
+
+/* The gutter beside a screen: where each part stands, in window points. */
+.m { position:absolute; border-left:3px solid var(--green); padding-left:7px; font-size:12px; line-height:15px; color:var(--ink); display:flex; align-items:center; }
+.m b { display:block; } .m.bad { border-left-color:var(--red); border-left-style:dashed; } .m.bad i { color:var(--red); font-weight:600; }
+.m.edge { border-left:0; border-top:1px solid var(--inkSoft); align-items:flex-start; color:var(--inkSoft); padding-left:0; }
+.m i { font-style:normal; }
+body:not(.marks) .m { display:none; }
+
+/* ---- The app, from OrphanedView.swift and MastheadScreen.swift ---- */
+.head { left:0; top:0; height:128px; background:var(--paper); z-index:4; }
+.head .line { left:0; right:0; bottom:0; height:1px; background:var(--line); }
+.head .t { left:46px; top:82px; height:45px; font:16px/45px var(--cochin); letter-spacing:0.18em; text-transform:uppercase; color:var(--ink); }
+.head .f { right:16px; top:82px; height:45px; font:11px/46px var(--mono); color:var(--inkSoft); }
+.cardbox { background:var(--card); border:1px solid var(--ink); border-radius:8px; box-shadow:0 1px 2px var(--shadow); }
+.micro { font:11px/13px var(--mono); letter-spacing:0.14em; text-transform:uppercase; color:var(--inkSoft); white-space:nowrap; }
+.field { border:1px solid var(--line); border-radius:8px; background:var(--card); font:16px/18.5px var(--cochin); padding:5px 11px; color:var(--ink); height:48px; }
+.ph { color:var(--inkSoft); }
+.caret { display:inline-block; width:2px; height:20px; background:var(--accent); vertical-align:-4px; border-radius:1px; }
+.sugg { border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card); }
+.sugg .r { left:-1px; right:-1px; height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font:14px var(--cochin); color:var(--ink); }
+.sugg .r em { font:10.5px var(--mono); color:var(--inkSoft); }
+.sugg .r.typed { background:var(--manila); color:var(--manilaInk); font-size:13px; }
+.rule { height:1px; background:var(--line); }
+.entry { height:44px; display:flex; align-items:center; padding-left:12px; font:14px var(--cochin); }
+.entry .n { flex:1; } .entry .s { width:44px; text-align:center; font:15px var(--mono); } .entry .q { min-width:20px; text-align:center; font:13px var(--mono); }
+.pill { font:11.5px/13.4px var(--mono); padding:7px 11px; border:1px solid var(--line); border-radius:5px; background:var(--card); color:var(--ink); white-space:nowrap; }
+.hit { height:44px; min-width:44px; display:inline-flex; align-items:center; }
+.saverow { height:44px; display:flex; align-items:center; gap:8px; }
+.saverow .c { flex:1; font:11px var(--mono); color:var(--inkSoft); }
+.off { opacity:.5; color:var(--inkSoft); }
+.ready { background:var(--ink); border-color:var(--ink); color:var(--card); font-weight:700; }
+/* Save stays: the row the app draws today, held over the page. Card fill, the composer's own side borders, the app's own 1 pt rule on top. */
+.held { background:var(--card); border-left:1px solid var(--ink); border-right:1px solid var(--ink); z-index:2; }
+.held .rule { position:absolute; left:0; right:0; top:0; }
+
+/* The open Duo's right page: the first envelope's detail card. */
+.det { background:var(--card); border:1px solid var(--line); border-radius:8px; box-shadow:0 1px 2px var(--shadow); }
+
+/* System keyboard, placed from the CI pictures. */
+.kb { left:0; right:0; background:#E1E0E2; z-index:6; border-radius:22px 22px 0 0; box-shadow:0 -1px 0 #cfc9bd; font-family:var(--ui); color:#000; }
+.k { position:absolute; background:#fff; border-radius:8.5px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.k svg { display:block; } .k.blue { background:#007AFF; } .k.sm { font-size:16px; }
+.kb .d { position:absolute; width:1px; height:24px; background:#cdccd0; }
+.clock { font:600 16px/20px var(--ui); color:#000; z-index:5; }
+
+/* One frame alone, for a picture or a deep link. */
+body.only main { padding:12px; max-width:none; } body.only .banner { margin-bottom:12px; } body.only figcaption { min-height:0; }
+body.only .chrome { display:none; }
+.opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:8px 40px; max-width:1240px; }
+.opts h3 { font-size:17px; margin:12px 0 4px; } .opts p { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="wax" cx="37%" cy="30%" r="78%"><stop offset="0" stop-color="#C86A5F"/><stop offset=".5" stop-color="#A8443C"/><stop offset="1" stop-color="#66231D"/></radialGradient></defs></svg>
+<main>
+<div class="banner">Sample. No card name, count, price or date on these screens is real.</div>
+
+<div class="chrome">
+<h1>Keep the card name and its suggestions on screen while typing</h1>
+<p class="soft">Orphaned, new envelope, keys up, default text size. Designer kind: informed. Light only, as the app ships.</p>
+<p>The name field and today's Save row cannot both stay on screen once a suggestion shows, on either pose. Only the empty composer fits. <strong>Save waits</strong> gives up Save until the keys go down. <strong>Save stays</strong> gives up the lower part of the composer instead: the last rows, the note and the photo button. My pick is Save stays.</p>
+
+<div class="scroller"><table id="fit"></table></div>
+<p class="soft">Room runs from the running head's bottom edge (y 128) to where the Save row ends today, its 12 pt margin included. Need runs from the name field's top to that same edge. "Add … as Typed" counts as a row, and the app shows 7 rows at most.</p>
+
+<nav aria-label="What the screens show">
+  <div class="group" id="navState"><span>Typing</span>
+    <a href="#" data-s="typing">3 rows</a><a href="#" data-s="one">1 row</a><a href="#" data-s="seven">7 rows</a><a href="#" data-s="added">After a card is added</a><a href="#" data-s="empty">Nothing typed</a></div>
+  <div class="group" id="navPose"><span>Pose</span>
+    <a href="#" data-p="both">Both</a><a href="#" data-p="folded">Folded</a><a href="#" data-p="unfolded">Unfolded</a></div>
+  <div class="group"><span>Hide</span>
+    <button type="button" data-hide="today" aria-pressed="false">Today</button><button type="button" data-hide="save-waits" aria-pressed="false">Save waits</button><button type="button" data-hide="save-stays" aria-pressed="false">Save stays</button></div>
+  <div class="group"><span>Show</span><button type="button" id="marks" aria-pressed="false">Point figures</button></div>
+</nav>
+</div>
+
+<section id="sec-folded"><h2 class="chrome">Folded, 466 by 678 pt</h2><div class="frames" id="folded" data-device="iphone-duo-folded"></div></section>
+<section id="sec-unfolded"><h2 class="chrome">Unfolded, 951 by 669 pt</h2><div class="frames" id="unfolded" data-device="iphone-duo-unfolded"></div></section>
+
+<div class="chrome">
+<h2>What each option costs</h2>
+<p>On both, a drag still hides the keys and shows the rest of the composer, as it does today.</p>
+<div class="opts">
+  <section data-opt="save-waits"><h3>Save waits</h3>
+    <p>The name field stops 8 pt under the running head and never goes higher. Everything else follows it down, so the Save row goes behind the keys.</p>
+    <p><b>Gain:</b> most suggestions, 4 whole rows on each pose.</p>
+    <p><b>Cost:</b> after one card is added, the keys still hide Save folded, and touch it unfolded. A second card hides it on both. Then each envelope needs a drag before Save. That undoes the ruling that keeps Save 12 pt above the keys.</p></section>
+  <section data-opt="save-stays"><h3>Save stays (my pick)</h3>
+    <p>The name field stops at the same place. The Save row holds today's place above the keys, and the rest of the composer runs under it.</p>
+    <p><b>Gain:</b> the field, the best matches and Save are all in view, and Save does not move while the keys are up.</p>
+    <p><b>Cost:</b> fewer rows, 2 whole and most of a third folded, 3 unfolded. When the keys go down, the row drops back to the composer's end.</p></section>
+</div>
+</div>
+</main>
+
+<script>
+// All positions are window points. Edges measured from the CI pictures at 3x: folded AE06DE33 and F3D72036, unfolded B577054D.
+// HEAD: the running head's bottom. keys: the drawn top of the keyboard. base: where the Save row, with its 12 pt bottom margin, ends today.
+const HEAD = 128, GAP = 8, FIELD = 48, HIT = 44, ROWBOX = 60;     // ROWBOX: 4 top padding + 44 hit + 12 keyMargin
+const NAME_MIN = HEAD + GAP;
+const POSE = {
+  folded:   { W:466, H:678, keys:374, base:374, w:434, page:466 },
+  unfolded: { W:951, H:669, keys:405, base:391, w:424, page:455.5 },
+};
+const NAMES = [["Lightning Bolt","4 out · 3 sellers"],["Lightning Helix","1 out · 1 seller"],["Lightning Greaves","1 out · 1 seller"],
+  ["Lightning Strike","1 out · 1 seller"],["Lightning Angel","1 out · 1 seller"],["Lightning Axe","1 out · 1 seller"]];
+const STATE = {
+  typing:{ label:"3 rows showing",   text:"light", found:2, typed:true,  cards:0 },
+  one:   { label:"1 row showing",    text:"lightning bolt", found:1, typed:false, cards:0 },
+  seven: { label:"7 rows showing",   text:"light", found:6, typed:true,  cards:0 },
+  added: { label:"1 card added, field empty again",     text:"", found:0, typed:false, cards:1 },
+  empty: { label:"Nothing typed",    text:"", found:0, typed:false, cards:0 },
+};
+const OPT = {
+  "today":      { title:"Today",      tag:"today", say:"Today: Save is placed first, and the name field leaves the top" },
+  "save-waits": { title:"Save waits", tag:"new",   say:"New: the name field stops under the head, Save goes behind the keys" },
+  "save-stays": { title:"Save stays", tag:"new",   say:"New: the name field stops under the head, Save holds its place" },
+};
+const rowsOf = s => s.found + (s.typed ? 1 : 0);
+const listH = n => n ? 44 * n + (n - 1) : 0;
+const need = s => FIELD + GAP + (rowsOf(s) ? listH(rowsOf(s)) + GAP : 0) + (s.cards ? 62 : 0) + FIELD + GAP + HIT + GAP + ROWBOX;
+
+function layout(pose, opt, s) {
+  const P = POSE[pose], n = rowsOf(s), total = need(s);
+  const top = opt === "today" ? P.base - total : Math.max(NAME_MIN, P.base - total);
+  const L = { n, total, name:top };
+  let y = top + FIELD + GAP;
+  if (n) { L.list = y; y += listH(n) + GAP; }
+  if (s.cards) { L.entry = y + GAP; y += 62; }       // 8 pad, 1 rule, 44, 1 rule, 8 gap
+  L.note = y; y += FIELD + GAP;
+  L.photo = y; y += HIT + GAP;
+  L.row = y + 4; L.end = top + total;
+  L.held = opt === "save-stays" && L.end > P.base;
+  if (L.held) L.row = P.base - 12 - HIT;
+  L.seenTo = L.held ? P.base - ROWBOX : P.keys;       // the last y at which the composer's middle still shows
+  L.nameSeen = Math.max(0, Math.min(L.name + FIELD, P.keys) - Math.max(L.name, HEAD));
+  L.whole = 0; L.part = 0;
+  for (let i = 0; i < n; i++) { const a = L.list + 45 * i, vis = Math.min(a + 44, L.seenTo) - Math.max(a, HEAD); if (vis >= 44) L.whole++; else if (vis > 0) L.part = Math.max(L.part, vis); }
+  L.saveSeen = Math.max(0, Math.min(L.row + HIT, P.keys) - L.row);
+  return L;
+}
+
+const px = (l, t, w, h) => `left:${l}px;top:${t}px;${w != null ? `width:${w}px;` : ""}${h != null ? `height:${h}px;` : ""}`;
+const seal = `<svg class="b" style="${px(16, 94)}" width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+<path d="M50 2C69 2 80 9 88 20C96 31 99 45 96 59C92 75 81 90 65 95C50 100 34 98 22 89C9 78 2 62 3 47C5 30 15 15 31 7C37 4 43 2 50 2Z" fill="url(#wax)"/><circle cx="50" cy="50" r="39" fill="none" stroke="#66231D" stroke-width="3.5" opacity=".6"/>
+<path d="M29 58L50 38L71 58M31 72H69" fill="none" stroke="#5E1F1A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/><path d="M29 54.5L50 34.5L71 54.5M31 68.5H69" fill="none" stroke="#E09A90" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><ellipse cx="34" cy="28" rx="15" ry="9" transform="rotate(-35 34 28)" fill="#FCF6EA" opacity=".22"/></svg>`;
+
+function status(pose) {
+  const cx = pose === "folded" ? 362.5 : 903, t = pose === "folded" ? 293 : 834;
+  return `<div class="b clock" style="${px(t, 38)}">6:36</div><svg class="b" style="${px(cx - 22, 26)}z-index:5" width="44" height="46" viewBox="0 0 44 46" aria-hidden="true">
+    <path d="M6.2 32.5A18.6 18.6 0 1 1 37.8 32.5" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round"/><g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><path d="M14.5 20.5a11 11 0 0 1 15 0"/><path d="M17.8 24.4a6 6 0 0 1 8.4 0"/></g><circle cx="22" cy="28" r="2"/><g fill="#b3aca2"><circle cx="12.5" cy="38" r="2"/><circle cx="18.6" cy="41" r="2"/><circle cx="25.4" cy="41" r="2"/><circle cx="31.5" cy="38" r="2"/></g></svg>`
+    + (pose === "folded" ? `<div class="b" style="${px(399, 29, 38, 38)}border-radius:50%;background:#000;z-index:5"></div>` : "");
+}
+
+function keyboard(pose, caps) {
+  const P = POSE[pose], f = pose === "folded", K = [], T = P.keys;
+  const g = f ? { y:[426,482,538,594], h:45, w:39.8, p:45.9, x:[6.7,29.3,75.3], ends:[[6.7,53.6],[405.7,54]], foot:[[6.7,62.6],[75.3,40],[121.3,223.4],[350.7,40],[396.7,63]], d:[155,310], dy:387 }
+              : { y:[455,507,559,610], h:39, w:69, p:79, x:[85,124.6,203.7], ends:[[85,92],[774,92]], foot:[[85,101],[196,63],[270,411],[691,64],[765,101]], d:[341.5,608.5], dy:418 };
+  const key = (x, y, w, c, cls = "") => K.push(`<div class="k ${cls}" style="${px(x, y - T, w, g.h)}">${c}</div>`);
+  ["qwertyuiop","asdfghjkl","zxcvbnm"].forEach((r, i) => [...r].forEach((c, j) => key(g.x[i] + g.p * j, g.y[i], g.w, caps ? c.toUpperCase() : c)));
+  const ic = (d, fill) => `<svg width="22" height="22" viewBox="0 0 22 22" fill="${fill || "none"}" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+  key(g.ends[0][0], g.y[2], g.ends[0][1], ic('<path d="M11 3L2.5 11.5H7V18H15V11.5H19.5Z"/>', caps ? "#000" : "none"));
+  key(g.ends[1][0], g.y[2], g.ends[1][1], ic('<path d="M7 4.5H19.5V17.5H7L1.5 11ZM10.5 8.5L15.5 13.5M15.5 8.5L10.5 13.5"/>'));
+  key(g.foot[0][0], g.y[3], g.foot[0][1], "123", "sm");
+  key(g.foot[1][0], g.y[3], g.foot[1][1], ic('<circle cx="11" cy="11" r="9"/><path d="M6 12.5a5 5 0 0 0 10 0Z" fill="#000"/><circle cx="8" cy="8.5" r=".8"/><circle cx="14" cy="8.5" r=".8"/>'));
+  key(g.foot[2][0], g.y[3], g.foot[2][1], "");
+  key(g.foot[3][0], g.y[3], g.foot[3][1], ic('<rect x="8" y="2" width="6" height="11" rx="3"/><path d="M4.5 10a6.5 6.5 0 0 0 13 0M11 16.5V20M7.5 20h7"/>'));
+  key(g.foot[4][0], g.y[3], g.foot[4][1], '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L7.5 17L17 3"/></svg>', "blue");
+  return `<div class="b kb" style="top:${T}px;height:${P.H - T}px" role="img" aria-label="System keyboard">${g.d.map(x => `<div class="d" style="left:${x}px;top:${g.dy - T}px"></div>`).join("")}${K.join("")}</div>`;
+}
+
+function saveRow(s, id) {
+  return `<span class="c">${s.cards} card${s.cards === 1 ? "" : "s"}</span><span class="hit"><span class="pill">Cancel</span></span><span class="hit"${id ? ` id="${id}"` : ""}><span class="pill ${s.cards ? "ready" : "off"}">Save Envelope</span></span>`;
+}
+
+function detail() {   // right page, from the CI picture of a picked envelope: card at x 511.5, y 98
+  return `<div class="b det" style="${px(511.5, 98, 423, 169)}"><div class="b micro" style="${px(11, 16)}letter-spacing:.12em">Envelope · 2026-12-21 · 1 card</div>
+    <div class="b pill" style="${px(297, 11)}font-size:11px;padding:3px 7px;line-height:13px">Edit</div><div class="b pill" style="${px(347.5, 11)}font-size:11px;padding:3px 7px;line-height:13px;color:var(--red);border-color:var(--redSoft)">Discard</div>
+    <div class="b" style="${px(11, 40)}font:13.5px var(--cochin)">Urza’s Saga</div><div class="b rule" style="${px(0, 64, 421)}"></div>
+    <div class="b micro" style="${px(11, 74)}font-size:10.5px;letter-spacing:.12em">Could have come from</div>
+    <div class="b" style="${px(11, 95, 399, 62)}border:1px solid var(--line);border-radius:8px"><div class="b" style="${px(7, 6)}font:700 14px/17px var(--cochin)">Delta Cards</div>
+      <div class="b" style="${px(7, 25)}font:10.5px/13px var(--mono);color:var(--inkSoft)">2026-12-01 · ○ untracked · D1</div><div class="b" style="${px(7, 40)}font:700 11px/13px var(--mono);color:var(--green)">explains all 1 · nothing left over</div>
+      <div class="b pill" style="right:7px;top:15px;padding:7px">This One</div></div></div>`;
+}
+
+function screen(pose, opt, s) {
+  const P = POSE[pose], L = layout(pose, opt, s), cardTop = L.name - 33, Y = y => y - cardTop - 1, inner = P.w - 24, id = `${opt}-${pose}`;
+  const names = NAMES.slice(0, s.found), rows = names.map(([a, b], i) => `<div class="b r" style="top:${45 * i - 1}px"><span>${a}</span><em>${b}</em></div>`);
+  if (s.typed) rows.push(`<div class="b r typed" style="top:${45 * s.found - 1}px">Add “${s.text}” as Typed</div>`);
+  for (let i = 1; i < L.n; i++) rows.push(`<div class="b rule" style="left:0;right:0;top:${45 * i - 2}px"></div>`);
+  let c = `<div class="b micro" style="${px(11, Y(L.name - 21))}">New envelope</div>
+    <div class="b field" id="${opt === "save-waits" ? id : "name-" + id}" style="${px(11, Y(L.name), inner)}">${s.text ? s.text + '<span class="caret"></span>' : '<span class="caret" style="margin-right:-2px"></span><span class="ph">Type a card name…</span>'}</div>`;
+  if (L.n) c += `<div class="b sugg" style="${px(11, Y(L.list), inner, listH(L.n))}">${rows.join("")}</div>`;
+  if (s.cards) c += `<div class="b" style="${px(11, Y(L.entry), inner)}"><div class="rule"></div><div class="entry"><span class="n">Lightning Bolt</span><span class="s">–</span><span class="q">1</span><span class="s">+</span></div><div class="rule"></div></div>`;
+  c += `<div class="b field ph" style="${px(11, Y(L.note), inner)}">Note (optional) — tracking #, sender, mailer…</div>
+    <div class="b hit" style="${px(11, Y(L.photo))}"><span class="pill">Photo of the Label</span></div>`;
+  if (!L.held) c += `<div class="b saverow" style="${px(11, Y(L.row), inner)}">${saveRow(s, opt === "save-stays" ? id : "")}</div>`;
+  const held = L.held ? `<div class="b held" style="${px(16, L.row - 4, P.w, P.keys - L.row + 24)}"><div class="rule"></div><div class="b saverow" style="${px(11, 4, inner)}">${saveRow(s, id)}</div></div>` : "";
+  return `<div class="screen" style="width:${P.W}px;height:${P.H}px">
+    <div class="b cardbox" style="${px(16, cardTop, P.w, L.total + 33 + 12)}">${c}</div>${held}
+    <div class="b head" style="width:${P.page}px">${seal}<div class="b t">Manifest</div><div class="b f">0/14 · $67.50</div><div class="b line"></div></div>
+    ${pose === "unfolded" ? detail() : ""}${status(pose)}${keyboard(pose, !s.text)}</div>`;
+}
+
+function marks(pose, opt, s) {
+  const P = POSE[pose], L = layout(pose, opt, s), out = [], x = P.W + 12;
+  const bar = (a, b, name, note, bad) => out.push(`<div class="m ${bad ? "bad" : ""}" style="${px(x, a, 150, b - a)}"><span><b>${name}</b>y ${a} to ${b}${note ? `<br><i>${note}</i>` : ""}</span></div>`);
+  const nameNote = L.nameSeen >= FIELD ? "" : L.nameSeen ? `${L.nameSeen} of 48 pt seen` : "not seen";
+  bar(L.name, L.name + FIELD, "Name field", nameNote, L.nameSeen < FIELD);
+  if (L.n) {
+    const a = L.list, b = Math.min(L.list + listH(L.n), L.seenTo), lost = L.whole < L.n;
+    out.push(`<div class="m ${lost ? "bad" : ""}" style="${px(x, a, 150, b - a)}"><span><b>${L.n} suggestion row${L.n > 1 ? "s" : ""}</b>y ${a} to ${L.list + listH(L.n)}${lost ? `<br><i>${L.whole} whole${L.part ? `, ${L.part} pt of another` : ""}</i>` : ""}</span></div>`);
+  }
+  const hidden = L.saveSeen < HIT, cut = L.row >= P.keys;
+  bar(L.row, L.row + HIT, "Save row", hidden ? (cut ? "behind the keys" : `${L.saveSeen} of 44 pt seen`) : `${P.keys - L.row - HIT} pt above the keys`, hidden);
+  return out.join("");
+}
+
+function sentence(pose, opt, s) {
+  const P = POSE[pose], L = layout(pose, opt, s);
+  const a = L.nameSeen >= FIELD ? "The name field is whole." : L.nameSeen ? `${L.nameSeen} of the name field's 48 pt show.` : "The name field is off the screen.";
+  const b = L.n ? (L.whole === L.n ? (L.n > 1 ? ` All ${L.n} rows are whole.` : " The row is whole.") : ` ${L.whole} of ${L.n} rows ${L.whole === 1 ? "is" : "are"} whole${L.part ? `, and ${L.part} pt of another shows` : ""}.`) : "";
+  const c = L.saveSeen >= HIT ? ` Save is ${P.keys - L.row - HIT} pt above the keys.` : L.saveSeen ? ` The keys cover ${HIT - L.saveSeen} of Save's 44 pt.` : " Save is behind the keys.";
+  const d = pose === "unfolded" && opt === "today" ? (s.cards ? " Placed as in the one open picture CI took." : " Worked out from the one open picture CI took, which shows the state after a card is added.") : "";
+  return a + b + c + d;
+}
+
+let S = { s:"typing", p:"both", o:null, only:false }; const hide = new Set(); let showMarks = false;
+const link = o => "#" + new URLSearchParams(Object.entries({ s:S.s, p:S.p, ...(S.o ? { o:S.o } : {}), ...o })).toString();
+
+function render() {
+  const s = STATE[S.s];
+  document.body.classList.toggle("only", S.only);
+  const marked = S.only || !!S.o || showMarks;
+  document.body.classList.toggle("marks", marked);
+  document.getElementById("marks").setAttribute("aria-pressed", marked);
+  for (const pose of ["folded", "unfolded"]) {
+    document.getElementById("sec-" + pose).hidden = S.p !== "both" && S.p !== pose;
+    const P = POSE[pose], opts = Object.keys(OPT).filter(o => !hide.has(o) && (!S.o || S.o === o));
+    const gutter = marked ? 166 : 0, room = document.documentElement.clientWidth - 40;
+    const across = pose === "folded" ? Math.max(1, opts.length) : 1;
+    const z = S.only ? 1 : Math.min(1, Math.max(pose === "folded" ? 0.66 : 0.36, (room - 26 * (across - 1)) / (across * (P.W + gutter))));
+    document.getElementById(pose).innerHTML = opts.map(o => `<figure style="width:${Math.ceil((P.W + gutter) * z)}px;--z:${z.toFixed(3)}" data-option="${o}">
+      <figcaption><strong>${OPT[o].title}</strong><span class="tag ${OPT[o].tag}">${OPT[o].say}</span><br>${s.label}. ${sentence(pose, o, s)}</figcaption>
+      <div class="stage" style="height:${P.H}px">${screen(pose, o, s)}${marks(pose, o, s)}</div></figure>`).join("");
+  }
+  document.querySelectorAll("[data-s]").forEach(a => { a.href = link({ s:a.dataset.s }); a.setAttribute("aria-current", a.dataset.s === S.s); });
+  document.querySelectorAll("[data-p]").forEach(a => { a.href = link({ p:a.dataset.p }); a.setAttribute("aria-current", a.dataset.p === S.p); });
+  document.querySelectorAll("[data-hide]").forEach(b => b.setAttribute("aria-pressed", hide.has(b.dataset.hide)));
+  document.querySelectorAll("[data-opt]").forEach(e => e.hidden = hide.has(e.dataset.opt));
+}
+
+document.getElementById("fit").innerHTML = "<tr><th>On screen</th><th>Need</th><th>Folded, room " + (POSE.folded.base - HEAD) + "</th><th>Unfolded, room " + (POSE.unfolded.base - HEAD) + "</th></tr>"
+  + ["empty", "one", "typing", "seven", "added"].map(k => { const n = need(STATE[k]);
+    return `<tr><td>${STATE[k].label}</td><td>${n} pt</td>${["folded", "unfolded"].map(p => { const d = n - (POSE[p].base - HEAD); return d > 0 ? `<td class="no">Short by ${d} pt</td>` : `<td class="yes">Fits, ${-d} pt spare</td>`; }).join("")}</tr>`; }).join("");
+
+function read() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  S = { s: STATE[h.get("s")] ? h.get("s") : "typing", p: POSE[h.get("p")] ? h.get("p") : "both", o: OPT[h.get("o")] ? h.get("o") : null, only: h.get("only") === "1" };
+  render();
+}
+document.querySelectorAll("[data-hide]").forEach(b => b.addEventListener("click", () => { hide.has(b.dataset.hide) ? hide.delete(b.dataset.hide) : hide.add(b.dataset.hide); render(); }));
+document.getElementById("marks").addEventListener("click", () => { showMarks = !showMarks; render(); });
+addEventListener("hashchange", read); addEventListener("resize", render); read();
+</script>
+</body>
+</html>

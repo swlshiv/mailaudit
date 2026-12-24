@@ -551,7 +551,13 @@ final class DuoSpreadUITests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 5), "no Orphaned tab button")
             button.tap()
             XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "Orphaned did not open")
-            app.composerShots { ScreenKit.attach(app, "\(name)-\(tag)-\($0)", to: self) }
+            // The window's screenshot: the app's comes out black on the open Duo.
+            app.composerShots { state in
+                let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+                shot.name = "\(name)-\(tag)-\(state)"
+                shot.lifetime = .keepAlways
+                self.add(shot)
+            }
             app.terminate()
         }
     }
@@ -562,5 +568,27 @@ final class DuoSpreadUITests: XCTestCase {
     func testClosedOrphanedComposerPictures() {
         guard XCUIApplication.launchedOnSeed().requirePose(.closed) else { return }
         composerPictures(.closed, "duo-closed")
+    }
+
+    // MARK: the focused name field
+
+    private func nameFieldStaysOnScreen(_ pose: DuoPose) {
+        for size in [nil, DuoHandUITests.accessibilityXL] as [String?] {
+            let app = XCUIApplication.launchedOnSeed(extra: size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+            guard app.requirePose(pose) else { return }
+            let button = pose == .flat ? app.duoBar.buttons["Orphaned"] : app.tabBars.buttons["Orphaned"]
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "no Orphaned tab button")
+            button.tap()
+            XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "Orphaned did not open")
+            app.requireNameFieldOnScreen(strip: DuoHandUITests.keyboardDrawnAbove, size ?? "default size")
+            app.terminate()
+        }
+    }
+
+    func testFlatOrphanedNameFieldStaysOnScreen() { nameFieldStaysOnScreen(.flat) }
+
+    func testClosedOrphanedNameFieldStaysOnScreen() {
+        guard XCUIApplication.launchedOnSeed().requirePose(.closed) else { return }
+        nameFieldStaysOnScreen(.closed)
     }
 }

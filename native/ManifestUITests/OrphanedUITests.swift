@@ -463,6 +463,18 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertEqual(save.label, "Save Changes")
     }
 
+    /// The field being typed in stays on screen with its suggestions, at the default size and at one accessibility size.
+    func testTheNameFieldStaysOnScreen() throws {
+        for size in [nil, "UICTContentSizeCategoryAccessibilityXL"] as [String?] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-ManifestUITestSeed"] + (size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
+            app.launch()
+            openOrphaned(app)
+            app.requireNameFieldOnScreen(strip: 0, size ?? "default size")
+            app.terminate()
+        }
+    }
+
     /// Pictures for the design reviewer, at the default text size and at one accessibility size.
     func testComposerDesignShots() throws {
         for (size, tag) in [(nil, "default"), ("UICTContentSizeCategoryAccessibilityXL", "axl")] as [(String?, String)] {
