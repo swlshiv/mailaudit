@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit c015099985bbd2d0f7d6ccfca629348f8e127f0d
+Built from commit f3d4f70507e1a3f11014876ad5c5f93a2c676726
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -16,7 +16,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `composer-fields-two-lines` | Owner ruling 2026-11-08 15:23 CST, waiting-page item 57 a: on the phone, the envelope composer's two-line card name and note fields are right. | [`docs/decisions/composer-fields-two-lines.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/composer-fields-two-lines.md) |
 | `data-branch-setup` | The `data` branch in `mailaudit-data` already exists. | [`docs/decisions/data-branch-setup.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/data-branch-setup.md) |
 | `debts-hold-known-gaps` | Each known gap is one file under `docs/debts/`, with a Status line and a Decision line. | [`docs/decisions/debts-hold-known-gaps.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/debts-hold-known-gaps.md) |
-| `dependabot-security-only` | Owner, 2026-12-06 13:02 CST, waiting-page item 170 (answer "none of these", note "you should jsut follow what claude-settings does"): mailaudit copies claude-settings' Dependabot setting. | [`docs/decisions/dependabot-security-only.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/dependabot-security-only.md) |
+| `dependabot-security-only` | Owner, 2026-12-06 13:02 CST, waiting-page item 170 (answer "none of these", note "you should jsut follow what claude-settings does"): mailaudit follows claude-settings' Dependabot setting. | [`docs/decisions/dependabot-security-only.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/dependabot-security-only.md) |
 | `fine-grained-token-single-repo` | **Status:** retired. | [`docs/decisions/fine-grained-token-single-repo.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/fine-grained-token-single-repo.md) |
 | `history-sync-close-each-other` | Kind: process | [`docs/decisions/history-sync-close-each-other.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/history-sync-close-each-other.md) |
 | `ledger-and-photos-share-a-repo` | The private repo `mailaudit-data` holds the frozen ledger history on branch `data`. | [`docs/decisions/ledger-and-photos-share-a-repo.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/ledger-and-photos-share-a-repo.md) |
