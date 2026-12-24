@@ -190,7 +190,11 @@ function fixture(suites, tracked = [], untracked = []) {
   for (const path of tracked) put(path, "x\n");
   mkdirSync(join(dir, "scripts"), { recursive: true });
   copyFileSync(SCRIPT, join(dir, "scripts", "tests-for.mjs"));
-  for (const args of [["init", "-q"], ["add", "-A"]]) spawnSync("git", args, { cwd: dir, env: GIT_ENV });
+  // A failed call here would read as a stale entry, which some cases expect.
+  for (const args of [["init", "-q"], ["add", "-A"]]) {
+    const git = spawnSync("git", args, { cwd: dir, env: GIT_ENV, encoding: "utf8", timeout: 120000 });
+    if (git.status !== 0) throw new Error(`git ${args[0]} failed (exit ${git.status}): ${git.error?.message ?? git.stderr}`);
+  }
   for (const path of untracked) put(path, "x\n");
   return (target) => {
     const r = spawnSync(process.execPath, [join(dir, "scripts", "tests-for.mjs"), target], { cwd: dir, env: GIT_ENV, encoding: "utf8", timeout: 120000 });
@@ -240,6 +244,12 @@ for (const [untracked, why] of [[[], "no file"], [["gone/x.txt"], "only an untra
   const got = fixture({ [R]: "// reads: a.txt gone/*.txt\n" }, ["a.txt"], untracked)("a.txt");
   eq(got.status, 1, `reads: an entry that matches ${why} exits 1`);
   ok(got.out.split("\n").some((l) => l.includes(R) && l.includes("gone/*.txt")), `reads: an entry that matches ${why}: one line names the suite and the entry`);
+}
+
+// A deleted file that was an entry's only match still picks its suites, and the run still ends red.
+{
+  const got = fixture({ [R]: "// reads: gone/*.txt\n", "test/i.test.mjs": 'import "../gone/x.txt";\n' })("gone/x.txt");
+  eq([got.status, got.picks], [1, ["test/i.test.mjs", R]], "reads: a deleted file that was an entry's only match is picked, then exits 1");
 }
 
 // Real-tree cases: the CLI reads the repository. The targets and expected lists live in
