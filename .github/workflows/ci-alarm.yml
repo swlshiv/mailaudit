@@ -23,7 +23,6 @@ jobs:
       actions: read
       contents: read
       issues: write # opens or comments on the one issue
-    timeout-minutes: 5 # provisional
     steps:
       - name: Alarm on a red main
         uses: swlshiv/claude-settings/actions/ci-alarm@stable # tracks claude-settings stable

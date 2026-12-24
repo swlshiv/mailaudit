@@ -2,7 +2,7 @@
 
 **Status:** ruled. The owner's ruling, from roadmap step c95 (owner item 31 e, 2026-10-27 12:07 CDT): "trust first, then cut in steps, each only past its measured bar, stepping back on a miss". Step 3 of that ruling is milestone runs. The full Swift suite runs at milestones on a GitHub-hosted Mac, with a recorded result. The count N = 3 is a lane default and is unmeasured. Coordinator 2026-11-01 18:44 CST, process-only: once the proof is in all-jobs-passed, a failed (red) milestone run blocks the next merge. Coordinator 2026-11-01 22:06 CST, process-only, can be undone: the `milestone-proof` job stays outside all-jobs-passed until its first green hosted run, and a test in `test/ci-wiring.test.mjs` pins that order. The coordinator reads that order as fitting "only past its measured bar". The staging holds branch protection only. The merge tool counts every check on a pull request and every dispatch run on main, required or not. So the first red, timed-out or cancelled hand dispatch makes `milestone-proof` fail on every pull request and stops every merge, rollup or not. Until the first dispatch, the proof passes (no run yet). The barrier before then is that nobody dispatches (coordinator 2026-11-01 23:00 CST, process-only). See Milestone proof.
 
-**Holds while:** this repo is public, so hosted macOS minutes cost nothing. Also, the merge tool refuses a merge when the newest completed main run of any workflow file failed. Also, the two job caps stay provisional until green runs exist, and the milestone proof stays out of all-jobs-passed until the first green hosted run (coordinator 2026-11-01 22:06, process-only).
+**Holds while:** this repo is public, so hosted macOS minutes cost nothing. Also, the merge tool refuses a merge when the newest completed main run of any workflow file failed. Also, the milestone proof stays out of all-jobs-passed until the first green hosted run (coordinator 2026-11-01 22:06, process-only).
 
 Kind: build
 
@@ -17,7 +17,7 @@ The full suite is `make native-check`: the page check, the Kit tests, the app bu
 - The Makefile stays the one home of the full run. `UI_TEST` names the UI test command: `sim-test` on the owner's Mac, `xcodebuild test` with a destination on the runner. Only the runner sets it.
 - The Duo test classes are skipped through the Makefile list `DUO_UI_TESTS`. They need the hinge tool and separate pose runs, so they run in their own workflow, `duo-ui.yml`, see `duo-ui-runs-on-pr-label`. Debt `native-ui-tests-not-in-ci` tracks the gap.
 - The step summary records the head sha, the Xcode version and the result. That summary is the recorded result.
-- The jobs skip drafts. Their caps are 45 and 50 minutes, provisional until they have 5 green runs. A run that stops at its cap is a timed-out job. The merge tool reads it as green, so the milestone proof below must catch it.
+- The jobs skip drafts. No job and no step sets a time cap. Each `run:` step stops on a hang (claude-settings decision `hang-stop`; owner, 2026-12-13 23:30 CST). A job that reaches GitHub's 6-hour limit is a timed-out job. The merge tool reads it as green, so the milestone proof below must catch it.
 - Permissions are `contents: read`. No step writes.
 
 ## First hosted run

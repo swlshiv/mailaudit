@@ -54,6 +54,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.run_id }}
   cancel-in-progress: false
 
+# Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
+defaults:
+  run:
+    shell: python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" {0}
+
 jobs:
   screens:
     # A dispatch always runs. A pull request runs only for the label screen-check being added now: the labeled event of another
@@ -62,7 +67,6 @@ jobs:
     # xcode-27: the runner-images xcode-27-arm64 image: Xcode 27.1 and the iOS 27.1 SDK. Do not change it to macos-26: Xcode 26.6
     # compiles out the Duo fold code (see duo-ui.yml).
     runs-on: xcode-27
-    timeout-minutes: 60 # provisional
     env:
       # A label run has no inputs, so it gets fixed ones: both devices and both Duo postures (their empty default), all screens,
       # sizes AX3 and AX5, and a video of Packages on the 18 Pro. A dispatch keeps what it was given.
@@ -72,6 +76,9 @@ jobs:
       POSTURES: ${{ inputs.postures }}
       VIDEO: ${{ inputs.video || (github.event_name == 'pull_request' && 'packages' || '') }}
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
