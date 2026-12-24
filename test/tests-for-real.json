@@ -38,5 +38,70 @@
     "target": "src/no-such-module.mjs",
     "suites": [],
     "why": "no suite names it, and the exit is still 0"
+  },
+  {
+    "target": "native/Manifest/RootView.swift",
+    "suites": ["test/swift-app.test.mjs"],
+    "why": "an app file, declared by folder"
+  },
+  {
+    "target": "native/ManifestUITests/RecentUITests.swift",
+    "suites": ["test/swift-app.test.mjs"],
+    "why": "a UI test file, declared by folder"
+  },
+  {
+    "target": "native/ManifestKit/Sources/ManifestKit/Tally.swift",
+    "suites": ["test/swift-kit.test.mjs"],
+    "why": "a package source, declared by folder"
+  },
+  {
+    "target": "docs/design/page-item-182/a.html",
+    "suites": ["test/design-pages.test.mjs"],
+    "why": "a design page, two folders down"
+  },
+  {
+    "target": "docs/design/duo-hand-gaps.html",
+    "suites": ["test/design-pages.test.mjs"],
+    "why": "a design page, no folder between"
+  },
+  {
+    "target": ".gitignore",
+    "suites": ["test/repo-config.test.mjs"],
+    "why": "a root file, declared by name"
+  },
+  {
+    "target": "docs/plans/cloud-setup.sh",
+    "suites": ["test/repo-config.test.mjs"],
+    "why": "the setup script"
+  },
+  {
+    "target": "scripts/screen-check.sh",
+    "suites": ["test/screen-tools.test.mjs"],
+    "why": "a shell script"
+  },
+  {
+    "target": "test/screens.mjs",
+    "suites": ["test/screen-tools.test.mjs"],
+    "why": "a file under test/ that is no suite"
+  },
+  {
+    "target": "test/a11y-base-boxes.json",
+    "suites": ["test/screen-tools.test.mjs"],
+    "why": "the recorded boxes"
+  },
+  {
+    "target": "extension/background.mjs",
+    "suites": ["test/extension-pages.test.mjs"],
+    "why": "the service worker"
+  },
+  {
+    "target": "extension/options.mjs",
+    "suites": ["test/extension-pages.test.mjs"],
+    "why": "the options page script"
+  },
+  {
+    "target": "shared/tokens.json",
+    "suites": ["test/app.test.mjs", "test/design-pages.test.mjs"],
+    "why": "app stays picked beside a suite that reads the palette"
   }
 ]

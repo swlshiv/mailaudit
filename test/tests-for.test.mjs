@@ -22,14 +22,20 @@
 // this file against that mutant. The anchor's pin and the rows named for it go red. L12 also goes red
 // under regexScanStopsAtLineEnd, since both read the same line end. No other row goes red.
 //
+// A suite may declare the files it reads, in a comment alone on its line. The declaration cases run a copy of
+// the script in a fixture repository.
+//
 // Run: node test/tests-for.test.mjs. Exits 1 on any failure.
 
-import { existsSync, readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { register } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ok, eq, report } from "./harness.mjs";
+import { runFolder, tempDir } from "./run-folder.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(ROOT, "scripts", "tests-for.mjs");
@@ -158,6 +164,82 @@ for (const [name, target, rows, want] of PURE) {
     continue;
   }
   eq(got, want, name);
+}
+
+// The run folder's sweep, on a root of its own: a sibling older than one day goes, and a new one stays. This is
+// the first request of the run, so it comes before any other temp folder.
+const sweepRoot = join(tmpdir(), "mailaudit-tests-sweep", `${process.pid}-${randomUUID()}`);
+for (const name of ["old", "new"]) mkdirSync(join(sweepRoot, name), { recursive: true });
+const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+utimesSync(join(sweepRoot, "old"), twoDaysAgo, twoDaysAgo);
+runFolder(sweepRoot);
+ok(!existsSync(join(sweepRoot, "old")), "run folder: a sibling older than one day is removed");
+ok(existsSync(join(sweepRoot, "new")), "run folder: a newer sibling stays");
+process.on("exit", () => rmSync(sweepRoot, { recursive: true, force: true }));
+
+// Declarations: a fixture repository holds a copy of the script, its suites and a few tracked files.
+const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+function fixture(suites, tracked = [], untracked = []) {
+  // The real path: the script runs only when its own path equals the one it was started by.
+  const dir = realpathSync(tempDir("reads"));
+  const put = (path, text) => {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  };
+  for (const [path, text] of Object.entries(suites)) put(path, text);
+  for (const path of tracked) put(path, "x\n");
+  mkdirSync(join(dir, "scripts"), { recursive: true });
+  copyFileSync(SCRIPT, join(dir, "scripts", "tests-for.mjs"));
+  for (const args of [["init", "-q"], ["add", "-A"]]) spawnSync("git", args, { cwd: dir, env: GIT_ENV });
+  for (const path of untracked) put(path, "x\n");
+  return (target) => {
+    const r = spawnSync(process.execPath, [join(dir, "scripts", "tests-for.mjs"), target], { cwd: dir, env: GIT_ENV, encoding: "utf8", timeout: 120000 });
+    return { status: r.status, picks: r.stdout.split("\n").filter(Boolean).sort(), out: `${r.stdout}${r.stderr}` };
+  };
+}
+
+const R = "test/r.test.mjs";
+const TRACKED = ["a.txt", "docs/top.page", "docs/x/y/deep.page", "shell/one.sh", "shell/sub/two.sh", "tree/a/b/c.bin", "q[1].txt"];
+const declared = fixture({ [R]: "// reads: a.txt docs/**/*.page\n  // reads: shell/*.sh tree/** q[1].txt\n" }, TRACKED);
+for (const [target, want, why] of [
+  ["a.txt", [R], "a named path"],
+  ["docs/top.page", [R], "**/ matches no folder"],
+  ["docs/x/y/deep.page", [R], "**/ matches several folders"],
+  ["shell/one.sh", [R], "a second declaration, indented"],
+  ["shell/sub/two.sh", [], "* stays in one folder"],
+  ["tree/a/b/c.bin", [R], "a /** at the end takes every depth"],
+  ["q[1].txt", [R], "brackets are literal"],
+  ["other.txt", [], "a path no entry matches"],
+]) {
+  const got = declared(target);
+  eq([got.status, got.picks], [0, want], `reads: ${why} (${target})`);
+}
+
+// Only a comment alone on its line declares. Each source below holds one entry for a tracked file.
+for (const [text, want, why] of [
+  ['const s = "// reads: a.txt";\n', [], "text in a string"],
+  ["const s = `\n// reads: a.txt\n`;\n", [], "a line of a multi-line template literal"],
+  ["const n = 1; // reads: a.txt\n", [], "a comment after code"],
+  ['const open = "/*";\n// reads: a.txt\n', [R], "a comment after a /* in a string"],
+  ['const open = "//"; const t = `<p>Don\'t</p>`;\n// reads: a.txt\n', [R], "a comment after a lone quote in a template"],
+  ["// Don't\n// reads: a.txt\n", [R], "a comment after a lone quote in a comment"],
+]) {
+  const got = fixture({ [R]: text }, ["a.txt"])("a.txt");
+  eq([got.status, got.picks], [0, want], `reads: ${why} ${want.length ? "declares" : "declares nothing"}`);
+}
+
+// What the imports pick stays picked, beside a declaration.
+const both = fixture({
+  [R]: "// reads: src/m.mjs\n",
+  "test/i.test.mjs": 'import "../src/m.mjs";\n',
+}, ["src/m.mjs"]);
+eq(both("src/m.mjs").picks, ["test/i.test.mjs", R], "reads: a declaring suite is picked beside the importing one");
+
+// An entry that matches no tracked file stops the run, whatever path is asked about.
+for (const [untracked, why] of [[[], "no file"], [["gone/x.txt"], "only an untracked file"]]) {
+  const got = fixture({ [R]: "// reads: a.txt gone/*.txt\n" }, ["a.txt"], untracked)("a.txt");
+  eq(got.status, 1, `reads: an entry that matches ${why} exits 1`);
+  ok(got.out.split("\n").some((l) => l.includes(R) && l.includes("gone/*.txt")), `reads: an entry that matches ${why}: one line names the suite and the entry`);
 }
 
 // Real-tree cases: the CLI reads the repository. The targets and expected lists live in
