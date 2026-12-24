@@ -140,7 +140,8 @@
 //  44  on a docs-only pull request it passes, compiles nothing and takes no xcode-27 Mac;
 //  45  on a draft it does not run;
 //  46  the rollup and ci-done both need it;
-//  47  no step of it boots or creates a simulator.
+//  47  no step of it boots or creates a simulator;
+//  48  a change to the Makefile alone is native, since make app-build lives in it.
 //
 // No workflow caps a job or a step (owner, 23:30 CST Dec 13, 2026, claude-settings decision
 // hang-stop). Every workflow in .github/workflows is read:
@@ -2738,8 +2739,7 @@ const nOf = (jobText) => checkoutHistoryCheck(fJobs(PRE_TEXT + jobText));
 // Assertion h fixtures. The fake reader holds the regex under the scope job's own file name. The
 // first regex names its own path, so it passes. The second does not name it. The third matches
 // every path, so it fails on README.md.
-const NATIVE_SELF =
-  "^(native/|shared/|src/view-rules\\.mjs$|\\.github/workflows/checks\\.yml$|\\.github/native-paths\\.regex$)\n";
+const NATIVE_SELF = readRepo(".github/native-paths.regex");
 const NATIVE_ANY = "^(native/|shared/|view-rules|checks\\.yml|.*)$\n";
 const hOf = (regexText) =>
   nativeSelfCheck({ scopeJob: scopeGood, read: fakeRead({ ".github/native-paths.regex": regexText }) });
@@ -4940,6 +4940,21 @@ for (const [name, text, id] of BUILD_RED) {
 }
 for (const r of buildJobChecks(BUILD_GOOD)) expect(`fixture good: ${r.label}`, r.ok, r.detail);
 for (const r of buildJobChecks(WORKFLOW_TEXT)) expect(r.label, r.ok, r.detail);
+
+// Assertion 48: scope greps the changed paths with the regex file, and assertion 43 compiles on native=true.
+function makefileNativeCheck(text) {
+  const hits = (p) => text !== null && spawnSync("grep", ["-Eq", "-e", text.trim()], { input: `${p}\n` }).status === 0;
+  const detail = !hits("Makefile") ? "a change to the Makefile alone is not native" : hits("README.md") ? "README.md is native" : "";
+  return { label: "48 a change to the Makefile alone is native, so app-build compiles", ok: detail === "", detail };
+}
+{
+  const good = makefileNativeCheck("^(native/|Makefile$)\n");
+  expect(`fixture good: ${good.label}`, good.ok, good.detail);
+  const without = makefileNativeCheck("^(native/)\n");
+  expect("fixture red: a regex with no Makefile fails assertion 48", !without.ok, without.detail);
+  const real = makefileNativeCheck(readRepo(".github/native-paths.regex"));
+  expect(real.label, real.ok, real.detail);
+}
 
 // The real files: every Swift file of the UI test target.
 {
