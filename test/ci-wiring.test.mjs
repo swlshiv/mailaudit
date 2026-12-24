@@ -22,7 +22,7 @@
 //      at job or workflow level;
 //  10b its top-level permissions are read-only, so issues: write sits on the job;
 //  11  its one job has one step, which uses the shared ci-alarm action at @stable, with no
-//      checkout and a timeout-minutes;
+//      checkout;
 //  12  every claude-settings pin in every .github/workflows/*.yml names @stable, read from the
 //      repo, so a workflow added later is covered too.
 //  13  checks.yml has a job mutation-report, which runs the shared mutation report;
@@ -30,7 +30,6 @@
 //  15  its checkout has fetch-depth: 0 and persist-credentials: false;
 //  16  an actions/setup-node step with node-version 22 runs before the action;
 //  17  its job-level if: is only the draft guard;
-//  18  it has timeout-minutes, a positive whole number;
 //  19  ci-done needs mutation-report. The rollup's needs are assertion 4, which already requires
 //      every job it does not exclude, so the job's place in the rollup is not checked twice;
 //  20  .github/known-defects.json is a readable, non-empty list;
@@ -93,9 +92,9 @@
 // The UI-test checks read the Makefile through make, the Swift classes and milestone.yml:
 //   k1  DUO_UI_TESTS in the Makefile lists exactly the Duo classes in native/ManifestUITests;
 //   k2  make -n ui-test skips each Duo class;
-//   k3  milestone.yml has two UI-test jobs, timeout-minutes 45 and 50, and neither runs a Duo class;
+//   k3  milestone.yml has two UI-test jobs, part-a and part-b, and neither runs a Duo class;
 //   k4  each UI-test job creates its simulator on runtime iOS-27-1;
-//   k5  UI_TESTS_A holds no Duo class, the 45-minute job runs it, and the 50-minute job runs the rest;
+//   k5  UI_TESTS_A holds no Duo class, part-a runs it, and part-b runs the rest;
 //   k6  each UI-test job's xcodebuild gets the simulator id that CI sets, as its -destination;
 //   k7  UI_TESTS_B1 and UI_TESTS_B2 are set, non-empty, name only UI test classes outside Duo and A, and do not overlap;
 //   k8  each UI test class outside Duo runs in exactly one pro shard (make ui-a, ui-b1, ui-b2, ui-b3), no Duo class runs
@@ -132,6 +131,15 @@
 //   s7  the docs job runs npm run check:docs --silent in exactly one step, so the part logs are summed;
 //   s8  the rollup and ci-done each need the docs job.
 // A new check in the suite job goes into one shard and into SUITE_WORK in the same commit.
+// A step that only downloads hang-shell (if: false) never runs, so s3 and g leave it out.
+//
+// No workflow caps a job or a step (owner, 23:30 CST Dec 13, 2026, claude-settings decision
+// hang-stop). Every workflow in .github/workflows is read:
+//  39  no job and no step sets timeout-minutes;
+//  40  each run: step's shell, its own or a default, is the hang stop line of
+//      skills/ci-hygiene/snippets.md, "Hang stop in a child repo";
+//  41  each job with a run: step uses a claude-settings action at @stable, which is what
+//      downloads bin/hang-shell. Without it the line only warns.
 //
 // No YAML library is in node_modules, and none may be added. The workflow is read as
 // text by indentation: jobs sit under jobs: at 2 spaces, job keys at 4, step keys at 8.
@@ -518,7 +526,7 @@ const ALARM_WHAT = {
   9: "ci-alarm.yml triggers are schedule (one cron, after checks.yml's nightly cron) and workflow_dispatch, nothing else",
   10: "ci-alarm.yml permissions are exactly actions: read, contents: read and issues: write, at job or workflow level",
   "10b": "ci-alarm.yml top-level permissions are a map with no write value (the issues write lives on the job)",
-  11: "ci-alarm.yml has one job with one step, which uses the shared ci-alarm action at the shared pin, with no checkout and a timeout-minutes",
+  11: "ci-alarm.yml has one job with one step, which uses the shared ci-alarm action at the shared pin, with no checkout",
 };
 const CRON_TIME = /^(\d{1,2}) (\d{1,2}) \* \* \*$/;
 const minutesOf = (m) => Number(m[2]) * 60 + Number(m[1]);
@@ -588,13 +596,11 @@ function alarmChecks(alarmText, nightlyText) {
   const checkout = steps.some(
     (s) => isMap(s) && typeof s.uses === "string" && s.uses.startsWith("actions/checkout")
   );
-  const timeout = job?.["timeout-minutes"] ?? step["timeout-minutes"];
-  const timeoutOk = typeof timeout === "string" && /^[1-9]\d*$/.test(timeout);
   add(
     "11",
-    job !== null && steps.length === 1 && uses === ALARM_ACTION + "@" + ACTION_PIN && !checkout && timeoutOk,
+    job !== null && steps.length === 1 && uses === ALARM_ACTION + "@" + ACTION_PIN && !checkout,
     `jobs: ${jobIds.length}; steps: ${steps.length}; uses: ${JSON.stringify(uses)}; ` +
-      `checkout: ${checkout}; timeout-minutes: ${JSON.stringify(timeout ?? null)}`
+      `checkout: ${checkout}`
   );
   return out;
 }
@@ -673,6 +679,11 @@ function rollupCheck(jobs) {
   };
 }
 
+// A step that only makes the runner download hang-shell (assertion 41). Its if: is false, so it never runs.
+const isHangDownload = (s) =>
+  isMap(s) && s.if === "false" && s.run === undefined &&
+  String(s.uses ?? "").startsWith("swlshiv/claude-settings/") && String(s.uses).endsWith("@" + ACTION_PIN);
+
 // Assertion g: every step of milestone-due has an if: that can be true only on a push to main.
 // The job holds actions: write on every event, so an unguarded step can run on a pull request.
 const PUSH_MAIN_TERMS = ["github.event_name=='push'", "github.ref=='refs/heads/main'"];
@@ -690,7 +701,7 @@ function pushOnlyStepsCheck(jobs) {
   if (list.length === 0) return { ok: false, detail: `${MILESTONE_DUE} has no steps` };
   const bad = [];
   list.forEach((s, i) => {
-    if (!isMap(s) || !pushToMainOnly(ifText(s))) bad.push(String(s?.name ?? s?.uses ?? `step ${i + 1}`));
+    if (!isMap(s) || (!isHangDownload(s) && !pushToMainOnly(ifText(s)))) bad.push(String(s?.name ?? s?.uses ?? `step ${i + 1}`));
   });
   return {
     ok: bad.length === 0,
@@ -937,7 +948,7 @@ const ONLY_FLAG = /-only-testing:ManifestUITests\/(\w+)/g;
 const SKIP_ID = /-skip-testing:ManifestUITests\/(\w+)(\/\w+)?/g;
 const CLASS_SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+)(?![\w/])/g;
 const METHOD_SKIP_FLAG = /-skip-testing:ManifestUITests\/(\w+\/\w+)(?![\w/])/g;
-const JOB_MINUTES = [45, 50];
+const UI_JOB_IDS = ["part-a", "part-b"];
 const duoOf = (classes) => classes.filter((c) => c.startsWith("Duo")).sort();
 const listOf = (value) => value.split(/\s+/).filter((w) => w !== "");
 const flagsIn = (text, re) => new Set([...text.matchAll(re)].map((m) => m[1]));
@@ -1269,7 +1280,7 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
   const LABEL = {
     k1: "k1 DUO_UI_TESTS in the Makefile equals the Duo classes scanned from native/ManifestUITests",
     k2: "k2 make -n ui-test skips each Duo class",
-    k3: "k3 milestone.yml has two UI-test jobs, timeout-minutes 45 and 50, and neither runs a Duo class",
+    k3: "k3 milestone.yml has two UI-test jobs, part-a and part-b, and neither runs a Duo class",
     k4: "k4 each UI-test job creates its simulator on runtime iOS-27-1",
     k5: "k5 each UI test class is in exactly one of UI_TESTS_A, the B set and DUO_UI_TESTS; no class drops out",
     k6: "k6 each UI-test job's xcodebuild gets the simulator id that CI sets",
@@ -1341,14 +1352,13 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
     if (gated) return gated;
     const errs = ran.filter((j) => j.error).map((j) => `${j.id}: ${j.error}`);
     if (errs.length > 0) return { ok: false, detail: errs.join("; ") };
-    const minutes = uiJobs.map((j) => Number(j.job["timeout-minutes"])).sort((x, y) => x - y);
+    const ids = uiJobs.map((j) => j.id).sort();
     const duoRuns = uiJobs.flatMap((j) =>
       j.selected.filter((c) => c.startsWith("Duo")).map((c) => `${j.id} runs ${c}`)
     );
-    const shape = uiJobs.map((j) => `${j.id} (timeout ${j.job["timeout-minutes"] ?? "none"})`).join(", ");
     return {
-      ok: uiJobs.length === 2 && JSON.stringify(minutes) === JSON.stringify(JOB_MINUTES) && duoRuns.length === 0,
-      detail: `UI-test jobs: ${shape || "none"}; ${duoRuns.join("; ") || "no Duo class run"}`,
+      ok: JSON.stringify(ids) === JSON.stringify(UI_JOB_IDS) && duoRuns.length === 0,
+      detail: `UI-test jobs: ${ids.join(", ") || "none"}; ${duoRuns.join("; ") || "no Duo class run"}`,
     };
   });
 
@@ -1371,9 +1381,9 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
     const b = classes.filter((c) => !a.includes(c) && !duo.includes(c));
     const unknown = a.filter((c) => !classes.includes(c));
     const both = a.filter((c) => duo.includes(c));
-    const first = uiJobs.find((j) => Number(j.job["timeout-minutes"]) === 45);
-    const second = uiJobs.find((j) => Number(j.job["timeout-minutes"]) === 50);
-    if (!first || !second) return { ok: false, detail: "no UI-test job with timeout-minutes 45 and one with 50" };
+    const first = uiJobs.find((j) => j.id === UI_JOB_IDS[0]);
+    const second = uiJobs.find((j) => j.id === UI_JOB_IDS[1]);
+    if (!first || !second) return { ok: false, detail: "no UI-test job part-a and one part-b" };
     const covered = [...first.selected, ...second.selected];
     const dropped = classes.filter((c) => !duo.includes(c) && !covered.includes(c));
     const twice = [...new Set(covered.filter((c, idx) => covered.indexOf(c) !== idx))];
@@ -1387,8 +1397,8 @@ function uiTestChecks({ makefile, classes, msDoc, msErr }) {
         dropped.length === 0 &&
         twice.length === 0,
       detail:
-        `A: ${a.join(" ") || "empty"}; timeout 45 runs ${first.selected.join(" ") || "none"}; ` +
-        `timeout 50 runs ${second.selected.join(" ") || "none"}; unknown ${unknown.join(" ") || "none"}; ` +
+        `A: ${a.join(" ") || "empty"}; part-a runs ${first.selected.join(" ") || "none"}; ` +
+        `part-b runs ${second.selected.join(" ") || "none"}; unknown ${unknown.join(" ") || "none"}; ` +
         `in A and Duo ${both.join(" ") || "none"}; dropped ${dropped.join(" ") || "none"}; ` +
         `twice ${twice.join(" ") || "none"}`,
     };
@@ -2031,7 +2041,7 @@ for (const [name, text, stamp] of GREEN) {
   expect(`fixture green: ${name} passes`, bad.length === 0, bad.map((r) => r.label).join("; "));
 }
 
-// Milestone fixtures. The good file has two UI-test jobs, one per timeout. Each red case varies
+// Milestone fixtures. The good file has two UI-test jobs, part-a and part-b. Each red case varies
 // one field of it, so it fails only the assertion it names. The Makefile fixture holds the recipes
 // the UI checks read, and the Swift classes are a fixed list.
 const FIX_CLASSES = ["AuditSkippingTabBarUITests", "DuoHandUITests", "TallyUITests"];
@@ -2115,12 +2125,11 @@ const UI_TEST_FIXED = 'xcodebuild test -destination "platform=iOS Simulator,id=$
 const UI_TEST_BROKEN = 'xcodebuild test -destination "platform=iOS Simulator,id=$SIM_UDID" -collect-test-diagnostics never';
 // One UI-test job. Its run creates the simulator with the line `sim` and runs one make line with the
 // step env UI_TEST set to `ui`.
-function msJob(id, minutes, target, sim = `xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`, ui = UI_TEST_FIXED) {
+function msJob(id, target, sim = `xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`, ui = UI_TEST_FIXED) {
   return [
     `  ${id}:`,
     "    if: ${{ !github.event.pull_request.draft }}",
     "    runs-on: xcode-27",
-    `    timeout-minutes: ${minutes}`,
     "    steps:",
     "      - name: select Xcode 27.1",
     "        run: |",
@@ -2144,7 +2153,7 @@ const MS_HEAD = [
   "jobs:",
 ];
 const msFile = (...jobs) => [...MS_HEAD, ...jobs.flat()].join("\n") + "\n";
-const MS_GOOD = msFile(msJob("part-a", 45, "make ui-a"), msJob("part-b", 50, "make ui-b"));
+const MS_GOOD = msFile(msJob("part-a", "make ui-a"), msJob("part-b", "make ui-b"));
 // MS_GOOD with one more step after part-b's make line. The step text is YAML lines, each ending in a newline.
 const msWithStep = (step) => mutate(MS_GOOD, "        run: make ui-b\n", "        run: make ui-b\n" + step);
 const MS_RED = [
@@ -2170,7 +2179,7 @@ const MS_RED = [
   ["k1: a Duo class is scanned but not listed", MS_GOOD, "k1", { classes: [...FIX_CLASSES, "DuoNewUITests"] }],
   ["k1: DUO_UI_TESTS is not set", MS_GOOD, "k1", { makefile: FIX_MAKEFILE.replace("DUO_UI_TESTS := DuoHandUITests\n", "") }],
   ["k2: ui-test skips no Duo class", MS_GOOD, "k2", { makefile: fixtureMakefile({ uiTest: "xcodebuild test" }) }],
-  ["k3: part-a's timeout is 60", mutate(MS_GOOD, "timeout-minutes: 45", "timeout-minutes: 60"), "k3"],
+  ["k3: part-a has another job id", mutate(MS_GOOD, "  part-a:", "  part-x:"), "k3"],
   [
     "k3: part-b runs a Duo class",
     MS_GOOD,
@@ -2179,38 +2188,38 @@ const MS_RED = [
   ],
   [
     "k3: a third UI-test job is added",
-    msFile(msJob("part-a", 45, "make ui-a"), msJob("part-b", 50, "make ui-b"), msJob("part-c", 50, "make ui-a")),
+    msFile(msJob("part-a", "make ui-a"), msJob("part-b", "make ui-b"), msJob("part-c", "make ui-a")),
     "k3",
   ],
   [
     "k4: part-b creates its simulator on iOS 27.0",
     msFile(
-      msJob("part-a", 45, "make ui-a"),
-      msJob("part-b", 50, "make ui-b", 'xcrun simctl create ci-sim "iPhone 18 Pro" com.apple.CoreSimulator.SimRuntime.iOS-27-0')
+      msJob("part-a", "make ui-a"),
+      msJob("part-b", "make ui-b", 'xcrun simctl create ci-sim "iPhone 18 Pro" com.apple.CoreSimulator.SimRuntime.iOS-27-0')
     ),
     "k4",
   ],
   [
     "k4: the runtime is only in a comment",
     msFile(
-      msJob("part-a", 45, "make ui-a", `# xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`),
-      msJob("part-b", 50, "make ui-b")
+      msJob("part-a", "make ui-a", `# xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`),
+      msJob("part-b", "make ui-b")
     ),
     "k4",
   ],
   [
     "k4: the runtime is only in a comment that has a lone apostrophe",
     msFile(
-      msJob("part-a", 45, "make ui-a", `# don't: xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`),
-      msJob("part-b", 50, "make ui-b")
+      msJob("part-a", "make ui-a", `# don't: xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`),
+      msJob("part-b", "make ui-b")
     ),
     "k4",
   ],
   [
     "k4: the runtime is on a simctl boot, not a create",
     msFile(
-      msJob("part-a", 45, "make ui-a", `xcrun simctl boot "iPhone 18 Pro" ${SIM_RUNTIME}`),
-      msJob("part-b", 50, "make ui-b")
+      msJob("part-a", "make ui-a", `xcrun simctl boot "iPhone 18 Pro" ${SIM_RUNTIME}`),
+      msJob("part-b", "make ui-b")
     ),
     "k4",
   ],
@@ -2238,9 +2247,9 @@ const MS_RED = [
     },
   ],
   // k6: the UI_TEST value reaches xcodebuild with a wrong or empty id, or no xcodebuild runs at all.
-  ["k6: part-a's destination is id=IM_UDID", msFile(msJob("part-a", 45, "make ui-a", undefined, UI_TEST_BROKEN), msJob("part-b", 50, "make ui-b")), "k6"],
-  ["k6: part-b's destination is id=IM_UDID", msFile(msJob("part-a", 45, "make ui-a"), msJob("part-b", 50, "make ui-b", undefined, UI_TEST_BROKEN)), "k6"],
-  ["k6: part-b's UI_TEST is sim-test, so no xcodebuild runs", msFile(msJob("part-a", 45, "make ui-a"), msJob("part-b", 50, "make ui-b", undefined, "sim-test")), "k6"],
+  ["k6: part-a's destination is id=IM_UDID", msFile(msJob("part-a", "make ui-a", undefined, UI_TEST_BROKEN), msJob("part-b", "make ui-b")), "k6"],
+  ["k6: part-b's destination is id=IM_UDID", msFile(msJob("part-a", "make ui-a"), msJob("part-b", "make ui-b", undefined, UI_TEST_BROKEN)), "k6"],
+  ["k6: part-b's UI_TEST is sim-test, so no xcodebuild runs", msFile(msJob("part-a", "make ui-a"), msJob("part-b", "make ui-b", undefined, "sim-test")), "k6"],
   // k7 and k8, the pro shards. A row's fifth field is the cause its failing detail must contain.
   ["k7: UI_TESTS_B1 is not set", MS_GOOD, "k7", shardInputs({ noB1: true }), "UI_TESTS_B1 is not set"],
   ["k7: UI_TESTS_B2 is empty", MS_GOOD, "k7", shardInputs({ b2: "" }), "UI_TESTS_B2 is empty"],
@@ -2352,7 +2361,6 @@ const GOOD_ALARM = [
   "      actions: read",
   "      contents: read",
   "      issues: write",
-  "    timeout-minutes: 5",
   "    steps:",
   '      - name: "Alarm # on a red main"',
   `        uses: ${ALARM_ACTION}@${ACTION_PIN} # main 2026-11-03`,
@@ -2371,15 +2379,15 @@ const MS_GREEN = [
   [
     "a run line with a quoted hash before the create, which is not a comment",
     msFile(
-      msJob("part-a", 45, "make ui-a", `echo "#" && xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`),
-      msJob("part-b", 50, "make ui-b")
+      msJob("part-a", "make ui-a", `echo "#" && xcrun simctl create ci-sim "iPhone 18 Pro" ${SIM_RUNTIME}`),
+      msJob("part-b", "make ui-b")
     ),
   ],
   [
     "a braced make reference to SIM_UDID, which make expands from the environment, reaches xcodebuild too",
     msFile(
-      msJob("part-a", 45, "make ui-a", undefined, UI_TEST_BROKEN.replace("$SIM_UDID", "${SIM_UDID}")),
-      msJob("part-b", 50, "make ui-b")
+      msJob("part-a", "make ui-a", undefined, UI_TEST_BROKEN.replace("$SIM_UDID", "${SIM_UDID}")),
+      msJob("part-b", "make ui-b")
     ),
   ],
   // kr8 and kr9 controls. A granted id skips only with KNOWN_RED=1 on a pro shard, and a Duo closed id on ui-duo-flat. A method
@@ -2610,7 +2618,11 @@ const gOf = (jobText) => pushOnlyStepsCheck(fJobs(PRE_TEXT + jobText));
     const r = gOf(text);
     expect(`fixture good: ${name} still reads as the push guard`, r.ok, r.detail);
   }
+  const download = "      - name: Download hang-shell\n        if: false\n        uses: swlshiv/claude-settings/actions/push-skip@stable\n";
+  const downloaded = gOf(mutate(MS_JOB_TEXT, "    steps:\n", `    steps:\n${download}`));
+  expect("fixture good: a hang-shell download step needs no push guard", downloaded.ok, downloaded.detail);
   const reds = [
+    ["a run: step is if: false, which is no hang-shell download", mutate(MS_JOB_TEXT, `${PUSH_MAIN_IF}\n        env:`, "        if: false\n        env:")],
     ["the checkout step has no if:", mutate(MS_JOB_TEXT, `${PUSH_MAIN_IF}\n        with:`, "        with:")],
     ["the dispatch step has no if:", mutate(MS_JOB_TEXT, `${PUSH_MAIN_IF}\n        env:`, "        env:")],
     [
@@ -3087,11 +3099,9 @@ const ALARM_RED = [
     "11",
   ],
   ["second step added", GOOD_ALARM + "      - run: echo hi\n", NIGHTLY_FIXTURE, "11"],
-  ["timeout-minutes missing", mutate(GOOD_ALARM, "    timeout-minutes: 5\n", ""), NIGHTLY_FIXTURE, "11"],
-  ["timeout-minutes is not a number", mutate(GOOD_ALARM, "timeout-minutes: 5", "timeout-minutes: soon"), NIGHTLY_FIXTURE, "11"],
   [
     "second job added",
-    GOOD_ALARM + "  other:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo hi\n",
+    GOOD_ALARM + "  other:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n",
     NIGHTLY_FIXTURE,
     "11",
   ],
@@ -3115,14 +3125,6 @@ const ALARM_GREEN = [
   [
     "top-level permissions in flow form",
     mutate(GOOD_ALARM, "permissions:\n  actions: read\n  contents: read\njobs:", "permissions: {actions: read, contents: read}\njobs:"),
-  ],
-  [
-    "timeout-minutes on the step",
-    mutate(
-      mutate(GOOD_ALARM, "    timeout-minutes: 5\n", ""),
-      "        uses: ",
-      "        timeout-minutes: 5\n        uses: "
-    ),
   ],
 ];
 
@@ -3189,6 +3191,92 @@ const offPins = (found) =>
       expect("12 every claude-settings pin in every workflow file names @stable", off.length === 0, off.join("; "));
     }
   }
+}
+
+// Assertions 39 to 41. HANG_STOP_LINE is a copy: its home is claude-settings, which this repo's
+// tests cannot read. A shell may stand before {0}.
+const HANG_STOP_LINE = String.raw`python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))"`;
+const HANG_SHELLS = ["", " bash", " pwsh", " powershell"].map((own) => `${HANG_STOP_LINE}${own} {0}`);
+function hangStopScan(files) {
+  const found = { runs: 0, 39: [], 40: [], 41: [] };
+  for (const { name, text } of files) {
+    const doc = parseWorkflow(text);
+    for (const [id, job] of Object.entries(isMap(doc.jobs) ? doc.jobs : {})) {
+      if (!isMap(job)) continue;
+      const at = `${name} ${id}`;
+      const steps = Array.isArray(job.steps) ? job.steps.filter(isMap) : [];
+      if (job["timeout-minutes"] !== undefined) found[39].push(at);
+      steps.forEach((step, i) => {
+        const where = `${at} step ${i + 1}`;
+        if (step["timeout-minutes"] !== undefined) found[39].push(where);
+        if (step.run === undefined) return;
+        found.runs++;
+        const shell = step.shell ?? job.defaults?.run?.shell ?? doc.defaults?.run?.shell;
+        if (!HANG_SHELLS.includes(shell)) found[40].push(where);
+      });
+      const downloads = steps.some((s) => {
+        const uses = String(s.uses ?? "");
+        return uses.startsWith("swlshiv/claude-settings/") && uses.endsWith("@" + ACTION_PIN);
+      });
+      if (steps.some((s) => s.run !== undefined) && !downloads) found[41].push(at);
+    }
+  }
+  return found;
+}
+
+const HANG_WHAT = {
+  39: "no job and no step in any workflow sets timeout-minutes",
+  40: "every run: step in every workflow runs under the hang stop shell",
+  41: "every job with a run: step downloads hang-shell through a claude-settings action at @stable",
+};
+{
+  let found = null;
+  try {
+    const dir = resolve(ROOT, ".github/workflows");
+    found = hangStopScan(
+      readdirSync(dir)
+        .filter((f) => /\.ya?ml$/.test(f))
+        .sort()
+        .map((f) => ({ name: f, text: readFileSync(resolve(dir, f), "utf8") }))
+    );
+  } catch (e) {
+    expect("39 the workflow files can be read and parsed", false, e.message);
+  }
+  if (found !== null) {
+    expect("40 the scan finds a run: step in the workflow files", found.runs > 0, "no run: step found");
+    for (const id of [39, 40, 41]) expect(`${id} ${HANG_WHAT[id]}`, found[id].length === 0, found[id].join("; "));
+  }
+}
+
+const HANG_DOWNLOAD = `      - name: Download hang-shell\n        if: false\n        uses: swlshiv/claude-settings/actions/push-skip@${ACTION_PIN}\n`;
+const HANG_GOOD =
+  `defaults:\n  run:\n    shell: ${HANG_STOP_LINE} {0}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n` +
+  HANG_DOWNLOAD +
+  "      - run: echo one\n      - name: two\n        run: |\n          timeout-minutes: 5\n          echo don't\n";
+const HANG_RED = [
+  ["a job cap", mutate(HANG_GOOD, "    steps:\n", "    timeout-minutes: 5\n    steps:\n"), 39],
+  ["a step cap", mutate(HANG_GOOD, "      - run: echo one\n", "      - run: echo one\n        timeout-minutes: 5\n"), 39],
+  ["no default shell", mutate(HANG_GOOD, `defaults:\n  run:\n    shell: ${HANG_STOP_LINE} {0}\n`, ""), 40],
+  ["a step names plain bash", mutate(HANG_GOOD, "      - run: echo one\n", "      - run: echo one\n        shell: bash\n"), 40],
+  ["a job default names plain bash", mutate(HANG_GOOD, "    steps:\n", "    defaults:\n      run:\n        shell: bash\n    steps:\n"), 40],
+  ["the default line has lost its runpy call", mutate(HANG_GOOD, "runpy.run_path(p,run_name='__main__'); ", ""), 40],
+  ["no claude-settings action in the job", mutate(HANG_GOOD, HANG_DOWNLOAD, ""), 41],
+  ["the download is at another ref", mutate(HANG_GOOD, `push-skip@${ACTION_PIN}`, "push-skip@main"), 41],
+];
+for (const [name, text, id] of HANG_RED) {
+  const found = hangStopScan([{ name: "x.yml", text }]);
+  expect(`fixture red: ${name} fails assertion ${id}`, found[id].length > 0, "not found");
+}
+const HANG_GREEN = [
+  ["the default line, with cap words and a lone quote in a run block", HANG_GOOD],
+  ["a step names the line with bash", mutate(HANG_GOOD, "      - run: echo one\n", `      - run: echo one\n        shell: ${HANG_STOP_LINE} bash {0}\n`)],
+  ["a comment names a cap", mutate(HANG_GOOD, "    steps:\n", "    # timeout-minutes: 5\n    steps:\n")],
+  ["a job with no run: step needs no download", `jobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n`],
+];
+for (const [name, text] of HANG_GREEN) {
+  const found = hangStopScan([{ name: "x.yml", text }]);
+  const bad = [39, 40, 41].flatMap((id) => found[id].map((w) => `${id} ${w}`));
+  expect(`fixture green: ${name}`, bad.length === 0, bad.join("; "));
 }
 
 const PIN_RED = [
@@ -3331,13 +3419,6 @@ function mutationJobChecks(text) {
     `if: ${JSON.stringify(job?.if ?? null)}`
   );
 
-  const t = job?.["timeout-minutes"];
-  add(
-    "18",
-    "it has timeout-minutes, a positive whole number",
-    typeof t === "string" && /^[1-9]\d*$/.test(t),
-    `timeout-minutes ${JSON.stringify(t ?? null)}`
-  );
   return out;
 }
 
@@ -3444,7 +3525,7 @@ function shardChecks({ wfText, pkgText, partCount }) {
     none || (setup.length === 0 ? "the job has no setup step" : `a shard if: on ${setupBad.map(stepLabel).join(", ")}`)
   );
 
-  const work = js.filter((s) => !isSetupStep(s));
+  const work = js.filter((s) => !isSetupStep(s) && !isHangDownload(s));
   const cause = (s) => {
     if (s.if === undefined) return `${stepLabel(s)} has no if:, so it runs in every shard`;
     const m = SHARD_IF.exec(normIf(ifText(s)));
@@ -3678,7 +3759,6 @@ const MUT_HEAD = [
   `  ${MUTATION_JOB}:`,
   "    if: ${{ !github.event.pull_request.draft }}",
   "    runs-on: ubuntu-latest",
-  "    timeout-minutes: 30",
   "    steps:",
 ];
 const MUT_CHECKOUT = [`      - uses: ${CHECKOUT}${PIN_CHECKOUT} # v7.0.1`, "        with:", "          fetch-depth: 0", "          persist-credentials: false"];
@@ -3700,7 +3780,6 @@ const MUT_RED = [
     mutate(MUT_GOOD, "if: ${{ !github.event.pull_request.draft }}", "if: ${{ always() && !github.event.pull_request.draft }}"),
     "17",
   ],
-  ["it has no timeout-minutes", mutate(MUT_GOOD, "    timeout-minutes: 30\n", ""), "18"],
 ];
 for (const [name, text, id] of MUT_RED) {
   const hit = mutationJobChecks(text).find((r) => r.id === id);
@@ -4672,6 +4751,7 @@ const SH_RED = [
     id: "s3",
     wf: mutate(SH_GOOD, shText(C0, 1), `      - run: ${C0}\n        if: github.event_name == 'push'\n`),
   },
+  { name: "a run: step is if: false, which is no hang-shell download", id: "s3", wf: mutate(SH_GOOD, shText(C0, 1), `      - run: ${C0}\n        if: false\n`) },
   { name: "a command is dropped", id: "s4", wf: mutate(SH_GOOD, shText(C0, 1), "") },
   { name: "a command runs in two shards", id: "s4", wf: mutate(SH_GOOD, shText(C0, 1), shText(C0, 1) + shText(C0, 2)) },
   { name: "a command is renamed", id: "s4", wf: mutate(SH_GOOD, `      - run: ${C0}\n`, "      - run: npm run check:rule\n") },
@@ -4694,7 +4774,8 @@ for (const { name, id, wf, pkg = SH_PKG, partCount = 3, only = true } of SH_RED)
     `failed assertions: ${JSON.stringify(failed)}`
   );
 }
-for (const text of [SH_GOOD, SH_GOOD_ONE])
+const SH_DOWNLOAD = ["      - name: Download hang-shell", "        if: false", "        uses: swlshiv/claude-settings/actions/push-skip@stable"];
+for (const text of [SH_GOOD, SH_GOOD_ONE, shFile(SH_DOWNLOAD, SH_WORK, SH_PARTS)])
   for (const r of shardChecks({ wfText: text, pkgText: SH_PKG, partCount: 3 })) expect(`fixture good: ${r.label}`, r.ok, r.detail);
 
 // s6 on a selector that never refuses, and on a gate that never checks. Both must go red.

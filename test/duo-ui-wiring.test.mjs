@@ -5,8 +5,8 @@
 // Makefile (through make), native/ManifestUITests/*.swift, scripts/ci-sim.sh when a step runs it,
 // and the ci-done pin in .github/workflows/checks.yml. Each failure names one cause:
 //   d1  duo-ui.yml exists and parses; its triggers are pull_request only (a-d);
-//   d2  top-level permissions are contents: read only; the duo-ui job runs on xcode-27, has a
-//       positive timeout-minutes, and its if: gate runs on a ready PR or a PR with the duo-ui label, and
+//   d2  top-level permissions are contents: read only; the duo-ui job runs on xcode-27
+//       and its if: gate runs on a ready PR or a PR with the duo-ui label, and
 //       still runs on a labeled event for another label (a-d);
 //   d3  DUO_CLOSED_TESTS is set and equals the Class/method ids of the Duo test methods whose body
 //       calls requirePose(.closed) (a-b);
@@ -23,9 +23,9 @@
 //       sha, every checkout keeps no credentials, and no run: block in any job holds a GitHub expression (a-c);
 //   d7  ci-done needs duo-ui, pro-ui-a, pro-ui-b, pro-ui-c and pro-ui-d, and uses ci-done-comment at @stable,
 //       the one ref checks.yml names (a-b);
-//   d8  pro-ui-a to pro-ui-d run on xcode-27 with a positive timeout-minutes (a, b, e, f), and each if: requires
+//   d8  pro-ui-a to pro-ui-d run on xcode-27 (a, b, e, f), and each if: requires
 //       the pro-ui label, never the draft gate alone, and still runs on a labeled event for another
-//       label (c, d, g, h); every pro job's timeout-minutes is 90 (i);
+//       label (c, d, g, h);
 //   d9  the concurrency group sets cancel-in-progress to the literal true, not an if: expression (a),
 //       and its group holds the PR draft state, so a draft run never cancels a ready run (b).
 //
@@ -96,7 +96,6 @@ const PRO_JOBS = [
 ];
 // The result reader: its second argument is the label the job reads its result under.
 const CHECK_RESULTS = /\bcheck-results\s+"\$RESULT_BUNDLE"\s+(\S+)\s+nonzero\b/;
-const PRO_TIMEOUT = "90";
 
 const isMap = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const show = (v) => (v === undefined ? "nothing" : JSON.stringify(v));
@@ -105,7 +104,6 @@ const words = (s) => s.split(/\s+/).filter((w) => w !== "");
 const stepsOf = (job) => (isMap(job) && Array.isArray(job.steps) ? job.steps.filter(isMap) : []);
 const jobsOf = (doc) => (isMap(doc) && isMap(doc.jobs) ? Object.entries(doc.jobs).filter(([, j]) => isMap(j)) : []);
 const stripWrap = (s) => String(s ?? "").trim().replace(/^\$\{\{([\s\S]*)\}\}$/, "$1").trim();
-const positiveMinutes = (job) => /^[1-9]\d*$/.test(String(job["timeout-minutes"] ?? ""));
 const pass = { ok: true, detail: "" };
 const fail = (detail) => ({ ok: false, detail });
 
@@ -657,11 +655,11 @@ function checkDuo(input) {
     if (s === undefined) return fail(noStepDetail(jobName, j, target));
     return passFlags(passText(j, s));
   };
-  const runsOnAndTimeout = (name) => {
+  const runsOnXcode = (name) => {
     const j = jobOf(name);
     if (j === null) return jobMiss(name);
     if (j["runs-on"] !== XCODE) return fail(`${name} runs-on is ${show(j["runs-on"])}`);
-    return positiveMinutes(j) ? pass : fail(`${name} timeout-minutes is ${show(j["timeout-minutes"])}`);
+    return pass;
   };
 
   // d1: the file, its triggers and its secrets.
@@ -682,7 +680,7 @@ function checkDuo(input) {
     /secrets\./.test(input.workflow) ? fail(`${WORKFLOW_PATH} names secrets.`) : pass
   );
 
-  // d2: the top-level permissions and the duo-ui job's runner, timeout and gate.
+  // d2: the top-level permissions and the duo-ui job's runner and gate.
   wfCheck("d2a", "top-level permissions are contents: read and nothing else", () => {
     const p = wf.permissions;
     return isMap(p) && Object.keys(p).join() === "contents" && p.contents === "read"
@@ -693,11 +691,6 @@ function checkDuo(input) {
     const j = jobOf(DUO_JOB);
     if (j === null) return jobMiss(DUO_JOB);
     return j["runs-on"] === XCODE ? pass : fail(`runs-on is ${show(j["runs-on"])}`);
-  });
-  wfCheck("d2c", `job ${DUO_JOB} has a positive whole timeout-minutes`, () => {
-    const j = jobOf(DUO_JOB);
-    if (j === null) return jobMiss(DUO_JOB);
-    return positiveMinutes(j) ? pass : fail(`timeout-minutes is ${show(j["timeout-minutes"])}`);
   });
   wfCheck("d2d", `job ${DUO_JOB} runs on a ready PR, or on a PR with the duo-ui label`, () => {
     const j = jobOf(DUO_JOB);
@@ -860,8 +853,8 @@ function checkDuo(input) {
   });
 
   // d8: the four pro jobs.
-  wfCheck("d8a", `${PRO_A} runs on ${XCODE} with a positive timeout-minutes`, () => runsOnAndTimeout(PRO_A));
-  wfCheck("d8b", `${PRO_B} runs on ${XCODE} with a positive timeout-minutes`, () => runsOnAndTimeout(PRO_B));
+  wfCheck("d8a", `${PRO_A} runs on ${XCODE}`, () => runsOnXcode(PRO_A));
+  wfCheck("d8b", `${PRO_B} runs on ${XCODE}`, () => runsOnXcode(PRO_B));
   wfCheck("d8c", `${PRO_A} runs on the pro-ui label, never on the draft gate alone`, () => {
     const j = jobOf(PRO_A);
     if (j === null) return jobMiss(PRO_A);
@@ -872,8 +865,8 @@ function checkDuo(input) {
     if (j === null) return jobMiss(PRO_B);
     return gateResult(j, PRO_GATE);
   });
-  wfCheck("d8e", `${PRO_C} runs on ${XCODE} with a positive timeout-minutes`, () => runsOnAndTimeout(PRO_C));
-  wfCheck("d8f", `${PRO_D} runs on ${XCODE} with a positive timeout-minutes`, () => runsOnAndTimeout(PRO_D));
+  wfCheck("d8e", `${PRO_C} runs on ${XCODE}`, () => runsOnXcode(PRO_C));
+  wfCheck("d8f", `${PRO_D} runs on ${XCODE}`, () => runsOnXcode(PRO_D));
   wfCheck("d8g", `${PRO_C} runs on the pro-ui label, never on the draft gate alone`, () => {
     const j = jobOf(PRO_C);
     if (j === null) return jobMiss(PRO_C);
@@ -884,10 +877,6 @@ function checkDuo(input) {
     if (j === null) return jobMiss(PRO_D);
     return gateResult(j, PRO_GATE);
   });
-  proCheck("d8i", `every pro job has timeout-minutes ${PRO_TIMEOUT}`, (j, job) =>
-    String(j["timeout-minutes"]) === PRO_TIMEOUT ? [] : [`${job} timeout-minutes is ${show(j["timeout-minutes"])}`]
-  );
-
   // d9: the concurrency group cancels older runs with the literal true, so no event's if: decides it.
   wfCheck("d9a", "concurrency.cancel-in-progress is the literal true", () => {
     const c = isMap(wf.concurrency) ? wf.concurrency["cancel-in-progress"] : undefined;
@@ -974,7 +963,6 @@ const proLines = (name, target, test, suffix) => [
   "  " + name + ":",
   "    if: " + PRO_IF,
   "    runs-on: xcode-27",
-  "    timeout-minutes: 90",
   "    steps:",
   CHECKOUT,
   "        with:",
@@ -1018,7 +1006,6 @@ const WF_GOOD =
     "  duo-ui:",
     "    if: " + DUO_IF,
     "    runs-on: xcode-27",
-    "    timeout-minutes: 60 # provisional",
     "    steps:",
     CHECKOUT,
     "        with:",
@@ -1044,7 +1031,6 @@ const WF_GOOD =
     "    needs: [duo-ui, pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d]",
     "    if: ${{ !cancelled() && github.event_name == 'pull_request' }}",
     "    runs-on: ubuntu-latest",
-    "    timeout-minutes: 5",
     "    permissions:",
     "      pull-requests: write",
     "    steps:",
@@ -1222,8 +1208,8 @@ const FLAT_STEP_RUN = "        run: scripts/ci-sim.sh run $DUO_FLAT_CMD";
 // Each good variant moves one thing about where the command sits or how its line reads. Each passes every check.
 const jobEnvCmd = mutate(
   mutate(CMD_WF, "  DUO_CLOSED_CMD: make ui-duo-closed\n", ""),
-  "    timeout-minutes: 60 # provisional\n    steps:\n",
-  "    timeout-minutes: 60 # provisional\n    env:\n      DUO_CLOSED_CMD: make ui-duo-closed\n    steps:\n"
+  "    runs-on: xcode-27\n    steps:\n",
+  "    runs-on: xcode-27\n    env:\n      DUO_CLOSED_CMD: make ui-duo-closed\n    steps:\n"
 );
 const stepEnvCmd = mutate(
   mutate(CMD_WF, "  DUO_FLAT_CMD: make ui-duo-flat\n", ""),
@@ -1294,7 +1280,6 @@ const MUTANTS = [
   ["a secrets. reference in a top-level env", "d1d", onWf("permissions:\n  contents: read\n", "env:\n  TOKEN: ${{ secrets.TOKEN }}\npermissions:\n  contents: read\n")],
   ["permissions add actions: write", "d2a", onWf("permissions:\n  contents: read\n", "permissions:\n  contents: read\n  actions: write\n")],
   ["duo job runs on macos", "d2b", onWf("  duo-ui:\n    if: " + DUO_IF + "\n    runs-on: xcode-27", "  duo-ui:\n    if: " + DUO_IF + "\n    runs-on: macos-15")],
-  ["duo timeout is zero", "d2c", onWf("timeout-minutes: 60 # provisional", "timeout-minutes: 0 # provisional")],
   ["duo if needs the draft gate and the label", "d2d", onWf(DUO_IF, DUO_IF.replace(" || ", " && "))],
   ["flat pass drops -retry-tests-on-failure", "d5a", onWf(FLAT_TEST, FLAT_TEST.replace(" -retry-tests-on-failure", ""))],
   ["closed pass drops its -resultBundlePath", "d5b", onWf(CLOSED_TEST, CLOSED_TEST.replace(" -resultBundlePath closed.xcresult", ""))],
@@ -1329,7 +1314,7 @@ const MUTANTS = [
   ["both files pin @main", "d7b", onBoth(onWf(CI_DONE_ACTION + "@" + STABLE, CI_DONE_ACTION + "@main"), onChecks("      - uses: " + CI_DONE_ACTION + "@" + STABLE, "      - uses: " + CI_DONE_ACTION + "@main")), "not @stable"],
   ["both files pin one 40-hex sha", "d7b", onBoth(onWf(CI_DONE_ACTION + "@" + STABLE, CI_DONE_ACTION + "@" + SHA_CALL), onChecks("      - uses: " + CI_DONE_ACTION + "@" + STABLE, "      - uses: " + CI_DONE_ACTION + "@" + SHA_CALL)), "not @stable"],
   ["pro-ui-a runs on macos", "d8a", onWf("  pro-ui-a:\n    if: " + PRO_IF + "\n    runs-on: xcode-27", "  pro-ui-a:\n    if: " + PRO_IF + "\n    runs-on: macos-15")],
-  ["pro-ui-b timeout is zero", "d8b", onWf("  pro-ui-b:\n    if: " + PRO_IF + "\n    runs-on: xcode-27\n    timeout-minutes: 90", "  pro-ui-b:\n    if: " + PRO_IF + "\n    runs-on: xcode-27\n    timeout-minutes: 0")],
+  ["pro-ui-b runs on macos-15", "d8b", inJob(PRO_B, "runs-on: xcode-27", "runs-on: macos-15"), "pro-ui-b runs-on is"],
   ["pro-ui-a if is the draft gate alone", "d8c", onWf("  pro-ui-a:\n    if: " + PRO_IF, "  pro-ui-a:\n    if: ${{ !github.event.pull_request.draft }}")],
   ["pro-ui-b if asks for another label", "d8d", onWf("  pro-ui-b:\n    if: " + PRO_IF, "  pro-ui-b:\n    if: ${{ contains(github.event.pull_request.labels.*.name, 'pro-ui-x') }}")],
   ["pro-ui-a job is renamed", "d8a", onWf("  pro-ui-a:\n", "  pro-ui-z:\n")],
@@ -1338,12 +1323,9 @@ const MUTANTS = [
   ["pro-ui-c pass drops -retry-tests-on-failure", "d5g", onWf(PRO_C_TEST, PRO_C_TEST.replace(" -retry-tests-on-failure", "")), "lacks -retry-tests-on-failure"],
   ["pro-ui-d pass drops -resultBundlePath", "d5h", onWf(PRO_D_TEST, PRO_D_TEST.replace(" -resultBundlePath pro-d.xcresult", "")), "lacks -resultBundlePath"],
   ["pro-ui-c runs on macos-15", "d8e", onWf("  pro-ui-c:\n    if: " + PRO_IF + "\n    runs-on: xcode-27", "  pro-ui-c:\n    if: " + PRO_IF + "\n    runs-on: macos-15"), "pro-ui-c runs-on is"],
-  ["pro-ui-d timeout is zero", "d8f", inJob(PRO_D, "timeout-minutes: 90", "timeout-minutes: 0"), "pro-ui-d timeout-minutes is"],
+  ["pro-ui-d runs on macos-15", "d8f", inJob(PRO_D, "runs-on: xcode-27", "runs-on: macos-15"), "pro-ui-d runs-on is"],
   ["pro-ui-c if is the draft gate alone", "d8g", onWf("  pro-ui-c:\n    if: " + PRO_IF, "  pro-ui-c:\n    if: ${{ !github.event.pull_request.draft }}"), "runs on draft=false, labels=[], action=opened"],
   ["pro-ui-d if asks for another label", "d8h", onWf("  pro-ui-d:\n    if: " + PRO_IF, "  pro-ui-d:\n    if: ${{ contains(github.event.pull_request.labels.*.name, 'pro-ui-x') }}"), "does not run on draft=false, labels=[pro-ui], action=opened"],
-  ["pro-ui-a timeout stays at 60", "d8i", inJob(PRO_A, "timeout-minutes: 90", "timeout-minutes: 60"), "pro-ui-a timeout-minutes is"],
-  ["pro-ui-c timeout is 60", "d8i", inJob(PRO_C, "timeout-minutes: 90", "timeout-minutes: 60"), "pro-ui-c timeout-minutes is"],
-  ["pro-ui-d timeout is 120", "d8i", inJob(PRO_D, "timeout-minutes: 90", "timeout-minutes: 120"), "pro-ui-d timeout-minutes is"],
   ["pro-ui-c reads its result under pro-ui-b", "d5i", onWf('check-results "$RESULT_BUNDLE" pro-ui-c nonzero', 'check-results "$RESULT_BUNDLE" pro-ui-b nonzero'), "pro-ui-c reads its result as pro-ui-b"],
   ["pro-ui-c uploads its artifact as pro-ui-b", "d5j", inJob(PRO_C, "          name: pro-ui-c\n", "          name: pro-ui-b\n"), "pro-ui-c uploads its artifact as pro-ui-b"],
   ["pro-ui-d names a pro-b result bundle", "d5k", onWf(PRO_D_TEST, PRO_D_TEST.replace("pro-d.xcresult", "pro-b.xcresult")), "pro-ui-d names pro-b.xcresult, not pro-d.xcresult"],
