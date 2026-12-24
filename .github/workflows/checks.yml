@@ -40,7 +40,7 @@ on:
       - ".github/known-defects.json"
   pull_request:
     branches: [main]
-    # A draft starts no job. ready_for_review starts the jobs once a draft is marked ready.
+    # A draft starts no job of this file. ready_for_review starts the jobs once a draft is marked ready.
     types: [opened, synchronize, reopened, ready_for_review]
   # A queued merge runs this file on the queue's group, scoped to the diff from the group's base_sha.
   merge_group:
