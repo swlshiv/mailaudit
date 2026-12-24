@@ -109,6 +109,8 @@ struct RootView: View {
             .init(id: .tally, title: "Tally", symbol: "number"), .init(id: .packages, title: "Packages", symbol: "shippingbox"),
         ])
         .overlay { if let photos { PhotoViewer(viewer: viewer, store: photos.store) } }
+        .environment(\.syncPanelOpen, syncOpen)
+        .environment(\.photosUnreadable, photos?.run.unreadable ?? false)
     }
 }
 

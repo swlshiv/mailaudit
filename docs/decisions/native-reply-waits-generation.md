@@ -64,7 +64,7 @@ Lane W1 (PR #61) made the POST reply carry `stats` from `mergeLedger`. The clien
 
 ## Still open
 
-- The owner has not ruled the wording of the 401 line and the 413 line. `SyncLine` holds the web's `syncSays` copy whole, " — tap to fix" included, because the line opens the Sync panel. `SyncLineTests` pins that each failure has its own line, that no other code has one, and that neither line names GitHub. It does not pin the prose.
+- The owner has not ruled the wording of the native sync lines. `SyncLine` holds the web's `syncSays` copy (`ruled-head-one-advisory-entrance`).
 - Native `restore` and `reset` run `onLocalSave`, so each arms the POST timer and the restored or empty ledger reaches the Worker after `SYNC_POST_MS`, as the web's restore does (`a-restore-is-not-local`). The call sits in `restore` and `reset`, not in `adoptRaw` or `save`, because a server apply and a load use those and must not arm it. This rests on the batch review of 2026-10-22, not on an owner ruling. `SyncPostTimerTests` pins the restore, the reset and the server apply.
 
 ## See also

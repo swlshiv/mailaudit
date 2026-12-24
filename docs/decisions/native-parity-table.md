@@ -23,7 +23,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 - Check-in and un-check, the steppers and the bulk row.
 - Envelopes: record, edit, discard (a tombstone), assign, undo, and candidates with ties, with refunded packages out of every candidate. `OrphanedModel` (lane N7) builds all of these. The photos are in the Photos section below.
 - Stamps: the tombstone, a refund that leaves every count, and the stamped filter.
-- Worker sync: POST, GET, the WebSocket, the press gate, resume, and the 401 and 413 advisory lines. `SyncClient` (lane N4a) covers POST and GET. Lane N4b built the WebSocket, the press gate, resume and the POST timer after a local save. It wired the client into the app and drew the 401 and 413 lines (orchestrator assignment 2026-10-21, process-only). Debts: `native-sync-live-unrun` and `native-sync-glue-unpinned`.
+- Worker sync: POST, GET, the WebSocket, the press gate, resume, and the sync advisory lines. `SyncClient` (lane N4a) covers POST and GET. Lane N4b built the WebSocket, the press gate, resume and the POST timer after a local save. It wired the client into the app and drew the first two lines, 401 and 413 (orchestrator assignment 2026-10-21, process-only). Debts: `native-sync-live-unrun` and `native-sync-glue-unpinned`.
 - Backup export, the masthead and ruled head, the palette, Cochin and monospace type, and motion with reduced motion. Lane N8 built the Backup export, and the masthead with its tallies, save slot and reduced motion. It built nothing else in this line. Lane N18 put the masthead on every tab. The Backup file holds no photos. Debts: `native-compose-is-one-fade` and `native-backup-has-no-photos`.
 - Envelope photo capture, the 2000px downscale at JPEG 0.8, the 56pt tiles and the modal viewer. Photo sync for both clients runs through the Worker photo route, see `sync-revamp-cloudflare`. Native has the photo kit and its views (lane N10), and the HTTP photo transport (lane N4b). The Orphaned screen and the Ledger Sync panel call them.
 - Milestones of local versions. Native saves them, prunes them by the same rule as the web app, lists them, and restores one. The owner ruled on 2026-10-11: "yeah list and restore". Lane N9 built it, see N9 notes in `native-build-lanes`.
@@ -150,10 +150,10 @@ The last column names the record or the debt. A dash means the gap has no debt, 
 | Feature | Web (target) | Native | Class | Record or debt |
 |---|---|---|---|---|
 | Record button, composer, suggestions, add, steppers | One composer. Six suggestions. | Same. | Same | `orphan-entry-takes-one-input` |
-| Card name keyboard | No autocorrect, capital words. | System autocorrect. | Gap | `native-composer-input-rules` |
-| "Add as typed" | Hidden when the name matches after normalizing. | Compares raw text, so a smart quote shows it. | Gap | `native-composer-input-rules`, `envelope-names-match-normname` |
-| Note value | One line, trimmed. | Not trimmed. Return adds a line. | Gap | `native-composer-input-rules` |
-| Save button | "Save Changes" on an edit. Says why it is off. | Always "Save Envelope", no reason. | Gap | `native-composer-input-rules` |
+| Card name keyboard | No autocorrect, capital words. | Same. | Same | `orphan-entry-takes-one-input` |
+| "Add as typed" | Hidden when the name matches after normalizing. | Same. | Same | `envelope-names-match-normname` |
+| Note value | One line, trimmed. | No line break, trimmed. The field is two lines tall. | Same | `composer-fields-two-lines` |
+| Save button | "Save Changes" on an edit. Says why it is off. | Same, the reason as a VoiceOver hint. | Same | `orphan-entry-takes-one-input` |
 | Two-line name and note fields | One line. | Two lines. | Purpose | `composer-fields-two-lines` |
 | Drag on the list hides the keys | None. | Yes. | Purpose | `ux-house-rules-govern` |
 | Save row held above the keys | None. | Yes. | Purpose | `no-layout-shift-under-pointer` |
@@ -190,7 +190,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Tiles and viewer | 56px tiles, modal viewer. | 56pt tiles on an envelope card and a draft, and a modal viewer over the whole window. | Same | `native-photo-viewer-unpinned`, `native-photo-strip-unpinned` |
 | Lost-photo tile | After 7 days. | After 7 days, on the envelope card. | Same | `lost-photo-clock-is-envelope-age`, `lost-tile-waits-for-first-post` |
 | Upload and download | After each sync, with retry. | A push after each applied reply, and a pull before each apply. A failed download is not retried. | Gap | `failed-photo-download-no-retry` |
-| Progress, messages, advisory | Shown. | The Stop bar (Sending or Fetching, with a count) and the photo message show in the Ledger Sync panel. No unreadable-photos line on a working screen. | Gap | `native-advisory-lines-short` |
+| Progress, messages, advisory | Shown. | The Stop bar (Sending or Fetching, with a count) and the photo message show in the Ledger Sync panel. The unreadable-photos line shows on the working screens. | Same | `ruled-head-one-advisory-entrance` |
 | Sweep, and Reset removes photo files | Yes. | A sweep drops unused photos. A composer draft and its photos outlive a Reset or a restore, where the web drops them. | Gap | `native-photo-sweep-unbuilt` |
 | Stored-photo line, Backup with photos | Yes. | None. | Missing | `native-backup-has-no-photos` |
 
@@ -223,7 +223,7 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Key entry | Paste box and a link. | A link into the Keychain. | Purpose | `native-key-via-url-scheme` |
 | Result of a key link | Says saved or invalid. | Log only. | Gap | — |
 | Refused-key and too-large lines | Tap opens the fix. | Same words. The panel offers no fix. | Gap | `native-sync-glue-unpinned` |
-| No key, unreachable, refused shape, stale for a day, unreadable photos | An advisory line on every working view. | No line. Some show only in the Ledger row. | Gap | `native-advisory-lines-short` |
+| No key, unreachable, refused shape, stale for a day, unreadable photos | An advisory line on every working view. | The same lines. The no-key line has no "tap to paste it", and a line waits for a press to end. | Purpose | `ruled-head-one-advisory-entrance` |
 | Sync row on an unopened ledger | Shown. | Hidden, and no sync starts. | Gap | — |
 | Merge notice | Says what a reply added and removed. | Text built, never shown. | Missing | `native-merge-notice-unbuilt` |
 | Rows stay put when a reply applies | The view holds its place. | No anchor. The shift is unmeasured. | Gap | `native-apply-no-holds` |
@@ -243,7 +243,6 @@ The Orphaned screen and the Ledger Sync panel reach the photo features. A row ma
 | Envelope note placeholder | Ends "mailer type…" | Ends "mailer…" |
 | Envelope note label | "Envelope note" | "Note" |
 | Stepper at one | "One fewer" and the name | "Remove" and the name |
-| Empty envelope Save | "Add a card first." | No words. |
 
 ## See also
 

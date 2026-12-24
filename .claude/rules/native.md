@@ -38,8 +38,8 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 ## Native debts
 
 - `native-card-no-collapse` — A native package card does not collapse.
-- `native-composer-input-rules` — The native envelope composer differs on input.
-- `native-advisory-lines-short` — Native working screens show two sync advisory lines.
+- `native-composer-name-under-head` — The card name field scrolls out of view while the keys are up.
+- `native-sync-line-moves-rows` — The native sync line moves rows when it arrives or leaves.
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-labels-sentence-case` — Some native button labels stay sentence case.
 - `native-apply-no-holds` — A native sync reply holds for a press only.
@@ -109,6 +109,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `duo-hand-first-case-timeout` — A Duo UI wait times out in CI while its value is already right.
 - `duo-keys-minimize-pref` — A simulator keyboard preference fails the keys-up tests.
 - `duo-checkin-error-under-bar` — A Packages check-in error can sit under the Duo bar.
+- `duo-ui-job-hang-unexplained` — A split Duo UI job can stick in its flat pass, and left no log.
 - `native-tally-ellipsis-unpinned` — Nothing pins the native Tally ellipsis.
 - `native-discard-panel-covers-head` — The native armed Discard panel covers the envelope header.
 - `native-axl-rows-break` — Three native rows break at accessibility text sizes.

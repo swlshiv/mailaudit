@@ -1,5 +1,6 @@
 # The UI tests that need a simulator the milestone workflow does not run, on a GitHub-hosted Mac with Xcode 27.
-#   duo-ui    the Duo classes (DUO_UI_TESTS in the Makefile) on an iPhone Duo simulator, a flat pass, a closed pass, then the laptop and held-tall passes.
+#   duo-ui    the Duo classes (DUO_UI_TESTS in the Makefile) on an iPhone Duo simulator, split over eight jobs. Each job runs its
+#             share of the tests in a flat pass, a closed pass, then the laptop and held-tall passes (skipped while the share has none).
 #             It runs on a ready pull request, or on a draft that carries the label duo-ui.
 #   pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d
 #             the milestone split in four shards (make ui-a, ui-b1, ui-b2, ui-b3) on an iPhone 18 Pro simulator. Only the label pro-ui starts them:
@@ -36,11 +37,12 @@ env:
   UI_TEST: xcodebuild test-without-building -destination "platform=iOS Simulator,id=$$SIM_UDID" -collect-test-diagnostics never -retry-tests-on-failure -test-iterations 2 -resultBundlePath "$$RESULT_BUNDLE"
   # The folder of the UI test sources, relative to the repo root. The expected Duo test counts are read from it.
   UI_TEST_DIR: native/ManifestUITests
-  # Where the Duo class list lives: the variable DUO_CLASSES_VAR in the file DUO_CLASSES_FILE, and the commands that list the closed-pose and stacked-pose test ids.
+  # Where the Duo class list lives: the variable DUO_CLASSES_VAR in the file DUO_CLASSES_FILE, and the commands that list the closed-pose
+  # test ids and the ids of one job in one pose.
   DUO_CLASSES_FILE: Makefile
   DUO_CLASSES_VAR: DUO_UI_TESTS
   DUO_CLOSED_LIST_CMD: make -s duo-closed-list
-  DUO_STACKED_LIST_CMD: make -s duo-stacked-list
+  DUO_PART_LIST_CMD: make -s duo-part-list
   # The simulator device types, by name.
   DUO_DEVICE: "iPhone Duo"
   PRO_DEVICE: "iPhone 18 Pro"
@@ -76,8 +78,17 @@ jobs:
     # The labels duo-ui and pro-ui in the if: lines and in ci-done are the second place a copy edits.
     if: ${{ (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'duo-ui')) }}
     runs-on: xcode-27
-    # Provisional cap, from measured duo-ui job times: 43.5 min (run 42625642858), 58.0 min (run 42643271925), cancelled over 60 min (run 42653789986); a passing run took 77 min, with a 62 min flat pass (run 48544529391); a run was cut at the old 90 min cap with its flat pass at 80 min, 71 of 73 flat cases passed and one UI query hang cost 353 s (run 48690808126). Sharding the suite retires this raise.
-    timeout-minutes: 120 # provisional
+    # Provisional cap, from the times of the split jobs: 927 to 2365 s over 16 jobs (run 51467170623, attempts 1 and 2). A stuck job
+    # ends here (debt duo-ui-job-hang-unexplained).
+    timeout-minutes: 60 # provisional
+    # The number of jobs is the length of this list and no other figure. make and ci-sim.sh read DUO_PART and DUO_PARTS.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      DUO_PART: ${{ matrix.part }}
+      DUO_PARTS: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,47 +123,47 @@ jobs:
           RESULT_BUNDLE: ${{ runner.temp }}/results/flat.xcresult
         run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-flat "exact:$DUO_FLAT_EXPECTED"
       - name: close the Duo
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_CLOSED_EXPECTED != '0' }}
         run: scripts/ci-sim.sh pose closed
       - name: closed pass
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_CLOSED_EXPECTED != '0' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/closed.xcresult
         run: |
           mkdir -p "$(dirname "$RESULT_BUNDLE")"
           scripts/ci-sim.sh run $DUO_CLOSED_CMD
       - name: read the closed result
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_CLOSED_EXPECTED != '0' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/closed.xcresult
         run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-closed "exact:$DUO_CLOSED_EXPECTED"
       - name: set the Duo to the laptop pose
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_STACKED_EXPECTED != '0' }}
         run: scripts/ci-sim.sh pose laptop
       - name: laptop pass
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_STACKED_EXPECTED != '0' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/laptop.xcresult
         run: |
           mkdir -p "$(dirname "$RESULT_BUNDLE")"
           scripts/ci-sim.sh run $DUO_STACKED_CMD
       - name: read the laptop result
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_STACKED_EXPECTED != '0' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/laptop.xcresult
         run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-laptop "exact:$DUO_STACKED_EXPECTED"
       - name: hold the Duo tall
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_STACKED_EXPECTED != '0' }}
         run: scripts/ci-sim.sh pose tall
       - name: held-tall pass
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_STACKED_EXPECTED != '0' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/tall.xcresult
         run: |
           mkdir -p "$(dirname "$RESULT_BUNDLE")"
           scripts/ci-sim.sh run $DUO_STACKED_CMD
       - name: read the held-tall result
-        if: ${{ !cancelled() && env.SIM_UDID != '' }}
+        if: ${{ !cancelled() && env.SIM_UDID != '' && env.DUO_STACKED_EXPECTED != '0' }}
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/tall.xcresult
         run: scripts/ci-sim.sh check-results "$RESULT_BUNDLE" duo-tall "exact:$DUO_STACKED_EXPECTED"
@@ -170,11 +181,11 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: scripts/ci-sim.sh summary-head "Duo UI tests"
+        run: scripts/ci-sim.sh summary-head "Duo UI tests, part $DUO_PART of $DUO_PARTS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: duo-ui
+          name: duo-ui-${{ matrix.part }}
           path: out/
           if-no-files-found: warn
           retention-days: 7

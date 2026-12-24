@@ -10,8 +10,9 @@
 #                                       sets SIM_UDID and SIM_RUNTIME in GITHUB_ENV
 #   fetch-hinge                         hinge clone pinned at env HINGE_SHA; sets HINGE in GITHUB_ENV
 #   pose flat|closed|laptop|tall        fold and turn the simulator with hinge
-#   duo-counts                          the expected test counts of the Duo passes; sets DUO_FLAT_EXPECTED, DUO_CLOSED_EXPECTED, DUO_STACKED_EXPECTED
-#                                       env UI_TEST_DIR, DUO_CLASSES_FILE, DUO_CLASSES_VAR, DUO_CLOSED_LIST_CMD, DUO_STACKED_LIST_CMD
+#   duo-counts                          the expected test counts of this job's Duo passes; sets DUO_FLAT_EXPECTED, DUO_CLOSED_EXPECTED,
+#                                       DUO_STACKED_EXPECTED. env UI_TEST_DIR, DUO_CLASSES_FILE, DUO_CLASSES_VAR, DUO_CLOSED_LIST_CMD,
+#                                       DUO_PART_LIST_CMD, DUO_PART, DUO_PARTS
 #   check-results <bundle> <label> exact:<n>|nonzero
 #                                       read the executed count and the retried tests from an xcresult; fail on a wrong count
 #   export <bundle> <dir>               export the bundle's attachments (screenshots)
@@ -158,39 +159,43 @@ pose() {
   xcrun simctl io "$SIM_UDID" screenshot --display=LCD-1 "$ROOT/out/pose/$1-inner.png" || true
 }
 
-# duo_counts: the expected executed counts, computed from the Swift sources. Prints each Duo test it finds.
+# duo_counts: the expected executed counts of this job's passes, from the ids make selects for it. Prints each id.
 duo_counts() {
   : "${UI_TEST_DIR:?UI_TEST_DIR is not set}" "${DUO_CLASSES_FILE:?DUO_CLASSES_FILE is not set}"
   : "${DUO_CLASSES_VAR:?DUO_CLASSES_VAR is not set}" "${DUO_CLOSED_LIST_CMD:?DUO_CLOSED_LIST_CMD is not set}"
-  : "${DUO_STACKED_LIST_CMD:?DUO_STACKED_LIST_CMD is not set}"
-  local classes closed stacked total=0 n f id cls method UI_DIR="$ROOT/$UI_TEST_DIR"
+  : "${DUO_PART_LIST_CMD:?DUO_PART_LIST_CMD is not set}" "${DUO_PART:?DUO_PART is not set}" "${DUO_PARTS:?DUO_PARTS is not set}"
+  local classes closed f id cls method pose ids UI_DIR="$ROOT/$UI_TEST_DIR"
+  local nflat=0 nclosed=0 nstacked=0
   classes="$(grep -E "^${DUO_CLASSES_VAR}[[:space:]]*:=" "$ROOT/$DUO_CLASSES_FILE" | sed 's/^[^=]*=//' || true)"
   [[ -n "$classes" ]] || die "no $DUO_CLASSES_VAR line in $DUO_CLASSES_FILE"
-  # The command word-splits on purpose: it is a command line from the env block.
-  # shellcheck disable=SC2086
-  closed="$(cd "$ROOT" && $DUO_CLOSED_LIST_CMD)"
-  # shellcheck disable=SC2086
-  stacked="$(cd "$ROOT" && $DUO_STACKED_LIST_CMD)"
-  echo "Duo classes: $classes"
-  echo "closed ids: $closed"
-  echo "stacked ids: $stacked"
   for f in $classes; do
     [[ -f "$UI_DIR/$f.swift" ]] || die "no $UI_DIR/$f.swift"
-    n="$(grep -cE '^[[:space:]]*(@MainActor[[:space:]]+)?func test[A-Za-z0-9_]*\(' "$UI_DIR/$f.swift" || true)"
-    echo "  $f: $n tests"
-    total=$((total + n))
   done
-  local nclosed=0 nstacked=0
-  for id in $closed $stacked; do
+  # Each command word-splits on purpose: it is a command line from the env block.
+  # shellcheck disable=SC2086
+  closed="$(cd "$ROOT" && $DUO_CLOSED_LIST_CMD)"
+  for id in $closed; do
     cls="${id%%/*}"; method="${id#*/}"
-    grep -qE "func ${method}\(" "$UI_DIR/$cls.swift" || die "test id $id names no method in $cls.swift"
+    grep -qE "func ${method}\(" "$UI_DIR/$cls.swift" || die "closed id $id names no method in $cls.swift"
   done
-  for id in $closed; do nclosed=$((nclosed + 1)); done
-  for id in $stacked; do nstacked=$((nstacked + 1)); done
-  (( total > nclosed + nstacked && nclosed > 0 && nstacked > 0 )) || die "implausible counts: $total Duo tests, $nclosed closed, $nstacked stacked"
-  echo "expected: flat $((total - nclosed - nstacked)), closed $nclosed, stacked $nstacked in each stacked pose"
+  echo "Duo classes: $classes"
+  echo "part $DUO_PART of $DUO_PARTS"
+  for pose in flat closed stacked; do
+    # shellcheck disable=SC2086
+    ids="$(cd "$ROOT" && $DUO_PART_LIST_CMD POSE="$pose")"
+    echo "$pose ids: $ids"
+    for id in $ids; do
+      case "$pose" in
+        flat) nflat=$((nflat + 1)) ;;
+        closed) nclosed=$((nclosed + 1)) ;;
+        stacked) nstacked=$((nstacked + 1)) ;;
+      esac
+    done
+  done
+  (( nflat > 0 )) || die "part $DUO_PART of $DUO_PARTS selects no flat test"
+  echo "expected: flat $nflat, closed $nclosed, stacked $nstacked in each stacked pose"
   {
-    echo "DUO_FLAT_EXPECTED=$((total - nclosed - nstacked))"
+    echo "DUO_FLAT_EXPECTED=$nflat"
     echo "DUO_CLOSED_EXPECTED=$nclosed"
     echo "DUO_STACKED_EXPECTED=$nstacked"
   } >> "$GITHUB_ENV"

@@ -14,10 +14,10 @@ final class MemoryKeychain: KeychainBackend, @unchecked Sendable {
 }
 
 public extension KeyStore {
-    /// A store that holds `key` in memory only.
-    static func memory(holding key: String) -> KeyStore {
+    /// A store that holds `key` in memory only. nil: an empty store.
+    static func memory(holding key: String?) -> KeyStore {
         let store = KeyStore(service: "memory", account: "memory", backend: MemoryKeychain())
-        try? store.save(key)
+        if let key { try? store.save(key) }
         return store
     }
 }
