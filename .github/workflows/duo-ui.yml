@@ -78,8 +78,9 @@ jobs:
     # The labels duo-ui and pro-ui in the if: lines and in ci-done are the second place a copy edits.
     if: ${{ (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'duo-ui')) }}
     runs-on: xcode-27
-    # Provisional cap, from the times of the one unsplit duo-ui job: 43.5 min (run 42625642858), 58.0 min (run 42643271925), cancelled over 60 min (run 42653789986); a passing run took 77 min, with a 62 min flat pass (run 48544529391); a run was cut at the old 90 min cap with its flat pass at 80 min, 71 of 73 flat cases passed and one UI query hang cost 353 s (run 48690808126).
-    timeout-minutes: 120 # provisional
+    # Provisional cap, from the times of the split jobs: 927 to 2365 s over 16 jobs (run 51467170623, attempts 1 and 2). A stuck job
+    # ends here (debt duo-ui-job-hang-unexplained).
+    timeout-minutes: 60 # provisional
     # The number of jobs is the length of this list and no other figure. make and ci-sim.sh read DUO_PART and DUO_PARTS.
     strategy:
       fail-fast: false
@@ -111,19 +112,11 @@ jobs:
       - name: open the Duo
         run: scripts/ci-sim.sh pose flat
       - name: flat pass
-        # Temporary, to read the log of a hung pass. Removed before merge.
-        timeout-minutes: 35
         env:
           RESULT_BUNDLE: ${{ runner.temp }}/results/flat.xcresult
         run: |
           mkdir -p "$(dirname "$RESULT_BUNDLE")"
           scripts/ci-sim.sh run $DUO_FLAT_CMD
-      - name: look at the runner after the flat pass (temporary)
-        if: ${{ !cancelled() }}
-        run: |
-          ps -arwwx -o pcpu,pmem,etime,command | head -20 | cut -c1-200
-          vm_stat | head -12
-          df -h .
       - name: read the flat result
         if: ${{ !cancelled() && env.SIM_UDID != '' }}
         env:
