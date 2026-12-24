@@ -7,6 +7,7 @@ import XCTest
 //
 //   flat    open Duo, 180 degrees, inner screen: window 951 x 669 pt
 //   closed  closed Duo, outer screen: window 466 x 678 pt
+//   stacked laptop (hinge half) or held tall (hinge open), orientation landscape-left: window 669 x 951 pt, the fold across it
 //
 // The sizes come from the duo-card-in-hand mockup README and degen's Duo window helper. They are not re-measured here.
 
@@ -36,10 +37,11 @@ enum DuoMetrics {
 enum DuoPage { case left, right }
 
 enum DuoPose {
-    case flat, closed
+    case flat, closed, stacked
 
     var windowSize: CGSize {
         switch self {
+        case .stacked: CGSize(width: 669, height: 951)
         case .flat: CGSize(width: 951, height: 669)
         case .closed: CGSize(width: 466, height: 678)
         }
