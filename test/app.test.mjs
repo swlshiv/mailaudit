@@ -3,6 +3,9 @@
    Grouped by the thing that would hurt if it broke, not by code structure.
    Every group name is a claim CLAUDE.md makes about the app; if you change one
    deliberately, change the assertion and the prose in the same commit. */
+// The bundle holds the palette. Declared, so that a suite which reads the file by name does not drop this one
+// from its picks.
+// reads: shared/tokens.json
 import {
   ITEMS,
   SAVE_WAIT,

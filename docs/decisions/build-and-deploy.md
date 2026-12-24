@@ -24,7 +24,7 @@ npm run test:send-key # the send-key script's own test
 npm run test:view-rules # the view rules' own test
 npm run test:golden   # the golden files' own test
 npm run test:fail-line # does each suite print its FAIL line when red?
-npm run test:tests-for # the suite selector that the mutation report calls
+npm run test:tests-for # the suite selector, and the suites that read the Swift, page, config and tool files
 npm run check:golden  # do the golden files match what scripts/gen-golden.mjs writes now?
 npm run check:rules   # is the committed rules bundle in step with src/?
 npm run test:rules    # the contract tests for check:rules
