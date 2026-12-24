@@ -141,7 +141,9 @@
 //  45  on a draft it does not run;
 //  46  the rollup and ci-done both need it;
 //  47  no step of it boots or creates a simulator;
-//  48  a change to the Makefile alone is native, since make app-build lives in it.
+//  48  a change to the Makefile alone is native, since make app-build lives in it;
+//  49  duo-ui.yml and the job give XCODE_APP, XCODEGEN_VERSION and XCODEGEN_SHA256 the same values, since GitHub
+//      cannot share an env block across workflow files.
 //
 // No workflow caps a job or a step (owner, 23:30 CST Dec 13, 2026, claude-settings decision
 // hang-stop). Every workflow in .github/workflows is read:
@@ -4953,6 +4955,41 @@ function makefileNativeCheck(text) {
   const without = makefileNativeCheck("^(native/)\n");
   expect("fixture red: a regex with no Makefile fails assertion 48", !without.ok, without.detail);
   const real = makefileNativeCheck(readRepo(".github/native-paths.regex"));
+  expect(real.label, real.ok, real.detail);
+}
+
+// Assertion 49: the pins typed in both workflows are equal. A job env overrides the workflow env.
+const APP_PINS = ["XCODE_APP", "XCODEGEN_VERSION", "XCODEGEN_SHA256"];
+function appPinCheck(duoText, checksText) {
+  const duo = duoText === null ? {} : parseWorkflow(duoText);
+  const checks = checksText === null ? {} : parseWorkflow(checksText);
+  const job = checks.jobs?.[BUILD_JOB];
+  const problems = [];
+  for (const k of APP_PINS) {
+    const own = Object.values(duo.jobs ?? {}).map((j) => j.env?.[k]);
+    const inDuo = [...new Set([duo.env?.[k], ...own].filter((v) => v != null))];
+    const inApp = job?.env?.[k] ?? checks.env?.[k];
+    if (!inDuo.length) problems.push(`duo-ui.yml sets no ${k}`);
+    if (inApp == null) problems.push(`${BUILD_JOB} sets no ${k}`);
+    if (inDuo.length && inApp != null && (inDuo.length > 1 || inDuo[0] !== inApp)) problems.push(`${k} differs`);
+  }
+  return { label: `49 duo-ui.yml and ${BUILD_JOB} pin the same Xcode and xcodegen`, ok: !problems.length, detail: problems.join("; ") };
+}
+{
+  const block = (indent) => APP_PINS.map((k) => `${indent}${k}: "${k}-1"\n`).join("");
+  const duo = `env:\n${block("  ")}jobs:\n  duo-ui:\n    runs-on: ${XCODE}\n`;
+  const app = `jobs:\n  ${BUILD_JOB}:\n    env:\n${block("      ")}`;
+  const good = appPinCheck(duo, app);
+  expect(`fixture good: ${good.label}`, good.ok, good.detail);
+  for (const k of APP_PINS) {
+    const line = `${k}: "${k}-1"`;
+    for (const [what, r, want] of [
+      ["differs", appPinCheck(duo, mutate(app, line, `${k}: "${k}-2"`)), `${k} differs`],
+      ["is gone from duo-ui.yml", appPinCheck(mutate(duo, `  ${line}\n`, ""), app), `duo-ui.yml sets no ${k}`],
+      [`is gone from ${BUILD_JOB}`, appPinCheck(duo, mutate(app, `      ${line}\n`, "")), `${BUILD_JOB} sets no ${k}`],
+    ]) expect(`fixture red: ${k} ${what} fails assertion 49`, r.detail === want, r.detail);
+  }
+  const real = appPinCheck(readRepo(".github/workflows/duo-ui.yml"), WORKFLOW_TEXT);
   expect(real.label, real.ok, real.detail);
 }
 
