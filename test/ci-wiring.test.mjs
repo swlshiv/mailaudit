@@ -64,6 +64,11 @@
 //  36  the scope job's BASE env reads github.event.merge_group.base_sha;
 //  37  the if or elif line of that step's script that sends pull_request to the diff sends merge_group too.
 //
+// A draft skips checks.yml, so .github/workflows/lane-touched-tests.yml runs the test files the pull
+// request edits (decision ci-skips-draft-prs):
+//  38  its job touched runs on a draft only, its touched-tests step has profile mailaudit, a push
+//      (synchronize) starts it, and its checkout has fetch-depth: 0, since this file reads history.
+//
 // The milestone workflow (.github/workflows/milestone.yml) and its job in checks.yml
 // are checked the same way, with letter ids:
 //   a   its only trigger is workflow_dispatch; any other trigger fails it;
@@ -3641,6 +3646,28 @@ const show = (r) => {
   const wf = WORKFLOW_TEXT;
   for (const r of [...mutationJobChecks(wf), ...needsChecks(wf)]) show(r);
   for (const r of knownDefectChecks(readOrNull(KNOWN_DEFECTS), ROOT)) show(r);
+}
+
+// 38: a draft runs the test files its pull request edits.
+{
+  const text = readOrNull(resolve(ROOT, ".github/workflows/lane-touched-tests.yml"));
+  const jobs = parsedJobs(text);
+  const job = jobOf(jobs, "touched");
+  const bad = [];
+  if (jobs === null) bad.push("the workflow is missing or outside the parser's subset");
+  else if (job === undefined) bad.push("no job touched");
+  else {
+    const types = parseWorkflow(text).on?.pull_request?.types;
+    const profile = steps(job).find((s) => s.uses === `${ACTIONS}touched-tests@${ACTION_PIN}`)?.with?.profile;
+    const depths = steps(job)
+      .filter((s) => typeof s.uses === "string" && s.uses.startsWith(CHECKOUT))
+      .map((s) => String(s.with?.["fetch-depth"]));
+    if (normIf(ifText(job)) !== "github.event.pull_request.draft") bad.push(`job if: ${JSON.stringify(ifText(job))}`);
+    if (profile !== MUTATION_PROFILE) bad.push(`touched-tests profile: ${JSON.stringify(profile ?? null)}`);
+    if (!Array.isArray(types) || !types.includes("synchronize")) bad.push(`pull_request types: ${JSON.stringify(types ?? null)}`);
+    if (depths.length === 0 || depths.some((d) => d !== "0")) bad.push(`checkout fetch-depth: ${JSON.stringify(depths)}`);
+  }
+  expect("38 lane-touched-tests.yml runs the edited test files of a draft", bad.length === 0, bad.join("; "));
 }
 
 // Fixtures for 13 to 25. Each red edit must move the named assertion, and the good text must pass all of them.
