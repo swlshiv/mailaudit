@@ -92,7 +92,7 @@ extension XCUIApplication {
         byID("orphaned-cancel").tap()
         // At a large size on the closed Duo, closing the composer can leave the record button under the head.
         // isHittable reads true for a button under the pinned head, so the frames decide.
-        for _ in 0..<5 where byID("orphaned-record").frame.minY < byID("running-head").frame.maxY { swipeDown() }
+        for _ in 0..<5 where byID("orphaned-record").frame.minY < headBottom { swipeDown() }
         // At a large size on the closed Duo this tap opens no composer, so the two new-composer pictures are left out.
         byID("orphaned-record").tap()
         let again = byID("orphaned-input")
@@ -112,6 +112,12 @@ extension XCUIApplication {
 }
 
 extension XCUIApplication {
+    /// Where the pinned head ends, 0 while it is not pinned: the head is in the accessibility tree only then.
+    @MainActor var headBottom: CGFloat {
+        let head = byID("running-head")
+        return head.exists ? head.frame.maxY : 0
+    }
+
     /// With the composer open and a suggestion showing, the card name field lies below the pinned head, and the first
     /// suggestion lies above the keys. `strip` is what the keys draw above their reported top (44 on the Duo, 0 on the iPhone).
     @MainActor func requireNameFieldOnScreen(strip: CGFloat, _ where_: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -120,7 +126,7 @@ extension XCUIApplication {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "\(where_): the typed name suggests nothing", file: file, line: line)
         let keys = requireComposerKeysUp(file: file, line: line)
         let field = byID("orphaned-input").settledFrame()
-        let head = byID("running-head").frame.maxY
+        let head = headBottom
         XCTAssertGreaterThanOrEqual(field.minY, head - 1, "\(where_): the card name field \(field) is under the head, which ends at \(head)", file: file, line: line)
         XCTAssertLessThanOrEqual(row.settledFrame().maxY, keys.minY - strip + 1,
                                  "\(where_): the first suggestion \(row.frame) is under the keys drawn from \(keys.minY - strip)", file: file, line: line)
