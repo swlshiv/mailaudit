@@ -16,7 +16,7 @@
     "test:key-state": "node test/native-key-state.test.mjs",
     "test:ask-focus": "node test/native-ask-focus.test.mjs",
     "test:fail-line": "node test/fail-line.test.mjs",
-    "test:tests-for": "node test/tests-for.test.mjs",
+    "test:tests-for": "node test/tests-for.test.mjs && node test/swift-kit.test.mjs && node test/swift-app.test.mjs && node test/design-pages.test.mjs && node test/repo-config.test.mjs && node test/extension-pages.test.mjs && node test/screen-tools.test.mjs",
     "test:milestone-due": "node test/milestone-due.test.mjs",
     "test:worker": "node worker/core.test.mjs",
     "test:extension": "node test/extension-core.test.mjs && node test/extension-ui.test.mjs",
