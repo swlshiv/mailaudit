@@ -4,7 +4,7 @@
 //
 // Prints the suites of the narrowest tier that has one, and each suite that declares the path,
 // sorted by path, one per line. It exits 0 even with no match, 2 with no argument, and 1 when a
-// declared entry matches no tracked file, with a line that names the suite and the entry. A suite is a file the profile's tests regex names (claude-settings hooks/mutate_guard.py, profile
+// declared entry matches no tracked file: after the picks, a line names the suite and the entry. A suite is a file the profile's tests regex names (claude-settings hooks/mutate_guard.py, profile
 // "mailaudit"): test/<name>.test.mjs or worker/core.test.mjs.
 //
 //   Tier 1: a suite that imports the path: a static import, an export from, or a dynamic
@@ -252,12 +252,12 @@ function main() {
   ].filter((p) => SUITE.test(p) && existsSync(join(root, p)));
   const files = rels.map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
   const stale = staleEntries(root, files);
+  // The picks go first: a deleted file that was an entry's only match makes that entry stale.
+  for (const suite of suitesFor(target, files)) console.log(suite);
   if (stale.length) {
     console.error(stale.join("\n"));
     process.exitCode = 1;
-    return;
   }
-  for (const suite of suitesFor(target, files)) console.log(suite);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
