@@ -55,7 +55,7 @@ Rewritten in place on each run by compliance-check.
 | Design: ui copy | known gap | in shape | 161 UI files get no STE check | compliance_probes design |
 | Copies | in shape | in shape | no copies of claude-settings things | find_copies.py exit 0 |
 | Words | in shape | in shape | no retired words; glossary read at f3578d7 of claude-settings | compliance_probes words |
-| iOS | out | in shape | UI tests run in duo-ui.yml and milestone.yml on PR CI | compliance_probes ios |
+| iOS | in shape | in shape | no UI test starts on a pull request with no label | compliance_probes ios |
 | iOS: make targets | pass | in shape | phone, testflight and native-check | compliance_probes ios |
 | iOS: ship path | pass | in shape | phone and testflight call ios-ship | compliance_probes ios |
 | iOS: project file | pass | in shape | XcodeGen project at native/project.yml | compliance_probes ios |
@@ -63,7 +63,7 @@ Rewritten in place on each run by compliance-check.
 | iOS: swift 6 | pass | in shape | Swift 6 language mode | compliance_probes ios |
 | iOS: ci runner | pass | in shape | macos-26 | compliance_probes ios |
 | iOS: ci checks | pass | in shape | package tests and an app compile on each pull request | compliance_probes ios |
-| iOS: slow tests | gap | in shape | .github/workflows/duo-ui.yml and milestone.yml run UI tests on PR CI, the probe says once per batch on the Mac | compliance_probes ios |
+| iOS: slow tests | pass | in shape | no UI tests on a push, a queue run or a pull request with no label | compliance_probes ios |
 | iOS: test diagnostics | pass | in shape | every xcodebuild test sets -collect-test-diagnostics never | compliance_probes ios |
 | iOS: account ids | pass | in shape | none in the repo | compliance_probes ios |
 | Supersede | in shape | in shape | 11 file(s) read, no hits | compliance_probes supersede |

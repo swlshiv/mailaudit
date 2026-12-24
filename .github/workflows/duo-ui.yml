@@ -1,15 +1,15 @@
 # The UI tests that need a simulator the milestone workflow does not run, on a GitHub-hosted Mac with Xcode 27.
 #   duo-ui    the Duo classes (DUO_UI_TESTS in the Makefile) on an iPhone Duo simulator, split over eight jobs. Each job runs its
 #             share of the tests in a flat pass, a closed pass, then the laptop and held-tall passes (skipped while the share has none).
-#             It runs on a ready pull request, or on a draft that carries the label duo-ui.
+#             It starts on a pull request that carries the label duo-ui, or by hand: gh workflow run duo-ui.yml.
 #   pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d
 #             the milestone split in four shards (make ui-a, ui-b1, ui-b2, ui-b3) on an iPhone 18 Pro simulator. Only the label pro-ui starts them:
 #             the non-Duo suite has known reds (decision milestone-runs-full-suite), so an automatic run would turn every native PR red.
 #             All four shards leave out the Makefile list UI_KNOWN_RED; the milestone run does not.
 # The steps live in scripts/ci-sim.sh. The tests run through the Makefile, which is the one home of the run.
 #
-# This workflow runs on pull requests only, never on push, schedule or dispatch. The merge tool counts every check on a pull request,
-# so a red run blocks its own PR. A workflow file with no main trigger has no main run for the merge tool to judge.
+# This workflow runs on pull requests and by dispatch, never on push or schedule. The merge tool counts every check on a pull request,
+# so a red run blocks its own PR. A dispatch on main is a main run: a red one opens a CI alarm issue and makes main read red.
 # It is not in all-jobs-passed: joining needs a checks.yml edit, and milestone stays out until it has green runs too.
 name: duo-ui
 
@@ -59,16 +59,17 @@ on:
       - "shared/**"
       - ".github/workflows/duo-ui.yml"
       - "scripts/ci-sim.sh"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# Every run runs every job the pull request's current labels and draft state call for. So a newer run of the same
+# Every run of a pull request runs every job its current labels call for. So a newer run of the same
 # pull request (a push or a label) repeats the older run's jobs, and cancelling the older run loses nothing.
-# The draft state is in the group, so a draft run (which runs only a job its labels call for) never
-# cancels a ready run. This workflow has no push, schedule or dispatch trigger, so no main run can be cancelled.
+# The draft state is in the group, so a draft run never cancels a ready run. A dispatch has no pull request,
+# so its group holds the run id: no dispatch cancels another, and a cancelled run on main would read UNKNOWN.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: true
 
 # Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
@@ -81,7 +82,7 @@ jobs:
     # xcode-27 is the runner-images xcode-27-arm64 image: Xcode 27.1 and the iOS 27.1 SDK.
     # Do not change it to macos-26: degen found that Xcode 26.6 on macos-26 compiles out the Duo fold code. runs-on reads no env.
     # The labels duo-ui and pro-ui in the if: lines and in ci-done are the second place a copy edits.
-    if: ${{ (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'duo-ui')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'duo-ui') }}
     runs-on: xcode-27
     # The number of jobs is the length of this list and no other figure. make and ci-sim.sh read DUO_PART and DUO_PARTS.
     strategy:
@@ -185,7 +186,7 @@ jobs:
       - name: record the result
         if: ${{ !cancelled() }}
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: scripts/ci-sim.sh summary-head "Duo UI tests, part $DUO_PART of $DUO_PARTS"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -406,10 +407,10 @@ jobs:
           retention-days: 7
 
   # A run that ends red posts one comment on the pull request, which wakes the session that watches it (rule git-ci-done-comment-wakes).
-  # It runs when any of the five jobs was due: a ready pull request or the label duo-ui for duo-ui, the label pro-ui for the four pro jobs.
+  # It runs when any of the five jobs was due on a pull request: the label duo-ui for duo-ui, the label pro-ui for the four pro jobs.
   ci-done:
     needs: [duo-ui, pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'duo-ui') || contains(github.event.pull_request.labels.*.name, 'pro-ui')) }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'duo-ui') || contains(github.event.pull_request.labels.*.name, 'pro-ui')) }}
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

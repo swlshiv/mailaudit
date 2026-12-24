@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The simulator steps of the duo-ui workflow, one home for its five jobs (duo-ui, pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d).
-# Each subcommand prints what it reads, so a red run says why. Only the workflow runs this script.
-# Every repo-specific value comes from the env: block at the top of the workflow. This script holds none, and a
+# The app-build job of checks.yml uses install-xcodegen too, and boots no simulator.
+# Each subcommand prints what it reads, so a red run says why. Only a workflow runs this script.
+# Every repo-specific value comes from the env: block of the workflow or job. This script holds none, and a
 # subcommand fails when a value it needs is unset or empty.
 #
 #   run <command words>                 run a command from the env block (BUILD_CMD, DUO_FLAT_CMD ...); fails when it is empty
@@ -299,7 +300,7 @@ export_attachments() {
 summary_head() {
   {
     echo "### $1"
-    echo "- PR head sha: ${HEAD_SHA:-unknown} (merge sha ${GITHUB_SHA:-unknown})"
+    echo "- head sha: ${HEAD_SHA:-unknown} (merge sha ${GITHUB_SHA:-unknown})"
     echo "- Xcode: $(xcodebuild -version | tr '\n' ' ')"
     echo "- runtime: ${SIM_RUNTIME:-none}"
     [[ -z "${HINGE:-}" ]] || echo "- hinge sha: ${HINGE_SHA:?HINGE_SHA is not set}"
