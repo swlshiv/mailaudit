@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 576cf661683cc0cf86d416f192290c4eae09cf5c
+Built from commit a89c73753e55a6435225c6471ed9aadf80b89c7f
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -286,6 +286,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `duo-post-bar-unmeasured-s-m` | On Card in Hand on the open Duo, the pinned Post bar is 53 pt (owner item 103 b, 2026-11-19 19:26 CST; decision `duo-card-in-hand`): a 1 pt hairline, 4 pt, the 44 pt Post button, 4 pt. | [`docs/debts/duo-post-bar-unmeasured-s-m.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/duo-post-bar-unmeasured-s-m.md) |
 | `duo-stacked-poses-unbuilt` | Ruled item 28 of `duo-card-in-hand` sets the stacked poses, laptop and held tall. | [`docs/debts/duo-stacked-poses-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/duo-stacked-poses-unbuilt.md) |
 | `duo-tab-items-twice` | RootView names each tab's title, symbol and badge twice: once for the system tab bar and once for the Duo's custom bar. | [`docs/debts/duo-tab-items-twice.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/duo-tab-items-twice.md) |
+| `duo-ui-job-hang-unexplained` | 2 of 4 runs of the split `duo-ui` job had one job stay in its flat pass for 47 to 60 minutes until a hand cancel (runs 51441945764 and 51453567919, 2026-12-23, both before main's merge of the native composer work). | [`docs/debts/duo-ui-job-hang-unexplained.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/duo-ui-job-hang-unexplained.md) |
 | `failed-photo-download-no-retry` | When a merge's photo download fails, the id stays in the ledger and the tile stays blank. | [`docs/debts/failed-photo-download-no-retry.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/failed-photo-download-no-retry.md) |
 | `find-pill-hides-row-contrast` | Under owner ruling 95 b (page item 95, option b, 2026-11-21 19:54 CST), the native accessibility audit skips the contrast type on every element whose frame shares area with the Find pill's frame (`audit-skips-measured-flags`). | [`docs/debts/find-pill-hides-row-contrast.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/find-pill-hides-row-contrast.md) |
 | `half-open-socket-has-no-ping` | A socket that stays open and hears nothing gets no ping. | [`docs/debts/half-open-socket-has-no-ping.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/half-open-socket-has-no-ping.md) |
