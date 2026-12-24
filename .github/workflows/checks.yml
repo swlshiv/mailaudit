@@ -36,6 +36,7 @@ on:
       - "README.md"
       - ".github/workflows/checks.yml"
       - ".github/native-paths.regex"
+      - "Makefile"
       - ".github/dependabot.yml"
       - ".github/known-defects.json"
   pull_request:
@@ -394,6 +395,7 @@ jobs:
     env:
       WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native == 'true' }}
       # The same pins as the env block of duo-ui.yml, which GitHub cannot share across workflow files.
+      # The Xcode and xcodegen pins in the two files must match, and a test holds them equal.
       XCODE_APP: /Applications/Xcode_27.1.app
       XCODEGEN_VERSION: "2.46.0"
       XCODEGEN_SHA256: "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806"
