@@ -24,7 +24,7 @@ What each check asks, and the two traps in the icon pipeline.
 
 - `check-build-ignores-seed` — The build check compares the whole page.
 - `ci-filters-guarantee-no-rebuild` — CI filters replace the old no-workflows guarantee.
-- `ci-skips-draft-prs` — CI skips draft pull requests, and the rollup with them.
+- `ci-skips-draft-prs` — The checks and their rollup skip drafts. A draft runs the test files it edits.
 - `milestone-runs-full-suite` — The full Swift suite runs at milestones, by dispatch only.
 - `duo-ui-runs-on-pr-label` — The Duo UI tests run on pull requests, split over eight jobs, and the Pro ones by label.
 - `pages-queued-workflow-fix` — A stuck Pages deploy needs a new commit, not a re-run.
