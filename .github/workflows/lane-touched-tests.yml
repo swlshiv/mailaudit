@@ -1,0 +1,30 @@
+# A draft runs the test files its pull request edits, by the shared action. A green run proves no other test.
+# The job is not in all-jobs-passed: checks.yml skips drafts, and this runs on drafts only.
+name: lane-touched-tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, converted_to_draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}
+  cancel-in-progress: true
+
+jobs:
+  touched:
+    if: ${{ github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/New_York # test 38.9 skips itself in UTC (decision ci-runs-in-utc)
+    steps:
+      # fetch-depth 0: test:ci-wiring reads history to check that each known defect's id names a commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: {node-version: "22"}
+      - uses: swlshiv/claude-settings/actions/touched-tests@stable # tracks claude-settings stable
+        with:
+          profile: mailaudit
