@@ -78,7 +78,7 @@ Plan: docs/decisions/duo-ui-runs-on-pr-label.md#gate (native)
 ## Unmeasured
 
 - The hosted time of the Duo passes beyond the two runs measured here: CI runs 42549989429 and 42577148982. Debt `native-job-hosted-time-unmeasured` covers the hosted time of the UI tests.
-- An all-skipped run of this file, on a pull request with neither label. By a read of claude-settings `judge_runs` at 84eae56e, not a measured merge, it is red only when every run of the head skipped. The `checks.yml` run of a ready pull request does not skip.
+- An all-skipped run of this file, on a pull request with neither label. By a read of the run judge in claude-settings at 84eae56e, not a measured merge, it is red only when every run of the head skipped. The `checks.yml` run of a ready pull request does not skip.
 
 ## Unproven
 
