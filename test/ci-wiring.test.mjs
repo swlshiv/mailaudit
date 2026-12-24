@@ -133,6 +133,15 @@
 // A new check in the suite job goes into one shard and into SUITE_WORK in the same commit.
 // A step that only downloads hang-shell (if: false) never runs, so s3 and g leave it out.
 //
+// The app-build job of checks.yml compiles the app, since duo-ui.yml no longer starts on each ready pull request
+// (owner, 2026-12-24 16:04 CST: "ok u have my permission to loosen it up then have it bend to ours"):
+//  42  the job exists and a step runs make app-build;
+//  43  on a ready pull request that touches native code, or whose scope job failed, it compiles on xcode-27;
+//  44  on a docs-only pull request it passes, compiles nothing and takes no xcode-27 Mac;
+//  45  on a draft it does not run;
+//  46  the rollup and ci-done both need it;
+//  47  no step of it boots or creates a simulator.
+//
 // No workflow caps a job or a step (owner, 23:30 CST Dec 13, 2026, claude-settings decision
 // hang-stop). Every workflow in .github/workflows is read:
 //  39  no job and no step sets timeout-minutes;
@@ -161,6 +170,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { evalExpr, interpolate } from "./gha-expr.mjs";
 import { PART_COUNT, partFromEnv, partGate } from "./app-parts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -4824,6 +4834,112 @@ for (const r of docsJobChecks(DOCS_GOOD)) expect(`fixture good: ${r.label}`, r.o
   for (const r of partSelectChecks({ select: partFromEnv, gateOf: partGate, count: PART_COUNT })) show(r);
   for (const r of docsJobChecks(wf)) show(r);
 }
+
+// The app-build job (42 to 47): fixtures, then checks.yml.
+const BUILD_JOB = "app-build";
+function buildJobChecks(text) {
+  const doc = text === null ? {} : parseWorkflow(text);
+  const jobs = doc.jobs ?? {};
+  const job = jobs[BUILD_JOB];
+  const result = (id, label, fn) => {
+    let detail;
+    try {
+      detail = fn();
+    } catch (e) {
+      detail = e.message;
+    }
+    return { id, label: `${id} ${label}`, ok: detail === "", detail };
+  };
+  const compiles = (s, stepEnv) =>
+    String(s.run ?? "")
+      .replace(/\$\{?(\w+)\}?/g, (whole, name) => stepEnv[name] ?? whole)
+      .split("\n")
+      .some((l) => !l.trim().startsWith("#") && /\bmake\s+app-build(?![\w-])/.test(l));
+  const buildSteps = () => steps(job).filter((s) => compiles(s, { ...doc.env, ...job.env, ...s.env }));
+  const exists = result("42", `job ${BUILD_JOB} exists and runs make app-build`, () => {
+    if (!isMap(job)) return `no job ${BUILD_JOB}`;
+    return buildSteps().length ? "" : "no step runs make app-build";
+  });
+  if (!exists.ok) return [exists];
+
+  // What one run of the job does: whether it starts, on which runner, and whether a compile step runs.
+  const runOf = ({ draft = false, scope = "success", native = "true" }) => {
+    const ctx = {
+      cancelled: false,
+      "github.event_name": "pull_request",
+      "github.event.pull_request.draft": draft,
+      "github.ref": "refs/pull/7/merge",
+      "needs.suite.result": "success",
+      "needs.scope.result": scope,
+      "needs.scope.outputs.native": scope === "success" ? native : "",
+    };
+    const starts = job.if == null || Boolean(evalExpr(job.if, ctx));
+    for (const [k, v] of Object.entries(job.env ?? {})) ctx[`env.${k}`] = interpolate(v, ctx);
+    return {
+      starts,
+      runner: interpolate(job["runs-on"], ctx),
+      builds: starts && buildSteps().some((s) => s.if == null || Boolean(evalExpr(s.if, ctx))),
+    };
+  };
+  const nativeRuns = () => {
+    for (const [what, sc] of [["a ready native pull request", {}], ["a failed scope job", { scope: "failure" }]]) {
+      const r = runOf(sc);
+      if (!r.builds) return `it compiles nothing on ${what}`;
+      if (r.runner !== XCODE) return `on ${what} it runs on ${r.runner}, not ${XCODE}`;
+    }
+    return "";
+  };
+  const docsOnly = () => {
+    const r = runOf({ native: "false" });
+    if (!r.starts) return "the job is skipped, so the rollup that needs it goes red";
+    if (r.builds) return "it compiles on a docs-only pull request";
+    return r.runner === XCODE ? `it takes an ${XCODE} Mac for a docs-only pull request` : "";
+  };
+  return [
+    exists,
+    result("43", `${BUILD_JOB} compiles on ${XCODE} for native code`, nativeRuns),
+    result("44", `${BUILD_JOB} passes with no Mac on a docs-only pull request`, docsOnly),
+    result("45", `${BUILD_JOB} does not run on a draft`, () => (runOf({ draft: true }).starts ? "it runs on a draft" : "")),
+    result("46", `${ROLLUP} and ${CI_DONE} need ${BUILD_JOB}`, () =>
+      [ROLLUP, CI_DONE].filter((n) => !needsOf(jobs[n]).includes(BUILD_JOB)).map((n) => `${n} does not need it`).join("; ")
+    ),
+    result("47", `${BUILD_JOB} uses no simulator`, () =>
+      steps(job).some((s) => /simctl|create-sim|hinge/.test(String(s.run ?? ""))) ? "a step creates or boots a simulator" : ""
+    ),
+  ];
+}
+
+const BUILD_GOOD = [
+  "jobs:",
+  `  ${BUILD_JOB}:`,
+  "    needs: [suite, scope]",
+  "    if: ${{ !cancelled() && needs.suite.result == 'success' && !github.event.pull_request.draft }}",
+  "    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') && 'xcode-27' || 'ubuntu-latest' }}",
+  "    env:",
+  "      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native == 'true' }}",
+  "      BUILD_CMD: make app-build",
+  "    steps:",
+  "      - run: scripts/ci-sim.sh run $BUILD_CMD",
+  "        if: env.WORK == 'true'",
+  `  ${ROLLUP}:`,
+  `    needs: [${BUILD_JOB}]`,
+  `  ${CI_DONE}:`,
+  `    needs: [${BUILD_JOB}, ${ROLLUP}]`,
+].join("\n") + "\n";
+const BUILD_RED = [
+  ["the job runs no compile", mutate(BUILD_GOOD, "BUILD_CMD: make app-build", "BUILD_CMD: make kit-test"), "42"],
+  ["a failed scope job skips the compile", mutate(BUILD_GOOD, "      WORK: ${{ needs.scope.result != 'success' || ", "      WORK: ${{ "), "43"],
+  ["the Mac starts for every pull request", mutate(BUILD_GOOD, "|| 'ubuntu-latest'", "|| 'xcode-27'"), "44"],
+  ["the draft guard is gone", mutate(BUILD_GOOD, " && !github.event.pull_request.draft", ""), "45"],
+  ["ci-done does not need it", mutate(BUILD_GOOD, `needs: [${BUILD_JOB}, ${ROLLUP}]`, `needs: [${ROLLUP}]`), "46"],
+  ["a step creates a simulator", mutate(BUILD_GOOD, "    steps:\n", "    steps:\n      - run: scripts/ci-sim.sh create-sim x\n"), "47"],
+];
+for (const [name, text, id] of BUILD_RED) {
+  const failed = buildJobChecks(text).filter((r) => !r.ok).map((r) => r.id);
+  expect(`fixture red: ${name} fails assertion ${id}`, JSON.stringify(failed) === JSON.stringify([id]), `failed assertions: ${JSON.stringify(failed)}`);
+}
+for (const r of buildJobChecks(BUILD_GOOD)) expect(`fixture good: ${r.label}`, r.ok, r.detail);
+for (const r of buildJobChecks(WORKFLOW_TEXT)) expect(r.label, r.ok, r.detail);
 
 // The real files: every Swift file of the UI test target.
 {
