@@ -16,7 +16,7 @@ UI_TEST ?= sim-test
 # The pro-ui workflow splits that second share in three: UI_TESTS_B1 (ui-b1), UI_TESTS_B2 (ui-b2, the Stamp class alone,
 # the slowest) and every other class (ui-b3). ui-b stays whole for the milestone workflow.
 # test/ci-wiring.test.mjs proves each class is in exactly one of A, B1, B2, the rest and Duo.
-DUO_UI_TESTS := DuoHandUITests DuoSpreadUITests DuoShellUITests DuoFindPillUITests
+DUO_UI_TESTS := DuoHandUITests DuoSpreadUITests DuoShellUITests DuoFindPillUITests DuoRecentUITests
 UI_TESTS_A := AuditSkippingTabBarUITests LedgerSyncUITests MastheadBackupUITests MastheadPaintUITests OrphanedUITests
 UI_TESTS_B1 := PackageBulkUITests PackageCardUITests PackagesShellUITests
 UI_TESTS_B2 := PackageStampUITests
@@ -34,7 +34,7 @@ UI_KNOWN_RED := PackageStampUITests/testAccessibilityAuditStampRemoveArmed
 UI_SKIP_KNOWN_RED := $(if $(filter 1,$(KNOWN_RED)),$(addprefix -skip-testing:ManifestUITests/,$(UI_KNOWN_RED)))
 # The Duo test methods that call requirePose(.closed), as Class/method. They run in the closed pose; every other Duo test runs flat.
 # scripts/ci-sim.sh duo-counts proves each id names a method in the Swift sources.
-DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoShellUITests/testClosedSyncLineShots DuoSpreadUITests/testClosedTallyIsOnePage DuoSpreadUITests/testClosedOrphanedComposerSaveClearsTheKeys DuoSpreadUITests/testClosedOrphanedComposerPictures DuoFindPillUITests/testClosedDuoPackagesShowsThePill DuoFindPillUITests/testClosedDuoEmptyListClearSearchIsAboveTheKeyboard DuoFindPillUITests/testClosedDuoTypedSearchShowsItsFirstMatchAboveTheKeyboard
+DUO_CLOSED_TESTS := DuoShellUITests/testClosedKeepsSystemBar DuoShellUITests/testClosedSyncLineShots DuoSpreadUITests/testClosedTallyIsOnePage DuoSpreadUITests/testClosedOrphanedComposerSaveClearsTheKeys DuoSpreadUITests/testClosedOrphanedComposerPictures DuoFindPillUITests/testClosedDuoPackagesShowsThePill DuoFindPillUITests/testClosedDuoEmptyListClearSearchIsAboveTheKeyboard DuoFindPillUITests/testClosedDuoTypedSearchShowsItsFirstMatchAboveTheKeyboard DuoRecentUITests/testClosedRecentPicturesAndFrames
 # The Duo test methods of the stacked poses (laptop and held tall), as Class/method. The list is empty until those tests exist.
 # The flat pass skips them, and the same list runs once in each stacked pose.
 DUO_STACKED_TESTS :=
