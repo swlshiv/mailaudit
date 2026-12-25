@@ -66,6 +66,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# git ends a transfer that stays under 10 bytes a second for 600 seconds, and checkout then tries again: a `uses:`
+# step has no hang shell (claude-settings decision hang-stop).
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: "10"
+  GIT_HTTP_LOW_SPEED_TIME: "600"
+
 # Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
 defaults:
   run:
