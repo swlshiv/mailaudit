@@ -146,6 +146,13 @@
 //  49  duo-ui.yml and the job give XCODE_APP, XCODEGEN_VERSION and XCODEGEN_SHA256 the same values, since GitHub
 //      cannot share an env block across workflow files.
 //
+// A change that cannot be read runs the work:
+//  50  the scope job's script, run by bash -e in a planted git repo, writes native and screens as the diff says,
+//      and leaves an output true when its grep or git fails: a missing or invalid native regex file, a grep that
+//      cannot run, a base git cannot read;
+//  51  each read of a scope output in a runs-on, a job env or a step if:, in any job, is != 'false', so an
+//      empty output keeps the work.
+//
 // No workflow caps a job or a step (owner, 23:30 CST Dec 13, 2026, claude-settings decision
 // hang-stop). Every workflow in .github/workflows is read:
 //  39  no job and no step sets timeout-minutes;
@@ -5034,6 +5041,131 @@ function appPinCheck(duoText, checksText) {
     ]) expect(`fixture red: ${k} ${what} fails assertion 49`, r.detail === want, r.detail);
   }
   const real = appPinCheck(readRepo(".github/workflows/duo-ui.yml"), WORKFLOW_TEXT);
+  expect(real.label, real.ok, real.detail);
+}
+
+// Assertion 50: the real scope script in a planted repo. Its env replaces the caller's, so no caller git
+// variable reaches it. `regex` null plants no native regex file, and `brokenGrep` puts a grep that exits 2 on PATH.
+function scopeOutputs(run, { regex, changed, base, brokenGrep = false }) {
+  const root = join(runFolder(), `scope-${sandboxCount++}`);
+  const repo = join(root, "repo");
+  const bin = join(root, "bin");
+  for (const d of [repo, bin]) mkdirSync(d, { recursive: true });
+  const env = {
+    PATH: brokenGrep ? `${bin}:${process.env.PATH ?? ""}` : (process.env.PATH ?? ""),
+    HOME: root,
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_GLOBAL: join(root, "no-gitconfig"),
+  };
+  if (brokenGrep) {
+    writeFileSync(join(bin, "grep"), "#!/bin/sh\nexit 2\n");
+    chmodSync(join(bin, "grep"), 0o755);
+  }
+  const git = (...args) => {
+    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args], { cwd: repo, env, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const plant = (rel, text) => {
+    mkdirSync(dirname(join(repo, rel)), { recursive: true });
+    writeFileSync(join(repo, rel), text);
+  };
+  git("init", "-q");
+  if (regex !== null) plant(".github/native-paths.regex", regex);
+  plant("seed", "seed\n");
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  const head = git("rev-parse", "HEAD");
+  plant(changed, "change\n");
+  git("add", "-A");
+  git("commit", "-qm", "change");
+  const file = join(root, "scope.sh");
+  const output = join(root, "github-output");
+  writeFileSync(file, `${run}\n`);
+  writeFileSync(output, "");
+  const r = spawnSync("bash", ["-e", file], {
+    cwd: repo,
+    env: { ...env, EVENT: "pull_request", BASE: base ?? head, GITHUB_OUTPUT: output },
+    encoding: "utf8",
+  });
+  const got = Object.fromEntries(readFileSync(output, "utf8").split("\n").filter(Boolean).map((l) => l.split("=")));
+  return { status: r.status, native: got.native, screens: got.screens };
+}
+{
+  const run = WORKFLOW_TEXT === null ? undefined : steps(parseWorkflow(WORKFLOW_TEXT).jobs?.scope).find((s) => s.id === "d")?.run;
+  const regex = readRepo(".github/native-paths.regex");
+  if (!run || regex === null) expect("50 the scope job has a step d with a script, and the native regex file reads", false);
+  else {
+    const native = "native/ManifestKit/a.swift";
+    for (const [what, plant, wantNative, wantScreens] of [
+      ["a missing native regex file keeps both", { regex: null, changed: native }, "true", "true"],
+      ["an invalid native regex keeps both", { regex: "(\n", changed: native }, "true", "true"],
+      ["a grep that cannot run keeps both", { regex, changed: "README.md", brokenGrep: true }, "true", "true"],
+      ["a native file is native work only", { regex, changed: native }, "true", "false"],
+      ["a page file is screens work only", { regex, changed: "src/page.jsx" }, "false", "true"],
+      ["a Markdown file is no work", { regex, changed: "README.md" }, "false", "false"],
+      ["a base git cannot read keeps both", { regex, changed: "README.md", base: "0".repeat(40) }, "true", "true"],
+    ]) {
+      const r = scopeOutputs(run, plant);
+      expect(
+        `50 scope script: ${what}`,
+        r.status === 0 && r.native === wantNative && r.screens === wantScreens,
+        `exit ${r.status}, native=${r.native} screens=${r.screens}, want native=${wantNative} screens=${wantScreens}`
+      );
+    }
+  }
+}
+
+// Assertion 51: a read of a scope output that is not != 'false' drops the work when the output is empty.
+function scopeReadCheck(text) {
+  const jobs = text === null ? {} : (parseWorkflow(text).jobs ?? {});
+  const strings = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
+  let reads = 0;
+  const bad = [];
+  for (const [id, job] of Object.entries(jobs)) {
+    const places = [
+      ["runs-on", job?.["runs-on"]],
+      ["env", job?.env],
+      ...steps(job).map((s, i) => [`step ${i + 1} if`, s.if]),
+    ];
+    for (const [where, value] of places) {
+      for (const expr of strings(value)) {
+        for (const m of expr.matchAll(/needs\.scope\.outputs\.\w+/g)) {
+          reads++;
+          if (!/^\s*!=\s*'false'/.test(expr.slice(m.index + m[0].length))) bad.push(`${id} ${where}`);
+        }
+      }
+    }
+  }
+  const detail = reads === 0 ? "no job reads a scope output" : bad.length ? `not != 'false' in: ${bad.join(", ")}` : "";
+  return { label: "51 each read of a scope output keeps the work when the output is empty", ok: detail === "", detail };
+}
+{
+  const KEEP = "needs.scope.outputs.native != 'false'";
+  const good = [
+    "jobs:",
+    "  later:",
+    `    runs-on: \${{ ${KEEP} && 'macos-26' || 'ubuntu-latest' }}`,
+    "    env:",
+    `      WORK: \${{ ${KEEP} }}`,
+    "    steps:",
+    `      - if: "contains('a # b', 'x') || ${KEEP}"`,
+    "        run: |",
+    "          echo \"don't read needs.scope.outputs.native == 'true'\"",
+  ].join("\n") + "\n";
+  const green = scopeReadCheck(good);
+  expect(`fixture good: ${green.label}`, green.ok, green.detail);
+  for (const [what, from, to, where] of [
+    ["a runs-on that needs 'true'", `\${{ ${KEEP} &&`, "${{ needs.scope.outputs.native == 'true' &&", "later runs-on"],
+    ["a job env that needs 'true'", `WORK: \${{ ${KEEP}`, "WORK: ${{ needs.scope.outputs.screens == 'true'", "later env"],
+    ["a step if after a quoted # that reads the bare output", `'x') || ${KEEP}`, "'x') || needs.scope.outputs.native", "later step 1 if"],
+  ]) {
+    const r = scopeReadCheck(mutate(good, from, to));
+    expect(`fixture red: ${what} fails assertion 51`, r.detail === `not != 'false' in: ${where}`, r.detail);
+  }
+  const none = scopeReadCheck("jobs:\n  later:\n    runs-on: ubuntu-latest\n");
+  expect("fixture red: a workflow with no scope read fails assertion 51", none.detail === "no job reads a scope output", none.detail);
+  const real = scopeReadCheck(WORKFLOW_TEXT);
   expect(real.label, real.ok, real.detail);
 }
 
