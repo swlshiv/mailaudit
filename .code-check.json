@@ -1,0 +1,14 @@
+{
+  "mypy_modules": [],
+  "exclude": [
+    ".github/native-paths.regex",
+    "docs/debts/.keep",
+    "docs/plans/.gitkeep",
+    "native/Manifest/Info.plist",
+    "src/app.jsx",
+    "src/entry.jsx"
+  ],
+  "exclude_why": {
+    "no row yet": "not code; each entry goes when the shared list names it (.regex, .keep, .gitkeep, .plist, .jsx)."
+  }
+}
