@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 7574cc3bb2ad2c9dd59ca6bdf931a532896587cf
+Built from commit a5a1f611323eabfc7957aa85dbd88e4091231886
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -70,7 +70,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `ci-skips-draft-prs` | Kind: build | [`docs/decisions/ci-skips-draft-prs.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/ci-skips-draft-prs.md) |
 | `csv-import-stays-web` | Kind: build | [`docs/decisions/csv-import-stays-web.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/csv-import-stays-web.md) |
 | `duo-card-in-hand` | Kind: build | [`docs/decisions/duo-card-in-hand.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/duo-card-in-hand.md) |
-| `duo-ui-runs-on-pr-label` | The workflow `.github/workflows/duo-ui.yml` runs the UI tests that need a simulator the milestone run does not cover. | [`docs/decisions/duo-ui-runs-on-pr-label.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/duo-ui-runs-on-pr-label.md) |
+| `duo-ui-runs-on-pr-label` | The workflow `.github/workflows/duo-ui.yml` runs the UI tests that need a simulator the milestone run does not cover, on GitHub's `xcode-27` runner. | [`docs/decisions/duo-ui-runs-on-pr-label.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/duo-ui-runs-on-pr-label.md) |
 | `find-refocus-after-check-in` | Kind: build | [`docs/decisions/find-refocus-after-check-in.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/find-refocus-after-check-in.md) |
 | `head-panels-carry-paper-fill` | **Status:** ruled. | [`docs/decisions/head-panels-carry-paper-fill.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/head-panels-carry-paper-fill.md) |
 | `ledger-remote-needed-for-seed` | Kind: build | [`docs/decisions/ledger-remote-needed-for-seed.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/ledger-remote-needed-for-seed.md) |
@@ -261,7 +261,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | Slug | Gist | Link |
 |---|---|---|
 | `amend-after-refused-commit` | A hook that refuses a shell call also drops the `git commit` in it. | [`docs/debts/amend-after-refused-commit.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/amend-after-refused-commit.md) |
-| `app-build-waits-xcode-27` | No `app-build` job exists; `duo-ui` (`duo-ui-runs-on-pr-label`) builds the native app on a pull request, run 42577148982 green. | [`docs/debts/app-build-waits-xcode-27.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/app-build-waits-xcode-27.md) |
 | `armed-reset-mistap-unmeasured` | A mis-tap on a control next to the armed Reset box is unmeasured, and so is the width of the armed row. | [`docs/debts/armed-reset-mistap-unmeasured.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/armed-reset-mistap-unmeasured.md) |
 | `backup-unwatched` | Once the watchdog is off, no check reads the Worker's snapshots or the `data` branch, so a stopped backup raises no alarm. | [`docs/debts/backup-unwatched.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/backup-unwatched.md) |
 | `bulk-undo-survives-hand-check-in` | `PackageBulkUITests.testAHandCheckInAfterMarkAllEndsTheUndo` fails in some hosted runs, and the failure is the app's, not a slow query. | [`docs/debts/bulk-undo-survives-hand-check-in.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/bulk-undo-survives-hand-check-in.md) |
@@ -353,7 +352,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-tally-ellipsis-unpinned` | The native Tally meta line draws its own "…" in `native/Manifest/TallyView.swift` (`metaLine`). | [`docs/debts/native-tally-ellipsis-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-tally-ellipsis-unpinned.md) |
 | `native-tally-resorts-on-return` | The web holds the Tally row order after a Mark all or a stamp on Packages. | [`docs/debts/native-tally-resorts-on-return.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-tally-resorts-on-return.md) |
 | `native-task-sleep-abort-ci` | On the hosted runner (Xcode 26.6), the lapse task of `VersionsModel` (`arm` in `Versions.swift`), when it called `Task.sleep`, aborted the `xctest` process (signal 6) as `PhotoIdsRestoreTests.testARestoreOnADeviceThatHoldsEveryPhotoKeepsEveryId` started. | [`docs/debts/native-task-sleep-abort-ci.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-task-sleep-abort-ci.md) |
-| `native-ui-tests-not-in-ci` | The native job runs the ST tests only, so native UI tests and builds are not in CI. | [`docs/debts/native-ui-tests-not-in-ci.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-ui-tests-not-in-ci.md) |
+| `native-ui-tests-not-in-ci` | No ready pull request runs a native UI test with no label, and no milestone run starts by itself. | [`docs/debts/native-ui-tests-not-in-ci.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-ui-tests-not-in-ci.md) |
 | `native-undo-notice-padding` | The Undo notice in `native/Manifest/UndoNoticeBar.swift` pads its rows 4pt above and below. | [`docs/debts/native-undo-notice-padding.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-undo-notice-padding.md) |
 | `orders-job-unbuilt` | Orders come from a browser extension. | [`docs/debts/orders-job-unbuilt.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/orders-job-unbuilt.md) |
 | `orphaned-composer-contrast` | `testAccessibilityAuditOrphanedComposerReady` (the ready composer's contrast audit) failed "Contrast failed" on 2 of 2 tries in duo-ui run 42653870499, job pro-ui-a, on main `9bafcad` plus one Makefile comment line (2026-11-09). | [`docs/debts/orphaned-composer-contrast.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/orphaned-composer-contrast.md) |
