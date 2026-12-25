@@ -33,7 +33,7 @@ Plan: docs/decisions/duo-ui-runs-on-pr-label.md#gate (native)
 
 - `pull_request`, with the types `opened`, `synchronize`, `reopened`, `ready_for_review` and `labeled`, and `workflow_dispatch`.
 - Never `push` or `schedule`, and never the pull-request-target trigger, which runs with the base repo's secrets. The workflow reads no secrets.
-- A newer run of the same pull request cancels the older one. Every run runs each job that the pull request's labels call for, so the newer run loses no job. A dispatch is in its own group by run id, so it cancels no run. A label event that ran only the newly labelled job could pass while an earlier run on the same head was red, and the merge tool judges the newest run. So any label added to a pull request that touches these paths, even an unrelated one, restarts the whole job.
+- A newer push to the same pull request cancels the older push run. A label event is in its own group by run id: it cancels no run, and no run cancels it. So its run goes on beside the first one, on free runners. Every run runs each job that the pull request's labels call for, so no job is lost. A dispatch is also in its own group by run id. A label event that ran only the newly labelled job could pass while an earlier run on the same head was red, and the merge tool judges the newest run. So any label added to a pull request that touches these paths, even an unrelated one, starts the whole job again.
 - A dispatch on `main` is a `main` run, which the merge tool and the CI alarm judge.
 
 ## Gate
