@@ -1,6 +1,6 @@
 # The native client takes its key through a custom URL scheme
 
-**Status:** ruled. The owner accepted this on 2026-10-11 with "all seem fine". N2 landed in PR #81 and N5 in PR #82. The universal-link fallback is ruled and not built, see `universal-link-unbuilt`. The Camera check passed on 2026-10-22 19:50 CDT: the Camera opened `manifestledger://`, see `native-build-lanes`.
+**Status:** ruled. The owner accepted this on 2026-10-11 with "all seem fine". N2 landed in PR #81 (key intake red tests, N2) and N5 in PR #82 (native shell red tests, N5). The universal-link fallback is ruled and not built, see `universal-link-unbuilt`. The Camera check passed on 2026-10-22 19:50 CDT: the Camera opened `manifestledger://`, see `native-build-lanes`.
 
 The key reaches the native app by URL, with no typing. The app stores the key in its own Keychain and drops the URL.
 

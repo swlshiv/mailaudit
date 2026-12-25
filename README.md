@@ -6,7 +6,7 @@ The app presents itself as MANIFEST.
 
 **Live site:** https://swlshiv.github.io/mailaudit/
 
-**Status:** live. The native client is in progress.
+**Status:** live, on the web and as a native iPhone app.
 
 **Audience:** developers who build, test or change this repo. The app's user is the owner.
 
@@ -22,6 +22,6 @@ npx playwright install chromium
 npm run check:screens
 ```
 
-CI runs these commands in [`.github/workflows/checks.yml`](.github/workflows/checks.yml). Read that file for the full list of checks.
+CI runs these checks, in its own steps, from [`.github/workflows/checks.yml`](.github/workflows/checks.yml).
 
 `npm run build` rewrites the committed `index.html`. For the design and the data rules, see [CLAUDE.md](CLAUDE.md).

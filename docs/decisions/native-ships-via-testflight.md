@@ -31,7 +31,7 @@ Plan: docs/decisions/build-and-deploy.md#ios-ship-testflight (native)
 
 ## The build number
 
-- The build number is a UTC timestamp to the minute, set at archive time. It has 12 digits: year, month, day, hour, minute. The first archive got 202610211858.
+- The build number is a UTC timestamp to the minute, set at archive time. It has 12 digits: year, month, day, hour, minute. The first archive got 202610211858 (first archive build number).
 - `ios-ship` passes it as `CURRENT_PROJECT_VERSION` on the `xcodebuild archive` command line. So every target in the archive gets the same number.
 - `CFBundleVersion` in `native/Manifest/Info.plist` is `$(CURRENT_PROJECT_VERSION)`. `native/project.yml` sets the default to 1 for builds that are not archives.
 - `ITSAppUsesNonExemptEncryption` is false in the same file.
@@ -55,9 +55,9 @@ A TestFlight install puts a native build on the phone. So the first install is t
 
 ## Measured
 
-- Dry run 42745528705, on main at 6a55afc, 2026-11-09 20:51 CST: green on the xcode-27 runner. A clean runner signs with the ASC key and `TEAM_ID` alone, with no certificate secret. The job took 3 min 6 s, and the Ship step took 2 min 58 s.
-- Upload run 42750597378, on main at 727a7b3, 2026-11-09 22:04 CST: build 202611100404 uploaded to TestFlight. The Ship step took 4 min 4 s. The runner keychain went from 0 to 1 signing identity, so the run made one Apple Development certificate. The home repo saw the same 0 to 1 count.
-- Upload run 42747709994 failed with nothing uploaded. It waited 14 min for a runner while a merge moved main, and ios-ship refused because HEAD was not origin/main.
+- Dry run 42745528705 (TestFlight dry run, 2026-11-09), on main at 6a55afc (merge of PR #304, waiting-page batch), 2026-11-09 20:51 CST: green on the xcode-27 runner. A clean runner signs with the ASC key and `TEAM_ID` alone, with no certificate secret. The job took 3 min 6 s, and the Ship step took 2 min 58 s.
+- Upload run 42750597378 (TestFlight upload run, 2026-11-09), on main at 727a7b3 (merge of PR #308, TestFlight dry run), 2026-11-09 22:04 CST: build 202611100404 (TestFlight build number) uploaded to TestFlight. The Ship step took 4 min 4 s. The runner keychain went from 0 to 1 signing identity, so the run made one Apple Development certificate. The home repo saw the same 0 to 1 count.
+- Upload run 42747709994 (failed TestFlight upload run) failed with nothing uploaded. It waited 14 min for a runner while a merge moved main, and ios-ship refused because HEAD was not origin/main.
 
 ## Unmeasured
 

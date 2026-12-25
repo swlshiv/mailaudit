@@ -25,9 +25,9 @@ A device that has never agreed with the Worker shows no line. Its Sync row reads
 
 The conflict case, the behind case, the no-key case, the no-access case, the errored-attempt case (the old remote message) and the backup-unknown case were removed on 2026-10-12 (default 5), with the GitHub states.
 
-Orchestrator default, 2026-10-12 (default 5): the sync advisory speaks only of the Worker. The old remote message is gone (6b1c668). A conflict, a behind copy, a missing GitHub key and an unreachable GitHub copy show nothing to the user. The mirror resolves a conflict itself, and a missing GitHub token only stops the mirror. Pinned by 65.3, 65.6 and 65.7.
+Orchestrator default, 2026-10-12 (default 5): the sync advisory speaks only of the Worker. The old remote message is gone (6b1c668, L11 GitHub silence commit). A conflict, a behind copy, a missing GitHub key and an unreachable GitHub copy show nothing to the user. The mirror resolves a conflict itself, and a missing GitHub token only stops the mirror. Pinned by 65.3, 65.6 and 65.7.
 
-Built in 6b1c668 (default 5). Its two gaps are closed at f956873. `REMOTE_SAYS` (the History errors, fed to `setVersionMsg`) and `PHOTO_SAYS` (the photo line, fed to `photoMsg`) name no GitHub, Push or Pull. The photo copy names no control.
+Built in 6b1c668 (default 5). Its two gaps are closed at f956873 (L11f GitHub-free photo commit). `REMOTE_SAYS` (the History errors, fed to `setVersionMsg`) and `PHOTO_SAYS` (the photo line, fed to `photoMsg`) name no GitHub, Push or Pull. The photo copy names no control.
 
 **The guard.** `guardWords66` in `test/app.test.mjs` (group 66) reads the rendered text with the Sync panel open. It fails on any match of `NO_GITHUB_WORDS66`: GitHub, push, pull, pulling, pulled, repo, private repo or your key. It runs at five sync states. They are 66.5 keyless, 66.6 healthy, 66.7 unreachable (`server`), 66.8 26 photos queued, and 66.9 photo key missing. It does not reach `key-refused`, `too-big`, `photos-unreadable` or `stale`. It does not reach a keyed device that has not agreed yet. 66.2 checks that state with a shorter list. It does not reach the line with the panel closed, or History's `REMOTE_SAYS` copy. So the guard does not sweep every sync state.
 

@@ -1,6 +1,6 @@
 # Card in Hand: the Post offer keeps the sender
 
-Mockup: `duo-hand-post-sender.html`. Debt: `hand-post-scroll-hides-sender`, retired: its pinning test passed on the first attempt in CI run 42577148982. Decision: `duo-card-in-hand`.
+Mockup: `duo-hand-post-sender.html`. Debt: `hand-post-scroll-hides-sender`, retired: its pinning test passed on the first attempt in CI run 42577148982 (duo-ui run, head 3a4863d, green). Decision: `duo-card-in-hand`.
 Lane kind: informed (the brief names no kind).
 
 Deep links: `#s=today`, `#s=a`, `#s=a-posted`, `#s=b`, `#s=folded`. No hash shows all.
@@ -17,9 +17,9 @@ Deep links: `#s=today`, `#s=a`, `#s=a-posted`, `#s=b`, `#s=folded`. No hash show
 ## Items
 
 1. **Where the offer sits.** Ruled: owner item 42 b (`duo-hand-post-order`, 2026-11-18 23:22 CST), "Build B now", with the note "make the pin not so thick". The ruled parts are the pinned bar, the dropped Post-under-sender order, and the thinner bar (decision `duo-card-in-hand`).
-   - Built (`rightPage`, `slotBar` and `offerRow` in `HandScreen.swift`): the sender is pinned at the top of the answer page, outside the scroll view. The lines scroll in that view, below it. `slotBar` pins `offerRow` at the foot, above the keys (`safeAreaInset(edge: .bottom)`). No reveal scroll is in `HandScreen.swift`. The bar is one row, 61 pt at the normal text size, measured only through the receipt test (run 44479867180). No test measures the bar itself.
+   - Built (`rightPage`, `slotBar` and `offerRow` in `HandScreen.swift`): the sender is pinned at the top of the answer page, outside the scroll view. The lines scroll in that view, below it. `slotBar` pins `offerRow` at the foot, above the keys (`safeAreaInset(edge: .bottom)`). No reveal scroll is in `HandScreen.swift`. The bar is one row, 61 pt at the normal text size, measured only through the receipt test (run 44479867180, duo-ui run that measured the receipt row). No test measures the bar itself.
    - Gain: the offer stays after the lines, the order of mockup pose 2. At rest 2 whole lines show above the bar, where the mockup showed 3 (design-review finding in debt `duo-post-bar-unmeasured-s-m`; unmeasured).
-   - Loss: with the keys up, SwiftUI's keyboard safe area ends at the keys' drawn top, so the bar adds no pad. A 44 pt pad left Post 52 pt above the drawn top (duo-ui run 44469334404). The drawn top is the simulator's figure, unmeasured on a device (`duo-keyboard-gap-unmeasured`). With the keys down, the bar clears the floating tab bar, unmeasured (debt `duo-post-bar-unmeasured-s-m`).
+   - Loss: with the keys up, SwiftUI's keyboard safe area ends at the keys' drawn top, so the bar adds no pad. A 44 pt pad left Post 52 pt above the drawn top (duo-ui run 44469334404, duo-ui run, keys-up bar case). The drawn top is the simulator's figure, unmeasured on a device (`duo-keyboard-gap-unmeasured`). With the keys down, the bar clears the floating tab bar, unmeasured (debt `duo-post-bar-unmeasured-s-m`).
    - Items 2 and 4 below are superseded by the built pinned layout and owner item 42 b.
    - Departs from: the Post-under-sender build (offer under the sender, scroll to the top on show), which item 42 b replaces.
 

@@ -22,7 +22,7 @@ The full suite is `make native-check`: the page check, the Kit tests, the app bu
 
 ## First hosted run
 
-Run 41379087325, the first hosted run on 2026-11-02, hit its 50-minute cap. 102 of 136 UI tests ran and 46 failed. The run now splits into two parallel jobs, as above, and the Duo test classes skip. The known reds map to debts `native-pinned-card-dynamic-type`, `tally-audit-contrast-flags` and `native-orphaned-colours-unbuilt`, and to owner item 37, the open question in decision `audit-skips-measured-flags`. No skip assumes how item 37 is answered.
+Run 41379087325 (first hosted native run, 2026-11-02), the first hosted run on 2026-11-02, hit its 50-minute cap. 102 of 136 UI tests ran and 46 failed. The run now splits into two parallel jobs, as above, and the Duo test classes skip. The known reds map to debts `native-pinned-card-dynamic-type`, `tally-audit-contrast-flags` and `native-orphaned-colours-unbuilt`, and to owner item 37, the open question in decision `audit-skips-measured-flags`. No skip assumes how item 37 is answered.
 
 ## When a run is due
 

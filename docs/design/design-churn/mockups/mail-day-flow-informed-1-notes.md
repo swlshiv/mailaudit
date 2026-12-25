@@ -11,7 +11,7 @@ Focus ids for the waiting page: `concept-hand` and `concept-pile` (each concept)
 
 ## The pain
 
-The person's words: "I just want to get through the pile and know I'm done." Today's app makes that hard in six places. Each is read from origin/main at d13cf0b.
+The person's words: "I just want to get through the pile and know I'm done." Today's app makes that hard in six places. Each is read from origin/main at d13cf0b (merge of PR #365, Duo post bar).
 
 1. The day starts one tap away. The app opens on Ledger (`RootView.startTab`, default `.ledger`), and Packages is the last tab.
 2. The folded phone has no Card in Hand. It opens only on two pages (`PackagesTab.twoPages`, `HandScreen.swift`). Folded, in one hand, the person scrolls Packages cards to find each card.

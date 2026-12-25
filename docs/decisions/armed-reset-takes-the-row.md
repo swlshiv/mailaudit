@@ -4,11 +4,11 @@ Reset is red text at rest, in its own box at the end of the Ledger tab. Armed, i
 
 The count and the first focus on Cancel are an orchestrator default of 2026-10-11, not an owner ruling. Cancel after Reset is an orchestrator default of 2026-10-12. The house rule ux-ask-or-undo asks for both. The native reset ask in lane N9 also names its count and has Cancel (`native-build-lanes`).
 
-**Status:** ruled 2026-10-11. Built in L11b, commit `12e8721`: the in-place arm, the count, Cancel and first focus. The owner ruled under press movement, "Fix both". Reset arms in place and does not collapse any row. Cancel moved after Reset in L11c, commit `b62aebd`.
+**Status:** ruled 2026-10-11. Built in L11b, commit `12e8721` (L11b Ledger options commit): the in-place arm, the count, Cancel and first focus. The owner ruled under press movement, "Fix both". Reset arms in place and does not collapse any row. Cancel moved after Reset in L11c, commit `b62aebd` (L11c armed Reset label commit).
 
 **Holds while:** `src/app.jsx` shows "Tap Again to Clear N Cards" on the armed Reset. N is the ledger cards plus the live envelope cards. The shared `arm` helper clears the arm after 4000 ms. The armed box holds Reset, then Cancel, side by side. The count is not cut off. The width and a mis-tap beside the armed box are unmeasured. Debt: `armed-reset-mistap-unmeasured`. The arm no longer hides the Data group.
 
-Native: the armed Reset and the armed Restore lapse after 4000 ms, and a lapse only disarms. `VersionsAskLapseTests` pins this. The length is `VersionsModel.lapseMs`. `VersionsUITests` and `MastheadBackupUITests`, the two that arm a Reset, launch the app with `-ManifestUITestAskLapseMs 30000`, so a slow runner's reads do not outlast an armed ask (pro-ui-d, run 47307842045); the lapse tests keep 4000.
+Native: the armed Reset and the armed Restore lapse after 4000 ms, and a lapse only disarms. `VersionsAskLapseTests` pins this. The length is `VersionsModel.lapseMs`. `VersionsUITests` and `MastheadBackupUITests`, the two that arm a Reset, launch the app with `-ManifestUITestAskLapseMs 30000`, so a slow runner's reads do not outlast an armed ask (pro-ui-d, run 47307842045, pro-ui-d CI run, lapse timer); the lapse tests keep 4000.
 
 Kind: build
 

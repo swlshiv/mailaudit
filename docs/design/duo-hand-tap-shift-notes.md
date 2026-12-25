@@ -1,6 +1,6 @@
 # Card in Hand: a tap on a match moves nothing under the finger
 
-Mockup: `duo-hand-tap-shift.html`. Debt: `hand-suspense-tap-shift`, retired by the pick: its pinning tests passed on the first attempt in CI run 42577148982. Decision: `duo-card-in-hand`. Invariant: `no-layout-shift-under-pointer`.
+Mockup: `duo-hand-tap-shift.html`. Debt: `hand-suspense-tap-shift`, retired by the pick: its pinning tests passed on the first attempt in CI run 42577148982 (duo-ui run, head 3a4863d, green). Decision: `duo-card-in-hand`. Invariant: `no-layout-shift-under-pointer`.
 Lane kind: informed (the brief names no kind).
 
 Deep links: `#s=before`, `#s=today`, `#s=hold`, `#s=keep-slot`, `#s=trim`, `#s=folded`. Add `c=unique` or `c=shared` for one case, for example `#s=hold&c=shared`. Add `k=down` to leave the keys out, so what sits under them shows. No hash shows all.

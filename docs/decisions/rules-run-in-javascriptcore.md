@@ -1,6 +1,6 @@
 # The Swift client runs the view rules in JavaScriptCore
 
-**Status:** ruled. The owner ruled on 2026-10-11: "Run the JS in Swift". S2 landed in PR #63 and moved the first view rules to `src/view-rules.mjs`. S3 landed in PR #64 and moved the rest of the pure view rules there. N1 landed in PR #75. Its bridge runs the rules bundle in JavaScriptCore.
+**Status:** ruled. The owner ruled on 2026-10-11: "Run the JS in Swift". S2 landed in PR #63 (view rules extract, S2) and moved the first view rules to `src/view-rules.mjs`. S3 landed in PR #64 (pure view rules move, S3) and moved the rest of the pure view rules there. N1 landed in PR #75 (Swift project and rules bridge, N1). Its bridge runs the rules bundle in JavaScriptCore.
 
 JavaScriptCore runs the same JavaScript rules module that the web app uses, so the view logic has one home. The Swift client holds no copy of a view rule. Lanes S2, S3 and N1 (all landed) build this.
 

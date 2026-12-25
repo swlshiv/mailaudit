@@ -1,6 +1,6 @@
 # The action row is retired, and its cells are ruled rows
 
-**Status:** retired in L11b, commit `12e8721`. The working screens no longer hold the action row. Its cells are rows on the Ledger tab (`ledger-tab-holds-options`). The owner ruling of 2026-10-11 still applies: each cell has a 44px touch hit area, with no visual change. The rows set `min-height: 52px` in the `.mdl-lrow` style. No browser measure has been taken.
+**Status:** retired in L11b, commit `12e8721` (L11b Ledger options commit). The working screens no longer hold the action row. Its cells are rows on the Ledger tab (`ledger-tab-holds-options`). The owner ruling of 2026-10-11 still applies: each cell has a 44px touch hit area, with no visual change. The rows set `min-height: 52px` in the `.mdl-lrow` style. No browser measure has been taken.
 
 **Holds while:** `src/app.jsx` renders each Ledger tab option with `LedgerRow`, styled as `.mdl-lrow`. The `.mdl-acts` row and its `grid-auto-flow: column` rule are gone.
 

@@ -1,6 +1,6 @@
 # Card in Hand: the first match stays above the keys
 
-Mockup: `duo-hand-notice-match.html`. Debt: `hand-notice-cuts-match-row`, retired by this change: its pinning tests passed on the first attempt in CI run 42577148982. Decision: `duo-card-in-hand`.
+Mockup: `duo-hand-notice-match.html`. Debt: `hand-notice-cuts-match-row`, retired by this change: its pinning tests passed on the first attempt in CI run 42577148982 (duo-ui run, head 3a4863d, green). Decision: `duo-card-in-hand`.
 Lane kind: informed (the brief names no kind).
 
 Deep links: `#s=today`, `#s=under`, `#s=under-tap`, `#s=one-line`, `#s=answer-page`, `#s=folded`. Add `z=default` or `z=ax3` for one text size, for example `#s=under&z=ax3`. No hash shows all.

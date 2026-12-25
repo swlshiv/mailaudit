@@ -12,7 +12,7 @@ Plan: docs/decisions/card-tally-row-counts-first.md#web-plan (web)
 
 ## Web plan
 
-Keep the outstanding line in `ItemTotalRow` mounted once the copy is done. Hide it with `visibility: hidden` and `aria-hidden`. Built at `1607933`. The 13px line height in the same commit sits on the copy rows (`ItemRow`), not on this meta line.
+Keep the outstanding line in `ItemTotalRow` mounted once the copy is done. Hide it with `visibility: hidden` and `aria-hidden`. Built at `1607933` (Tally row shift fix commit). The 13px line height in the same commit sits on the copy rows (`ItemRow`), not on this meta line.
 
 ## See also
 
