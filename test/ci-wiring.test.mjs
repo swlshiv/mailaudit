@@ -5098,8 +5098,8 @@ function scopeOutputs(run, { regex, changed, base, brokenGrep = false }) {
   else {
     const native = "native/ManifestKit/a.swift";
     for (const [what, plant, wantNative, wantScreens] of [
-      ["a missing native regex file keeps native work", { regex: null, changed: native }, "true", "false"],
-      ["an invalid native regex keeps native work", { regex: "(\n", changed: native }, "true", "false"],
+      ["a missing native regex file keeps both", { regex: null, changed: native }, "true", "true"],
+      ["an invalid native regex keeps both", { regex: "(\n", changed: native }, "true", "true"],
       ["a grep that cannot run keeps both", { regex, changed: "README.md", brokenGrep: true }, "true", "true"],
       ["a native file is native work only", { regex, changed: native }, "true", "false"],
       ["a page file is screens work only", { regex, changed: "src/page.jsx" }, "false", "true"],
