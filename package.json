@@ -38,12 +38,12 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
     "playwright": "1.63.0"
   },
   "dependencies": {
-    "papaparse": "^5.4.1",
+    "papaparse": "^5.7.2",
     "react": "^18.3.0",
     "react-dom": "^18.3.0"
   }
