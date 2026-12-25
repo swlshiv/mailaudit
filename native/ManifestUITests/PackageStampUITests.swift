@@ -117,15 +117,6 @@ final class PackageStampUITests: XCTestCase {
         seen(app).mapValues(\.frame)
     }
 
-    /// The 44pt floor of an ask button, read from a snapshot taken right after its arming tap. A button missing from that
-    /// snapshot fails, because the ask had gone.
-    func assertArmedHitRegion(_ read: [String: ScreenKit.Seen], _ id: String, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
-        guard let hit = read[id] else {
-            return XCTFail("\(what) is not in the snapshot taken after the arming tap: the ask had gone", file: file, line: line)
-        }
-        ScreenKit.assertHitRegionFrame(hit.frame, what, file: file, line: line)
-    }
-
     func relative(_ s: [String: CGRect], to anchor: String) -> [String: CGRect] { ScreenKit.relative(s, to: anchor) }
 
     /// Every frame in `before` (already relative to the card's top) that is still on screen sits where it did. `taken` is
@@ -238,13 +229,14 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, gk, kind: "claim")
         app.reveal(el(app, "stamp-band:\(gk)"), whole: true)
         openEditor(app, gk)
-        let remove = el(app, "stamp-remove:\(gk)"), anchor = "package-row:\(gk)"
+        let remove = el(app, "stamp-remove:\(gk)", .button), anchor = "package-row:\(gk)"
         let before = relative(snapshot(app), to: anchor)
 
-        // The ask is live for 4 seconds from the tap, and arm() uses about 1.5 of them. So the armed state is read once,
-        // in one snapshot, before the Cancel tap. The label waits for the next arm.
+        // The ask is live for 4 seconds from the tap. Its confirm is one typed find right after the tap, and the armed state is
+        // read once, in one snapshot, after that find. The label waits for the next arm.
         arm(app, gk)
-        let ask = el(app, "stamp-ask-confirm:\(gk)"), askCancel = el(app, "stamp-ask-cancel:\(gk)")
+        let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the first tap did not arm Remove stamp")
         let armed = snapshot(app)
         guard let askBox = armed["stamp-ask-confirm:\(gk)"], let cancelBox = armed["stamp-ask-cancel:\(gk)"],
               let saveBox = armed["stamp-save:\(gk)"], let cardBox = armed[anchor] else {
@@ -258,13 +250,18 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertGreaterThan(askBox.minY, saveBox.midY, "the ask does not hang below the row")
         XCTAssertGreaterThan(cancelBox.minY, saveBox.midY, "the ask's Cancel does not hang below the row")
 
-        askCancel.tap()
-        wait("exists == false", for: ask, "the ask's Cancel did not disarm")
+        // The armed ask is left to lapse. Cancel is proved on a second arm, with nothing read between that arm and its Cancel.
+        wait("exists == false", for: ask, "the armed ask did not lapse before the Cancel check", timeout: 7)
+        guard ScreenKit.proveCancelDisarms(
+            arm: { ScreenKit.el(app, "stamp-remove:\(gk)", .button).tap() },
+            cancel: { ScreenKit.el(app, "stamp-ask-cancel:\(gk)", .button).tap() },
+            absent: { remove.exists ? !ask.exists : nil }) else { return }
         XCTAssertTrue(remove.exists && el(app, "stamp-editor:\(gk)").exists, "the ask's Cancel closed the editor or lost Remove")
         assertStill(before, app, anchor: anchor, "the ask was cancelled")
 
         arm(app, gk)
-        XCTAssertEqual(seen(app)["stamp-ask-confirm:\(gk)"]?.label, "Tap again to remove stamp from 4 cards", "the ask's label")
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the arm did not show the ask")
+        XCTAssertEqual(ask.label, "Tap again to remove stamp from 4 cards", "the ask's label")
         wait("exists == false", for: ask, "the ask did not disarm after 4 seconds", timeout: 7)
         XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming closed the editor")
 
@@ -282,7 +279,9 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, gk, kind: "claim")
         openEditor(app, gk)
         arm(app, gk)
-        XCTAssertEqual(seen(app)["stamp-ask-confirm:\(gk)"]?.label, "Tap again to remove stamp from 1 card", "the ask's label for a one-card package")
+        let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the first tap did not arm Remove stamp")  // a typed find, right after the tap
+        XCTAssertEqual(ask.label, "Tap again to remove stamp from 1 card", "the ask's label for a one-card package")
     }
 
     // MARK: a refund leaves the counts, the stamped filter brings it back
@@ -412,14 +411,18 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(band.frame.width, row.frame.width - 1, "the band is narrower than its card: \(band.frame.width)pt of \(row.frame.width)pt")
 
         openEditor(app, gk)
-        assertHitRegion(el(app, "stamp-remove:\(gk)"), "Remove stamp")
-        // The ask disarms 4 seconds after its tap, so each ask button is read in one snapshot taken right after an arming tap.
-        // The ask is waited out in between, so the second arm taps an unarmed Remove.
+        assertHitRegion(el(app, "stamp-remove:\(gk)", .button), "Remove stamp")
+        // The ask disarms 4 seconds after its tap. Each ask button is one typed find right after its arming tap, and the
+        // lapse wait reuses that find. The ask is waited out in between, so the second arm taps an unarmed Remove.
         arm(app, gk)
-        assertArmedHitRegion(seen(app), "stamp-ask-confirm:\(gk)", "the armed ask's second tap")
-        wait("exists == false", for: el(app, "stamp-ask-confirm:\(gk)"), "the ask did not disarm after 4 seconds", timeout: 7)
+        let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
+        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the first tap did not arm Remove stamp")
+        ScreenKit.assertHitRegionFrame(ask.frame, "the armed ask's second tap")
+        wait("exists == false", for: ask, "the ask did not disarm after 4 seconds", timeout: 7)
         arm(app, gk)
-        assertArmedHitRegion(seen(app), "stamp-ask-cancel:\(gk)", "the armed ask's Cancel")
+        let askCancel = el(app, "stamp-ask-cancel:\(gk)", .button)
+        XCTAssertTrue(askCancel.waitForExistence(timeout: 5), "the second tap did not arm Remove stamp")
+        ScreenKit.assertHitRegionFrame(askCancel.frame, "the armed ask's Cancel")
     }
 
     /// Nothing moves because a stamp is saved or removed: the card at rest has one size and one place for its lines
@@ -502,8 +505,8 @@ final class PackageStampUITests: XCTestCase {
         stamp(app, Self.a1, kind: "claim")
         openEditor(app, Self.a1)
         ScreenKit.assertClearOfTheTabBar(app, "stamp-editor:\(Self.a1)")
-        el(app, "stamp-remove:\(Self.a1)").tap()
-        XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)").waitForExistence(timeout: 5),
+        el(app, "stamp-remove:\(Self.a1)", .button).tap()
+        XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)", .button).waitForExistence(timeout: 5),
                       "Remove stamp did not arm: its ask never came up")
         try app.auditSkippingTabBar()
     }
