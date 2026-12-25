@@ -141,7 +141,8 @@
 //  45  on a draft it does not run;
 //  46  the rollup and ci-done both need it;
 //  47  no step of it boots or creates a simulator;
-//  48  a change to the Makefile alone is native, since make app-build lives in it;
+//  48  a change to the Makefile alone is native, since make app-build lives in it, and so is a change to
+//      each script a step of the job runs, read from the workflow;
 //  49  duo-ui.yml and the job give XCODE_APP, XCODEGEN_VERSION and XCODEGEN_SHA256 the same values, since GitHub
 //      cannot share an env block across workflow files.
 //
@@ -4865,15 +4866,18 @@ function buildJobChecks(text) {
   if (!exists.ok) return [exists];
 
   // What one run of the job does: whether it starts, on which runner, and whether a compile step runs.
-  const runOf = ({ draft = false, scope = "success", native = "true" }) => {
+  // A job reads nothing from a job it does not need: GitHub gives an empty string.
+  const runOf = ({ event = "pull_request", draft = false, scope = "success", native = "true" }) => {
+    const needed = (name, value) => (needsOf(job).includes(name) ? value : "");
+    const queued = event === "merge_group";
     const ctx = {
       cancelled: false,
-      "github.event_name": "pull_request",
-      "github.event.pull_request.draft": draft,
-      "github.ref": "refs/pull/7/merge",
-      "needs.suite.result": "success",
-      "needs.scope.result": scope,
-      "needs.scope.outputs.native": scope === "success" ? native : "",
+      "github.event_name": event,
+      "github.event.pull_request.draft": queued ? null : draft,
+      "github.ref": queued ? "refs/heads/gh-readonly-queue/main/pr-7" : "refs/pull/7/merge",
+      "needs.suite.result": needed("suite", "success"),
+      "needs.scope.result": needed("scope", scope),
+      "needs.scope.outputs.native": needed("scope", scope === "success" ? native : ""),
     };
     const starts = job.if == null || Boolean(evalExpr(job.if, ctx));
     for (const [k, v] of Object.entries(job.env ?? {})) ctx[`env.${k}`] = interpolate(v, ctx);
@@ -4884,7 +4888,7 @@ function buildJobChecks(text) {
     };
   };
   const nativeRuns = () => {
-    for (const [what, sc] of [["a ready native pull request", {}], ["a failed scope job", { scope: "failure" }]]) {
+    for (const [what, sc] of [["a ready native pull request", {}], ["a failed scope job", { scope: "failure" }], ["a native merge_group run", { event: "merge_group" }]]) {
       const r = runOf(sc);
       if (!r.builds) return `it compiles nothing on ${what}`;
       if (r.runner !== XCODE) return `on ${what} it runs on ${r.runner}, not ${XCODE}`;
@@ -4934,6 +4938,8 @@ const BUILD_RED = [
   ["the Mac starts for every pull request", mutate(BUILD_GOOD, "|| 'ubuntu-latest'", "|| 'xcode-27'"), "44"],
   ["the draft guard is gone", mutate(BUILD_GOOD, " && !github.event.pull_request.draft", ""), "45"],
   ["ci-done does not need it", mutate(BUILD_GOOD, `needs: [${BUILD_JOB}, ${ROLLUP}]`, `needs: [${ROLLUP}]`), "46"],
+  ["it does not need scope", mutate(BUILD_GOOD, "needs: [suite, scope]", "needs: [suite]"), "44"],
+  ["the merge queue skips the job", mutate(BUILD_GOOD, "if: ${{ !cancelled()", "if: ${{ github.event_name == 'pull_request' && !cancelled()"), "43"],
   ["a step creates a simulator", mutate(BUILD_GOOD, "    steps:\n", "    steps:\n      - run: scripts/ci-sim.sh create-sim x\n"), "47"],
 ];
 for (const [name, text, id] of BUILD_RED) {
@@ -4944,17 +4950,55 @@ for (const r of buildJobChecks(BUILD_GOOD)) expect(`fixture good: ${r.label}`, r
 for (const r of buildJobChecks(WORKFLOW_TEXT)) expect(r.label, r.ok, r.detail);
 
 // Assertion 48: scope greps the changed paths with the regex file, and assertion 43 compiles on native=true.
-function makefileNativeCheck(text) {
-  const hits = (p) => text !== null && spawnSync("grep", ["-Eq", "-e", text.trim()], { input: `${p}\n` }).status === 0;
-  const detail = !hits("Makefile") ? "a change to the Makefile alone is not native" : hits("README.md") ? "README.md is native" : "";
-  return { label: "48 a change to the Makefile alone is native, so app-build compiles", ok: detail === "", detail };
+// A script is any word of a run line that names a file of the repo.
+function scriptsRunBy(wfText, isFile) {
+  const job = wfText === null ? undefined : parseWorkflow(wfText).jobs?.[BUILD_JOB];
+  const words = steps(job)
+    .flatMap((s) => shellLines(s.run ?? ""))
+    .flatMap((l) => l.split(/[\s;|&()<>]+/))
+    .map((w) => w.replace(/["']/g, "").replace(/^(\$\{?GITHUB_WORKSPACE\}?\/|\.\/)/, ""));
+  return [...new Set(words.filter((w) => w !== "" && !w.startsWith("/") && isFile(w)))];
 }
+function nativeInputsCheck(regexText, wfText, isFile) {
+  const hits = (p) => regexText !== null && spawnSync("grep", ["-Eq", "-e", regexText.trim()], { input: `${p}\n` }).status === 0;
+  const missed = ["Makefile", ...scriptsRunBy(wfText, isFile)].filter((p) => !hits(p));
+  const detail = missed.length
+    ? `a change to only ${missed.join(" or ")} is not native`
+    : hits("README.md")
+      ? "README.md is native"
+      : "";
+  return { label: `48 the Makefile alone, and each script ${BUILD_JOB} runs, is native, so ${BUILD_JOB} compiles`, ok: detail === "", detail };
+}
+const isRepoFile = (rel) => existsSync(resolve(ROOT, rel)) && statSync(resolve(ROOT, rel)).isFile();
 {
-  const good = makefileNativeCheck("^(native/|Makefile$)\n");
+  // The run block holds a # and a lone apostrophe inside quotes, a quoted string over two lines, and a
+  // script named only in a comment, which no step runs.
+  const wf = [
+    "jobs:",
+    `  ${BUILD_JOB}:`,
+    "    steps:",
+    "      - run: |",
+    '          echo "# not a comment" && ./scripts/one.sh install',
+    "          echo \"Don't stop\"; bash \"$GITHUB_WORKSPACE/scripts/two.sh\"",
+    "          echo 'first line",
+    "          second line'",
+    "          # scripts/comment.sh",
+    "      - run: make app-build",
+  ].join("\n") + "\n";
+  const files = ["scripts/one.sh", "scripts/two.sh", "scripts/comment.sh"];
+  const check = (regex) => nativeInputsCheck(regex, wf, (p) => files.includes(p));
+  const all = "^(native/|Makefile$|scripts/one\\.sh$|scripts/two\\.sh$)\n";
+  const good = check(all);
   expect(`fixture good: ${good.label}`, good.ok, good.detail);
-  const without = makefileNativeCheck("^(native/)\n");
-  expect("fixture red: a regex with no Makefile fails assertion 48", !without.ok, without.detail);
-  const real = makefileNativeCheck(readRepo(".github/native-paths.regex"));
+  for (const [what, gone, missed] of [
+    ["no Makefile", "|Makefile$", "Makefile"],
+    ["no script that a step runs after a quoted #", "|scripts/one\\.sh$", "scripts/one.sh"],
+    ["no script that a step runs after a lone apostrophe", "|scripts/two\\.sh$", "scripts/two.sh"],
+  ]) {
+    const r = check(mutate(all, gone, ""));
+    expect(`fixture red: a regex with ${what} fails assertion 48`, !r.ok && r.detail === `a change to only ${missed} is not native`, r.detail);
+  }
+  const real = nativeInputsCheck(readRepo(".github/native-paths.regex"), WORKFLOW_TEXT, isRepoFile);
   expect(real.label, real.ok, real.detail);
 }
 
