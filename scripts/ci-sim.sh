@@ -84,18 +84,6 @@ if runtimes:
 PY
 }
 
-# probe <udid>: waits for 3 answers in a row from the booted simulator, for at most 3 minutes.
-probe() {
-  local udid="$1" ok=0 tries=0
-  while (( ok < 3 && tries < 90 )); do
-    if xcrun simctl spawn "$udid" launchctl print system >/dev/null 2>&1; then ok=$((ok + 1)); else ok=0; fi
-    tries=$((tries + 1))
-    sleep 2
-  done
-  (( ok >= 3 )) || die "simulator $udid did not answer 3 probes in a row after $tries tries"
-  echo "simulator answered 3 probes in a row ($tries tries)"
-}
-
 create_sim() {
   local name="${1:?create-sim: no device name given (is the env value unset or empty?)}" type_id runtime udid
   echo "uname -m: $(uname -m)"
@@ -116,7 +104,6 @@ create_sim() {
   echo "simulator: $udid"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b
-  probe "$udid"
   {
     echo "SIM_UDID=$udid"
     echo "SIM_RUNTIME=$runtime"

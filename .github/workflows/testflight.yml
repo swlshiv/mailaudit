@@ -1,5 +1,5 @@
 # Manual TestFlight upload from CI, run by hand: `make testflight` is the local twin.
-# Calls claude-settings bin/ios-ship, pinned by sha below. Never a PR check: this repo is public,
+# Calls claude-settings bin/ios-ship from the claude-settings@stable folder the runner downloads. Never a PR check: this repo is public,
 # so only a dispatch by someone with write access may reach the App Store Connect key.
 # Uploads only from main: ios-ship refuses any other HEAD. Each run holds a shared macOS runner slot.
 # Checkout takes the branch tip at run start, not the dispatch sha: a long runner wait must not leave HEAD behind main.
@@ -111,12 +111,14 @@ jobs:
           done <<< "$current"
           security list-keychains -d user -s "$@"
           touch "$RUNNER_TEMP/imported-identity"
+      # The Download hang-shell step's uses: makes the runner download all of claude-settings@stable,
+      # so ios-ship runs there beside the files it calls.
       - name: Fetch ios-ship
-        env:
-          URL: https://raw.githubusercontent.com/swlshiv/claude-settings/eaaf66e0d282e26ab686f76ae95e761c31bfcdab/bin/ios-ship
         run: |
           set -o pipefail
-          curl -fsS --retry 3 --max-time 60 -o "$RUNNER_TEMP/ios-ship" "$URL"; chmod +x "$RUNNER_TEMP/ios-ship"
+          ship="$(dirname "$RUNNER_WORKSPACE")/_actions/swlshiv/claude-settings/stable/bin/ios-ship"
+          [ -x "$ship" ] || { echo "no ios-ship at $ship" >&2; exit 1; }
+          echo "IOS_SHIP=$ship" >> "$GITHUB_ENV"
           xcodebuild -version
           security find-identity -v -p codesigning | tail -n1 > "$RUNNER_TEMP/ids-before"
       # Neither runner image holds xcodegen, so the job installs one pinned release. The zip is
@@ -143,7 +145,6 @@ jobs:
         env:
           APPS: ${{ inputs.apps }}
           DRY: ${{ inputs.dry && '1' || '' }}
-          IOS_SHIP: ${{ runner.temp }}/ios-ship
           TMPDIR: ${{ runner.temp }}
           GIT_CONFIG_GLOBAL: ${{ runner.temp }}/gitauth
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
