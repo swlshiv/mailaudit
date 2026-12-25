@@ -170,7 +170,8 @@
 //  54  the scope job's native and screens path lists, both ways: each file the native tests or the screen check
 //      load turns its list on, and each alternative of a list names such a file or a build input;
 //  56  the screens job runs the screen check in the 3 parts of test/app-parts.mjs, under one job id;
-//  57  each phase of the screen check runs in exactly one part.
+//  57  each phase of the screen check runs in exactly one part;
+//  58  no job of any workflow has its workflow's own concurrency group, the workflow name filled in.
 //
 // No YAML library is in node_modules, and none may be added. The workflow is read as
 // text by indentation: jobs sit under jobs: at 2 spaces, job keys at 4, step keys at 8.
@@ -5414,6 +5415,35 @@ function screensSplitChecks(text) {
   ];
 }
 for (const r of screensSplitChecks(WORKFLOW_TEXT)) expect(r.label, r.ok, r.detail);
+
+// Assertion 58: GitHub fails at once, with no step, a job whose concurrency group is its workflow's own group. Every
+// expression but github.workflow is taken as equal: run_id and sha differ on main only, and a pull request clashes.
+function groupClashes(files) {
+  const group = (v) => String((isMap(v) ? v.group : v) ?? "");
+  return Object.entries(files).flatMap(([file, text]) => {
+    const doc = parsedDoc(text) ?? {};
+    const name = doc.name ?? file;
+    const filled = (g) => g.replace(/\$\{\{\s*github\.workflow\s*\}\}/g, () => name).replace(/\$\{\{[\s\S]*?\}\}/g, "<x>");
+    const top = group(doc.concurrency);
+    return Object.entries(doc.jobs ?? {})
+      .filter(([, job]) => top !== "" && filled(group(job?.concurrency)) === filled(top))
+      .map(([id]) => `${file} job ${id}`);
+  });
+}
+{
+  const workflow = (group) =>
+    "name: checks\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}\n" +
+    `jobs:\n  checks:\n    concurrency:\n      group: ${group}-\${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}\n    steps:\n      - run: "true"\n`;
+  const fake = (group) => groupClashes({ "w.yml": workflow(group) }).join();
+  expect("fixture good: a job group of its own passes assertion 58", fake("checks-job") === "", fake("checks-job"));
+  expect("fixture red: a job group that the workflow name makes equal to the workflow's fails assertion 58", fake("checks") === "w.yml job checks", fake("checks"));
+
+  const dir = resolve(ROOT, ".github/workflows");
+  const files = Object.fromEntries(readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(resolve(dir, f), "utf8")]));
+  files["checks.yml"] = WORKFLOW_TEXT;
+  const clashes = groupClashes(files);
+  expect("58 no job has its workflow's own concurrency group", clashes.length === 0, clashes.join(", "));
+}
 
 // The real files: every Swift file of the UI test target.
 {
