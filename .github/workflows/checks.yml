@@ -365,7 +365,7 @@ jobs:
               grep -Eq -f .github/native-paths.regex <<< "$files" || native_rc=$?
               # Paths that can change a screen: the page source, its build and its screen check.
               screens_rc=0
-              grep -Eq '^(shared/|src/|build\.mjs$|package(-lock)?\.json$|test/screens\.mjs$|test/a11y-base-boxes\.json$|\.github/workflows/checks\.yml$)' <<< "$files" || screens_rc=$?
+              grep -Eq '^(shared/|src/|build\.mjs$|package(-lock)?\.json$|test/screens\.mjs$|test/app-parts\.mjs$|test/a11y-base-boxes\.json$|\.github/workflows/checks\.yml$)' <<< "$files" || screens_rc=$?
               if [ "$native_rc" -le 1 ] && [ "$screens_rc" -le 1 ]; then
                 if [ "$native_rc" -eq 1 ]; then native=false; fi
                 if [ "$screens_rc" -eq 1 ]; then screens=false; fi
