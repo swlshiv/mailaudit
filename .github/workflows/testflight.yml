@@ -28,11 +28,18 @@ permissions:
 concurrency:
   group: testflight
   cancel-in-progress: false
+# Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
+defaults:
+  run:
+    shell: python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" {0}
+
 jobs:
   ship:
     runs-on: xcode-27
-    timeout-minutes: 60 # provisional
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}
@@ -87,8 +94,8 @@ jobs:
           kc="$RUNNER_TEMP/signing.keychain-db"; p12="$RUNNER_TEMP/dev.p12"
           kcpw=$(openssl rand -hex 24); echo "::add-mask::$kcpw"
           security create-keychain -p "$kcpw" "$kc"
-          # 6 hours: longer than the job's timeout, so the keychain never locks mid-build.
-          security set-keychain-settings -lut 21600 "$kc"
+          # 12 hours: longer than the 6 hours GitHub allows a hosted job, so the keychain never locks mid-build.
+          security set-keychain-settings -lut 43200 "$kc"
           security unlock-keychain -p "$kcpw" "$kc"
           printf '%s' "$ASC_DEV_CERT_P12" | base64 --decode > "$p12"
           security import "$p12" -k "$kc" -f pkcs12 -P "$ASC_DEV_CERT_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
@@ -105,7 +112,6 @@ jobs:
           security list-keychains -d user -s "$@"
           touch "$RUNNER_TEMP/imported-identity"
       - name: Fetch ios-ship
-        timeout-minutes: 5
         env:
           URL: https://raw.githubusercontent.com/swlshiv/claude-settings/eaaf66e0d282e26ab686f76ae95e761c31bfcdab/bin/ios-ship
         run: |

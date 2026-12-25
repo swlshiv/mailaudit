@@ -65,12 +65,15 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+# Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
+defaults:
+  run:
+    shell: python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" {0}
+
 jobs:
   suite:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    # About 5x the slowest green run (229 s, 26 runs); 10 min cut run 39713600893.
-    timeout-minutes: 20
     # Three shards, one job id: the rollup needs `suite`, and its result is the worst shard's.
     # fail-fast is off so a red shard does not hide the other two shards' verdicts.
     strategy:
@@ -84,6 +87,9 @@ jobs:
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       # fetch-depth 0: test:ci-wiring reads history to check that each known defect's id names a commit.
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -231,11 +237,13 @@ jobs:
     needs: [suite]
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     concurrency:
       group: docs-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -268,14 +276,15 @@ jobs:
       WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.screens == 'true' }}
       # screens.mjs records the base boxes only when this is exactly "1".
       A11Y_RECORD: ${{ inputs.record && '1' || '' }}
-    # About 2.7x the slowest green run (670 s, 26 runs); it stops a hang (decision above).
-    timeout-minutes: 30
     # Cancel a superseded run on a PR ref (draft state in the group); never cancel a run on main, where
     # each merge needs its own verdict (own group per sha on main).
     concurrency:
       group: screens-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.WORK == 'true'
         with:
@@ -290,7 +299,6 @@ jobs:
       - name: install Chromium
         if: env.WORK == 'true'
         run: npx playwright install chromium
-        timeout-minutes: 2
       - run: npm run build
         if: env.WORK == 'true'
       - run: npm run check:screens
@@ -309,11 +317,13 @@ jobs:
   scope:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     outputs:
       native: ${{ steps.d.outputs.native }}
       screens: ${{ steps.d.outputs.screens }}
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -347,8 +357,7 @@ jobs:
           echo "screens=$screens" >> "$GITHUB_OUTPUT"
 
   # Decision native-ci-on-hosted-macos: the Swift package tests (ST) on a
-  # hosted macOS runner. Skips drafts (decision ci-skips-draft-prs). The 10 min
-  # timeout is about 6x the slowest green run (95 s, 18 runs), for macOS start-up variance.
+  # hosted macOS runner. Skips drafts (decision ci-skips-draft-prs).
   # Scope says whether the change can move native code. With no such change the job starts an
   # ubuntu runner and skips every step, so it passes and no Mac starts.
   native:
@@ -360,11 +369,13 @@ jobs:
     runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') && 'macos-26' || 'ubuntu-latest' }}
     env:
       WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native == 'true' }}
-    timeout-minutes: 10
     concurrency:
       group: native-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.WORK == 'true'
         with:
@@ -379,7 +390,6 @@ jobs:
   zizmor:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -398,7 +408,6 @@ jobs:
   checks:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60  # provisional
     concurrency:
       group: checks-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -417,7 +426,6 @@ jobs:
   milestone-due:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5 # provisional
     permissions:
       contents: read  # the workflow default, kept because a job-level block replaces it
       actions: write  # dispatches milestone.yml, on a push to main only
@@ -425,6 +433,9 @@ jobs:
       # off until the PR that adds milestone-proof to all-jobs-passed (coordinator 2026-11-01 23:00)
       MILESTONE_AUTO_DISPATCH: "off"
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         with:
@@ -445,11 +456,13 @@ jobs:
   milestone-proof:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5 # provisional
     permissions:
       contents: read
       actions: read
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -466,7 +479,6 @@ jobs:
   mutation-report:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20 # provisional
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -487,7 +499,6 @@ jobs:
     needs: [suite, docs, screens, scope, native, zizmor, checks, milestone-due, mutation-report]
     if: ${{ always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
     steps:
       - uses: swlshiv/claude-settings/actions/all-jobs-passed@stable # tracks claude-settings stable
         with:
@@ -500,7 +511,6 @@ jobs:
     needs: [suite, docs, screens, scope, native, zizmor, checks, milestone-due, mutation-report, all-jobs-passed]
     if: ${{ !cancelled() && !github.event.pull_request.draft && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       contents: read  # the workflow default, kept because a job-level block replaces it
       pull-requests: write  # gh pr comment posts the one comment

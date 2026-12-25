@@ -22,13 +22,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.run_id }}
   cancel-in-progress: false
 
+# Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
+defaults:
+  run:
+    shell: python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" {0}
+
 jobs:
   part-a:
     # xcode-27 is the runner-images xcode-27-arm64 image: Xcode 27.1 and the iOS 27.1 SDK.
     if: ${{ !github.event.pull_request.draft }}
     runs-on: xcode-27
-    timeout-minutes: 45 # provisional
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -91,11 +98,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   part-b:
-    # The steps repeat part-a on purpose: a matrix would hide each job and its cap from test/ci-wiring.test.mjs.
+    # The steps repeat part-a on purpose: a matrix would hide each job from test/ci-wiring.test.mjs.
     if: ${{ !github.event.pull_request.draft }}
     runs-on: xcode-27
-    timeout-minutes: 50 # provisional
     steps:
+      - name: Download hang-shell
+        if: false
+        uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
