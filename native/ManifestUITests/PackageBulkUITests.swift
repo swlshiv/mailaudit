@@ -173,8 +173,12 @@ final class PackageBulkUITests: XCTestCase {
             }
             assertBox(askConfirm.frame, "the armed ask's second tap at \(width)pt")
             assertBox(cancel.frame, "the armed ask's Cancel at \(width)pt")
-            el(app, "bulk-clear-cancel:\(gk)", .button).tap()
-            wait("exists == false", for: confirm, "Cancel did not disarm at \(width)pt")
+            // The armed ask is left to lapse. Cancel is proved on a second arm, with nothing read between that arm and its Cancel.
+            wait("exists == false", for: confirm, "the armed ask did not lapse before the Cancel check at \(width)pt", timeout: 7)
+            guard ScreenKit.proveCancelDisarms(
+                arm: { ScreenKit.el(app, "bulk-clear:\(gk)", .button).tap() },
+                cancel: { ScreenKit.el(app, "bulk-clear-cancel:\(gk)", .button).tap() },
+                absent: { clear.exists ? !confirm.exists : nil }) else { return }
 
             tap(app, "bulk-mark:\(gk)", .button)
             assertHitRegion(el(app, "bulk-undo:\(gk)", .button), "Undo mark all at \(width)pt")
@@ -271,8 +275,12 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(held.label.hasPrefix("Undo check in"), "the first tap on Clear cleared Brainstorm: \(held.label)")
         ScreenKit.assertStill(before, app, anchor: anchor, "Clear was armed", prefixes: Self.framed, taken: frames(armed))
 
-        el(app, "bulk-clear-cancel:\(gk)", .button).tap()
-        wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
+        // The armed ask is left to lapse. Cancel is proved on a second arm, with nothing read between that arm and its Cancel.
+        wait("exists == false", for: confirm, "the armed ask did not lapse before the Cancel check", timeout: 7)
+        guard ScreenKit.proveCancelDisarms(
+            arm: { ScreenKit.el(app, "bulk-clear:\(gk)", .button).tap() },
+            cancel: { ScreenKit.el(app, "bulk-clear-cancel:\(gk)", .button).tap() },
+            absent: { clear.exists ? !confirm.exists : nil }) else { return }
         XCTAssertTrue(isIn(app, Self.brain), "Cancel cleared Brainstorm")
         ScreenKit.assertStill(before, app, anchor: anchor, "the ask was cancelled", prefixes: Self.framed)
 
@@ -297,17 +305,17 @@ final class PackageBulkUITests: XCTestCase {
     }
 
     /// One copy in reads "1 check-in", singular, as the stamp ask reads "1 card" (testTheAskNamesOneCardInTheSingular in
-    /// PackageStampUITests). D1 / Delta Cards holds the one line of qty 1. The label is read from one snapshot, inside the
-    /// ask's 4 seconds.
+    /// PackageStampUITests). D1 / Delta Cards holds the one line of qty 1. The label is read from a typed find right after the
+    /// arming tap, inside the ask's 4 seconds.
     func testTheClearAskNamesOneCheckInInTheSingular() throws {
         let app = launch()
         let gk = Self.d1
         XCTAssertTrue(ScreenKit.mount(app, "package-row:\(gk)"), "\(gk) is not on the list")  // the fourth card: the lazy list mounts it on a scroll
         checkIn(app, Self.urza)
-        tap(app, "bulk-clear:\(gk)")
-        XCTAssertTrue(el(app, "bulk-clear-confirm:\(gk)").waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
-        let armed = snap(app)
-        XCTAssertEqual(armed["bulk-clear-confirm:\(gk)"]?.label, "Tap again to clear 1 check-in", "the ask's label for one copy in")
+        tap(app, "bulk-clear:\(gk)", .button)
+        let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on Clear did not arm it")
+        XCTAssertEqual(confirm.label, "Tap again to clear 1 check-in", "the ask's label for one copy in")
     }
 
     // MARK: nothing moves
@@ -333,11 +341,11 @@ final class PackageBulkUITests: XCTestCase {
         wait("exists == true", for: el(app, "bulk-mark:\(gk)"), "no Mark all after Undo")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Undo was tapped", prefixes: Self.framed)
 
-        tap(app, "bulk-clear:\(gk)")
-        // The ask is live 4 seconds from the tap. One snapshot reads it, and its confirm is tapped directly: a wait and a
-        // hittable check before the tap used up the lapse on the CI runner.
-        guard snap(app)["bulk-clear-confirm:\(gk)"] != nil else { return XCTFail("the first tap on Clear did not arm it") }
-        el(app, "bulk-clear-confirm:\(gk)", .button).tap()
+        tap(app, "bulk-clear:\(gk)", .button)
+        // The ask is live 4 seconds from the tap. Its confirm is one typed find right after the tap, and that find is tapped.
+        let confirm = el(app, "bulk-clear-confirm:\(gk)", .button)
+        guard confirm.waitForExistence(timeout: 5) else { return XCTFail("the first tap on Clear did not arm it") }
+        confirm.tap()
         wait("label BEGINSWITH 'Check in'", for: el(app, "checkin:\(Self.bolt)"), "Clear did not clear Lightning Bolt")
         ScreenKit.assertStill(rest, app, anchor: anchor, "Clear was confirmed", prefixes: Self.framed)
     }
@@ -464,9 +472,9 @@ final class PackageBulkUITests: XCTestCase {
         checkIn(app, Self.brainA, prefix: "tally-checkin:")
         app.reveal(el(app, anchor), whole: true)
         let before = ScreenKit.relative(frames(snap(app, tally: true)), to: anchor)
-        let confirm = el(app, "tally-bulk-clear-confirm:\(name)")
+        let confirm = el(app, "tally-bulk-clear-confirm:\(name)", .button), clearRow = el(app, "tally-bulk-clear:\(name)", .button)
 
-        tap(app, "tally-bulk-clear:\(name)")
+        tap(app, "tally-bulk-clear:\(name)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the first tap on the Tally row's Clear did not arm it")
         let armed = snap(app, tally: true)
         guard let ask = armed["tally-bulk-clear-confirm:\(name)"], let cancel = armed["tally-bulk-clear-cancel:\(name)"], let row = armed["tally-bulk-row:\(name)"],
@@ -481,11 +489,15 @@ final class PackageBulkUITests: XCTestCase {
         XCTAssertTrue(held.label.hasPrefix("Undo check in"), "the first tap on Clear cleared the copy: \(held.label)")
         ScreenKit.assertStill(before, app, anchor: anchor, "the Tally Clear was armed", prefixes: Self.tallyFramed, taken: frames(armed), minimum: 5)
 
-        el(app, "tally-bulk-clear-cancel:\(name)", .button).tap()
-        wait("exists == false", for: confirm, "the ask's Cancel did not disarm")
+        // The armed ask is left to lapse. Cancel is proved on a second arm, with nothing read between that arm and its Cancel.
+        wait("exists == false", for: confirm, "the armed Tally ask did not lapse before the Cancel check", timeout: 7)
+        guard ScreenKit.proveCancelDisarms(
+            arm: { ScreenKit.el(app, "tally-bulk-clear:\(name)", .button).tap() },
+            cancel: { ScreenKit.el(app, "tally-bulk-clear-cancel:\(name)", .button).tap() },
+            absent: { clearRow.exists ? !confirm.exists : nil }) else { return }
         XCTAssertTrue(isIn(app, Self.brainA, prefix: "tally-checkin:"), "Cancel cleared the copy")
 
-        tap(app, "tally-bulk-clear:\(name)")
+        tap(app, "tally-bulk-clear:\(name)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the second arm did not show the ask")
         confirm.tap()
         wait("label BEGINSWITH 'Check in'", for: el(app, "tally-checkin:\(Self.brainA)"), "the second tap did not clear the copy")
