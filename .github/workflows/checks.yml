@@ -272,9 +272,9 @@ jobs:
   screens:
     needs: [scope]
     if: ${{ !cancelled() && !github.event.pull_request.draft }}
-    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.screens == 'true') && 'macos-26' || 'ubuntu-latest' }}
+    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.screens != 'false') && 'macos-26' || 'ubuntu-latest' }}
     env:
-      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.screens == 'true' }}
+      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.screens != 'false' }}
       # screens.mjs records the base boxes only when this is exactly "1".
       A11Y_RECORD: ${{ inputs.record && '1' || '' }}
     # Cancel a superseded run on a PR ref (draft state in the group); never cancel a run on main, where
@@ -314,7 +314,7 @@ jobs:
           if-no-files-found: error
 
   # Decision native-ci-on-hosted-macos: says whether the native, app-build and screens jobs have work.
-  # Nightly and dispatch run all three; so does a PR diff that cannot be read (fail safe). A push to main runs neither.
+  # Nightly and dispatch run all three; so does a PR diff or path pattern that cannot be read (fail safe). A push to main runs none.
   scope:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
@@ -347,10 +347,18 @@ jobs:
             # A failed or empty diff leaves files empty, and both stay true.
             files=$(git diff --no-renames --name-only -z "$BASE" HEAD | tr '\0' '\n')
             if [ -n "$files" ]; then
+              # grep exits 1 for no match, and higher when it cannot read its pattern. Only exit 1 from a
+              # pair of readable patterns may skip work. `||` keeps `bash -e` from ending the step.
               # The native path regex lives in one file, which the milestone-due job reads too.
-              grep -Eq -f .github/native-paths.regex <<< "$files" || native=false
+              native_rc=0
+              grep -Eq -f .github/native-paths.regex <<< "$files" || native_rc=$?
               # Paths that can change a screen: the page source, its build and its screen check.
-              grep -Eq '^(shared/|src/|build\.mjs$|package(-lock)?\.json$|test/screens\.mjs$|test/a11y-base-boxes\.json$|\.github/workflows/checks\.yml$)' <<< "$files" || screens=false
+              screens_rc=0
+              grep -Eq '^(shared/|src/|build\.mjs$|package(-lock)?\.json$|test/screens\.mjs$|test/a11y-base-boxes\.json$|\.github/workflows/checks\.yml$)' <<< "$files" || screens_rc=$?
+              if [ "$native_rc" -le 1 ] && [ "$screens_rc" -le 1 ]; then
+                if [ "$native_rc" -eq 1 ]; then native=false; fi
+                if [ "$screens_rc" -eq 1 ]; then screens=false; fi
+              fi
             fi
           fi
           echo "scope verdict: event=$EVENT native=$native screens=$screens"
@@ -367,9 +375,9 @@ jobs:
     # stops it on a cancelled run; the suite result check keeps the
     # cheap-first rule: a red suite skips native.
     if: ${{ !cancelled() && needs.suite.result == 'success' && !github.event.pull_request.draft }}
-    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') && 'macos-26' || 'ubuntu-latest' }}
+    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native != 'false') && 'macos-26' || 'ubuntu-latest' }}
     env:
-      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native == 'true' }}
+      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native != 'false' }}
     concurrency:
       group: native-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -391,9 +399,9 @@ jobs:
   app-build:
     needs: [suite, scope]
     if: ${{ !cancelled() && needs.suite.result == 'success' && !github.event.pull_request.draft }}
-    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') && 'xcode-27' || 'ubuntu-latest' }}
+    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native != 'false') && 'xcode-27' || 'ubuntu-latest' }}
     env:
-      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native == 'true' }}
+      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native != 'false' }}
       # The same pins as the env block of duo-ui.yml, which GitHub cannot share across workflow files.
       # The Xcode and xcodegen pins in the two files must match, and a test holds them equal.
       XCODE_APP: /Applications/Xcode_27.1.app

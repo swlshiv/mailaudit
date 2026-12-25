@@ -16,7 +16,7 @@ Plan: docs/decisions/native-ci-on-hosted-macos.md#still-open (native)
 - It uses the same concurrency group pattern as the screens job: one group per sha on main, and cancel on a PR ref.
 - It has `needs: [suite, scope]`. The suite runs first on Ubuntu, and it runs `check:rules` and `check:golden`. A red suite skips the job; the rollup is red then anyway.
 - The job skips draft PRs, as every job does, see `ci-skips-draft-prs`. `ready_for_review` starts a new run when a draft is marked ready.
-- The job has work when scope reports a native change on a PR, on nightly and dispatch runs, and when scope fails (fail safe). A push to main gives neither the native nor the screens job work: the PR's run already tested that merge tree (`orchestrator-may-merge`), and the push runs held the shared macOS slots ahead of PR runs (runs 42565350080 and 42570138966, 2026-11-09). With no work, the job still runs and passes, so the rollup reads it as success, not skipped. It runs on `ubuntu-latest` and skips its steps. With work, it runs on `macos-26`. One condition picks the runner and gates the steps.
+- The job has work unless scope says `false`. So it has work when a PR changes native code, on nightly and dispatch runs, when the diff or the native path pattern cannot be read, and when scope fails or gives no output (fail safe). A push to main gives neither the native nor the screens job work: the PR's run already tested that merge tree (`orchestrator-may-merge`), and the push runs held the shared macOS slots ahead of PR runs (runs 42565350080 and 42570138966, 2026-11-09). With no work, the job still runs and passes, so the rollup reads it as success, not skipped. It runs on `ubuntu-latest` and skips its steps. With work, it runs on `macos-26`. One condition picks the runner and gates the steps.
 - Steps, in order: print the Xcode and Swift versions, then ST.
 - ST means `swift test --package-path native/ManifestKit`, see `native-build-lanes`.
 - The paths filter for native and shared files is in `ci-filters-guarantee-no-rebuild`.
@@ -24,7 +24,7 @@ Plan: docs/decisions/native-ci-on-hosted-macos.md#still-open (native)
 ## The app build
 
 - The job is named `app-build`. With work, it runs on `xcode-27`, the hosted image that holds the iOS 27.1 SDK.
-- It has the needs, draft guard, scope and concurrency pattern of the native job. So it runs on a ready pull request that changes native code, on nightly and dispatch runs, and when scope fails. A draft and a docs-only change start no Mac for it.
+- It has the needs, draft guard, scope and concurrency pattern of the native job. So it has work when the native job has work. A draft and a docs-only change start no Mac for it.
 - It installs the pinned xcodegen and runs `make app-build`, which compiles the app and its tests for a generic iOS Simulator. It boots no simulator and runs no test.
 
 ## Required check
