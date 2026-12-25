@@ -4,7 +4,7 @@
 
 `window.sync` is transport too. It posts the ledger object to the Worker. Since slice S2 it has `photoList`, `photoGet` and `photoPut` against `/photos`. Each photo call takes a photo id, and `src/entry.jsx` turns the id into a file name.
 
-**Status:** met at 4db47be. The orchestrator call of 2026-10-15 kept this rule and moved the photo naming into `src/entry.jsx`. `src/app.jsx` now imports only `photoPlan` from `src/photo-rules.mjs`, which names no file.
+**Status:** met at 4db47be (suite-green record commit). The orchestrator call of 2026-10-15 kept this rule and moved the photo naming into `src/entry.jsx`. `src/app.jsx` now imports only `photoPlan` from `src/photo-rules.mjs`, which names no file.
 
 **Holds while:** within `src/`, only `src/entry.jsx` imports the naming helpers from `src/photo-rules.mjs`. Within `worker/`, only `worker/core.mjs` does. `src/app.jsx` never contains `ledger.json`, and `window.storage` uses localStorage.
 

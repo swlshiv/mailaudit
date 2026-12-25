@@ -59,7 +59,7 @@ Every claim below rests on an Apple or WebKit source. None was measured on the o
 
 ## Costs the rebuild accepts
 
-- A second client codebase. The web app is about 9,300 lines under `src/`, with its own behaviour suite (`wc -l src/*` on a1ad360). The Swift client needs its own tests for the merge-facing rules.
+- A second client codebase. The web app is about 9,300 lines under `src/`, with its own behaviour suite (`wc -l src/*` on a1ad360 (merge of PR #57, sync key paste)). The Swift client needs its own tests for the merge-facing rules.
 - A one-time move of the phone's data. The new app starts empty, as in `a-host-migration-resets-storage`. The Worker restores the check-ins. The local versions do not come back. Photos come back only if the client reads them from their store.
 
 ## The Mac side: iPhone-only ships
@@ -72,7 +72,7 @@ The app ships on the iPhone only (owner, 2026-11-03 18:16 CST, waiting-page item
 - The Worker is the one home of the merge. The Swift client sends its changes and renders the reply. So `src/merge-rules.mjs` is never ported to Swift.
 - The view rules run in JavaScriptCore, so they have one home too, see `rules-run-in-javascriptcore`.
 - The palette tokens and the test fixtures are shared files, built for both clients, see `shared-tokens-and-fixtures`.
-- The web app stays for any browser and for CSV import, see `csv-import-stays-web`. The public seed is gone: the owner ruled it out on 2026-10-11, and `82e45d4` removed it, see `worker-keeps-snapshots`.
+- The web app stays for any browser and for CSV import, see `csv-import-stays-web`. The public seed is gone: the owner ruled it out on 2026-10-11, and `82e45d4` (public-seed removal commit) removed it, see `worker-keeps-snapshots`.
 
 The cost of iPhone-only: the Mac keeps both web risks. In Safari the key has the 7-day rule, which counts days of Safari use (WebKit blog, "Full Third-Party Cookie Blocking and More", 2020), and it sits on the shared origin. Debt `mac-target-unbuilt` holds that cost.
 

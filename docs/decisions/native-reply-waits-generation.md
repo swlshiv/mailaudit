@@ -8,7 +8,7 @@ Plan: docs/decisions/native-reply-waits-generation.md#the-client (native)
 
 The native sync client applies a Worker reply only if the local ledger did not change since the request left. If the ledger changed, the client POSTs again. This removes the in-flight race with no local merge. The merge stays on the Worker.
 
-**Holds while:** the Worker merges and answers a POST with the ledger, the rev and `stats` (lane W1, PR #61), and no native code merges.
+**Holds while:** the Worker merges and answers a POST with the ledger, the rev and `stats` (lane W1, PR #61 (POST /ledger merge stats, W1)), and no native code merges.
 
 ## The client
 

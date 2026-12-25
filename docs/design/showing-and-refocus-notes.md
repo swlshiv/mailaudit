@@ -127,7 +127,7 @@ Deep links: `#s=f-ledger`, `f-ledger-off`, `f-ledger-dots`, `f-packages`, `f-bef
     - `label_once.py` on the full page lists repeats across frames, such as "Ledger" and "Lightning Bolt". Inside one frame, no label repeats.
 
 15. **Base branch.**
-    - This lane's base (b4629e78) has no View group in `LedgerTab`. Its `TallyView.controls` still holds the search field, the sort and the Hide received switch.
+    - This lane's base (b4629e78 (merge of main into duo-folded-search)) has no View group in `LedgerTab`. Its `TallyView.controls` still holds the search field, the sort and the Hide received switch.
     - `origin/find-pill-skip` has the View group (`LedgerTab.viewGroup`), and its Tally has none of those three controls.
     - That branch also has Showing on Packages (item 7) and the empty sentence (item 8). Starting from it leaves only the Keep typing row, the refocus, Tally's switch on this base and the optional empty-list control as new work.
     - The builder needs that branch first, or a base that already contains it.

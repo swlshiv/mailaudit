@@ -4,7 +4,7 @@ This record holds the ledger blob size, the push bundle size, the gzip ratios, a
 
 ## How to re-measure
 
-Clear storage on the live site and load it to see the empty state. Read `git log origin/data` for the ledger blob size and the push count. Diff two blobs to get the bundled delta size. Take a snapshot through the version store and compare its size before and after gzip. The prose gives no single script for all four. The seed size is read from `index.html` at a commit before `82e45d4`, by decoding the seed baked into it. The rest need a real browser and a real GitHub history.
+Clear storage on the live site and load it to see the empty state. Read `git log origin/data` for the ledger blob size and the push count. Diff two blobs to get the bundled delta size. Take a snapshot through the version store and compare its size before and after gzip. The prose gives no single script for all four. The seed size is read from `index.html` at a commit before `82e45d4` (public-seed removal commit), by decoding the seed baked into it. The rest need a real browser and a real GitHub history.
 
 ## Reader
 

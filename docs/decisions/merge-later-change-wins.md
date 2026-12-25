@@ -24,7 +24,7 @@ A merge never drops a line from `items`. A check-in or an envelope goes only whe
 
 Removals are the exceptions. A removed stamp travels as a tombstone, and it beats an older stamp. An un-check and a discarded envelope win the same way, by time. Each is the user's own write winning by freshness. The merge does not decide anything here. The stamp tombstone exists because a resurrected `refunded` stamp would silently pull money back out of the tally.
 
-`mergeLedger` builds the merged ledger from **named fields**, then carries every top-level key it does not name (`carryUnknownKeys`, since `75a96b8`). It names `receivedAt`. The merge applies the result locally as a full replace, and then pushes it. A key that needs a real merge needs a named line. That makes this file a sixth site for `saved-state-shape`, after the five sites in `app.jsx`.
+`mergeLedger` builds the merged ledger from **named fields**, then carries every top-level key it does not name (`carryUnknownKeys`, since `75a96b8` (carry-unknown-keys merge commit)). It names `receivedAt`. The merge applies the result locally as a full replace, and then pushes it. A key that needs a real merge needs a named line. That makes this file a sixth site for `saved-state-shape`, after the five sites in `app.jsx`.
 
 **Retired:** test 37.53 (a pull replaces the stamps in full, not as a union), on 2026-10-12. The merge rule carries it now, in tests 37.65 to 37.68.
 

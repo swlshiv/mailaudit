@@ -16,7 +16,7 @@ Draft state is in the concurrency keys of the suite, screens, native and checks 
 
 ## Scratch PR result
 
-Run on 2026-10-12 as scratch PR #83, closed unmerged. Draft run 38265934901 and ready run 38266281235. While draft, suite, scope, screens and zizmor ran and passed, native skipped, and the merge state read CLEAN. CLEAN reads the checks only, not the draft state. Native was not required then. The PR did not measure how a skipped required check reads. Under the rollup, a required check skips only on a draft, which cannot merge, so that question no longer applies.
+Run on 2026-10-12 as scratch PR #83 (scratch draft-skip PR, closed unmerged), closed unmerged. Draft run 38265934901 (draft run on scratch PR #83) and ready run 38266281235 (ready run on scratch PR #83). While draft, suite, scope, screens and zizmor ran and passed, native skipped, and the merge state read CLEAN. CLEAN reads the checks only, not the draft state. Native was not required then. The PR did not measure how a skipped required check reads. Under the rollup, a required check skips only on a draft, which cannot merge, so that question no longer applies.
 
 ## See also
 

@@ -32,7 +32,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 
 | Feature | Scope | Reason |
 |---|---|---|
-| Public seed (`window.seed`) | web-only | It served site visitors, and visitors do not use native. It is gone: the owner ruled it out on 2026-10-11, and `82e45d4` removed it, see `worker-keeps-snapshots`. |
+| Public seed (`window.seed`) | web-only | It served site visitors, and visitors do not use native. It is gone: the owner ruled it out on 2026-10-11, and `82e45d4` (public-seed removal commit) removed it, see `worker-keeps-snapshots`. |
 | GitHub mirror to the data branch, and History from the branch | web-only, until lane W3 ships | They need a GitHub token. Native never holds one. Worker snapshots replace both for both clients. |
 | GitHub sync path: pull, push, sha, peek | web-only | Cloudflare retires it. The two-tap confirms left the UI on 2026-10-12. Native never had it. |
 | Photo sync through the GitHub Contents API | web-only | The Worker photo route replaces it for both clients. |
@@ -51,7 +51,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 
 ## Parity audit
 
-The web app is the default, and the Web column is the target. The table was read from the code at main commit `037cd591` on 2026-11-29 CST. The Filters popover, Find pill, Canceled, Stamped and sort rows were re-read on 2026-12-09 CST from the Filters popover build, which is not on main yet. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
+The web app is the default, and the Web column is the target. The table was read from the code at main commit `037cd591` (merge of PR #423, CSV unescape) on 2026-11-29 CST. The Filters popover, Find pill, Canceled, Stamped and sort rows were re-read on 2026-12-09 CST from the Filters popover build, which is not on main yet. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
 
 Classes:
 

@@ -8,7 +8,7 @@ The owner ruled on 2026-10-11: "E for sure". The bar in `phone-nav-is-bottom-bar
 
 The owner ruled on 2026-10-12, on GitHub sync: "i thought we are eliminating push and pull". The GitHub controls leave the UI. This follows the 2026-10-11 ruling "Cloudflare does it all" (`sync-revamp-cloudflare`).
 
-**Status:** built in L11b, commit `12e8721`, on `web/l11-bottom-bar`, and carried by L11c, commit `b62aebd`. The look of the Ledger screen is not ruled.
+**Status:** built in L11b, commit `12e8721` (L11b Ledger options commit), on `web/l11-bottom-bar`, and carried by L11c, commit `b62aebd` (L11c armed Reset label commit). The look of the Ledger screen is not ruled.
 
 **Holds while:** `src/app.jsx` renders the Ledger tab as a `section` labelled "Ledger options", with no View group, and renders Showing, Sorted by and Orders from only inside the `dialog` labelled "Filters", which is shut until the Filters button opens it. The advisory line stays on the working screens. `native/Manifest/LedgerTab.swift` draws the Canceled card and the Find group (Keep typing) only while the ledger holds items, and no View group. The native Filters popover holds the same rows, with Stamped on Packages only.
 

@@ -40,9 +40,9 @@ The `pro-ui` jobs, with up to two tries for a failed test.
 
 | run | code | result |
 | --- | --- | --- |
-| 46236083147 | `63437d36`, one call | the truncated-meta Tally audit and the Tally bulk-row audit failed 2 of 2, on "Most missing" and "0/2" |
-| 46242977295 | `26390562`, two calls, the pull-request skip list switched off | the Tally masthead, shell, rows, truncated-meta and bulk-row audits and the stamp editor audit passed. The ready Orphaned composer audit failed 2 of 2. The armed stamp audit failed one try of two |
-| 46247164626 | `d8ffaffa`, two calls | the truncated-meta, open-row and bulk-row Tally audits passed |
+| 46236083147 (CI run for measurement 63437d36) | `63437d36` (records page rebuild, measurement page), one call | the truncated-meta Tally audit and the Tally bulk-row audit failed 2 of 2, on "Most missing" and "0/2" |
+| 46242977295 (CI run, measurement-only audits, head 26390562) | `26390562` (measurement-only commit, audits on CI), two calls, the pull-request skip list switched off | the Tally masthead, shell, rows, truncated-meta and bulk-row audits and the stamp editor audit passed. The ready Orphaned composer audit failed 2 of 2. The armed stamp audit failed one try of two |
+| 46247164626 (pro-ui-c CI run for measurement d8ffaffa) | `d8ffaffa` (revert of the measurement commit), two calls | the truncated-meta, open-row and bulk-row Tally audits passed |
 
 The Orphaned failure is a different cause. A local screenshot of the failing screen shows Save, Cancel and "1 card" under the keyboard (debt `orphaned-composer-contrast`). The armed stamp audit has its own cause: its ask lapses while the audit runs (debt `native-armed-audit-misses-ask`). Its one failed try in run 46242977295 came earlier, when the ask did not come up.
 

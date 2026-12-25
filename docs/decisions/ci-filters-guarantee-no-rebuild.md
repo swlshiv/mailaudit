@@ -2,7 +2,7 @@
 
 Nothing the app writes should touch the source repository, so a backup can never trigger a site rebuild. The guarantee used to rest on the absence of `.github/workflows`. Now it rests on the path filters of two workflows. A third workflow must read those filters first.
 
-**Status:** ruled. Lane C1 landed the native and shared paths in PR #76, see `native-build-lanes`.
+**Status:** ruled. Lane C1 landed the native and shared paths in PR #76 (native CI job, C1), see `native-build-lanes`.
 
 **Holds while:** the push trigger in `.github/workflows/checks.yml` names only `main` and a paths filter, and that filter does not list `index.html`.
 

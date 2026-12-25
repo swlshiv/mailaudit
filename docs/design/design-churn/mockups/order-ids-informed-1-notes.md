@@ -49,7 +49,7 @@ Focus ids for the waiting page: `focus-whole`, `focus-copy`, `focus-slip` (the f
 
 4. **Where the link lands.** Two targets, a toggle on the page:
    - Order search, `https://store.tcgplayer.com/myaccount/orderhistory?SearchString=<id>`: the owner's ruled address. Whether the page applies the filter is unmeasured (debt `tcgplayer-link-opens-history-list`).
-   - Order page, `https://store.tcgplayer.com/myaccount/orderhistory/order/<id>?x=1`: from the "View Order" button in the test copy of the order history page (`orderBlock` in `worker/core.test.mjs`, commit 4674e59c, ported from the orders-cron branch). Nobody has checked that the real page has this button or address.
+   - Order page, `https://store.tcgplayer.com/myaccount/orderhistory/order/<id>?x=1`: from the "View Order" button in the test copy of the order history page (`orderBlock` in `worker/core.test.mjs`, commit 4674e59c (orders Worker tests), ported from the orders-cron branch). Nobody has checked that the real page has this button or address.
    - Gain of the order page: it names one order, so it should land on it. Loss: its source is a test fixture, not the live site.
    - Pick: keep the ruled search address until the owner follows both links signed in. If the search opens the whole list and the order page opens the order, switch. Owner grant: yes (it changes a ruled address).
 
