@@ -85,6 +85,7 @@ A question this repo has not closed, or a risk it accepted on purpose. Each reco
 - `token-sits-on-shared-origin`
 - `vendor-toggle-undecided` — The vendor toggle stays undecided.
 - `merge-later-change-wins` — Clock skew can pin a merge key, including a line's tracking stamp. Accepted risk.
+- `design-churn-directions` — The design churn folder's directions are parked, no ruling.
 
 ## Measurements
 

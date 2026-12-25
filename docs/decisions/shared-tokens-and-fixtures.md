@@ -1,6 +1,6 @@
 # Both clients read one token file and one fixture set
 
-**Status:** ruled. The owner ruled on 2026-10-11 to follow Degen's D32 rule that the palette tokens and the test fixtures are shared files. Lane S1 landed in PR #62. Lane S4 landed in PR #65.
+**Status:** ruled. The owner ruled on 2026-10-11 to follow Degen's D32 rule that the palette tokens and the test fixtures are shared files. Lane S1 landed in PR #62 (shared palette tokens, S1). Lane S4 landed in PR #65 (shared fixtures and golden files, S4).
 
 The palette and the test data have one home each. The web build and the Swift client both read them, so neither client can drift from the other.
 

@@ -4,7 +4,7 @@ Kind: process
 
 Home: docs/decisions/history-sync-close-each-other.md
 
-**Status:** ruled 2026-10-11, built in L11b, commit `12e8721`. One point is an orchestrator default, not an owner ruling: an armed Reset does not close either panel.
+**Status:** ruled 2026-10-11, built in L11b, commit `12e8721` (L11b Ledger options commit). One point is an orchestrator default, not an owner ruling: an armed Reset does not close either panel.
 
 Opening History closes Sync. Opening Sync closes History. The two panels never stand open together. The Sorted by and Orders from panels close each other the same way.
 

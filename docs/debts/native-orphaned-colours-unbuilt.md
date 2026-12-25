@@ -4,9 +4,9 @@
 
 One finding remains open: an intermittent "Potentially inaccessible text" with no element and a zero frame in both composer audits. It is not classified. It showed in 3 of 5 runs on 2026-10-27 with the field focused by code, and in 0 of 1 with no autofocus.
 
-On 2026-10-28, through `sim-test` on the iPhone 18 Pro simulator, the two composer audits ran 5 times each on main `1796200` and on step 4 `dc0e30b`. `testAccessibilityAuditOrphanedComposerAfterTheKeyboardSettles` also ran 5 times on step 4 (it is not on main). Main passed 10 of 10 and step 4 passed 15 of 15, and the finding did not recur.
+On 2026-10-28, through `sim-test` on the iPhone 18 Pro simulator, the two composer audits ran 5 times each on main `1796200` (merge of PR #150, Duo transit model) and on step 4 `dc0e30b` (audit debts reopened record). `testAccessibilityAuditOrphanedComposerAfterTheKeyboardSettles` also ran 5 times on step 4 (it is not on main). Main passed 10 of 10 and step 4 passed 15 of 15, and the finding did not recur.
 
-On 2026-11-09 it showed again on the iPhone 18 Pro hosted runner. In pro-ui-a CI run 42700362453, on main `b2622dd` plus test-only lane branches, `testAccessibilityAuditOrphanedComposer` and `testAccessibilityAuditOrphanedComposerAfterTheKeyboardSettles` each reported it on both tries, with the element id and frame nil. Earlier that day, pro-ui-a run 42692198265 on the same base passed both. So it showed in 1 of 2 pro-ui-a runs that day.
+On 2026-11-09 it showed again on the iPhone 18 Pro hosted runner. In pro-ui-a CI run 42700362453 (pro-ui-a CI run, main b2622dd), on main `b2622dd` (merge of PR #296, records cites) plus test-only lane branches, `testAccessibilityAuditOrphanedComposer` and `testAccessibilityAuditOrphanedComposerAfterTheKeyboardSettles` each reported it on both tries, with the element id and frame nil. Earlier that day, pro-ui-a run 42692198265 (pro-ui-a CI run, earlier on 2026-11-09) on the same base passed both. So it showed in 1 of 2 pro-ui-a runs that day.
 
 The gap closes when its cause is found.
 

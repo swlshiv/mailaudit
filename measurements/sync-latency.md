@@ -2,7 +2,7 @@
 
 This record holds the time from a check-in on device A to the row changing on device B, and what held it up. Re-measure with the probe after a change to the sync timers, the apply guard or the Worker socket.
 
-**Status:** measured on 2026-10-20 on a build of main at `3997ee9`, before lane `web/sync-latency`, three runs per case. The build differs from main in one line: `SYNC_URL` in `src/entry.jsx` points at the local Worker. Not measured with the lane's fix, see `sync-latency-after-fix-unmeasured`. A hidden or frozen tab is not measured, see `hidden-tab-apply-delay-unmeasured`.
+**Status:** measured on 2026-10-20 on a build of main at `3997ee9` (merge of PR #109, lost photo), before lane `web/sync-latency`, three runs per case. The build differs from main in one line: `SYNC_URL` in `src/entry.jsx` points at the local Worker. Not measured with the lane's fix, see `sync-latency-after-fix-unmeasured`. A hidden or frozen tab is not measured, see `hidden-tab-apply-delay-unmeasured`.
 
 ## How to re-measure
 

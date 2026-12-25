@@ -6,7 +6,7 @@ Mockup: `duo-poses-directed-1.html`. Debt: `duo-stacked-poses-unbuilt`. Decision
 
 ## Sources
 
-- Code read on origin/main at d13cf0b1: `DuoSpread.pages(for:)` and `DuoSystemBar` in `native/Manifest/DuoSpine.swift`; `DuoHinge` and `DuoSpread` in `ManifestKit/DuoSpread.swift`; `PackagesTab.twoPages`, `HandScreen.leftPage`, `HandScreen.lines`, `HandPostBar` in `native/Manifest/HandScreen.swift`; `PackageRow` in `PackagesView.swift`; `UIUserInterfaceStyle Light` in `Info.plist`.
+- Code read on origin/main at d13cf0b1 (merge of PR #365, Duo post bar): `DuoSpread.pages(for:)` and `DuoSystemBar` in `native/Manifest/DuoSpine.swift`; `DuoHinge` and `DuoSpread` in `ManifestKit/DuoSpread.swift`; `PackagesTab.twoPages`, `HandScreen.leftPage`, `HandScreen.lines`, `HandPostBar` in `native/Manifest/HandScreen.swift`; `PackageRow` in `PackagesView.swift`; `UIUserInterfaceStyle Light` in `Info.plist`.
 - Figures: `duo-fold-and-keyboard` (fold 40 pt at 455.5, keys frame 263 pt, 44 pt drawn strip, outer screen 466 by 678, tab bar zone 83 pt). `duo-hand-held-box.html` (keys top 428 with no word suggestions, so 23 pt lower).
 - Apple pages, read 2026-11-21 through `developer.apple.com/tutorials/data/.../<page>.json`, each answered 200: Layout (respect safe areas; a keyboard layout guide), Typography (Large default and AX5 tables: Body 17 and 53, Title 1 28 and 58, Title 2 22 and 56, Footnote 13 and 44, Caption 1 12 and 43, Large Title 34), Accessibility (44x44 pt default control, 28x28 minimum), Buttons, Tab bars ("A tab bar floats above content at the bottom of the screen"), Virtual keyboards ("Use the keyboard layout guide").
 
