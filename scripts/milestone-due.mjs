@@ -10,7 +10,7 @@
 // native commits since countBase (one git log), and dispatches milestone.yml
 // when due. A read that fails exits 1: an unknown read is red in CI.
 //
-// CLI, for the milestone-proof job in checks.yml, on every event:
+// CLI, for the milestone-proof job in checks.yml, on a push to main:
 //   node scripts/milestone-due.mjs proof
 // It reads the same runs and exits 1 unless proofVerdict passes.
 
@@ -166,7 +166,7 @@ function envSession() {
   return session({ repo: need("GITHUB_REPOSITORY"), token: need("GITHUB_TOKEN") });
 }
 
-// The milestone-proof job: fails a pull request or a push until the milestone run on main passed.
+// The milestone-proof job: fails a push until the milestone run on main passed.
 async function proof() {
   const verdict = proofVerdict({ runs: await milestoneRuns(envSession()), now: Date.now() });
   const line = `milestone-proof: ${verdict.pass ? "pass" : "fail"}: ${verdict.reason}`;
