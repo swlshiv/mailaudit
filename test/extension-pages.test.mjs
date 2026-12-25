@@ -97,7 +97,7 @@ async function pullToPageTwo() {
   globalThis.DOMParser = new JSDOM("").window.DOMParser;
   globalThis.fetch = async (url, init) => {
     const reply = (text) => ({ ok: true, status: 200, url, text: async () => text, json: async () => JSON.parse(text) });
-    if (!url.startsWith(STORE)) {
+    if (new URL(url).origin !== STORE) {
       posted++;
       return reply('{"added":1,"orders":1,"items":1}');
     }
