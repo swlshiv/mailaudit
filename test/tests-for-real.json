@@ -81,8 +81,8 @@
   },
   {
     "target": "test/screens.mjs",
-    "suites": ["test/screen-tools.test.mjs"],
-    "why": "a file under test/ that is no suite"
+    "suites": ["test/ci-wiring.test.mjs", "test/screen-tools.test.mjs"],
+    "why": "a file under test/ that is no suite; the CI suite walks what it imports"
   },
   {
     "target": "test/a11y-base-boxes.json",
