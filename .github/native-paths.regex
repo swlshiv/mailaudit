@@ -1,1 +1,1 @@
-^(native/|shared/|src/view-rules\.mjs$|\.github/workflows/checks\.yml$|\.github/native-paths\.regex$|Makefile$)
+^(native/|shared/|src/view-rules\.mjs$|\.github/workflows/checks\.yml$|\.github/native-paths\.regex$|Makefile$|scripts/ci-sim\.sh$)
