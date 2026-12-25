@@ -1,11 +1,12 @@
-// The repo's own setup files: what git ignores, and the cloud environment's setup script.
+// The repo's own rules on its files: what git ignores, the cloud environment's setup script, and no native dialog.
 // reads: .gitignore docs/plans/*.sh
 //
 // Run: node test/repo-config.test.mjs
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, readlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transformSync } from "esbuild";
 import { check, done } from "./expect.mjs";
 import { failLine } from "./fail-line.mjs";
 import { tempDir } from "./run-folder.mjs";
@@ -67,5 +68,34 @@ await check("cloud-setup.sh exits 0 with GitHub down, says so, and links the com
   if (!/merge missing/.test(run.stdout)) return `the missing command is not reported:\n${run.stdout}`;
   if (readlinkSync(join(bin, "verdict")) !== join(home, ".claude", "bin", "verdict")) return "verdict is not linked";
   return run.stderr && `the script wrote to stderr:\n${run.stderr}`;
+});
+// Invariant no-native-dialogs. esbuild parses each source and renames every use of a dialog global to DIALOG, so
+// a name in a comment or a string is not a use, and a parameter or property of the same name is not the global.
+const DIALOG = "__native_dialog__";
+const define = Object.fromEntries(
+  ["confirm", "alert", "prompt"].flatMap((n) => ["", "window.", "globalThis.", "self."].map((p) => [p + n, DIALOG])),
+);
+const usesDialog = (code) => transformSync(code, { loader: "jsx", define, logLevel: "silent" }).code.includes(DIALOG);
+// extension/build.mjs writes these two.
+const BUILT = new Set(["extension/pull.js", "extension/badge-colors.mjs"]);
+
+await check("the dialog scan sees a call, and not a name in a comment, a string or a template", () => {
+  const calls = ['confirm("a")', "window.alert(1)", 'window?.prompt("a")', 'window["confirm"]("a")', "globalThis.alert()",
+    "self.prompt()", "const a = <p>Don't {alert(1)}</p>;", 'const u = "/*"; confirm(); const v = "*/";',
+    'const u = "//"; alert();', "const t = `\n${prompt()}\n`;"];
+  const clean = ['// alert("a")\n/* window.confirm() */', 'const s = "window.alert() // prompt()";', "const t = `\nconfirm()\n`;",
+    "const a = <p>Don't alert()</p>;", "const f = (confirm) => confirm();", "const o = { alert: 1 }; o.alert;"];
+  const missed = calls.filter((c) => !usesDialog(c));
+  const flagged = clean.filter(usesDialog);
+  return (missed.length || flagged.length) && `missed: ${JSON.stringify(missed)}; flagged: ${JSON.stringify(flagged)}`;
+});
+
+await check("no source in src/ or extension/ calls a native dialog", () => {
+  const files = ["src", "extension"]
+    .flatMap((d) => readdirSync(join(root, d), { recursive: true }).map((n) => `${d}/${n}`.replaceAll("\\", "/")))
+    .filter((f) => /\.(m?js|jsx)$/.test(f) && !BUILT.has(f));
+  if (!files.includes("src/app.jsx") || !files.includes("extension/options.mjs")) return `the walk missed a source: ${files.join(", ")}`;
+  const bad = files.filter((f) => usesDialog(readFileSync(join(root, f), "utf8")));
+  return bad.length && `a native dialog in: ${bad.join(", ")}`;
 });
 done((failed, total) => failLine(failed, total));
