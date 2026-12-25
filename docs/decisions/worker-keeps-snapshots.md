@@ -24,7 +24,7 @@ Since the switch, no device writes the `data` branch. History reads that frozen 
 
 ## Snapshot defaults
 
-Orchestrator defaults of 2026-10-12, not owner rulings. The snapshot, `/health` and snapshot-route bullets landed on main with W3a, in PR #79. The last two bullets, on the data branch and on restore, merged in PR #100 (a214855 (merge of PR #100, sync switch)).
+Orchestrator defaults of 2026-10-12, not owner rulings. The snapshot, `/health` and snapshot-route bullets landed on main with W3a, in PR #79. The last two bullets, on the data branch and on restore, merged in PR #100 (a214855, merge of PR #100, sync switch).
 
 - A snapshot holds the ledger as it was before the first changing write of its UTC day. Later changing writes that day write no snapshot.
 - A snapshot is kept while it is within 180 days: today and the 179 days before it stay. A changing write removes the 180-day-old and older snapshots.

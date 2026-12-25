@@ -59,7 +59,7 @@ Every claim below rests on an Apple or WebKit source. None was measured on the o
 
 ## Costs the rebuild accepts
 
-- A second client codebase. The web app is about 9,300 lines under `src/`, with its own behaviour suite (`wc -l src/*` on a1ad360 (merge of PR #57, sync key paste)). The Swift client needs its own tests for the merge-facing rules.
+- A second client codebase. The web app is about 9,300 lines under `src/`, with its own behaviour suite (`wc -l src/*` on a1ad360, merge of PR #57, sync key paste). The Swift client needs its own tests for the merge-facing rules.
 - A one-time move of the phone's data. The new app starts empty, as in `a-host-migration-resets-storage`. The Worker restores the check-ins. The local versions do not come back. Photos come back only if the client reads them from their store.
 
 ## The Mac side: iPhone-only ships

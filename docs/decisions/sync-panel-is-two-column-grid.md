@@ -4,7 +4,7 @@ The sync panel has no option grid. L11b removed its GitHub controls (owner rulin
 
 **Holds while:** the Sync panel in `src/app.jsx` renders a particulars grid, `partGrid`. Its rows are "Server", "Last sync", and "Sync key". The key row shows only when the Worker key state is known. Photo progress and remote notes can show above the grid while they last.
 
-The sync actions, the old pull and its confirm, and the pull state were deleted from `src/app.jsx` in L11c (`b62aebd` (L11c armed Reset label commit)).
+The sync actions, the old pull and its confirm, and the pull state were deleted from `src/app.jsx` in L11c (`b62aebd`, L11c armed Reset label commit).
 
 The Auto-push cell is gone. Sync runs unconditionally now. See `sync-runs-itself`.
 

@@ -21,12 +21,12 @@ The **house UX audit of 2026-10-11** is the source of the lane labels L1 to L10 
 - L3: the deploy guard. Deploy stops when `check:seed` finds ledger data in `index.html`. Deploy no longer fetches the ledger remote.
 - L4: record text.
 - L5: record and link checks.
-- L6: 44px touch hit areas, with no visual change but the Stamp editor chip row gap (below). L6 built (commit `2857876` (a11y floor commit, 44px touch areas)). The chip gap built at commit `6438460` (stamp chip row spacing commit). The chip hit area was cut back so it no longer crosses the gap midpoint, at commits `475c0d1` (stamp chip hit area fix) and `94d5acc` (stamp chip hit area reading).
+- L6: 44px touch hit areas, with no visual change but the Stamp editor chip row gap (below). L6 built (commit `2857876`, a11y floor commit, 44px touch areas). The chip gap built at commit `6438460` (stamp chip row spacing commit). The chip hit area was cut back so it no longer crosses the gap midpoint, at commits `475c0d1` (stamp chip hit area fix) and `94d5acc` (stamp chip hit area reading).
 - L7: semantics. Names that match labels, a modal photo viewer, and disabled controls that give a reason. L7 built (commit `2857876`).
 - L8: an axe check at 402px, 440px and 466px. L8 built (commit `2857876`).
 - L9: CI paths and timeouts.
 - L10: the Dependabot cooldown and zizmor.
-- L11: bottom bar D on the web, the CSS version of the phone bar in `phone-nav-is-bottom-bar`. It has four tabs, Ledger first, and a floating Find pill above the bar. Its tabs meet the 44px floor, as L6 does. Bottom padding keeps the last card clear of the bar. The bar moves no content, under `no-layout-shift-under-pointer`. L11a built the bar and the pill (commit `250823d` (L11a bottom bar and four tabs)). L11b built the Ledger tab (commit `12e8721` (L11b Ledger options commit)). L11c drew the gear icon (commit `b62aebd` (L11c armed Reset label commit)).
+- L11: bottom bar D on the web, the CSS version of the phone bar in `phone-nav-is-bottom-bar`. It has four tabs, Ledger first, and a floating Find pill above the bar. Its tabs meet the 44px floor, as L6 does. Bottom padding keeps the last card clear of the bar. The bar moves no content, under `no-layout-shift-under-pointer`. L11a built the bar and the pill (commit `250823d`, L11a bottom bar and four tabs). L11b built the Ledger tab (commit `12e8721`, L11b Ledger options commit). L11c drew the gear icon (commit `b62aebd`, L11c armed Reset label commit).
 
 ## The rules that the 2026-10-11 rulings apply
 
@@ -72,7 +72,7 @@ Tests 21.4 and 62.1 to 62.10 pin the bar. Tests 63.4 to 63.7 pin the Ledger tab'
 
 ## Orphaned composer keys
 
-Owner, page item 86 a, 2026-11-18 23:22 CST: the Orphaned form gets a drag on the list that hides the keys. Option b (leave it as it is) and option c (point the test at the Return key) are not chosen. The drag is built, and both `OrphanedUITests` tests that pin it (`testDraggingTheListHidesTheComposerKeysAndKeepsTheDraft`, `testComposerDraftSurvivesAViewChange`) are green on the iPhone 18 Pro in run 44959141568 (job 137014856223 (pro-ui-a job of run 44959141568), pro-ui-a). The drag ends at y=393 and the keys' top edge sits at y=590, so the mode is `.immediately`. That run's two contrast audit failures belong to debts `orphaned-composer-contrast` and `tally-audit-contrast-flags`.
+Owner, page item 86 a, 2026-11-18 23:22 CST: the Orphaned form gets a drag on the list that hides the keys. Option b (leave it as it is) and option c (point the test at the Return key) are not chosen. The drag is built, and both `OrphanedUITests` tests that pin it (`testDraggingTheListHidesTheComposerKeysAndKeepsTheDraft`, `testComposerDraftSurvivesAViewChange`) are green on the iPhone 18 Pro in run 44959141568 (job 137014856223, pro-ui-a job of run 44959141568, pro-ui-a). The drag ends at y=393 and the keys' top edge sits at y=590, so the mode is `.immediately`. That run's two contrast audit failures belong to debts `orphaned-composer-contrast` and `tally-audit-contrast-flags`.
 
 ## Holes, named
 

@@ -22,7 +22,7 @@ The build is the grid on web. Every margin, padding, row gap and column gap is a
   - Envelope composer photo row and footer padding, 12px: keeps the 44px targets of the controls there.
   - Item row meta top margin, 4px, and the `.mdl-lrow > .l` gap, 4px: keeps a tap 1px outside a capsule corner off the control beneath.
   - `.mdl-cell` left padding, 8px, beside a transparent 3px left border: keeps the text in place.
-- The photo badge overhang (top and right -6px) is decoration, not spacing. It stays, and this record names it as outside the spacing rule. Any other inset used as spacing snaps by the nearest rule. The tab badge top moved from 6px to 4px (`dc73fc3` (off-nearest snap reason commit)).
+- The photo badge overhang (top and right -6px) is decoration, not spacing. It stays, and this record names it as outside the spacing rule. Any other inset used as spacing snaps by the nearest rule. The tab badge top moved from 6px to 4px (`dc73fc3`, off-nearest snap reason commit).
 
 ## Re-measure
 

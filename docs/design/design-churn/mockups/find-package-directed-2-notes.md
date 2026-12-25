@@ -4,7 +4,7 @@ Mockup: `docs/design/design-churn/mockups/find-package-directed-2.html`. Open it
 
 Designer kind: directed. Direction: grouped scanning. No typing. Group and filter by seller, state and date, so the eye finds the package.
 
-Base: origin/main at d13cf0b1 (merge of PR #365, Duo post bar), plus PR 238 (the step 8 Find pill and View group PR, branch `origin/step8-build` at daca959f (step 8 probe comments commit)) for the Find pill and its band.
+Base: origin/main at d13cf0b1 (merge of PR #365, Duo post bar), plus PR 238 (the step 8 Find pill and View group PR, branch `origin/step8-build` at daca959f, step 8 probe comments commit) for the Find pill and its band.
 
 ## Deep links
 

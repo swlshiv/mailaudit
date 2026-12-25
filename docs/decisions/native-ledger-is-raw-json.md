@@ -86,7 +86,7 @@ No native view opens the kept copy that the notice line names. Debt: `native-kep
 
 The Worker's shape refusal and its mend of stored damage are built on PR #87, merged (see Built state). This gap is separate from them.
 
-**Status:** ruled. The carry is on main (`75a96b8` (carry-unknown-keys merge commit)); the `savedAt` rule is built on main, in `carryUnknownKeys` in `src/merge-rules.mjs`. The Worker deploy of 2026-10-14, from main `7729d31` (merge of PR #99, checkers debts), carries the merge fix (PR #96 (integration 2026-10-14 PR)). Whether a live unknown field survives is unmeasured, see `live-verification`.
+**Status:** ruled. The carry is on main (`75a96b8`, carry-unknown-keys merge commit); the `savedAt` rule is built on main, in `carryUnknownKeys` in `src/merge-rules.mjs`. The Worker deploy of 2026-10-14, from main `7729d31` (merge of PR #99, checkers debts), carries the merge fix (PR #96, integration 2026-10-14 PR). Whether a live unknown field survives is unmeasured, see `live-verification`.
 
 Owner ruling 2026-10-14: `mergeLedger` carries unknown top-level keys, and `savedAt` joins the synced ledger. A key that both sides hold with different values keeps the side with the later `savedAt`; a tie, or a side with no `savedAt`, keeps incoming. Its rule and pins are in `saved-state-shape`.
 

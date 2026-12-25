@@ -4,7 +4,7 @@ Kind: build
 
 Plan: docs/decisions/card-the-bar-is-out-of-flow.md#web-plan (web)
 
-**Status:** built. The card corner moved from 10px to 8px under `spacing-on-4px-grid` (commit `528bbde` (4px grid re-space)). Claim 14 pins the corner.
+**Status:** built. The card corner moved from 10px to 8px under `spacing-on-4px-grid` (commit `528bbde`, 4px grid re-space). Claim 14 pins the corner.
 
 The progress bar is absolutely positioned on the card's own top edge, in `edgeBar`. It is not part of the card's flow, so the bar moves no row when it mounts.
 

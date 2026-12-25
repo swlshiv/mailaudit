@@ -16,7 +16,7 @@ Plan: docs/decisions/native-ci-on-hosted-macos.md#still-open (native)
 - It uses the same concurrency group pattern as the screens job: one group per sha on main, and cancel on a PR ref.
 - It has `needs: [suite, scope]`. The suite runs first on Ubuntu, and it runs `check:rules` and `check:golden`. A red suite skips the job; the rollup is red then anyway.
 - The job skips draft PRs, as every job does, see `ci-skips-draft-prs`. `ready_for_review` starts a new run when a draft is marked ready.
-- The job has work unless scope says `false`. So it has work when a PR changes native code, on nightly and dispatch runs, when the diff or the native path pattern cannot be read, and when scope fails or gives no output (fail safe). A push to main gives neither the native nor the screens job work: the PR's run already tested that merge tree (`orchestrator-may-merge`), and the push runs held the shared macOS slots ahead of PR runs (runs 42565350080 (push run that held macOS slots) and 42570138966 (push run that held macOS slots), 2026-11-09). With no work, the job still runs and passes, so the rollup reads it as success, not skipped. It runs on `ubuntu-latest` and skips its steps. With work, it runs on `macos-26`. One condition picks the runner and gates the steps.
+- The job has work unless scope says `false`. So it has work when a PR changes native code, on nightly and dispatch runs, when the diff or the native path pattern cannot be read, and when scope fails or gives no output (fail safe). A push to main gives neither the native nor the screens job work: the PR's run already tested that merge tree (`orchestrator-may-merge`), and the push runs held the shared macOS slots ahead of PR runs (runs 42565350080, push run that held macOS slots and 42570138966, push run that held macOS slots, 2026-11-09). With no work, the job still runs and passes, so the rollup reads it as success, not skipped. It runs on `ubuntu-latest` and skips its steps. With work, it runs on `macos-26`. One condition picks the runner and gates the steps.
 - Steps, in order: print the Xcode and Swift versions, then ST.
 - ST means `swift test --package-path native/ManifestKit`, see `native-build-lanes`.
 - The paths filter for native and shared files is in `ci-filters-guarantee-no-rebuild`.
@@ -34,7 +34,7 @@ Owner ruling, 2026-10-30 15:03 CDT: branch protection requires one check, `all-j
 ## Cost
 
 - The real costs are queue time and wall time. The estimate for the full job is 8 to 15 minutes a run. It is unmeasured. Debt: `native-job-hosted-time-unmeasured`.
-- The last screens job took 37 seconds (run 38169582645 (last screens job, 37 seconds)).
+- The last screens job took 37 seconds (run 38169582645, last screens job, 37 seconds).
 - Measured on 2026-10-12, on this Mac and not a hosted runner (Xcode 27.0, an iPhone 17 simulator on iOS 27.0): `build-for-testing` took 26 s. The N5 UI tests took 139 s wall and 78.6 s in XCTest. Five tests ran: 4 passed, 1 skipped (the 760pt case), 0 failed.
 - If the repo goes private, GitHub bills macOS minutes at a multiple of Linux minutes. The rate was not checked. See `ledger-private-source-public`.
 
@@ -52,7 +52,7 @@ Degen's self-hosted runner. On a public repo, a fork PR would run on the owner's
 
 - No ready pull request runs a UI test with no label. The UI tests run in other workflows: the Duo classes by label or dispatch in `duo-ui-runs-on-pr-label`, the other classes at milestones in `milestone-runs-full-suite`. Debt: `native-ui-tests-not-in-ci`.
 - Owner ruling, 2026-11-08 16:50 CST: native UI tests and screenshots run in macOS CI jobs. Owner ruling, 2026-11-22 about 17:45 CST, allows a local run through `sim-test` as proof, see Status. Debt: `native-ui-tests-not-in-ci`.
-- Home measured a hosted route for the Duo: the xcode-27 macOS runner image has the iPhone Duo device type, and `hinge` works there (run 42522664456 (run that showed hinge works on the hosted runner) and PR 588 in the home repo). `duo-ui-runs-on-pr-label` builds that route.
+- Home measured a hosted route for the Duo: the xcode-27 macOS runner image has the iPhone Duo device type, and `hinge` works there (run 42522664456, run that showed hinge works on the hosted runner and PR 588 in the home repo). `duo-ui-runs-on-pr-label` builds that route.
 
 ## See also
 

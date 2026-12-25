@@ -25,7 +25,7 @@ A device that has never agreed with the Worker shows no line. Its Sync row reads
 
 The conflict case, the behind case, the no-key case, the no-access case, the errored-attempt case (the old remote message) and the backup-unknown case were removed on 2026-10-12 (default 5), with the GitHub states.
 
-Orchestrator default, 2026-10-12 (default 5): the sync advisory speaks only of the Worker. The old remote message is gone (6b1c668 (L11 GitHub silence commit)). A conflict, a behind copy, a missing GitHub key and an unreachable GitHub copy show nothing to the user. The mirror resolves a conflict itself, and a missing GitHub token only stops the mirror. Pinned by 65.3, 65.6 and 65.7.
+Orchestrator default, 2026-10-12 (default 5): the sync advisory speaks only of the Worker. The old remote message is gone (6b1c668, L11 GitHub silence commit). A conflict, a behind copy, a missing GitHub key and an unreachable GitHub copy show nothing to the user. The mirror resolves a conflict itself, and a missing GitHub token only stops the mirror. Pinned by 65.3, 65.6 and 65.7.
 
 Built in 6b1c668 (default 5). Its two gaps are closed at f956873 (L11f GitHub-free photo commit). `REMOTE_SAYS` (the History errors, fed to `setVersionMsg`) and `PHOTO_SAYS` (the photo line, fed to `photoMsg`) name no GitHub, Push or Pull. The photo copy names no control.
 

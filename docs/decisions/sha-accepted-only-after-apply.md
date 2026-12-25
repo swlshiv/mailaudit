@@ -12,7 +12,7 @@ The incident happened on the first day of real two-device use. It cost a check-i
 
 Failing to accept leaves the device merely behind. The next push then conflicts loudly. That is the direction this must fail in.
 
-**Pinned by:** group 35. Its three mutants were each confirmed red. The first is the adapter advancing the sha inside `pull()` again. The second is `doMerge` never accepting it. The third is the old pull never accepting it. The old pull was deleted in L11c (`b62aebd` (L11c armed Reset label commit)), so that mutant no longer applies. Tests 35.4, 35.5 and 40.6 also kill `acceptPull` dropped from `doMerge`.
+**Pinned by:** group 35. Its three mutants were each confirmed red. The first is the adapter advancing the sha inside `pull()` again. The second is `doMerge` never accepting it. The third is the old pull never accepting it. The old pull was deleted in L11c (`b62aebd`, L11c armed Reset label commit), so that mutant no longer applies. Tests 35.4, 35.5 and 40.6 also kill `acceptPull` dropped from `doMerge`.
 
 **Retired:** test 26.16 killed a pull that did not refresh the sha. It left with the Pull control on 2026-10-12.
 

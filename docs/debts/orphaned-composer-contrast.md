@@ -27,9 +27,9 @@ So the colours are not the likely cause.
 **Every flag it has raised on CI.** Job pro-ui-a:
 
 - run 42653870499 (2026-11-09), both tries: contrast on "1 card" and `orphaned-save`.
-- run 46218612856 (head `7bdc0302` (merge of main into pro-ui red fix), 2026-11-28): the first try only "Potentially inaccessible text" with no element; the second try contrast on `orphaned-save` and that same text flag.
-- run 46227314997 (head `f8b98b8e` (running head 10pt floor commit), 2026-11-28), both tries: contrast on "1 card" and `orphaned-save`.
-- run 46242977295 (head `26390562` (measurement-only commit, audits on CI), 2026-11-29, with the pixel checks in a call of their own and no test skipped), both tries: contrast on "1 card" and `orphaned-save`. So the fix of debt `tally-audit-contrast-flags` does not clear this one.
+- run 46218612856 (head `7bdc0302`, merge of main into pro-ui red fix, 2026-11-28): the first try only "Potentially inaccessible text" with no element; the second try contrast on `orphaned-save` and that same text flag.
+- run 46227314997 (head `f8b98b8e`, running head 10pt floor commit, 2026-11-28), both tries: contrast on "1 card" and `orphaned-save`.
+- run 46242977295 (head `26390562`, measurement-only commit, audits on CI, 2026-11-29, with the pixel checks in a call of their own and no test skipped), both tries: contrast on "1 card" and `orphaned-save`. So the fix of debt `tally-audit-contrast-flags` does not clear this one.
 
 Local, 2026-11-29, three tries on the iPhone 18 Pro simulator: one passed. One flagged contrast on "1 card" and `orphaned-save`, and "Element has no description" on the three suggestion cells. One flagged only those three cells.
 

@@ -1,6 +1,6 @@
 # Seal and tally headroom; the view-switch readings are retired.
 
-**Status:** retired with the view switch. L11a (commit `250823d` (L11a bottom bar and four tabs)) removed the switch. The thirds, the label fit and the thumb offset below have no subject now. They stand only as readings from before L11a.
+**Status:** retired with the view switch. L11a (commit `250823d`, L11a bottom bar and four tabs) removed the switch. The thirds, the label fit and the thumb offset below have no subject now. They stand only as readings from before L11a.
 
 This record holds the view switch thirds, the thumb offset, the seal size, the tally cell headroom, and the horizontal overflow. Re-measure at 375px after a change to the switch, the seal's clamp curve, or the tally cell widths.
 
