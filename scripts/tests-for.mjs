@@ -2,8 +2,9 @@
 //
 //   node scripts/tests-for.mjs <repo-relative path>
 //
-// Prints the suites of the narrowest tier that has one, sorted by path, one per line. It exits 0
-// even with no match, and 2 with no argument. A suite is a file the profile's tests regex names (claude-settings hooks/mutate_guard.py, profile
+// Prints the suites of the narrowest tier that has one, and each suite that declares the path,
+// sorted by path, one per line. It exits 0 even with no match, 2 with no argument, and 1 when a
+// declared entry matches no tracked file: after the picks, a line names the suite and the entry. A suite is a file the profile's tests regex names (claude-settings hooks/mutate_guard.py, profile
 // "mailaudit"): test/<name>.test.mjs or worker/core.test.mjs.
 //
 //   Tier 1: a suite that imports the path: a static import, an export from, or a dynamic
@@ -13,12 +14,20 @@
 //           its final segment. A template counts by the static text around its ${ }.
 //   test/app.test.mjs is listed only when no other suite covers the path at any tier.
 //
+// A suite may declare the files it reads, in `//` comments alone on their line:
+// `// reads: a/b.sh native/**/*.swift`. A suite may have several. Entries are repo-relative and split
+// by spaces. `*` stays in one folder, `**/` is zero or more folders, a `/**` at the end is every file
+// below the folder at any depth, and `[` and `]` are literal. In a string or after code, the text
+// declares nothing. The `reads:` parser is a copy of ios-adblock's (scripts/tests-for.mjs there),
+// kept because each repo owns its selector.
+//
 // The scan is a tokenizer, so a comment opener inside a string, a template literal, a lone
 // quote in a comment or a regex, and import-looking text inside a string never read as code.
 // It imports nothing from npm: the replay checkout has no node_modules.
 
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
-import { dirname, join, resolve, posix } from "node:path";
+import { dirname, join, relative, resolve, sep, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const APP = "test/app.test.mjs";
@@ -30,10 +39,12 @@ const ID_PART = /[A-Za-z0-9_$]/;
 // After one of these a "/" opens a regex literal. After an identifier, number, ")" or "]" it divides.
 const REGEX_AFTER_WORD = new Set(["return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await"]);
 
-// tokens(text) -> [{ t: "id"|"str"|"tpl"|"re"|"num"|"p", v }]. Comments are dropped. A string token
-// carries its value; a template token carries none, and the code inside its ${ } is scanned too.
+// tokens(text) -> [{ t: "id"|"str"|"tpl"|"re"|"num"|"p", v }]. Comments are dropped, and the entries
+// that `reads:` comments declare are on the array's `reads`. A string token carries its value; a
+// template token carries none, and the code inside its ${ } is scanned too.
 export function tokens(text) {
   const out = [];
+  out.reads = [];
   scan(text, 0, out, false);
   return out;
 }
@@ -53,7 +64,13 @@ function scan(s, i, out, inTemplate) {
   while (i < s.length) {
     const c = s[i];
     if (c === "/" && s[i + 1] === "/") {
+      const start = i;
       while (i < s.length && s[i] !== "\n") i++;
+      // Only a comment alone on its line declares.
+      const comment = s.slice(start + 2, i).trim();
+      if (comment.startsWith("reads:") && s.slice(s.lastIndexOf("\n", start) + 1, start).trim() === "") {
+        out.reads.push(...comment.slice("reads:".length).split(/\s+/).filter(Boolean));
+      }
     } else if (c === "/" && s[i + 1] === "*") {
       const end = s.indexOf("*/", i + 2);
       i = end < 0 ? s.length : end + 2;
@@ -162,14 +179,24 @@ function spawnsPath(toks, target) {
   return calls && toks.some((t) => (t.t === "str" || t.t === "tpl") && namesPath(t.v, target));
 }
 
+// A regular expression for one declared entry. Every character but `*` is literal.
+function entryPattern(entry) {
+  const body = entry.replace(/\*\*\/|\/\*\*$|\*|[.+?^${}()|[\]\\]/g, (m) =>
+    m === "**/" ? "(?:[^/]+/)*" : m === "/**" ? "/.+" : m === "*" ? "[^/]*" : `\\${m}`,
+  );
+  return new RegExp(`^${body}$`);
+}
+
 // suitesFor(target, files) where files is [{ path, text }]. Returns suite paths in path order.
 export function suitesFor(target, files) {
   const tier1 = [];
   const tier2 = [];
+  const declared = [];
   let app = false;
   for (const { path, text } of files) {
     if (!SUITE.test(path)) continue;
     const toks = tokens(text);
+    if (toks.reads.some((entry) => entryPattern(entry).test(target))) declared.push(path);
     const imports = importsPath(toks, path, target);
     const spawns = !imports && spawnsPath(toks, target);
     if (path === APP) app = imports || spawns;
@@ -177,7 +204,38 @@ export function suitesFor(target, files) {
     else if (spawns) tier2.push(path);
   }
   const pick = tier1.length ? tier1 : tier2.length ? tier2 : app ? [APP] : [];
-  return pick.sort();
+  return [...new Set([...pick, ...declared])].sort();
+}
+
+// Every file under a folder, repo-relative, past .git and node_modules.
+function walk(root, dir = root, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === ".git" || e.name === "node_modules") continue;
+    const p = join(dir, e.name);
+    if (e.isDirectory()) walk(root, p, out);
+    else out.push(relative(root, p).split(sep).join("/"));
+  }
+  return out;
+}
+
+// The files git tracks. A folder with no .git, such as a test fixture, lists every file in it.
+function trackedFiles(root) {
+  if (!existsSync(join(root, ".git"))) return walk(root);
+  return execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean);
+}
+
+// One line per declared entry that matches no tracked file.
+function staleEntries(root, files) {
+  const stale = [];
+  let tracked;
+  for (const { path, text } of files) {
+    for (const entry of tokens(text).reads) {
+      const pattern = entryPattern(entry);
+      tracked ??= trackedFiles(root);
+      if (!tracked.some((file) => pattern.test(file))) stale.push(`tests-for: ${path} reads ${entry}, which matches no tracked file`);
+    }
+  }
+  return stale;
 }
 
 function main() {
@@ -193,7 +251,13 @@ function main() {
     "worker/core.test.mjs",
   ].filter((p) => SUITE.test(p) && existsSync(join(root, p)));
   const files = rels.map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
+  const stale = staleEntries(root, files);
+  // The picks go first: a deleted file that was an entry's only match makes that entry stale.
   for (const suite of suitesFor(target, files)) console.log(suite);
+  if (stale.length) {
+    console.error(stale.join("\n"));
+    process.exitCode = 1;
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
