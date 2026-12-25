@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 1e1991ea18557b9bc701fc2bb8e649346ebcb6bd
+Built from commit 20b11e927a5129675aa232a8f0b8974bf1ee4c91
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -318,7 +318,6 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `native-composer-fields-two-lines` | The card name and note fields in the native envelope composer (`OrphanedView.swift`) are vertical-axis fields with `lineLimit(2...3)`. | [`docs/debts/native-composer-fields-two-lines.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-composer-fields-two-lines.md) |
 | `native-composer-name-under-head` | The composer keeps its Save row above the keys, and the card name field then leaves the screen: whole or in part on the open and closed Duo at the default text size, and at AccessibilityXL on the iPhone 18 Pro, where the suggestions go with it. | [`docs/debts/native-composer-name-under-head.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-composer-name-under-head.md) |
 | `native-count-line-clips` | The native count line is one line with no `minimumScaleFactor`, so at 4-digit counts, or at xxxLarge text at 320pt, it clips with no ellipsis. | [`docs/debts/native-count-line-clips.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-count-line-clips.md) |
-| `native-dialog-ban-unpinned` | Nothing pins the ban on `window.confirm` and `alert` itself. | [`docs/debts/native-dialog-ban-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-dialog-ban-unpinned.md) |
 | `native-discard-arm-unpinned` | No test pins the native Discard ask. | [`docs/debts/native-discard-arm-unpinned.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-discard-arm-unpinned.md) |
 | `native-discard-panel-covers-head` | On Orphaned, an armed Discard opens a panel that covers the envelope header at every text size: the date label, Edit and Discard. | [`docs/debts/native-discard-panel-covers-head.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-discard-panel-covers-head.md) |
 | `native-filters-tally-only` | Native Packages and Tally search separately, each with its own query, until step 8. | [`docs/debts/native-filters-tally-only.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/debts/native-filters-tally-only.md) |
