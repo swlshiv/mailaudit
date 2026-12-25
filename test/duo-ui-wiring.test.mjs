@@ -30,7 +30,7 @@
 //       label (c, d, g, h);
 //   d9  the concurrency group sets cancel-in-progress to the literal true, not an if: expression (a),
 //       and its group holds the PR draft state, so a draft run never cancels a ready run (b), and no two
-//       hand dispatches share a group while the runs of one PR do (c);
+//       hand dispatches share a group, a labeled event gets its own, and the pushes of one PR share one (c);
 //   d10 the summary names the head under test: the PR head, or github.sha on a hand dispatch.
 //
 // The fixtures prove the checker: a good set passes, each mutant fails its named check, and the
@@ -841,11 +841,15 @@ function checkDuo(input) {
   });
 
   const groupOf = (sc) => interpolate(wf.concurrency?.group ?? "", contextOf(sc));
-  wfCheck("d9c", "two hand dispatches get two groups, and two runs of one PR share one", () => {
+  wfCheck("d9c", "two hand dispatches and a labeled event each get their own group, and two pushes of one PR share one", () => {
     if (groupOf({ ...DISPATCH, runId: "1" }) === groupOf({ ...DISPATCH, runId: "2" })) {
       return fail("two hand dispatches share a group, so the second cancels the first");
     }
     const pr = onPr(false, ["duo-ui"]);
+    const labeled = onPr(false, ["duo-ui"], "labeled", "duo-ui");
+    if (groupOf({ ...labeled, runId: "1" }) === groupOf({ ...pr, runId: "2" })) {
+      return fail("a labeled event shares a group with the pull request's push runs, so a label cancels one");
+    }
     return groupOf({ ...pr, runId: "1" }) === groupOf({ ...pr, runId: "2" })
       ? pass
       : fail("two runs of one pull request get two groups, so a push cancels nothing");
@@ -973,7 +977,7 @@ const WF_GOOD =
     "  contents: read",
     "",
     "concurrency:",
-    "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}",
+    "  group: ${{ github.workflow }}-${{ github.event.action == 'labeled' && github.run_id || github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}",
     "  cancel-in-progress: true",
     "",
     "jobs:",
@@ -1266,6 +1270,7 @@ const MUTANTS = [
   ["ci-done keeps the ready clause", "d7c", onWf("&& (contains(", "&& (!github.event.pull_request.draft || contains("), "runs on draft=false, labels=[]"],
   ["the group has no run id for a dispatch", "d9c", onWf(" || github.run_id", ""), "two hand dispatches share a group"],
   ["the group takes the run id on every run", "d9c", onWf("github.event.pull_request.number || github.run_id", "github.run_id"), "two runs of one pull request get two groups"],
+  ["a labeled event takes the pull request's group", "d9c", onWf("github.event.action == 'labeled' && github.run_id || ", ""), "a labeled event shares a group"],
   ["the summary reads only the PR head", "d10", onWf(" || github.sha }}", " }}"), "is not github.sha"],
   ["flat pass drops -retry-tests-on-failure", "d5a", onWf(FLAT_TEST, FLAT_TEST.replace(" -retry-tests-on-failure", ""))],
   ["closed pass drops its -resultBundlePath", "d5b", onWf(CLOSED_TEST, CLOSED_TEST.replace(" -resultBundlePath closed.xcresult", ""))],
