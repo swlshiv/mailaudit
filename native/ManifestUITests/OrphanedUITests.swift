@@ -84,8 +84,16 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertTrue(el(app, "orphaned-tie").waitForExistence(timeout: 5), "a tie of two packages shows the tie line")
     }
 
-    func sagaLabel(_ app: XCUIApplication) -> String {
+    /// `checkedIn` true says the one copy is in, so the card made again on this tab change starts closed: its header is tapped.
+    func sagaLabel(_ app: XCUIApplication, checkedIn: Bool = false) -> String {
         tab(app, "Packages").tap()
+        if checkedIn {
+            XCTAssertTrue(ScreenKit.mount(app, "package-row:\(Self.d1)"), "the Packages view has no \(Self.d1) card")
+            let row = el(app, "package-row:\(Self.d1)")
+            app.reveal(row, whole: true)
+            XCTAssertTrue(el(app, Self.sagaControl).waitForNonExistence(timeout: 5), "the received card does not start closed")
+            row.staticTexts["Delta Cards"].firstMatch.tap()
+        }
         // D1 is the fourth card; Packages builds its rows lazily, so an off-screen card has no element until it is scrolled in.
         app.reveal(el(app, Self.sagaControl))
         let control = el(app, Self.sagaControl)
@@ -127,7 +135,7 @@ final class OrphanedUITests: XCTestCase {
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Tap Again")).count, 0,
             "assign asks for a second tap")
         XCTAssertEqual(count(app, prefix: "envelope:"), 0, "the assigned envelope left the pile")
-        XCTAssertEqual(sagaLabel(app), "Undo check in Urza's Saga", "the one tap checked the card in")
+        XCTAssertEqual(sagaLabel(app, checkedIn: true), "Undo check in Urza's Saga", "the one tap checked the card in")
     }
 
     /// The Undo survives a trip to Packages, and it takes the card back out and brings the envelope back.
@@ -141,7 +149,7 @@ final class OrphanedUITests: XCTestCase {
         assign.tap()
         XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: 5), "anchor: an Undo after the assign")
 
-        XCTAssertEqual(sagaLabel(app), "Undo check in Urza's Saga", "anchor: the card is checked in")
+        XCTAssertEqual(sagaLabel(app, checkedIn: true), "Undo check in Urza's Saga", "anchor: the card is checked in")
         tab(app, "Orphaned").tap()
         let undo = el(app, "orphaned-undo")
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "the Undo is gone after a trip to Packages")

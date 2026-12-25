@@ -9,7 +9,8 @@
 // Contract the tests name, besides the identifiers of PackagesShellUITests:
 //   order-link:<gk>   one per package, an XCUIElement of type link whose label holds the order id and
 //                     "TCGplayer". At least 44pt each way, and inside its package row. A tap on it
-//                     must not check anything in (never tapped here: it would leave the app).
+//                     must not check anything in or close the card. One case taps it and brings the app back.
+//   card-date:<gk>    the header's date line. Its label holds the whole line, the lost-mail warning included.
 //   bulk-clear:<gk>   Clear Check-ins (PackageBulkUITests holds the rest of its contract). There only while a copy
 //                     is in. Its value is "N of M copies in", the fact the card's progress bar draws. The bar
 //                     itself is hidden from the accessibility tree (the audit flagged the 3pt bar), so the
@@ -366,5 +367,101 @@ final class PackageCardUITests: XCTestCase {
         }
         wait("exists == false", for: pill, "every copy is in: no pill")
         XCTAssertEqual(slot.value as? String, "Received", "a done package's status value must be Received")
+    }
+
+    // MARK: open and closed (src/app.jsx PackageCard)
+
+    /// The seller text of a card's header, the part of it that only toggles.
+    func header(_ app: XCUIApplication, _ gk: String = PackageCardUITests.package) -> XCUIElement {
+        element(app, "package-row:\(gk)").staticTexts[String(gk.split(separator: ":").last ?? "")].firstMatch
+    }
+
+    /// An owed card starts open. A header tap closes it and another opens it, and the header stays where it was. A long press
+    /// on the selectable seller and a tap on Stamp do their own work and leave the card open.
+    func testAHeaderTapClosesAndOpensACard() {
+        let app = launch(seed: ScreenKit.oneOrderSeed)
+        let gk = Self.package
+        let line = element(app, "checkin:\(Self.lines[0])")
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "a card with copies owed does not start open")
+        let link = element(app, "order-link:\(gk)"), slot = element(app, "card-slot:\(gk)")
+        let linkFrame = link.frame, slotFrame = slot.frame
+
+        header(app).tap()
+
+        wait("exists == false", for: line, "a tap on the header did not close the card")
+        XCTAssertFalse(element(app, "bulk-row:\(gk)").exists, "a closed card keeps its bulk row")
+        XCTAssertFalse(element(app, "stamp-button:\(gk)").exists, "a closed card keeps its Stamp control")
+        XCTAssertEqual(link.frame, linkFrame, "the order link moved when the card closed")
+        XCTAssertEqual(slot.frame, slotFrame, "the status slot moved when the card closed")
+
+        header(app).tap()
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "a second tap on the header did not open the card")
+
+        header(app).press(forDuration: 1.2)
+        XCTAssertTrue(line.exists, "a touch and hold on the seller closed the card")
+
+        ScreenKit.tap(app, "stamp-button:\(gk)", .button)
+        XCTAssertTrue(element(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open its editor")
+        XCTAssertTrue(line.exists, "the Stamp control closed the card")
+
+        ScreenKit.tap(app, "order-link:\(gk)", .link)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20) || app.state != .runningForeground, "the order link did not leave the app")
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "the app did not come back")
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "the order link closed the card")
+    }
+
+    /// The card the user completes stays open under them, also after a scroll away and back. Made again on the next view
+    /// change, it starts closed, and a header tap opens it.
+    func testACompletedCardStaysOpenUntilTheViewComesBackClosed() {
+        let app = launch()
+        ScreenKit.showEverything(app)  // Unreceived would drop the card once Mark all completes it
+        let gk = Self.package, id = "package-row:\(Self.package)"
+        XCTAssertTrue(ScreenKit.mount(app, id), "the A1 row is missing")
+        ScreenKit.tap(app, "bulk-mark:\(gk)", .button)
+        wait("value == 'Received'", for: element(app, "card-slot:\(gk)"), "Mark all did not complete the card")
+        let line = element(app, "checkin:\(Self.lines[0])")
+        XCTAssertTrue(line.exists, "completing the card closed it under the user")
+
+        for _ in 0..<4 { app.swipeUp() }
+        for _ in 0..<4 { app.swipeDown() }
+        XCTAssertTrue(ScreenKit.mount(app, id), "the A1 row is missing after the scroll")
+        XCTAssertTrue(ScreenKit.mount(app, "checkin:\(Self.lines[0])"), "the completed card closed during a scroll away and back")
+
+        app.tabBars.buttons["Tally"].tap()
+        app.tabBars.buttons["Packages"].tap()
+
+        XCTAssertTrue(ScreenKit.mount(app, id), "the A1 row is missing after the tab change")
+        wait("exists == false", for: line, "a card with every copy in does not start closed")
+        app.reveal(element(app, id), whole: true)
+        header(app).tap()
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "a header tap did not open the completed card")
+    }
+
+    // MARK: the date line
+
+    /// A1 is untracked and ordered 2026-07-01, so it is past 30 days on any run day: the tier asserted here does not age.
+    /// Completing the card takes the flag away, and the date line keeps its height, so nothing under it moves.
+    func testTheDateLineKeepsItsHeightWhenTheLostFlagGoes() {
+        let app = launch(seed: ScreenKit.oneOrderSeed)
+        ScreenKit.showEverything(app)
+        let gk = Self.package
+        let row = element(app, "package-row:\(gk)")
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the A1 row is missing")
+        let flag = row.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "refund window closing")).firstMatch
+        XCTAssertTrue(flag.waitForExistence(timeout: 5), "an untracked order over 30 days old shows no refund-window warning")
+        guard flag.exists else { return }
+        let date = element(app, "card-date:\(gk)")
+        XCTAssertTrue(date.label.contains("untracked"), "the date line does not say untracked: \(date.label)")
+        let height = date.frame.height
+        let link = element(app, "order-link:\(gk)")
+        let drop = link.frame.minY - row.frame.minY
+
+        ScreenKit.tap(app, "bulk-mark:\(gk)", .button)
+
+        wait("exists == false", for: flag, "a done package keeps its warning")
+        XCTAssertEqual(date.frame.height, height, "the date line changed height when the warning went")
+        XCTAssertEqual(link.frame.minY - row.frame.minY, drop, "the order link moved when the warning went")
     }
 }

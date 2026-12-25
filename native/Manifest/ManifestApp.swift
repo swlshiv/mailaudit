@@ -228,7 +228,7 @@ struct ManifestApp: App {
     /// Showing changed: both lists end their sticky lines and filter again, in the order they hold. A failed read keeps the
     /// rows on screen, and the tab reads them again, and says so, when it next comes on screen.
     private func showingChanged() async {
-        try? await model?.viewOpened()
+        try? await model?.showingChanged()
         try? await tally?.viewOpened()
     }
 

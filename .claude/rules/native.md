@@ -39,7 +39,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 
 ## Native debts
 
-- `native-card-no-collapse` — A native package card does not collapse.
 - `native-composer-name-under-head` — The card name field scrolls out of view while the keys are up.
 - `native-sync-line-moves-rows` — The native sync line moves rows when it arrives or leaves.
 - `native-motion-unbuilt` — Native check-in motion is not built.
@@ -69,7 +68,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ask-focus-list-by-hand` — The ask-focus check names its asks by hand.
 - `native-key-check-one-accessor` — The view-state key check watches one accessor.
 - `native-compose-is-one-fade` — The native letterhead composes in one fade.
-- `native-card-lost-flags-unbuilt` — The native package card has no lost-mail flag and no tracked glyph.
 - `native-seller-scale-unmeasured` — The native seller shrinks to half size, and the cause is unmeasured.
 - `native-pinned-card-dynamic-type` — The pinned-head audit flags Dynamic Type on one card.
 - `native-cold-launch-ledger-shift` — The Ledger tab may jump at cold launch.

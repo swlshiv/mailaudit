@@ -49,9 +49,7 @@
 //     still owed. At rest in the shared fixture the two are equal, so the cases read A1 (4) and D1 (1) at rest.
 //
 // Not here, and why:
-//   - "A stamp hides the lost flag": the native card draws no lost-mail flag and step 6 adds none (debt
-//     native-card-lost-flags-unbuilt). An assertion would pass on any build. V2.4 in test/view-rules.test.mjs pins
-//     the bundle half (lostMail takes done || stamped).
+//   - A stamp hides the lost flag: PackageCardCollapseTests.testADoneOrStampedPackageHidesItsFlagWithNoReload pins it.
 //   - The band's note ellipsis and the Save reason VoiceOver reads ("Pick a stamp or type a note first."): XCUITest reads neither a
 //     child of a one-element button nor an accessibility hint.
 //   - First focus on Cancel in the armed ask: XCUITest cannot read VoiceOver focus; npm run test:ask-focus reads the source.

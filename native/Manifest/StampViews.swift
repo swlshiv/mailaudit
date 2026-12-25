@@ -116,6 +116,8 @@ struct StampSection: View {
     let masthead: MastheadModel
     /// The card's surface, which the band note's "…" sits on.
     let surface: Color
+    /// False on a closed card, which keeps its band and an open editor and drops the Stamp button (src/app.jsx PackageCard).
+    let showsButton: Bool
     /// True while the armed ask hangs below the card's edge, so the card lets it show (see PackageRow).
     @Binding var overhang: Bool
     /// Runs after a write, so the Tally and Orphaned figures read the new stamps. It throws when a read failed.
@@ -145,7 +147,7 @@ struct StampSection: View {
                 editor
             } else if let stamp, let band = model.bands[pkg.gk] {
                 bandButton(band: band, note: stamp["note"] as? String ?? "").background { slotMarker }
-            } else {
+            } else if showsButton {
                 HStack(spacing: 0) {
                     Button(action: open) { MiniLabel(title: "Stamp") }
                         .buttonStyle(.plain).accessibilityIdentifier("stamp-button:\(pkg.gk)")
