@@ -2128,6 +2128,16 @@ async function touchCheck(browser, width) {
         continue;
       }
       await page.waitForTimeout(150);
+      /* measureTouch scrolls and hit-tests in one evaluate. The running head's stuck flag from an earlier
+         scroll clears a frame later, and until then the head covers the top of the targets under it. */
+      await page.evaluate(() => scrollTo(0, 0));
+      const unstuck = await page
+        .waitForFunction(() => document.querySelector(".mdl-sticky")?.dataset.stuck !== "yes", null, { timeout: 5000 })
+        .then(() => true, () => false);
+      if (!unstuck) {
+        fail(stateName, "the running head stayed stuck at the top of the page, so the targets cannot be measured");
+        continue;
+      }
       const { items, overlaps, probed } = await page.evaluate(measureTouch, {
         selector: TOUCH_SELECTOR,
         half: TOUCH_HALF_PX,
