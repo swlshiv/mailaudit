@@ -1,4 +1,5 @@
-// The extension's two entry files, each run against a fake chrome: the service worker and the options page.
+// The extension's entry files, each run against a fake chrome: the service worker, the tab script it injects
+// and the options page.
 // reads: extension/*.mjs extension/*.html extension/manifest.json
 //
 // Run: node test/extension-pages.test.mjs
@@ -65,6 +66,98 @@ await check("the service worker answers no other extension", async () => {
 await check("Pull Now with no store tab starts nothing", async () => {
   const reply = await ask({ type: "pull" });
   return reply?.reason !== "no-tab" && `replied ${JSON.stringify(reply)}`;
+});
+
+// The tab script, injected by the worker's own Pull Now, in a fake tab. The worker and the script share the
+// message channel: the script's progress goes to the worker, and the worker's stop goes to the script.
+const STORE = "https://store.tcgplayer.com";
+const TAB = 7;
+const FORM = '<form><input name="__RequestVerificationToken" value="t"><select name="DateRange"><option>Last 30 Days</option></select></form>';
+const tabListeners = new Set();
+const toWorker = listener;
+let held, posted, stored, injected;
+
+async function until(what, met) {
+  for (let i = 0; i < 500; i++) {
+    if (await met()) return;
+    await settle();
+  }
+  throw new Error(`never happened: ${what}`);
+}
+const idle = () => until("the pull ends", async () => !(await ask({ type: "state" })).pulling);
+
+/* Starts a pull whose order page 2 waits for held.release(), and returns once the script is on it. */
+async function pullToPageTwo() {
+  const { run } = await import("../extension/pull.entry.mjs");
+  posted = 0;
+  tabListeners.clear();
+  held = null;
+  stored = JSON.stringify(saved);
+  globalThis.location = { origin: STORE };
+  globalThis.DOMParser = new JSDOM("").window.DOMParser;
+  globalThis.fetch = async (url, init) => {
+    const reply = (text) => ({ ok: true, status: 200, url, text: async () => text, json: async () => JSON.parse(text) });
+    if (!url.startsWith(STORE)) {
+      posted++;
+      return reply('{"added":1,"orders":1,"items":1}');
+    }
+    const page = new URL(url).searchParams.get("PageNumber");
+    if (page === "1") return reply(`${FORM}<div class="orderWrap">one</div>`);
+    if (page !== "2") return reply(FORM);
+    return new Promise((resolve, reject) => {
+      held = { aborted: false, release: () => resolve(reply(`${FORM}<div class="orderWrap">two</div>`)) };
+      init.signal.addEventListener("abort", () => {
+        held.aborted = true;
+        reject(new Error("aborted"));
+      });
+    });
+  };
+  chrome.tabs.query = async () => [{ id: TAB, status: "complete" }];
+  chrome.tabs.sendMessage = async (_id, msg) => tabListeners.forEach((f) => f(msg));
+  chrome.scripting.executeScript = async () => {
+    injected = run();
+    return [{ result: await injected }];
+  };
+  chrome.runtime.onMessage = { addListener: (f) => tabListeners.add(f), removeListener: (f) => tabListeners.delete(f) };
+  chrome.runtime.getPlatformInfo = () => {};
+  chrome.runtime.sendMessage = async (msg) => {
+    if (msg.type === "progress") toWorker(msg, { id: "own", tab: { id: TAB } }, () => {});
+  };
+  const reply = await ask({ type: "pull" });
+  if (!reply?.started) throw new Error(`the pull did not start: ${JSON.stringify(reply)}`);
+  await until("the script asks for order page 2", () => held);
+}
+
+await check("a pull under way shows the order page the tab script is on", async () => {
+  await pullToPageTwo();
+  const during = await ask({ type: "state" });
+  held.release();
+  await idle();
+  return (during.page !== 2 || !during.pulling) && `state during page 2: ${JSON.stringify(during)}`;
+});
+
+await check("the tab script stops listening once its read ends", async () => {
+  await pullToPageTwo();
+  const during = tabListeners.size;
+  held.release();
+  await injected;
+  const after = tabListeners.size;
+  await idle();
+  return (during !== 1 || after !== 0) && `${during} listener(s) during the read, ${after} after it`;
+});
+
+await check("Stop ends the tab script's read, and nothing is sent or stored", async () => {
+  await pullToPageTwo();
+  const reply = await ask({ type: "stop" });
+  const aborted = held.aborted;
+  if (!aborted) held.release();
+  const result = await injected;
+  await idle();
+  for (let i = 0; i < 20; i++) await settle();
+  if (!reply?.stopped) return `stop replied ${JSON.stringify(reply)}`;
+  if (!aborted || result.stopped !== true) return `the script went on reading, and returned ${JSON.stringify(result)}`;
+  if (posted) return "the pages were sent to the server";
+  return JSON.stringify(saved) !== stored && `the stored record changed: ${JSON.stringify(saved)}`;
 });
 
 // The options page, drawn from a state with no key.
