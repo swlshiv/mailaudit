@@ -133,6 +133,19 @@
 // A new check in the suite job goes into one shard and into SUITE_WORK in the same commit.
 // A step that only downloads hang-shell (if: false) never runs, so s3 and g leave it out.
 //
+// The app-build job of checks.yml compiles the app, since duo-ui.yml no longer starts on each ready pull request
+// (owner, 2026-12-24 16:04 CST: "ok u have my permission to loosen it up then have it bend to ours"):
+//  42  the job exists and a step runs make app-build;
+//  43  on a ready pull request that touches native code, or whose scope job failed, it compiles on xcode-27;
+//  44  on a docs-only pull request it passes, compiles nothing and takes no xcode-27 Mac;
+//  45  on a draft it does not run;
+//  46  the rollup and ci-done both need it;
+//  47  no step of it boots or creates a simulator;
+//  48  a change to the Makefile alone is native, since make app-build lives in it, and so is a change to
+//      each script a step of the job runs, read from the workflow;
+//  49  duo-ui.yml and the job give XCODE_APP, XCODEGEN_VERSION and XCODEGEN_SHA256 the same values, since GitHub
+//      cannot share an env block across workflow files.
+//
 // No workflow caps a job or a step (owner, 23:30 CST Dec 13, 2026, claude-settings decision
 // hang-stop). Every workflow in .github/workflows is read:
 //  39  no job and no step sets timeout-minutes;
@@ -161,6 +174,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { evalExpr, interpolate } from "./gha-expr.mjs";
 import { PART_COUNT, partFromEnv, partGate } from "./app-parts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -2728,8 +2742,7 @@ const nOf = (jobText) => checkoutHistoryCheck(fJobs(PRE_TEXT + jobText));
 // Assertion h fixtures. The fake reader holds the regex under the scope job's own file name. The
 // first regex names its own path, so it passes. The second does not name it. The third matches
 // every path, so it fails on README.md.
-const NATIVE_SELF =
-  "^(native/|shared/|src/view-rules\\.mjs$|\\.github/workflows/checks\\.yml$|\\.github/native-paths\\.regex$)\n";
+const NATIVE_SELF = readRepo(".github/native-paths.regex");
 const NATIVE_ANY = "^(native/|shared/|view-rules|checks\\.yml|.*)$\n";
 const hOf = (regexText) =>
   nativeSelfCheck({ scopeJob: scopeGood, read: fakeRead({ ".github/native-paths.regex": regexText }) });
@@ -4823,6 +4836,205 @@ for (const r of docsJobChecks(DOCS_GOOD)) expect(`fixture good: ${r.label}`, r.o
   for (const r of shardChecks({ wfText: wf, pkgText: pkg, partCount: PART_COUNT })) show(r);
   for (const r of partSelectChecks({ select: partFromEnv, gateOf: partGate, count: PART_COUNT })) show(r);
   for (const r of docsJobChecks(wf)) show(r);
+}
+
+// The app-build job (42 to 47): fixtures, then checks.yml.
+const BUILD_JOB = "app-build";
+function buildJobChecks(text) {
+  const doc = text === null ? {} : parseWorkflow(text);
+  const jobs = doc.jobs ?? {};
+  const job = jobs[BUILD_JOB];
+  const result = (id, label, fn) => {
+    let detail;
+    try {
+      detail = fn();
+    } catch (e) {
+      detail = e.message;
+    }
+    return { id, label: `${id} ${label}`, ok: detail === "", detail };
+  };
+  const compiles = (s, stepEnv) =>
+    String(s.run ?? "")
+      .replace(/\$\{?(\w+)\}?/g, (whole, name) => stepEnv[name] ?? whole)
+      .split("\n")
+      .some((l) => !l.trim().startsWith("#") && /\bmake\s+app-build(?![\w-])/.test(l));
+  const buildSteps = () => steps(job).filter((s) => compiles(s, { ...doc.env, ...job.env, ...s.env }));
+  const exists = result("42", `job ${BUILD_JOB} exists and runs make app-build`, () => {
+    if (!isMap(job)) return `no job ${BUILD_JOB}`;
+    return buildSteps().length ? "" : "no step runs make app-build";
+  });
+  if (!exists.ok) return [exists];
+
+  // What one run of the job does: whether it starts, on which runner, and whether a compile step runs.
+  // A job reads nothing from a job it does not need: GitHub gives an empty string.
+  const runOf = ({ event = "pull_request", draft = false, scope = "success", native = "true" }) => {
+    const needed = (name, value) => (needsOf(job).includes(name) ? value : "");
+    const queued = event === "merge_group";
+    const ctx = {
+      cancelled: false,
+      "github.event_name": event,
+      "github.event.pull_request.draft": queued ? null : draft,
+      "github.ref": queued ? "refs/heads/gh-readonly-queue/main/pr-7" : "refs/pull/7/merge",
+      "needs.suite.result": needed("suite", "success"),
+      "needs.scope.result": needed("scope", scope),
+      "needs.scope.outputs.native": needed("scope", scope === "success" ? native : ""),
+    };
+    const starts = job.if == null || Boolean(evalExpr(job.if, ctx));
+    for (const [k, v] of Object.entries(job.env ?? {})) ctx[`env.${k}`] = interpolate(v, ctx);
+    return {
+      starts,
+      runner: interpolate(job["runs-on"], ctx),
+      builds: starts && buildSteps().some((s) => s.if == null || Boolean(evalExpr(s.if, ctx))),
+    };
+  };
+  const nativeRuns = () => {
+    for (const [what, sc] of [["a ready native pull request", {}], ["a failed scope job", { scope: "failure" }], ["a native merge_group run", { event: "merge_group" }]]) {
+      const r = runOf(sc);
+      if (!r.builds) return `it compiles nothing on ${what}`;
+      if (r.runner !== XCODE) return `on ${what} it runs on ${r.runner}, not ${XCODE}`;
+    }
+    return "";
+  };
+  const docsOnly = () => {
+    const r = runOf({ native: "false" });
+    if (!r.starts) return "the job is skipped, so the rollup that needs it goes red";
+    if (r.builds) return "it compiles on a docs-only pull request";
+    return r.runner === XCODE ? `it takes an ${XCODE} Mac for a docs-only pull request` : "";
+  };
+  return [
+    exists,
+    result("43", `${BUILD_JOB} compiles on ${XCODE} for native code`, nativeRuns),
+    result("44", `${BUILD_JOB} passes with no Mac on a docs-only pull request`, docsOnly),
+    result("45", `${BUILD_JOB} does not run on a draft`, () => (runOf({ draft: true }).starts ? "it runs on a draft" : "")),
+    result("46", `${ROLLUP} and ${CI_DONE} need ${BUILD_JOB}`, () =>
+      [ROLLUP, CI_DONE].filter((n) => !needsOf(jobs[n]).includes(BUILD_JOB)).map((n) => `${n} does not need it`).join("; ")
+    ),
+    result("47", `${BUILD_JOB} uses no simulator`, () =>
+      steps(job).some((s) => /simctl|create-sim|hinge/.test(String(s.run ?? ""))) ? "a step creates or boots a simulator" : ""
+    ),
+  ];
+}
+
+const BUILD_GOOD = [
+  "jobs:",
+  `  ${BUILD_JOB}:`,
+  "    needs: [suite, scope]",
+  "    if: ${{ !cancelled() && needs.suite.result == 'success' && !github.event.pull_request.draft }}",
+  "    runs-on: ${{ (needs.scope.result != 'success' || needs.scope.outputs.native == 'true') && 'xcode-27' || 'ubuntu-latest' }}",
+  "    env:",
+  "      WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.native == 'true' }}",
+  "      BUILD_CMD: make app-build",
+  "    steps:",
+  "      - run: scripts/ci-sim.sh run $BUILD_CMD",
+  "        if: env.WORK == 'true'",
+  `  ${ROLLUP}:`,
+  `    needs: [${BUILD_JOB}]`,
+  `  ${CI_DONE}:`,
+  `    needs: [${BUILD_JOB}, ${ROLLUP}]`,
+].join("\n") + "\n";
+const BUILD_RED = [
+  ["the job runs no compile", mutate(BUILD_GOOD, "BUILD_CMD: make app-build", "BUILD_CMD: make kit-test"), "42"],
+  ["a failed scope job skips the compile", mutate(BUILD_GOOD, "      WORK: ${{ needs.scope.result != 'success' || ", "      WORK: ${{ "), "43"],
+  ["the Mac starts for every pull request", mutate(BUILD_GOOD, "|| 'ubuntu-latest'", "|| 'xcode-27'"), "44"],
+  ["the draft guard is gone", mutate(BUILD_GOOD, " && !github.event.pull_request.draft", ""), "45"],
+  ["ci-done does not need it", mutate(BUILD_GOOD, `needs: [${BUILD_JOB}, ${ROLLUP}]`, `needs: [${ROLLUP}]`), "46"],
+  ["it does not need scope", mutate(BUILD_GOOD, "needs: [suite, scope]", "needs: [suite]"), "44"],
+  ["the merge queue skips the job", mutate(BUILD_GOOD, "if: ${{ !cancelled()", "if: ${{ github.event_name == 'pull_request' && !cancelled()"), "43"],
+  ["a step creates a simulator", mutate(BUILD_GOOD, "    steps:\n", "    steps:\n      - run: scripts/ci-sim.sh create-sim x\n"), "47"],
+];
+for (const [name, text, id] of BUILD_RED) {
+  const failed = buildJobChecks(text).filter((r) => !r.ok).map((r) => r.id);
+  expect(`fixture red: ${name} fails assertion ${id}`, JSON.stringify(failed) === JSON.stringify([id]), `failed assertions: ${JSON.stringify(failed)}`);
+}
+for (const r of buildJobChecks(BUILD_GOOD)) expect(`fixture good: ${r.label}`, r.ok, r.detail);
+for (const r of buildJobChecks(WORKFLOW_TEXT)) expect(r.label, r.ok, r.detail);
+
+// Assertion 48: scope greps the changed paths with the regex file, and assertion 43 compiles on native=true.
+// A script is any word of a run line that names a file of the repo.
+function scriptsRunBy(wfText, isFile) {
+  const job = wfText === null ? undefined : parseWorkflow(wfText).jobs?.[BUILD_JOB];
+  const words = steps(job)
+    .flatMap((s) => shellLines(s.run ?? ""))
+    .flatMap((l) => l.split(/[\s;|&()<>]+/))
+    .map((w) => w.replace(/["']/g, "").replace(/^(\$\{?GITHUB_WORKSPACE\}?\/|\.\/)/, ""));
+  return [...new Set(words.filter((w) => w !== "" && !w.startsWith("/") && isFile(w)))];
+}
+function nativeInputsCheck(regexText, wfText, isFile) {
+  const hits = (p) => regexText !== null && spawnSync("grep", ["-Eq", "-e", regexText.trim()], { input: `${p}\n` }).status === 0;
+  const missed = ["Makefile", ...scriptsRunBy(wfText, isFile)].filter((p) => !hits(p));
+  const detail = missed.length
+    ? `a change to only ${missed.join(" or ")} is not native`
+    : hits("README.md")
+      ? "README.md is native"
+      : "";
+  return { label: `48 the Makefile alone, and each script ${BUILD_JOB} runs, is native, so ${BUILD_JOB} compiles`, ok: detail === "", detail };
+}
+const isRepoFile = (rel) => existsSync(resolve(ROOT, rel)) && statSync(resolve(ROOT, rel)).isFile();
+{
+  // The run block holds a # and a lone apostrophe inside quotes, a quoted string over two lines, and a
+  // script named only in a comment, which no step runs.
+  const wf = [
+    "jobs:",
+    `  ${BUILD_JOB}:`,
+    "    steps:",
+    "      - run: |",
+    '          echo "# not a comment" && ./scripts/one.sh install',
+    "          echo \"Don't stop\"; bash \"$GITHUB_WORKSPACE/scripts/two.sh\"",
+    "          echo 'first line",
+    "          second line'",
+    "          # scripts/comment.sh",
+    "      - run: make app-build",
+  ].join("\n") + "\n";
+  const files = ["scripts/one.sh", "scripts/two.sh", "scripts/comment.sh"];
+  const check = (regex) => nativeInputsCheck(regex, wf, (p) => files.includes(p));
+  const all = "^(native/|Makefile$|scripts/one\\.sh$|scripts/two\\.sh$)\n";
+  const good = check(all);
+  expect(`fixture good: ${good.label}`, good.ok, good.detail);
+  for (const [what, gone, missed] of [
+    ["no Makefile", "|Makefile$", "Makefile"],
+    ["no script that a step runs after a quoted #", "|scripts/one\\.sh$", "scripts/one.sh"],
+    ["no script that a step runs after a lone apostrophe", "|scripts/two\\.sh$", "scripts/two.sh"],
+  ]) {
+    const r = check(mutate(all, gone, ""));
+    expect(`fixture red: a regex with ${what} fails assertion 48`, !r.ok && r.detail === `a change to only ${missed} is not native`, r.detail);
+  }
+  const real = nativeInputsCheck(readRepo(".github/native-paths.regex"), WORKFLOW_TEXT, isRepoFile);
+  expect(real.label, real.ok, real.detail);
+}
+
+// Assertion 49: the pins typed in both workflows are equal. A job env overrides the workflow env.
+const APP_PINS = ["XCODE_APP", "XCODEGEN_VERSION", "XCODEGEN_SHA256"];
+function appPinCheck(duoText, checksText) {
+  const duo = duoText === null ? {} : parseWorkflow(duoText);
+  const checks = checksText === null ? {} : parseWorkflow(checksText);
+  const job = checks.jobs?.[BUILD_JOB];
+  const problems = [];
+  for (const k of APP_PINS) {
+    const own = Object.values(duo.jobs ?? {}).map((j) => j.env?.[k]);
+    const inDuo = [...new Set([duo.env?.[k], ...own].filter((v) => v != null))];
+    const inApp = job?.env?.[k] ?? checks.env?.[k];
+    if (!inDuo.length) problems.push(`duo-ui.yml sets no ${k}`);
+    if (inApp == null) problems.push(`${BUILD_JOB} sets no ${k}`);
+    if (inDuo.length && inApp != null && (inDuo.length > 1 || inDuo[0] !== inApp)) problems.push(`${k} differs`);
+  }
+  return { label: `49 duo-ui.yml and ${BUILD_JOB} pin the same Xcode and xcodegen`, ok: !problems.length, detail: problems.join("; ") };
+}
+{
+  const block = (indent) => APP_PINS.map((k) => `${indent}${k}: "${k}-1"\n`).join("");
+  const duo = `env:\n${block("  ")}jobs:\n  duo-ui:\n    runs-on: ${XCODE}\n`;
+  const app = `jobs:\n  ${BUILD_JOB}:\n    env:\n${block("      ")}`;
+  const good = appPinCheck(duo, app);
+  expect(`fixture good: ${good.label}`, good.ok, good.detail);
+  for (const k of APP_PINS) {
+    const line = `${k}: "${k}-1"`;
+    for (const [what, r, want] of [
+      ["differs", appPinCheck(duo, mutate(app, line, `${k}: "${k}-2"`)), `${k} differs`],
+      ["is gone from duo-ui.yml", appPinCheck(mutate(duo, `  ${line}\n`, ""), app), `duo-ui.yml sets no ${k}`],
+      [`is gone from ${BUILD_JOB}`, appPinCheck(duo, mutate(app, `      ${line}\n`, "")), `${BUILD_JOB} sets no ${k}`],
+    ]) expect(`fixture red: ${k} ${what} fails assertion 49`, r.detail === want, r.detail);
+  }
+  const real = appPinCheck(readRepo(".github/workflows/duo-ui.yml"), WORKFLOW_TEXT);
+  expect(real.label, real.ok, real.detail);
 }
 
 // The real files: every Swift file of the UI test target.

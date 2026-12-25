@@ -10,7 +10,7 @@ CONFIG := tools/ios-ship.json
 # A hosted runner has no sim-test, so the milestone and duo-ui workflows set this to xcodebuild with their own destination.
 UI_TEST ?= sim-test
 # The UI test classes, by who runs them. The Duo classes need the hinge tool and separate pose runs.
-# The duo-ui workflow runs them on a pull request, split over its jobs (see DUO_PART below). Neither milestone nor native-check runs them
+# The duo-ui workflow runs them on a labelled pull request or by dispatch, split over its jobs (see DUO_PART below). Neither milestone nor native-check runs them
 # (debt native-ui-tests-not-in-ci); on the owner's Mac they run by hand.
 # UI_TESTS_A is the first milestone job's share. The second job (ui-b) runs every class that is in neither list.
 # The pro-ui workflow splits that second share in three: UI_TESTS_B1 (ui-b1), UI_TESTS_B2 (ui-b2, the Stamp class alone,

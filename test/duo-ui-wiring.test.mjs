@@ -4,10 +4,12 @@
 // pro passes run the Pro simulator's classes, one job each. These checks read .github/workflows/duo-ui.yml, the
 // Makefile (through make), native/ManifestUITests/*.swift, scripts/ci-sim.sh when a step runs it,
 // and the ci-done pin in .github/workflows/checks.yml. Each failure names one cause:
-//   d1  duo-ui.yml exists and parses; its triggers are pull_request only (a-d);
+//   d1  duo-ui.yml exists and parses; its triggers are pull_request and workflow_dispatch (a-d);
 //   d2  top-level permissions are contents: read only; the duo-ui job runs on xcode-27
-//       and its if: gate runs on a ready PR or a PR with the duo-ui label, and
-//       still runs on a labeled event for another label (a-d);
+//       and its if: gate runs on a hand dispatch or a PR with the duo-ui label, never on an unlabelled
+//       ready PR, and still runs on a labeled event for another label (a-d). Owner, 2026-12-24 16:04 CST,
+//       on loosening the Duo tests to the shared milestone rule: "ok u have my permission to loosen it up
+//       then have it bend to ours";
 //   d3  DUO_CLOSED_TESTS is set and equals the Class/method ids of the Duo test methods whose body
 //       calls requirePose(.closed) (a-b);
 //   d4  make -n ui-duo-flat and make -n ui-duo-closed pass exactly the ids the two sets name (a-d);
@@ -22,12 +24,14 @@
 //   d6  every uses: of a claude-settings action is at @stable, every other uses: is pinned by a 40-hex
 //       sha, every checkout keeps no credentials, and no run: block in any job holds a GitHub expression (a-c);
 //   d7  ci-done needs duo-ui, pro-ui-a, pro-ui-b, pro-ui-c and pro-ui-d, and uses ci-done-comment at @stable,
-//       the one ref checks.yml names (a-b);
+//       the one ref checks.yml names (a-b), and runs only on a PR that carries a UI label (c);
 //   d8  pro-ui-a to pro-ui-d run on xcode-27 (a, b, e, f), and each if: requires
 //       the pro-ui label, never the draft gate alone, and still runs on a labeled event for another
 //       label (c, d, g, h);
 //   d9  the concurrency group sets cancel-in-progress to the literal true, not an if: expression (a),
-//       and its group holds the PR draft state, so a draft run never cancels a ready run (b).
+//       and its group holds the PR draft state, so a draft run never cancels a ready run (b), and no two
+//       hand dispatches share a group while the runs of one PR do (c);
+//   d10 the summary names the head under test: the PR head, or github.sha on a hand dispatch.
 //
 // The fixtures prove the checker: a good set passes, each mutant fails its named check, and the
 // scanners get the comment-opener, multi-line string and lone-quote cases.
@@ -51,6 +55,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { evalExpr, ifTokens, interpolate, stripWrap } from "./gha-expr.mjs";
 import { matchBrace, swiftCode } from "./swift-code.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -103,7 +108,6 @@ const listOf = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string")
 const words = (s) => s.split(/\s+/).filter((w) => w !== "");
 const stepsOf = (job) => (isMap(job) && Array.isArray(job.steps) ? job.steps.filter(isMap) : []);
 const jobsOf = (doc) => (isMap(doc) && isMap(doc.jobs) ? Object.entries(doc.jobs).filter(([, j]) => isMap(j)) : []);
-const stripWrap = (s) => String(s ?? "").trim().replace(/^\$\{\{([\s\S]*)\}\}$/, "$1").trim();
 const pass = { ok: true, detail: "" };
 const fail = (detail) => ({ ok: false, detail });
 
@@ -300,87 +304,26 @@ function compareSets(actual, expected, actualName, expectedName) {
   return fail(parts.join("; "));
 }
 
-// The boolean value of a job-level if: over one PR event. A term the reader does not know throws,
-// so an if: the check cannot read fails by name instead of passing by guess.
-const IF_TOKEN = /\s*(&&|\|\||==|!=|!|\(|\)|,|'[^']*'|[A-Za-z_][\w.*-]*)/y;
-function ifTokens(src) {
-  const toks = [];
-  let pos = 0;
-  while (src.slice(pos).trim() !== "") {
-    IF_TOKEN.lastIndex = pos;
-    const m = IF_TOKEN.exec(src);
-    if (!m) throw new Error(`the if: cannot be read at "${src.slice(pos).trim()}"`);
-    toks.push(m[1]);
-    pos = IF_TOKEN.lastIndex;
-  }
-  return toks;
-}
-function ifRuns(cond, sc) {
-  if (cond === "") return true;
-  const t = ifTokens(cond);
-  let i = 0;
-  const peek = () => t[i];
-  const eat = (x) => {
-    if (t[i] !== x) throw new Error(`the if: expects ${x} and finds ${t[i] ?? "the end"}`);
-    i++;
+// What an expression reads in one run. A hand dispatch has no pull request, so those names are empty.
+const contextOf = (sc) => {
+  const dispatch = sc.event === "workflow_dispatch";
+  return {
+    cancelled: false,
+    "github.workflow": "duo-ui",
+    "github.event_name": sc.event ?? "pull_request",
+    "github.run_id": sc.runId ?? "100",
+    "github.sha": "sha-of-run",
+    "github.ref": dispatch ? "refs/heads/main" : "refs/pull/7/merge",
+    "github.event.pull_request.number": dispatch ? null : 7,
+    "github.event.pull_request.head.sha": dispatch ? null : "sha-of-pr-head",
+    "github.event.pull_request.draft": dispatch ? null : sc.draft,
+    "github.event.pull_request.labels.*.name": dispatch ? [] : sc.labels,
+    "github.event.action": dispatch ? null : sc.action,
+    "github.event.label.name": dispatch ? null : sc.labelName,
   };
-  const quoted = (tok) => {
-    if (!/^'[^']*'$/.test(tok ?? "")) throw new Error(`the if: expects a quoted string and finds ${tok ?? "the end"}`);
-    return tok.slice(1, -1);
-  };
-  const atom = () => {
-    const tok = t[i++];
-    if (tok === "(") {
-      const v = orExpr();
-      eat(")");
-      return v;
-    }
-    if (tok === "github.event.pull_request.draft") return sc.draft;
-    if (tok === "contains") {
-      eat("(");
-      eat("github.event.pull_request.labels.*.name");
-      eat(",");
-      const name = quoted(t[i++]);
-      eat(")");
-      return sc.labels.includes(name);
-    }
-    if (tok === "github.event.action" || tok === "github.event.label.name") {
-      const op = t[i++];
-      if (op !== "==" && op !== "!=") throw new Error(`the if: compares ${tok} with ${op ?? "nothing"}`);
-      const same = (tok === "github.event.action" ? sc.action : sc.labelName) === quoted(t[i++]);
-      return op === "==" ? same : !same;
-    }
-    throw new Error(`the if: reads a term the check does not know: ${tok ?? "the end"}`);
-  };
-  const unary = () => {
-    if (peek() === "!") {
-      i++;
-      return !unary();
-    }
-    return atom();
-  };
-  const andExpr = () => {
-    let v = unary();
-    while (peek() === "&&") {
-      i++;
-      const r = unary();
-      v = v && r;
-    }
-    return v;
-  };
-  const orExpr = () => {
-    let v = andExpr();
-    while (peek() === "||") {
-      i++;
-      const r = andExpr();
-      v = v || r;
-    }
-    return v;
-  };
-  const value = orExpr();
-  if (i !== t.length) throw new Error(`the if: has an extra term ${t[i]}`);
-  return Boolean(value);
-}
+};
+// The boolean value of a job-level if: over one run.
+const ifRuns = (cond, sc) => cond === "" || Boolean(evalExpr(cond, contextOf(sc)));
 
 // The closed pass's if: as a tree of its terms. A term is !cancelled(), an env comparison, or a group of those
 // joined by && and ||. Any other term throws, and the throw names it.
@@ -470,30 +413,34 @@ function closedGuardFault(cond) {
 }
 
 const describe = (sc) =>
-  `draft=${sc.draft}, labels=[${sc.labels.join(", ")}], action=${sc.action}${sc.labelName ? `, labelName=${sc.labelName}` : ""}`;
+  sc.event === "workflow_dispatch" ? "event=workflow_dispatch" : `draft=${sc.draft}, labels=[${sc.labels.join(", ")}], action=${sc.action}${sc.labelName ? `, labelName=${sc.labelName}` : ""}`;
 
-// The PR events a gate must run on, and the ones it must not. A label-gated job must not run on a draft
-// alone, and a duo-ui gate must run on a ready PR and on a duo-ui labeled draft. A labeled event for
-// another label still runs the job: the merge tool judges the newest run, so a skipped job hides a red one.
+// The runs a gate must start on, and the ones it must not. A label-gated job starts on no unlabelled PR, draft or
+// ready. A labeled event for another label still runs the job: the merge tool judges the newest run, so a skipped
+// job hides a red one.
+const DISPATCH = { event: "workflow_dispatch", draft: false, labels: [], action: "", labelName: "" };
+const onPr = (draft, labels, action = "opened", labelName = "") => ({ draft, labels, action, labelName });
 const DUO_GATE = {
   mustRun: [
-    { draft: false, labels: [], action: "opened", labelName: "" },
-    { draft: true, labels: ["duo-ui"], action: "labeled", labelName: "duo-ui" },
-    { draft: false, labels: ["duo-ui", "pro-ui"], action: "labeled", labelName: "pro-ui" },
+    onPr(false, ["duo-ui"]),
+    onPr(true, ["duo-ui"], "labeled", "duo-ui"),
+    onPr(false, ["duo-ui", "pro-ui"], "labeled", "pro-ui"),
+    DISPATCH,
   ],
-  mustNotRun: [{ draft: true, labels: [], action: "opened", labelName: "" }],
+  mustNotRun: [onPr(false, []), onPr(false, [], "ready_for_review"), onPr(false, ["pro-ui"]), onPr(true, [])],
 };
 const PRO_GATE = {
   mustRun: [
-    { draft: false, labels: ["pro-ui"], action: "opened", labelName: "" },
-    { draft: false, labels: ["pro-ui"], action: "labeled", labelName: "pro-ui" },
-    { draft: false, labels: ["duo-ui", "pro-ui"], action: "labeled", labelName: "duo-ui" },
+    onPr(false, ["pro-ui"]),
+    onPr(false, ["pro-ui"], "labeled", "pro-ui"),
+    onPr(false, ["duo-ui", "pro-ui"], "labeled", "duo-ui"),
   ],
-  mustNotRun: [
-    { draft: false, labels: [], action: "opened", labelName: "" },
-    { draft: true, labels: [], action: "opened", labelName: "" },
-    { draft: false, labels: ["duo-ui"], action: "opened", labelName: "" },
-  ],
+  mustNotRun: [onPr(false, []), onPr(true, []), onPr(false, ["duo-ui"]), DISPATCH],
+};
+// ci-done posts on a pull request, and only when one of its jobs was due.
+const DONE_GATE = {
+  mustRun: [onPr(false, ["duo-ui"]), onPr(true, ["duo-ui"]), onPr(false, ["pro-ui"])],
+  mustNotRun: [onPr(false, []), onPr(true, []), DISPATCH],
 };
 function gateResult(job, gate) {
   const cond = stripWrap(job.if);
@@ -664,9 +611,9 @@ function checkDuo(input) {
 
   // d1: the file, its triggers and its secrets.
   check("d1a", `${WORKFLOW_PATH} exists and parses in the subset`, () => (wf === null ? fail(wfError) : pass));
-  wfCheck("d1b", "its triggers are pull_request only", () => {
+  wfCheck("d1b", "its triggers are pull_request and workflow_dispatch", () => {
     const keys = isMap(wf.on) ? Object.keys(wf.on) : listOf(wf.on);
-    return keys.length === 1 && keys[0] === "pull_request"
+    return keys.slice().sort().join() === "pull_request,workflow_dispatch"
       ? pass
       : fail(`triggers on ${keys.join(", ") || "nothing"}`);
   });
@@ -692,7 +639,7 @@ function checkDuo(input) {
     if (j === null) return jobMiss(DUO_JOB);
     return j["runs-on"] === XCODE ? pass : fail(`runs-on is ${show(j["runs-on"])}`);
   });
-  wfCheck("d2d", `job ${DUO_JOB} runs on a ready PR, or on a PR with the duo-ui label`, () => {
+  wfCheck("d2d", `job ${DUO_JOB} runs on a hand dispatch or a PR with the duo-ui label, not on an unlabelled ready PR`, () => {
     const j = jobOf(DUO_JOB);
     if (j === null) return jobMiss(DUO_JOB);
     return gateResult(j, DUO_GATE);
@@ -852,6 +799,12 @@ function checkDuo(input) {
     return wrong.length === 0 ? pass : fail(`${CI_DONE} pins ${wrong.join(", ")}, not @${pin.pin}`);
   });
 
+  wfCheck("d7c", `${CI_DONE} runs only on a pull request that carries a UI label`, () => {
+    const j = jobOf(CI_DONE);
+    if (j === null) return jobMiss(CI_DONE);
+    return gateResult(j, DONE_GATE);
+  });
+
   // d8: the four pro jobs.
   wfCheck("d8a", `${PRO_A} runs on ${XCODE}`, () => runsOnXcode(PRO_A));
   wfCheck("d8b", `${PRO_B} runs on ${XCODE}`, () => runsOnXcode(PRO_B));
@@ -885,6 +838,26 @@ function checkDuo(input) {
   wfCheck("d9b", "concurrency.group holds github.event.pull_request.draft", () => {
     const g = isMap(wf.concurrency) ? wf.concurrency.group : undefined;
     return typeof g === "string" && g.includes("github.event.pull_request.draft") ? pass : fail(`group is ${show(g)}`);
+  });
+
+  const groupOf = (sc) => interpolate(wf.concurrency?.group ?? "", contextOf(sc));
+  wfCheck("d9c", "two hand dispatches get two groups, and two runs of one PR share one", () => {
+    if (groupOf({ ...DISPATCH, runId: "1" }) === groupOf({ ...DISPATCH, runId: "2" })) {
+      return fail("two hand dispatches share a group, so the second cancels the first");
+    }
+    const pr = onPr(false, ["duo-ui"]);
+    return groupOf({ ...pr, runId: "1" }) === groupOf({ ...pr, runId: "2" })
+      ? pass
+      : fail("two runs of one pull request get two groups, so a push cancels nothing");
+  });
+  wfCheck("d10", `the ${DUO_JOB} summary step names the head under test`, () => {
+    const j = jobOf(DUO_JOB);
+    if (j === null) return jobMiss(DUO_JOB);
+    const s = stepsOf(j).find((x) => typeof x.run === "string" && x.run.includes("summary-head"));
+    if (s === undefined) return fail(`no ${DUO_JOB} step runs summary-head`);
+    const headOn = (sc) => interpolate(s.env?.HEAD_SHA ?? "", contextOf(sc));
+    if (headOn(DISPATCH) !== "sha-of-run") return fail("on a hand dispatch HEAD_SHA is not github.sha");
+    return headOn(onPr(false, ["duo-ui"])) === "sha-of-pr-head" ? pass : fail("on a pull request HEAD_SHA is not the PR head");
   });
 
   return out;
@@ -951,7 +924,7 @@ const PRO_A_TEST = XB + " -retry-tests-on-failure -test-iterations 2 -resultBund
 const PRO_B_TEST = XB + " -retry-tests-on-failure -test-iterations 2 -resultBundlePath pro-b.xcresult";
 const PRO_C_TEST = XB + " -retry-tests-on-failure -test-iterations 2 -resultBundlePath pro-c.xcresult";
 const PRO_D_TEST = XB + " -retry-tests-on-failure -test-iterations 2 -resultBundlePath pro-d.xcresult";
-const DUO_IF = "${{ !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'duo-ui') }}";
+const DUO_IF = "${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'duo-ui') }}";
 const PRO_IF = "${{ contains(github.event.pull_request.labels.*.name, 'pro-ui') }}";
 const CLOSED_IF = "        if: ${{ !cancelled() }}";
 const CHECKOUT = "      - uses: actions/checkout@" + CHECKOUT_SHA;
@@ -994,12 +967,13 @@ const WF_GOOD =
     "      - Makefile",
     '      - "shared/**"',
     '      - ".github/workflows/duo-ui.yml"',
+    "  workflow_dispatch:",
     "",
     "permissions:",
     "  contents: read",
     "",
     "concurrency:",
-    "  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.draft }}",
+    "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}",
     "  cancel-in-progress: true",
     "",
     "jobs:",
@@ -1023,13 +997,17 @@ const WF_GOOD =
     "        env:",
     "          UI_TEST: " + CLOSED_TEST,
     '        run: make ui-duo-closed UI_TEST="$UI_TEST"',
+    "      - name: record the result",
+    "        env:",
+    "          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}",
+    '        run: scripts/ci-sim.sh summary-head "Duo UI tests"',
     ...proLines(PRO_A, "ui-a", PRO_A_TEST, "pro-a"),
     ...proLines(PRO_B, "ui-b1", PRO_B_TEST, "pro-b"),
     ...proLines(PRO_C, "ui-b2", PRO_C_TEST, "pro-c"),
     ...proLines(PRO_D, "ui-b3", PRO_D_TEST, "pro-d"),
     "  ci-done:",
     "    needs: [duo-ui, pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d]",
-    "    if: ${{ !cancelled() && github.event_name == 'pull_request' }}",
+    "    if: ${{ !cancelled() && github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'duo-ui') || contains(github.event.pull_request.labels.*.name, 'pro-ui')) }}",
     "    runs-on: ubuntu-latest",
     "    permissions:",
     "      pull-requests: write",
@@ -1268,7 +1246,7 @@ const onCmd = (from, to) => () => ({ ...CMD_INPUT, workflow: mutate(CMD_WF, from
 
 // The job ifs with the labeled-event narrowing: a labeled event runs a job only for its own label. A
 // narrowed label run skips the other job, so the newest run on a head can pass while an earlier run is red.
-const DUO_IF_NARROW = "${{ (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'duo-ui')) && (github.event.action != 'labeled' || github.event.label.name == 'duo-ui') }}";
+const DUO_IF_NARROW = "${{ (github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'duo-ui')) && (github.event.action != 'labeled' || github.event.label.name == 'duo-ui') }}";
 const PRO_IF_NARROW = "${{ contains(github.event.pull_request.labels.*.name, 'pro-ui') && (github.event.action != 'labeled' || github.event.label.name == 'pro-ui') }}";
 const narrowDuo = (g) => ({ ...g, workflow: mutate(g.workflow, "    if: " + DUO_IF, "    if: " + DUO_IF_NARROW) });
 const narrowPro = (g) => ({ ...g, workflow: mutateAll(g.workflow, "    if: " + PRO_IF, "    if: " + PRO_IF_NARROW) });
@@ -1280,7 +1258,15 @@ const MUTANTS = [
   ["a secrets. reference in a top-level env", "d1d", onWf("permissions:\n  contents: read\n", "env:\n  TOKEN: ${{ secrets.TOKEN }}\npermissions:\n  contents: read\n")],
   ["permissions add actions: write", "d2a", onWf("permissions:\n  contents: read\n", "permissions:\n  contents: read\n  actions: write\n")],
   ["duo job runs on macos", "d2b", onWf("  duo-ui:\n    if: " + DUO_IF + "\n    runs-on: xcode-27", "  duo-ui:\n    if: " + DUO_IF + "\n    runs-on: macos-15")],
-  ["duo if needs the draft gate and the label", "d2d", onWf(DUO_IF, DUO_IF.replace(" || ", " && "))],
+  ["duo if needs the dispatch event and the label", "d2d", onWf(DUO_IF, DUO_IF.replace(" || ", " && "))],
+  ["duo if keeps the ready clause", "d2d", onWf(DUO_IF, DUO_IF.replace("${{ ", "${{ !github.event.pull_request.draft || ")), "runs on draft=false, labels=[]"],
+  ["duo if drops the dispatch event", "d2d", onWf(DUO_IF, DUO_IF.replace("github.event_name == 'workflow_dispatch' || ", "")), "does not run on event=workflow_dispatch"],
+  ["dispatch trigger dropped", "d1b", onWf("  workflow_dispatch:\n", "")],
+  ["pro-ui-a also runs on a hand dispatch", "d8c", onWf("  pro-ui-a:\n    if: " + PRO_IF, "  pro-ui-a:\n    if: " + PRO_IF.replace("${{ ", "${{ github.event_name == 'workflow_dispatch' || ")), "runs on event=workflow_dispatch"],
+  ["ci-done keeps the ready clause", "d7c", onWf("&& (contains(", "&& (!github.event.pull_request.draft || contains("), "runs on draft=false, labels=[]"],
+  ["the group has no run id for a dispatch", "d9c", onWf(" || github.run_id", ""), "two hand dispatches share a group"],
+  ["the group takes the run id on every run", "d9c", onWf("github.event.pull_request.number || github.run_id", "github.run_id"), "two runs of one pull request get two groups"],
+  ["the summary reads only the PR head", "d10", onWf(" || github.sha }}", " }}"), "is not github.sha"],
   ["flat pass drops -retry-tests-on-failure", "d5a", onWf(FLAT_TEST, FLAT_TEST.replace(" -retry-tests-on-failure", ""))],
   ["closed pass drops its -resultBundlePath", "d5b", onWf(CLOSED_TEST, CLOSED_TEST.replace(" -resultBundlePath closed.xcresult", ""))],
   ["closed pass is guarded by success()", "d5c", onWf(CLOSED_IF, "        if: ${{ success() }}")],

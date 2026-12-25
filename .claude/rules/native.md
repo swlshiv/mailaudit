@@ -14,6 +14,8 @@ paths:
 
 Holds the native client rules, and the debts for the native app.
 
+A change to a Duo screen adds the label `duo-ui` to its pull request. The Duo tests do not start without it.
+
 ## The native client
 
 MANIFEST is rebuilt in Swift. These records say what both clients share, what they do not, and the order of the work.
@@ -46,7 +48,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-packages-labels-stay-after-failed-refresh` — A failed Packages label refresh is not retried on the next tab return.
 - `native-task-sleep-abort-ci` — A `Task.sleep` in the lapse task aborted the CI native test process on Xcode 26.6.
 - `native-tally-resorts-on-return` — Native Tally re-sorts after a Packages bulk press or stamp.
-- `native-ui-tests-not-in-ci` — Native UI tests and builds are not in CI.
+- `native-ui-tests-not-in-ci` — Native UI tests do not run in CI on their own.
 - `native-sync-live-unrun` — The native sync POST, socket and photo paths are unrun against the Worker.
 - `native-sync-glue-unpinned` — No test drives the native sync glue in the app.
 - `native-merge-notice-unbuilt` — No native screen shows the merge notice.
@@ -76,7 +78,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-stamp-load-unmeasured` — The native Packages load with stamps is unmeasured.
 - `native-armed-audit-misses-ask` — The native armed stamp audit cannot see the ask.
 - `bulk-undo-survives-hand-check-in` — The Mark all Undo sometimes outlives a hand check-in.
-- `app-build-waits-xcode-27` — No `app-build` job exists; the milestone build has no green run.
 - `native-card-gestures-unpinned` — No UI test pins the native card header gestures.
 - `native-card-state-in-swift` — The native card copies the line and package done rules in Swift.
 - `native-sync-tally-rules-in-swift` — The native Sync panel and Tally row copy view rules in Swift.

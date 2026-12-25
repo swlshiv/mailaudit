@@ -1,15 +1,10 @@
-# Native UI tests and builds are not in CI
+# Native UI tests do not run in CI on their own
 
-**What.** The native job runs the ST tests only, so native UI tests and builds are not in CI. Its workflow runs `xcodebuild -version` and `swift --version`, and nothing else. Lane C2 adds the missing steps. In order, they are:
+**What.** No ready pull request runs a native UI test with no label, and no milestone run starts by itself. The `native` job runs the ST tests, and `app-build` compiles the app and its tests for the iOS Simulator. No CI job builds for macOS, see `mac-target-unbuilt`.
 
-- pin Xcode with `xcode-select`;
-- run xcodegen;
-- build for macOS and for the iOS Simulator with `CODE_SIGNING_ALLOWED=NO`;
-- run every UI test class in `native/ManifestUITests`.
+The gap closes when a milestone run that starts by itself runs every UI test class in `native/ManifestUITests` and stays green on a hosted macOS runner.
 
-The gap closes when the job runs those steps and stays green on a hosted macOS runner. The Duo pose UI tests run in `duo-ui.yml`, see `duo-ui-runs-on-pr-label`. No run of that workflow has passed yet.
-
-**Status:** open. The Duo classes (`DUO_UI_TESTS` in the Makefile) run in `duo-ui.yml`, see `duo-ui-runs-on-pr-label`. This debt closes for them on the first green `duo-ui` run, and no such run has happened yet. The milestone workflow (`milestone-runs-full-suite`) runs by dispatch on the hosted `xcode-27` image, in two jobs (`make ui-a` and `make ui-b`). It builds the app and runs every UI test class but the Duo classes. This debt closes for those classes when a milestone run is green. No run has passed yet. The per-pull-request native job still runs the Kit tests only. Lane C2 is not briefed.
+**Status:** open. The Duo classes (`DUO_UI_TESTS` in the Makefile) run in `duo-ui.yml` by the label `duo-ui` or a dispatch, see `duo-ui-runs-on-pr-label`. Run 42577148982 (head 3a4863d) was green. The milestone workflow (`milestone-runs-full-suite`) runs by dispatch on the hosted `xcode-27` image, in two jobs (`make ui-a` and `make ui-b`). It runs every UI test class but the Duo classes. Its automatic dispatch is off, and no run of it has passed yet.
 
 **Decision:** `native-ci-on-hosted-macos`.
 

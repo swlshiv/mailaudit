@@ -2,7 +2,7 @@
 
 **Status:** ruled. The owner accepted this on 2026-10-11 with the plan. Owner ruling, 2026-11-08 16:50 CST: native work runs in hosted macOS CI. Owner ruling, 2026-11-22 about 17:45 CST, given in chat: native UI tests may also run locally on this Mac through the shared `sim-test` (`~/.claude/bin/sim-test`), which takes and gives the shared simulator lease (`~/.claude/bin/sim-lease`). A local run is proof before a PR's own hosted run. It supersedes the 2026-11-08 words "the only place" and "with no Mac simulators". `sim-test` takes the shared lock, and the lease only when it boots a device itself; `one-simulator-per-mac` holds the boot rules. Hosted macOS CI stays the required check (`all-jobs-passed`). Lane C1 landed the job in PR #76. The `all-jobs-passed` rollup needs it, so it is required, see Required check. Its unmeasured facts are debts, see Unmeasured: `native-runner-image-unverified`, `native-runner-keychain-unverified` and `native-job-hosted-time-unmeasured`.
 
-The native job in `.github/workflows/checks.yml` runs the Swift package tests on a hosted macOS runner. Degen's self-hosted runner is not copied. Native builds, simulator and UI tests, and screenshots move into macOS CI jobs, see Still open.
+The native job in `.github/workflows/checks.yml` runs the Swift package tests on a hosted macOS runner, and the `app-build` job compiles the app. Degen's self-hosted runner is not copied. Native builds, simulator and UI tests, and screenshots run in macOS CI jobs, see Still open.
 
 **Holds while:** this repo is public on GitHub, so hosted macOS minutes cost nothing.
 
@@ -21,9 +21,15 @@ Plan: docs/decisions/native-ci-on-hosted-macos.md#still-open (native)
 - ST means `swift test --package-path native/ManifestKit`, see `native-build-lanes`.
 - The paths filter for native and shared files is in `ci-filters-guarantee-no-rebuild`.
 
+## The app build
+
+- The job is named `app-build`. With work, it runs on `xcode-27`, the hosted image that holds the iOS 27.1 SDK.
+- It has the needs, draft guard, scope and concurrency pattern of the native job. So it runs on a ready pull request that changes native code, on nightly and dispatch runs, and when scope fails. A draft and a docs-only change start no Mac for it.
+- It installs the pinned xcodegen and runs `make app-build`, which compiles the app and its tests for a generic iOS Simulator. It boots no simulator and runs no test.
+
 ## Required check
 
-Owner ruling, 2026-10-30 15:03 CDT: branch protection requires one check, `all-jobs-passed`, and that job needs every job. The native job is one of them, so a red native run blocks a merge. This replaces the 2026-10-12 ruling that kept native not required. The 2026-10-11 ruling still holds: the scope job and the nightly run decide whether the job has work.
+Owner ruling, 2026-10-30 15:03 CDT: branch protection requires one check, `all-jobs-passed`, and that job needs every job. The native and `app-build` jobs are among them, so a red run of either blocks a merge. This replaces the 2026-10-12 ruling that kept native not required. The 2026-10-11 ruling still holds: the scope job and the nightly run decide whether the job has work.
 
 ## Cost
 
@@ -44,7 +50,7 @@ Degen's self-hosted runner. On a public repo, a fork PR would run on the owner's
 
 ## Still open
 
-- The native job runs ST only (`checks.yml`). The UI tests run in other jobs: the Duo classes in `duo-ui-runs-on-pr-label`, the other classes at milestones in `milestone-runs-full-suite`. Debt: `native-ui-tests-not-in-ci`.
+- No ready pull request runs a UI test with no label. The UI tests run in other workflows: the Duo classes by label or dispatch in `duo-ui-runs-on-pr-label`, the other classes at milestones in `milestone-runs-full-suite`. Debt: `native-ui-tests-not-in-ci`.
 - Owner ruling, 2026-11-08 16:50 CST: native UI tests and screenshots run in macOS CI jobs. Owner ruling, 2026-11-22 about 17:45 CST, allows a local run through `sim-test` as proof, see Status. Debt: `native-ui-tests-not-in-ci`.
 - Home measured a hosted route for the Duo: the xcode-27 macOS runner image has the iPhone Duo device type, and `hinge` works there (run 42522664456 and PR 588 in the home repo). `duo-ui-runs-on-pr-label` builds that route.
 

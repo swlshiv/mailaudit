@@ -1,8 +1,8 @@
-# The Duo UI tests run on pull requests, and the Pro ones by label
+# The Duo UI tests start by label or dispatch, and the Pro ones by label
 
-The workflow `.github/workflows/duo-ui.yml` runs the UI tests that need a simulator the milestone run does not cover. It runs them on GitHub's `xcode-27` runner, on pull requests.
+The workflow `.github/workflows/duo-ui.yml` runs the UI tests that need a simulator the milestone run does not cover, on GitHub's `xcode-27` runner. On a pull request the Duo tests start only with the label `duo-ui`.
 
-**Status:** ruled. Coordinator pick, 2026-11-08 (the parent session of lane `duo-ci-path`). Reversible. Process-only.
+**Status:** ruled. Owner, 2026-12-24 16:04 CST: "ok u have my permission to loosen it up then have it bend to ours". It answered that mailaudit "tests its iPhone Duo screens more often than the shared rule asks: on each ready pull request that touches the app, where the shared rule waits for a milestone." It replaces, for when they run, his choice of 2026-11-08 15:23 CST on page item 54 ("Build a CI path for the Duo tests"). It does not change the hosted Mac path, the split over eight jobs or which tests exist. The shared rule is claude-settings decision `swift-tests-at-milestones`. The workflow's shape is a coordinator pick, 2026-11-08 (the parent session of lane `duo-ci-path`), reversible and process-only.
 
 **Holds while:** this repo stays public, so hosted macOS minutes cost nothing. The shared reusable macOS workflow in claude-settings does not exist yet. When it lands, these jobs move to it.
 
@@ -21,17 +21,26 @@ Plan: docs/decisions/duo-ui-runs-on-pr-label.md#gate (native)
 - Each job builds once with `make app-build`. The tests then run without a build step.
 - No job and no step sets a time cap. Each `run:` step stops on a hang (claude-settings decision `hang-stop`; owner, 2026-12-13 23:30 CST). The split jobs took 927 to 2365 s (16 jobs, run 51467170623, attempts 1 and 2). PackageStamp alone took 22 to 35 or more minutes and PackageBulk 15 to 17. Before the split, the one duo-ui job took 43.5 min (run 42625642858), 58.0 min (run 42643271925), and was cancelled over 60 min (run 42653789986). A passing run took 77 min, 62 of them in the flat pass (run 48544529391). Another run was cut at the old 90-minute cap with its flat pass at 80 min, 71 of 73 flat cases passed and one UI query hang cost 353 s (run 48690808126). The merge deadline in `.github/stamp.json` is 360 min, which equals GitHub's limit for a hosted job. The Pro jobs are already sharded: in run 43780159138 `pro-ui-b` took about 36 min, `pro-ui-c` about 52 min and `pro-ui-d` about 43 min. Two split jobs have stuck with no log, see debt `duo-ui-job-hang-unexplained`.
 
+## Start the Duo tests
+
+- On a pull request, add the label `duo-ui`. A change to a Duo screen adds it (`.claude/rules/native.md`).
+- By hand, run `gh workflow run duo-ui.yml --ref <branch>`. A dispatch starts the Duo jobs only. GitHub takes it only once the `workflow_dispatch` trigger is on `main`.
+- The milestone run starts no Duo test. To cover a milestone, dispatch both: `gh workflow run milestone.yml --ref main`, under the rule in `milestone-runs-full-suite`, and `gh workflow run duo-ui.yml --ref main`.
+- The automatic milestone dispatch is off and has never run on `main`. Until it is on, only the label or a hand dispatch starts the Duo tests. `scripts/milestone-due.mjs` dispatches `milestone.yml` alone. So one condition of the pull request that switches it on is that it dispatches both workflows. `milestone-proof` reads `milestone.yml` only.
+- A red Duo run on `main` makes `main` read red, and the nightly CI alarm opens an issue. The merge tool still merges onto a red `main` (claude-settings decision `no-merge-onto-red-main`), and the red becomes the top lane. A cancelled run on `main` with no red job can read UNKNOWN, which refuses merges. The suite has a known flake, debt `duo-hand-first-case-timeout`.
+
 ## Trigger
 
-- `pull_request` only, with the types `opened`, `synchronize`, `reopened`, `ready_for_review` and `labeled`.
-- Never `workflow_dispatch`, `push` or `schedule`, and never the pull-request-target trigger, which runs with the base repo's secrets. The workflow reads no secrets.
-- A newer run of the same pull request cancels the older one. Every run runs each job that the pull request's draft state and labels call for, so the newer run loses no job. A label event that ran only the newly labelled job could pass while an earlier run on the same head was red, and the merge tool judges the newest run. So any label added to a pull request that touches these paths, even an unrelated one, restarts the whole job.
-- The merge tool judges the newest completed run on `main` of every workflow file. This file has no `main` trigger, so it has no `main` run to judge.
+- `pull_request`, with the types `opened`, `synchronize`, `reopened`, `ready_for_review` and `labeled`, and `workflow_dispatch`.
+- Never `push` or `schedule`, and never the pull-request-target trigger, which runs with the base repo's secrets. The workflow reads no secrets.
+- A newer run of the same pull request cancels the older one. Every run runs each job that the pull request's labels call for, so the newer run loses no job. A dispatch is in its own group by run id, so it cancels no run. A label event that ran only the newly labelled job could pass while an earlier run on the same head was red, and the merge tool judges the newest run. So any label added to a pull request that touches these paths, even an unrelated one, restarts the whole job.
+- A dispatch on `main` is a `main` run, which the merge tool and the CI alarm judge.
 
 ## Gate
 
 - The trigger's paths filter: `native/**`, `Makefile`, `shared/**`, `.github/workflows/duo-ui.yml` and `scripts/ci-sim.sh`. A pull request that touches none of them starts no run.
-- `duo-ui` runs on a ready pull request, or on a draft that carries the label `duo-ui`.
+- `duo-ui` runs on a pull request that carries the label `duo-ui`, draft or ready, and on a dispatch. A ready pull request with no label starts no Duo job.
+- The `app-build` job in `checks.yml` still compiles the app on each ready pull request that changes native code, see `native-ci-on-hosted-macos`.
 - The four Pro jobs run only when the pull request carries the label `pro-ui`. A draft runs them too.
 - The Pro jobs need a label. The non-Duo suite has known reds, named in `milestone-runs-full-suite`. An automatic run would turn every native pull request red.
 
@@ -55,7 +64,7 @@ Plan: docs/decisions/duo-ui-runs-on-pr-label.md#gate (native)
 
 ## Not built
 
-- No debt closes here. The Duo debts that wait for a CI path close on a green `duo-ui` run, cited in that debt.
+- No debt closes here. The Duo debts that wait for a CI path close on a green `duo-ui` run, cited in that debt. No check asks for the label on a change to a Duo screen.
 
 ## Runs so far
 
@@ -69,7 +78,7 @@ Plan: docs/decisions/duo-ui-runs-on-pr-label.md#gate (native)
 ## Unmeasured
 
 - The hosted time of the Duo passes beyond the two runs measured here: CI runs 42549989429 and 42577148982. Debt `native-job-hosted-time-unmeasured` covers the hosted time of the UI tests.
-- Whether the merge tool reads an all-skipped run as red. This workflow makes such a run on a draft with no label, when the paths match. `ci-skips-draft-prs` says the merge tool reads a head whose jobs all skipped as red. It is unmeasured whether one all-skipped run of this file counts the same way.
+- An all-skipped run of this file, on a pull request with neither label. By a read of the run judge in claude-settings at 84eae56e, not a measured merge, it is red only when every run of the head skipped. The `checks.yml` run of a ready pull request does not skip.
 
 ## Unproven
 
