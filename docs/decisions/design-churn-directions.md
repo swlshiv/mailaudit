@@ -6,6 +6,8 @@ Home: docs/decisions/design-churn-directions.md
 
 **Status:** parked, no ruling. Read 2026-12-25 03:49 CST. The folder `docs/design/design-churn/` holds 356 files: 228 mockup and notes files in `mockups/` (29 screen sets), 60 feature files in `features/`, 25 round 1 idea files in `ideas/`, and 42 round 2 idea files in `ideas-r2/`, plus one README. No ruling picks, builds or drops a set in it. So every direction is parked, no ruling. None is abandoned.
 
+**Holds while:** no ruling names a set in `docs/design/design-churn/`. A ruling that names one set changes that set's verdict here.
+
 ## Groups
 
 - `mockups/`, 29 screen sets. Built: none. Picked: none. Parked, no ruling. owner, 2026-11-21 19:57 CST: new mockups are folded iPhone Duo size only (466 by 678 pt). Mockups made before that ruling are history. Record: `phone-forms-and-mockup-size`.
