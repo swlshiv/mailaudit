@@ -4,11 +4,9 @@
     ".github/native-paths.regex",
     "docs/debts/.keep",
     "docs/plans/.gitkeep",
-    "native/Manifest/Info.plist",
-    "src/app.jsx",
-    "src/entry.jsx"
+    "native/Manifest/Info.plist"
   ],
   "exclude_why": {
-    "no row yet": "not code; each entry goes when the shared list names it (.regex, .keep, .gitkeep, .plist, .jsx)."
+    "no row yet": "not code; each entry goes when the shared list names it (.regex, .keep, .gitkeep, .plist)."
   }
 }

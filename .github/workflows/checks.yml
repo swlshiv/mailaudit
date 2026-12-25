@@ -9,7 +9,7 @@
 #   - `index.html` is deliberately NOT a trigger. It is the build output and
 #     `npm run deploy` commits it separately; running the suite again on that
 #     commit would double every deploy for no new information.
-name: test
+name: checks
 
 on:
   push:
@@ -269,6 +269,8 @@ jobs:
   # Scope says whether a change can move a screen. With no such change the job
   # starts an ubuntu runner and skips every step, so it passes and no Mac starts.
   # !cancelled() lets it run when scope itself failed (fail safe).
+  # Three parts, one job id: the rollup needs `screens`, and its result is the worst part's.
+  # test/app-parts.mjs gives each phase of the check to exactly one part. It was the job a full run ended on.
   screens:
     needs: [scope]
     if: ${{ !cancelled() && !github.event.pull_request.draft }}
@@ -277,10 +279,15 @@ jobs:
       WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.screens != 'false' }}
       # screens.mjs records the base boxes only when this is exactly "1".
       A11Y_RECORD: ${{ inputs.record && '1' || '' }}
+    # fail-fast is off so a red part does not hide the other parts' verdicts.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     # Cancel a superseded run on a PR ref (draft state in the group); never cancel a run on main, where
     # each merge needs its own verdict (own group per sha on main).
     concurrency:
-      group: screens-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
+      group: screens-${{ matrix.part }}-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - name: Download hang-shell
@@ -304,9 +311,12 @@ jobs:
         if: env.WORK == 'true'
       - run: npm run check:screens
         if: env.WORK == 'true'
+        env:
+          SCREENS_PART: ${{ matrix.part }}
       # A run with floor failures is red but still writes the file, so upload even then.
+      # A record run is never split, so every part writes the whole file and part 1 uploads it.
       - name: keep the recorded base boxes
-        if: ${{ !cancelled() && inputs.record }}
+        if: ${{ !cancelled() && inputs.record && matrix.part == 1 }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: a11y-base-boxes
@@ -325,6 +335,7 @@ jobs:
       - name: Download hang-shell
         if: false
         uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
+      # fetch-depth 0: step d runs git diff against the base commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -352,9 +363,9 @@ jobs:
               # The native path regex lives in one file, which the milestone-due job reads too.
               native_rc=0
               grep -Eq -f .github/native-paths.regex <<< "$files" || native_rc=$?
-              # Paths that can change a screen: the page source, its build and its screen check.
+              # Paths that can change a screen: the page source, its build, the extension's options page and the screen check.
               screens_rc=0
-              grep -Eq '^(shared/|src/|build\.mjs$|package(-lock)?\.json$|test/screens\.mjs$|test/a11y-base-boxes\.json$|\.github/workflows/checks\.yml$)' <<< "$files" || screens_rc=$?
+              grep -Eq '^(shared/|src/|extension/(options\.|tokens\.css$|core\.mjs$)|build\.mjs$|package(-lock)?\.json$|test/screens\.mjs$|test/app-parts\.mjs$|test/a11y-base-boxes\.json$|\.github/workflows/checks\.yml$)' <<< "$files" || screens_rc=$?
               if [ "$native_rc" -le 1 ] && [ "$screens_rc" -le 1 ]; then
                 if [ "$native_rc" -eq 1 ]; then native=false; fi
                 if [ "$screens_rc" -eq 1 ]; then screens=false; fi
@@ -448,7 +459,8 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     concurrency:
-      group: checks-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
+      # Not "checks-": that is the workflow's own group on a pull request, and GitHub fails a job that waits for its own run.
+      group: checks-job-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -497,14 +509,12 @@ jobs:
         run: node scripts/milestone-due.mjs --native-paths .github/native-paths.regex
 
   # Decision milestone-runs-full-suite: fails until the newest dispatched milestone run on main passed.
-  # A run that timed out, was cancelled or was never taken is no proof. It runs on every event and
-  # no if: narrows it, because a job that cannot read its proof must fail. Its token reads only.
-  # It stays out of all-jobs-passed and ci-done until the first green hosted milestone run. The merge
-  # tool counts every check of a pull request, so after a red dispatch this job's red stops every merge:
-  # nobody dispatches until the known reds clear.
-  # Add it to both needs lists in the pull request after that run.
+  # A run that timed out, was cancelled or was never taken is no proof. A job that cannot read its
+  # proof must fail. Its token reads only.
+  # It stays out of all-jobs-passed until the first green hosted milestone run, so until then its if:
+  # runs it on a push only. The pull request after that run adds it to the rollup and lifts that if:.
   milestone-proof:
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ !github.event.pull_request.draft && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -530,6 +540,7 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
+      # fetch-depth 0: the mutation-report action diffs against the base and replays known defects from history.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -558,7 +569,7 @@ jobs:
   # wakes the session that watches the PR. A green run posts nothing. Keep needs: on every other job.
   # A draft run posts nothing, because its jobs skip on purpose.
   ci-done:
-    needs: [suite, docs, screens, scope, native, app-build, zizmor, checks, milestone-due, mutation-report, all-jobs-passed]
+    needs: [suite, docs, screens, scope, native, app-build, zizmor, checks, milestone-due, milestone-proof, mutation-report, all-jobs-passed]
     if: ${{ !cancelled() && !github.event.pull_request.draft && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:

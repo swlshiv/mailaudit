@@ -240,9 +240,9 @@ shoot_one() {
 
 # record_video <udid> <file> <wait seconds> <command...>: records the display to an h264 .mp4 while the command runs and
 # the wait passes, then stops the recorder with SIGINT (which finishes the file) and waits for it. Returns 1 when the
-# recorder dies early, the command fails, the recorder will not stop, or the file is empty.
+# recorder dies early, the command fails, or the file is empty. A recorder that will not stop is left to the step's hang stop.
 record_video() {
-  local udid="$1" file="$2" wait_s="$3" pid i rc=0
+  local udid="$1" file="$2" wait_s="$3" pid rc=0
   shift 3
   rm -f "$file"
   # Job control on: a background job of a non-interactive shell otherwise starts with SIGINT ignored, and kill -INT does nothing.
@@ -261,14 +261,6 @@ record_video() {
   "$@" || rc=1
   sleep "$wait_s"
   kill -INT "$pid" 2>/dev/null || rc=1
-  for ((i = 0; i < 30; i++)); do
-    kill -0 "$pid" 2>/dev/null || break
-    sleep 1
-  done
-  if kill -0 "$pid" 2>/dev/null; then
-    kill -KILL "$pid" 2>/dev/null || true
-    rc=1
-  fi
   wait "$pid" 2>/dev/null || true
   RECORD_PID=""
   [[ -s "$file" ]] || rc=1

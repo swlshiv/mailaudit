@@ -86,8 +86,10 @@
 //   i2  the rollup does not need it until its first green hosted run (coordinator 2026-11-01 22:06);
 //   i3  its permissions are a map with actions: read and no write value;
 //   i4  one run line is node scripts/milestone-due.mjs proof, with arguments allowed after it;
-//   i5  no if: in the job or its steps names github.event_name or github.ref;
-//   j   it stays out of ci-done and the rollup until its first green hosted run (staged with i2).
+//   i5  until it joins the rollup, its job-level if: runs it on a push only, so it can turn no pull request red,
+//       and no step if: names github.event_name or github.ref. Once the rollup needs it, the job-level if: names no
+//       event, so the pull request that adds it to the rollup lifts the push-only guard;
+//   j   ci-done needs it, and it stays out of the rollup until its first green hosted run (staged with i2).
 //
 // The UI-test checks read the Makefile through make, the Swift classes and milestone.yml:
 //   k1  DUO_UI_TESTS in the Makefile lists exactly the Duo classes in native/ManifestUITests;
@@ -161,6 +163,16 @@
 //  41  each job with a run: step uses a claude-settings action at @stable, which is what
 //      downloads bin/hang-shell. Without it the line only warns.
 //
+// The CI audit rows (claude-settings skill ci-hygiene):
+//  52  cancel-on-close.yml cancels a pull request's runs on a close and on a return to draft, with the script of the
+//      claude-settings@stable download, no other workflow starts on closed, and checks.yml is named checks;
+//  53  testflight.yml runs ios-ship from that download, and no workflow names claude-settings at a fixed commit;
+//  54  the scope job's native and screens path lists, both ways: each file the native tests or the screen check
+//      load turns its list on, and each alternative of a list names such a file or a build input;
+//  56  the screens job runs the screen check in the 3 parts of test/app-parts.mjs, under one job id;
+//  57  each phase of the screen check runs in exactly one part;
+//  58  no job of any workflow has its workflow's own concurrency group, the workflow name filled in.
+//
 // No YAML library is in node_modules, and none may be added. The workflow is read as
 // text by indentation: jobs sit under jobs: at 2 spaces, job keys at 4, step keys at 8.
 // A # starts a comment only after a space and outside a quoted scalar. A quote starts a
@@ -182,6 +194,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
 import { evalExpr, interpolate } from "./gha-expr.mjs";
+import * as appParts from "./app-parts.mjs";
 import { PART_COUNT, partFromEnv, partGate } from "./app-parts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -467,7 +480,7 @@ function workflowChecks(text) {
   );
 
   const badIfs = [];
-  for (const id of expected) {
+  for (const id of expectedNeeds) {
     const cond = ifText(jobs[id]);
     for (const frag of FORBIDDEN_IF) if (cond.includes(frag)) badIfs.push(`${id} if: has ${frag}`);
   }
@@ -819,9 +832,9 @@ function milestoneChecks({ msText, wfText, read, makefile, classes, ciFiles }) {
   ];
 }
 
-// The milestone-proof job fails a pull request until the newest milestone run on main passed. A
-// job that cannot read its proof must fail, so the job runs on every event and no if: narrows
-// it. Its token holds no write scope.
+// The milestone-proof job fails until the newest milestone run on main passed. A job that cannot
+// read its proof must fail. Until it joins the rollup it runs on a push only, since a job off the
+// rollup must turn no pull request red. Its token holds no write scope.
 const PROOF = "milestone-proof";
 const PROOF_RUN = "node scripts/milestone-due.mjs proof";
 const PROOF_EVENT_TERMS = ["github.event_name", "github.ref"];
@@ -833,7 +846,10 @@ function milestoneProofChecks(jobs) {
   const writes = perms ? Object.keys(perms).filter((k) => perms[k] === "write") : [];
   const runLines = runText(job).split("\n").map((l) => l.trim());
   const ran = runLines.some((l) => l === PROOF_RUN || l.startsWith(`${PROOF_RUN} `));
-  const conds = [ifText(job), ...steps(job).map((s) => ifText(s))].map((c) => c.replace(/\s+/g, ""));
+  const jobIf = normIf(ifText(job)).replace(/"/g, "'");
+  const pushOnly = !jobIf.includes("||") && jobIf.replace(/[()]/g, "").split("&&").includes("github.event_name=='push'");
+  const joined = needsOf(map[ROLLUP]).includes(PROOF);
+  const conds = steps(job).map((s) => ifText(s).replace(/\s+/g, ""));
   const narrowed = conds.filter((c) => PROOF_EVENT_TERMS.some((t) => c.includes(t)));
   const rollNeeds = needsOf(map[ROLLUP]);
   const doneNeeds = needsOf(map[CI_DONE]);
@@ -859,13 +875,13 @@ function milestoneProofChecks(jobs) {
       detail: `no run line starts with ${PROOF_RUN}`,
     },
     {
-      label: `i5 ${PROOF} names no event or ref in any if:, so it is not limited to push`,
-      ok: job !== undefined && narrowed.length === 0,
-      detail: `if: ${JSON.stringify(conds)}`,
+      label: `i5 ${PROOF} runs on a push only until it joins ${ROLLUP}, and no step if: names an event or ref`,
+      ok: job !== undefined && (joined ? !jobIf.includes("github.event_name") : pushOnly) && narrowed.length === 0,
+      detail: joined ? `${ROLLUP} needs it, and its job if: is ${JSON.stringify(ifText(job))}` : pushOnly ? `step if: ${JSON.stringify(conds)}` : `job if: ${JSON.stringify(ifText(job))} can run it on a pull request`,
     },
     {
-      label: `j ${PROOF} stays out of ${ROLLUP} and ${CI_DONE} until its first green hosted run (coordinator 2026-11-01 22:06)`,
-      ok: !doneNeeds.includes(PROOF) && !rollNeeds.includes(PROOF),
+      label: `j ${CI_DONE} needs ${PROOF}, which stays out of ${ROLLUP} until its first green hosted run (coordinator 2026-11-01 22:06)`,
+      ok: doneNeeds.includes(PROOF) && !rollNeeds.includes(PROOF),
       detail: `${CI_DONE} needs: ${doneNeeds.join(", ") || "none"}; ${ROLLUP} needs: ${rollNeeds.join(", ") || "none"}`,
     },
   ];
@@ -2766,9 +2782,10 @@ const hOf = (regexText) =>
 // contents and actions read, a checkout, and one run line. Each red case changes one piece of
 // it with mutate(). The green controls keep a valid run that holds a comment opener, a lone
 // apostrophe or a CLI argument.
+const PROOF_IF = "    if: ${{ github.event_name == 'push' && !github.event.pull_request.draft }}";
 const PROOF_JOB_TEXT = [
   `  ${PROOF}:`,
-  "    if: ${{ !github.event.pull_request.draft }}",
+  PROOF_IF,
   "    runs-on: ubuntu-latest",
   "    timeout-minutes: 5",
   "    permissions:",
@@ -2786,7 +2803,7 @@ const PROOF_JOB_TEXT = [
 const PROOF_BASE = mutate(
   PRE_TEXT + MS_JOB_TEXT + PROOF_JOB_TEXT + rollupJob({ needs: [...NEEDS, MILESTONE_DUE] }),
   "  ci-done:\n    needs: [suite, screens, scope, native, zizmor, checks]\n",
-  "  ci-done:\n    needs: [suite, screens, scope, native, zizmor, checks, milestone-due]\n"
+  "  ci-done:\n    needs: [suite, screens, scope, native, zizmor, checks, milestone-due, milestone-proof]\n"
 );
 const proofResults = (text) => milestoneProofChecks(fJobs(text));
 {
@@ -2862,28 +2879,21 @@ const PROOF_RED = [
     "i5",
   ],
   [
-    "the job-level if names the push event",
-    mutate(
-      PROOF_BASE,
-      "  milestone-proof:\n    if: ${{ !github.event.pull_request.draft }}\n",
-      "  milestone-proof:\n    if: ${{ !github.event.pull_request.draft && github.event_name == 'push' }}\n"
-    ),
+    "the job-level if holds the draft guard alone, so a ready pull request runs it",
+    mutate(PROOF_BASE, PROOF_IF, "    if: ${{ !github.event.pull_request.draft }}"),
     "i5",
   ],
   [
-    "the job-level if reads a ref",
-    mutate(
-      PROOF_BASE,
-      "  milestone-proof:\n    if: ${{ !github.event.pull_request.draft }}\n",
-      "  milestone-proof:\n    if: ${{ !github.event.pull_request.draft && github.ref == 'refs/heads/main' }}\n"
-    ),
+    "the job-level if takes a push or a ready pull request",
+    mutate(PROOF_BASE, PROOF_IF, "    if: ${{ github.event_name == 'push' || !github.event.pull_request.draft }}"),
     "i5",
   ],
   [
-    "ci-done needs the proof before its first green run",
-    mutate(PROOF_BASE, "checks, milestone-due]", "checks, milestone-due, milestone-proof]"),
-    "j",
+    "the job-level if reads a ref and no event",
+    mutate(PROOF_BASE, PROOF_IF, "    if: ${{ !github.event.pull_request.draft && github.ref == 'refs/heads/main' }}"),
+    "i5",
   ],
+  ["ci-done does not need the proof", mutate(PROOF_BASE, "milestone-due, milestone-proof]", "milestone-due]"), "j"],
 ];
 for (const [name, text, id] of PROOF_RED) {
   let r;
@@ -2898,6 +2908,14 @@ for (const [name, text, id] of PROOF_RED) {
     bad.some((x) => x.label.split(" ")[0] === id),
     `failing: ${bad.map((x) => x.label.split(" ")[0]).join(", ") || "none"}`
   );
+}
+// The join: the rollup needs the proof. i2 fails until then, and i5 says whether the push-only if: was lifted.
+{
+  const joinedText = mutate(PROOF_BASE, "      - milestone-due\n", "      - milestone-due\n      - milestone-proof\n");
+  const i5 = (text) => proofResults(text).find((r) => r.label.startsWith("i5 "));
+  expect("fixture red: a joined proof that keeps the push-only if: fails assertion i5", !i5(joinedText).ok, i5(joinedText).detail);
+  const lifted = mutate(joinedText, PROOF_IF, "    if: ${{ !github.event.pull_request.draft }}");
+  expect("fixture good: a joined proof with the draft guard alone passes assertion i5", i5(lifted).ok, i5(lifted).detail);
 }
 const PROOF_GREEN = [
   [
@@ -5167,6 +5185,264 @@ function scopeReadCheck(text) {
   expect("fixture red: a workflow with no scope read fails assertion 51", none.detail === "no job reads a scope output", none.detail);
   const real = scopeReadCheck(WORKFLOW_TEXT);
   expect(real.label, real.ok, real.detail);
+}
+
+// Assertion 57: the parts of the screen check. Every phase runs in exactly one part, and a value that names
+// no part is refused, so a mistyped part cannot run nothing and report green.
+{
+  const { SCREENS_PARTS: count, screenPhases } = appParts;
+  if (screenPhases === undefined) expect("57 test/app-parts.mjs splits the screen check into parts", false, "it exports no screenPhases");
+  else {
+    const all = Array.from({ length: 3 * count + 1 }, (_, i) => i);
+    const parts = Array.from({ length: count }, (_, i) => screenPhases(all, { SCREENS_PART: String(i + 1) }));
+    expect("57 each phase of the screen check runs in exactly one part, and no part is empty", parts.every((p) => p.length > 0) && JSON.stringify(parts.flat().sort((a, b) => a - b)) === JSON.stringify(all), JSON.stringify(parts));
+    expect("57 with no SCREENS_PART the whole screen check runs", screenPhases(all, {}).length === all.length && screenPhases(all, { SCREENS_PART: "" }).length === all.length);
+    const accepted = ["0", String(count + 1), "x", "1.5"].filter((v) => {
+      try {
+        screenPhases(all, { SCREENS_PART: v });
+        return true;
+      } catch (e) {
+        return !e.message.startsWith("SCREENS_PART ");
+      }
+    });
+    expect("57 a SCREENS_PART that names no part is refused by name", accepted.length === 0, `not refused: ${JSON.stringify(accepted)}`);
+  }
+}
+
+// Assertion 52: a close or a return to draft cancels the pull request's runs. The script cancels, on a return to
+// draft, only the runs of a workflow named checks, and on a close every unfinished run of the branch.
+const CANCEL_SCRIPT = "_actions/swlshiv/claude-settings/stable/.github/scripts/cancel_closed_pr_runs.py";
+const listed = (v) => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []);
+const usesStable = (job) => steps(job).some((s) => String(s.uses ?? "").startsWith(ACTIONS) && String(s.uses).endsWith("@" + ACTION_PIN));
+function cancelChecks(files) {
+  const out = [];
+  const add = (what, ok, detail = "") => out.push({ id: "52", label: `52 ${what}`, ok: Boolean(ok), detail });
+  const docs = Object.fromEntries(Object.entries(files).map(([name, text]) => [name, parsedDoc(text) ?? {}]));
+  const doc = docs["cancel-on-close.yml"];
+  const pr = doc?.on?.pull_request;
+  add("cancel-on-close.yml starts on closed and converted_to_draft, and nothing else", isMap(doc?.on) && Object.keys(doc.on).join() === "pull_request" && JSON.stringify([...listed(pr?.types)].sort()) === '["closed","converted_to_draft"]', `on: ${JSON.stringify(doc?.on ?? null)}`);
+  const all = Object.values(isMap(doc?.jobs) ? doc.jobs : {});
+  const job = all.find((j) => steps(j).some((s) => String(s.run ?? "").includes(CANCEL_SCRIPT))) ?? all[0];
+  const step = steps(job).find((s) => String(s.run ?? "").includes(CANCEL_SCRIPT));
+  add("its job runs claude-settings' cancel script from the @stable download, with the pull request's number and repo", step !== undefined && usesStable(job) && step.run.includes('$(dirname "$RUNNER_WORKSPACE")/' + CANCEL_SCRIPT) && String(step.env?.PR_NUMBER).includes("github.event.pull_request.number") && String(step.env?.REPO).includes("github.repository") && String(step.env?.GH_TOKEN).includes("github.token"), `step: ${JSON.stringify(step ?? null)}`);
+  add("only that job holds actions: write", job?.permissions?.actions === "write" && job?.permissions?.["pull-requests"] === "read" && doc?.permissions?.actions === undefined, `top: ${JSON.stringify(doc?.permissions ?? null)}; job: ${JSON.stringify(job?.permissions ?? null)}`);
+  add("its own run is never cancelled", String(doc?.concurrency?.["cancel-in-progress"]) === "false", `concurrency: ${JSON.stringify(doc?.concurrency ?? null)}`);
+  const onClosed = Object.entries(docs).filter(([name, d]) => name !== "cancel-on-close.yml" && listed(d.on?.pull_request?.types).includes("closed")).map(([name]) => name);
+  add("no other workflow starts on closed, so a close cancels no run that must finish", onClosed.length === 0, onClosed.join(", "));
+  add("checks.yml is named checks, the name the script cancels on a return to draft", docs["checks.yml"]?.name === "checks", `name: ${JSON.stringify(docs["checks.yml"]?.name ?? null)}`);
+  return out;
+}
+
+// Assertion 53: ios-ship comes from the claude-settings download, so no fixed commit of it goes stale.
+const SHIP_PATH = '$(dirname "$RUNNER_WORKSPACE")/_actions/swlshiv/claude-settings/stable/bin/ios-ship';
+function shipSourceChecks(files) {
+  const strings = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
+  const pinned = Object.entries(files).filter(([, text]) => strings(parsedDoc(text)).some((s) => /claude-settings\/[0-9a-f]{40}\b/.test(s))).map(([name]) => name);
+  const job = parsedDoc(files["testflight.yml"])?.jobs?.[TF_SHIP];
+  const all = steps(job);
+  const ship = all.find((s) => s.name === SIGN_SHIP);
+  const direct = String(ship?.run ?? "").includes(SHIP_PATH);
+  const viaEnv = ship !== undefined && ship.env?.IOS_SHIP === undefined && all.slice(0, all.indexOf(ship)).some((s) => String(s.run ?? "").includes(SHIP_PATH) && /IOS_SHIP=.*GITHUB_ENV/.test(String(s.run)));
+  return [
+    { id: "53", label: "53 no workflow names a claude-settings file at a fixed commit", ok: pinned.length === 0, detail: pinned.join(", ") },
+    { id: "53", label: `53 the ${TF_SHIP} job runs ios-ship from the claude-settings@stable download`, ok: job !== undefined && usesStable(job) && (direct || viaEnv), detail: `${SIGN_SHIP} step: ${JSON.stringify(ship ?? null)}` },
+  ];
+}
+
+// The workflows of the repo, by file name.
+const workflowFiles = () =>
+  Object.fromEntries(readdirSync(resolve(ROOT, ".github/workflows")).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readOrNull(resolve(ROOT, ".github/workflows", f))]));
+{
+  const good = {
+    "checks.yml": "name: checks\non:\n  pull_request:\n    types: [opened]\n",
+    "cancel-on-close.yml": [
+      "name: cancel-on-close",
+      "on:",
+      "  pull_request:",
+      "    types: [closed, converted_to_draft]",
+      "permissions:",
+      "  contents: read",
+      "concurrency:",
+      "  group: x",
+      "  cancel-in-progress: false",
+      "jobs:",
+      "  cancel:",
+      "    permissions:",
+      "      actions: write",
+      "      contents: read",
+      "      pull-requests: read",
+      "    steps:",
+      `      - uses: ${ACTIONS}push-skip@${ACTION_PIN}`,
+      "      - env:",
+      "          GH_TOKEN: ${{ github.token }}",
+      "          PR_NUMBER: ${{ github.event.pull_request.number }}",
+      "          REPO: ${{ github.repository }}",
+      `        run: python3 "$(dirname "$RUNNER_WORKSPACE")/${CANCEL_SCRIPT}" "$PR_NUMBER" "$REPO"`,
+    ].join("\n") + "\n",
+  };
+  const failing = (files) => cancelChecks(files).filter((r) => !r.ok).map((r) => r.label);
+  expect("fixture good: the cancel workflow passes assertion 52", failing(good).length === 0, failing(good).join("; "));
+  const red = (what, name, from, to, want) => {
+    const got = failing({ ...good, [name]: mutate(good[name], from, to) });
+    expect(`fixture red: ${what} fails assertion 52`, got.length === 1 && got[0].includes(want), got.join("; "));
+  };
+  red("no converted_to_draft type", "cancel-on-close.yml", ", converted_to_draft", "", "starts on closed");
+  red("the script only in a comment", "cancel-on-close.yml", "        run: python3", "        run: echo # python3", "cancel script");
+  red("no actions: write", "cancel-on-close.yml", "      actions: write\n", "", "actions: write");
+  red("a second workflow on closed", "checks.yml", "[opened]", "[opened, closed]", "no other workflow");
+  red("a main workflow with another name", "checks.yml", "name: checks", "name: test", "named checks");
+
+  const real = workflowFiles();
+  for (const r of [...cancelChecks(real), ...shipSourceChecks(real)]) expect(r.label, r.ok, r.detail);
+  const shipFixture = (run, env = "") =>
+    `jobs:\n  ship:\n    steps:\n      - uses: ${ACTIONS}push-skip@${ACTION_PIN}\n      - name: Ship\n${env}        run: |\n          ${run}\n`;
+  const shipOk = (text) => shipSourceChecks({ "testflight.yml": text }).every((r) => r.ok);
+  expect("fixture good: Ship runs the downloaded ios-ship", shipOk(shipFixture(`"${SHIP_PATH}" testflight`)));
+  expect("fixture red: a fetched ios-ship fails assertion 53", !shipOk(shipFixture('"$IOS_SHIP" testflight', "        env:\n          IOS_SHIP: ${{ runner.temp }}/ios-ship\n")));
+  expect("fixture red: a claude-settings file at a commit fails assertion 53", !shipOk(shipFixture(`"${SHIP_PATH}" testflight\n          curl https://raw.githubusercontent.com/swlshiv/claude-settings/${SHA_CALL}/bin/ios-ship`)));
+}
+
+// Assertion 54: the two path lists of the scope job, against the files their suites load, both ways.
+// Comments are blanked and strings kept, read in one pass, so a // or a quote inside either opens nothing.
+const JS_TOKEN = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`\\])*`|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g;
+const noComments = (src) => src.replace(JS_TOKEN, (t) => (t.startsWith("/") ? " " : t.startsWith("`") ? "``" : t));
+const filesUnder = (rel) => (isRepoFile(rel) ? [rel] : existsSync(resolve(ROOT, rel)) ? readdirSync(resolve(ROOT, rel), { recursive: true }).map((n) => `${rel}/${n}`).filter(isRepoFile) : []);
+// The repo files a Swift source names from the repo root. A \( ) name loads its whole folder.
+function swiftLoads(src) {
+  const literals = [...noComments(src).matchAll(/"((?:\\.|[^"\\\n])*)"/g)].map((m) => m[1]);
+  return literals
+    .filter((l) => /^[\w.-]+\/[^\s]*$/.test(l))
+    .flatMap((l) => filesUnder(l.includes("\\(") ? l.slice(0, l.indexOf("\\(")).replace(/\/$/, "") : l));
+}
+// The repo files a JavaScript source imports by a relative path, or reads by a literal path from the root.
+function jsLoads(rel, src) {
+  const code = noComments(src);
+  const imports = [...code.matchAll(/^\s*(?:import|export)\b[^;'"]*?["'](\.[^"'\n]+)["']/gm)].map((m) => join(dirname(rel), m[1]));
+  const joined = [...code.matchAll(/\bjoin\(ROOT,\s*((?:"[^"\n]*"(?:,\s*)?)+)\)/g)].map((m) => [...m[1].matchAll(/"([^"]*)"/g)].map((x) => x[1]).join("/"));
+  const read = [...code.matchAll(/\breadFileSync\("([^"\n]+)"/g)].map((m) => m[1]);
+  return [...imports, ...joined, ...read];
+}
+// What the screen check loads: the walk from it, the build it follows and the page's entry. The page and the
+// bundle that the build writes are its outputs.
+function screenLoads() {
+  const seen = new Set();
+  const queue = ["test/screens.mjs", "build.mjs", "src/entry.jsx"];
+  while (queue.length) {
+    const rel = queue.pop().replace(/\\/g, "/");
+    const file = [rel, `${rel}.mjs`, `${rel}.js`, `${rel}.jsx`, `${rel}.json`].find(isRepoFile);
+    if (file === undefined || seen.has(file) || file.startsWith("node_modules/") || ["index.html", "dist-bundle.js"].includes(file)) continue;
+    seen.add(file);
+    if (/\.(m?js|jsx)$/.test(file)) queue.push(...jsLoads(file, readRepo(file)));
+  }
+  return [...seen].sort();
+}
+// The alternatives of a ^(a|b|c) pattern.
+function alternatives(pattern) {
+  const body = pattern.trim().replace(/^\^\(/, "").replace(/\)\$?$/, "");
+  const out = [""];
+  let depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] === "\\") out[out.length - 1] += body[i] + body[++i];
+    else if (body[i] === "|" && depth === 0) out.push("");
+    else {
+      depth += body[i] === "(" ? 1 : body[i] === ")" ? -1 : 0;
+      out[out.length - 1] += body[i];
+    }
+  }
+  return out;
+}
+// The pattern the scope script's grep uses for one output, written inline or in a file with -f.
+function scopePattern(run, output) {
+  const m = new RegExp(`grep -Eq (?:-f (\\S+)|'([^'\\n]*)') <<< "\\$files" \\|\\| ${output}_rc=`).exec(run ?? "");
+  return m === null ? null : m[1] !== undefined ? readRepo(m[1]) : m[2];
+}
+function pathListCheck(name, pattern, loads, inputs) {
+  const hit = (re, paths) => {
+    const r = spawnSync("grep", ["-E", "-e", re], { input: paths.map((p) => `${p}\n`).join(""), encoding: "utf8" });
+    return r.stdout.split("\n").filter(Boolean);
+  };
+  if (pattern === null) return [{ label: `54 the ${name} path list is read from the scope job`, ok: false, detail: "no grep for it in the scope script" }];
+  const on = hit(pattern.trim(), loads);
+  const missed = loads.filter((p) => !on.includes(p));
+  const unused = alternatives(pattern).filter((a) => hit(`^(${a})`, [...loads, ...inputs]).length === 0);
+  return [
+    { label: `54 each file the ${name} suite loads turns ${name} on`, ok: loads.length > 0 && missed.length === 0, detail: loads.length === 0 ? "it loads no file" : `not on the list: ${missed.join(", ")}` },
+    { label: `54 each alternative of the ${name} list names a file the suite loads or a build input`, ok: unused.length === 0, detail: `names none: ${unused.join(" ")}` },
+  ];
+}
+{
+  // Scanner cases: a comment opener in a string, a path in a multi-line template literal, and a lone quote in text.
+  const js = 'const u = "/*";\nimport a from "./app-parts.mjs";\nconst v = "*/";\nconst t = `\nimport b from "./fail-line.mjs";\n`;\n<p>Don\'t</p>\nimport c from "./expect.mjs";\n// import d from "./harness.mjs";\n';
+  expect("path reader: imports are read past a quoted comment opener and a lone quote, not from a template or a comment", JSON.stringify(jsLoads("test/x.mjs", js)) === '["test/app-parts.mjs","test/expect.mjs"]', JSON.stringify(jsLoads("test/x.mjs", js)));
+  const swift = 'let u = "https://example.test/"; let a = root.appending(path: "shared/tokens.json") // "test/removes-cases.json"\n/* don\'t "shared/fixtures/ledger.json" */\n';
+  expect("path reader: a Swift file name is read past a quoted comment opener, and not from a comment", JSON.stringify(swiftLoads(swift)) === '["shared/tokens.json"]', JSON.stringify(swiftLoads(swift)));
+  expect("path reader: an alternative with a group stays whole", JSON.stringify(alternatives("^(a/|b(-x)?\\.json$|c\\|d)")) === JSON.stringify(["a/", "b(-x)?\\.json$", "c\\|d"]));
+  const fake = (pattern) => pathListCheck("x", pattern, ["a/1", "b/2"], ["Makefile"]).map((r) => r.ok).join();
+  expect("fixture good: a list that names each loaded file and input passes assertion 54", fake("^(a/|b/|Makefile$)") === "true,true");
+  expect("fixture red: a loaded file off the list fails assertion 54", fake("^(a/|Makefile$)") === "false,true");
+  expect("fixture red: an alternative that names nothing loaded fails assertion 54", fake("^(a/|b/|gone/)") === "true,false");
+
+  const run = steps(parsedDoc(WORKFLOW_TEXT)?.jobs?.scope).find((s) => s.id === "d")?.run;
+  const regexes = readdirSync(resolve(ROOT, ".github")).filter((f) => f.endsWith(".regex")).map((f) => `.github/${f}`);
+  const inputs = [".github/workflows/checks.yml", ...regexes, "package.json", "package-lock.json", "Makefile", "build.mjs", ...scriptsRunBy(WORKFLOW_TEXT, isRepoFile)];
+  const tests = filesUnder("native/ManifestKit/Tests").filter((f) => f.endsWith(".swift"));
+  const nativeLoads = [...new Set([...tests, ...tests.flatMap((f) => swiftLoads(readRepo(f)))])].sort();
+  // rules.js is built from the view rules (build.mjs), so a change there is native work too.
+  for (const r of pathListCheck("native", scopePattern(run, "native"), nativeLoads, [...inputs, ...filesUnder("native"), "src/view-rules.mjs"])) expect(r.label, r.ok, r.detail);
+  for (const r of pathListCheck("screens", scopePattern(run, "screens"), screenLoads(), inputs)) expect(r.label, r.ok, r.detail);
+}
+
+// Assertion 56: the screens job runs the check once per part, under one job id, so the rollup keeps one entry.
+function screensSplitChecks(text) {
+  const jobs = parsedJobs(text) ?? {};
+  const runsCheck = (j) => steps(j).some((s) => String(s.run ?? "").trim() === "npm run check:screens");
+  const ids = Object.keys(jobs).filter((id) => runsCheck(jobs[id]));
+  const job = jobs.screens;
+  const matrix = job?.strategy?.matrix;
+  const key = isMap(matrix) && Object.keys(matrix).length === 1 ? Object.keys(matrix)[0] : null;
+  const parts = key === null ? [] : listed(matrix[key]).map(String);
+  const want = Array.from({ length: appParts.SCREENS_PARTS ?? 0 }, (_, i) => String(i + 1));
+  const check = steps(job).find((s) => String(s.run ?? "").trim() === "npm run check:screens");
+  const value = String(check?.env?.SCREENS_PART ?? job?.env?.SCREENS_PART ?? "").replace(/\s+/g, "");
+  const upload = steps(job).find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@"));
+  const add = (what, ok, detail) => ({ label: `56 ${what}`, ok: Boolean(ok), detail });
+  return [
+    add("one job, screens, runs the screen check", ids.join() === "screens", `jobs: ${ids.join(", ")}`),
+    add(`its matrix is the ${want.length} parts, with fail-fast off`, want.length > 1 && JSON.stringify(parts) === JSON.stringify(want) && String(job?.strategy?.["fail-fast"]) === "false", `strategy: ${JSON.stringify(job?.strategy ?? null)}`),
+    add("the check step reads its part as SCREENS_PART", value === `\${{matrix.${key}}}`, `SCREENS_PART: ${JSON.stringify(value)}`),
+    add("its concurrency group holds the part, so one part cancels no other", String(job?.concurrency?.group ?? "").includes(`matrix.${key}`), `group: ${JSON.stringify(job?.concurrency?.group ?? null)}`),
+    add("one part alone uploads the recorded boxes, since the artifact has one name", normIf(ifText(upload)).includes(`matrix.${key}==1`), `if: ${JSON.stringify(upload?.if ?? null)}`),
+  ];
+}
+for (const r of screensSplitChecks(WORKFLOW_TEXT)) expect(r.label, r.ok, r.detail);
+
+// Assertion 58: GitHub fails at once, with no step, a job whose concurrency group is its workflow's own group. Every
+// expression but github.workflow is taken as equal: run_id and sha differ on main only, and a pull request clashes.
+function groupClashes(files) {
+  const group = (v) => String((isMap(v) ? v.group : v) ?? "");
+  return Object.entries(files).flatMap(([file, text]) => {
+    const doc = parsedDoc(text) ?? {};
+    const name = doc.name ?? file;
+    const filled = (g) => g.replace(/\$\{\{\s*github\.workflow\s*\}\}/g, () => name).replace(/\$\{\{[\s\S]*?\}\}/g, "<x>");
+    const top = group(doc.concurrency);
+    return Object.entries(doc.jobs ?? {})
+      .filter(([, job]) => top !== "" && filled(group(job?.concurrency)) === filled(top))
+      .map(([id]) => `${file} job ${id}`);
+  });
+}
+{
+  const workflow = (group) =>
+    "name: checks\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}\n" +
+    `jobs:\n  checks:\n    concurrency:\n      group: ${group}-\${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}\n    steps:\n      - run: "true"\n`;
+  const fake = (group) => groupClashes({ "w.yml": workflow(group) }).join();
+  expect("fixture good: a job group of its own passes assertion 58", fake("checks-job") === "", fake("checks-job"));
+  expect("fixture red: a job group that the workflow name makes equal to the workflow's fails assertion 58", fake("checks") === "w.yml job checks", fake("checks"));
+
+  const dir = resolve(ROOT, ".github/workflows");
+  const files = Object.fromEntries(readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(resolve(dir, f), "utf8")]));
+  files["checks.yml"] = WORKFLOW_TEXT;
+  const clashes = groupClashes(files);
+  expect("58 no job has its workflow's own concurrency group", clashes.length === 0, clashes.join(", "));
 }
 
 // The real files: every Swift file of the UI test target.

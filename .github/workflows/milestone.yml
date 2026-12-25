@@ -6,8 +6,8 @@
 # This workflow runs on main by dispatch only, never on push or schedule. A red run makes main read red,
 # and a later green run of another trigger must never hide it. The milestone-due job in checks.yml
 # dispatches it once its MILESTONE_AUTO_DISPATCH is on. Until then, do not dispatch by hand before the
-# known reds clear: a red run fails the milestone-proof check of every ready pull request, which stops
-# every merge through the merge tool (coordinator ruling 2026-11-01 23:00).
+# known reds clear (coordinator ruling 2026-11-01 23:00): a red run fails the milestone-proof job of each
+# push to main. No pull request runs that job until it joins all-jobs-passed.
 # It stays dispatch-only until its first green run (coordinator ruling 2026-11-01 22:44).
 name: milestone
 

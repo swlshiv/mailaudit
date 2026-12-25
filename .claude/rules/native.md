@@ -53,7 +53,6 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-sync-glue-unpinned` — No test drives the native sync glue in the app.
 - `native-merge-notice-unbuilt` — No native screen shows the merge notice.
 - `native-kept-copy-has-no-route` — The native app has no route to the kept copy.
-- `native-dialog-ban-unpinned` — Nothing pins the ban on native dialogs.
 - `native-restore-pill-tap-unpinned` — No test taps the leading part of the native Restore pill.
 - `native-ledger-tab-unbuilt` — The native History version row lacks the web's detail line.
 - `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.

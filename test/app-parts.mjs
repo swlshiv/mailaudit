@@ -9,12 +9,21 @@ export const PART_COUNT = 3;
 
 /* The part that env names: 0 for every part (unset or empty), 1 to `count` for one part. Any other
    value throws. A mistyped part would otherwise select no block, run no case and report green. */
-export function partFromEnv(env, count = PART_COUNT) {
-  const v = env.MAILDAY_TEST_PART ?? "";
+export function partFromEnv(env, count = PART_COUNT, name = "MAILDAY_TEST_PART") {
+  const v = env[name] ?? "";
   if (v === "") return 0;
   if (!/^[1-9]\d*$/.test(v) || Number(v) > count)
-    throw new Error(`MAILDAY_TEST_PART must be 1 to ${count}, or unset to run every part (got "${v}")`);
+    throw new Error(`${name} must be 1 to ${count}, or unset to run every part (got "${v}")`);
   return Number(v);
+}
+
+/* The screen check (test/screens.mjs) splits its phases the same way. SCREENS_PART=n runs every
+   SCREENS_PARTS-th phase from phase n, so each phase runs in exactly one part and a new phase needs no edit. */
+export const SCREENS_PARTS = 3;
+
+export function screenPhases(phases, env) {
+  const part = partFromEnv(env, SCREENS_PARTS, "SCREENS_PART");
+  return part === 0 ? phases : phases.filter((_, k) => k % SCREENS_PARTS === part - 1);
 }
 
 /* inPart(n) is the question a part block asks; check() runs after the last block. It throws unless

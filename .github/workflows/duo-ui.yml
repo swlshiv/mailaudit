@@ -65,12 +65,13 @@ on:
 permissions:
   contents: read
 
-# Every run of a pull request runs every job its current labels call for. So a newer run of the same
-# pull request (a push or a label) repeats the older run's jobs, and cancelling the older run loses nothing.
+# Every run of a pull request runs every job its current labels call for. So a newer push repeats the
+# older run's jobs, and cancelling the older run loses nothing.
+# A labeled run has its own group by run id: it cancels no run, and no run cancels it.
 # The draft state is in the group, so a draft run never cancels a ready run. A dispatch has no pull request,
 # so its group holds the run id: no dispatch cancels another, and a cancelled run on main would read UNKNOWN.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}
+  group: ${{ github.workflow }}-${{ github.event.action != 'labeled' && github.event.pull_request.number || github.run_id }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: true
 
 # Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.

@@ -130,6 +130,10 @@
         the panel, the overlay's geometry, and the Orders from, Sync and Recent panels, which
         carry the fill as a default the owner did not confirm.
         `SCREENS_ONLY=19 node test/screens.mjs` runs this claim alone.
+    21. The extension's options page (extension/options.html) at 402 and 1280px, in light and dark, with no
+        key, after a failed pull and during a pull: no sideways overflow, and the axe scan of claim 8.
+        `SCREENS_ONLY=21 node test/screens.mjs` runs this claim alone.
+    CI runs the check in parts: `SCREENS_PART=1` to 3 (test/app-parts.mjs), unset for the whole check.
     20. Filters popover and Canceled page (decisions ledger-tab-holds-options and
         canceled-orders-leave-the-list) at 402, 440, 466 and 375x667: the
         popover ends 8px above the Find pill, starts on screen, scrolls inside itself when it is
@@ -146,9 +150,10 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import path from "node:path";
+import path, { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { SYNC_KEY_STORAGE } from "../src/sync-rules.mjs";
+import { screenPhases } from "./app-parts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE = path.resolve(process.argv[2] || path.join(ROOT, "index.html"));
@@ -1903,6 +1908,16 @@ async function seedPhotoBlob(page) {
   }, AXE_PHOTO_ID);
 }
 
+async function axeScan(page, name) {
+  const results = await new AxeBuilder({ page })
+    .options({ rules: { "label-content-name-mismatch": { enabled: true } } })
+    .analyze();
+  for (const v of results.violations) {
+    if (!AXE_BLOCKING.has(v.impact) && v.id !== "label-content-name-mismatch") continue;
+    fail(name, `${v.id} (${v.impact}) on ${v.nodes.length} node(s)`);
+  }
+}
+
 async function axeCheck(browser, width) {
   const { ctx, page, pageErrors } = await openSeeded(browser, width, { ledger: AXE_LEDGER });
   try {
@@ -1924,13 +1939,7 @@ async function axeCheck(browser, width) {
         continue;
       }
       await page.waitForTimeout(150);
-      const results = await new AxeBuilder({ page })
-        .options({ rules: { "label-content-name-mismatch": { enabled: true } } })
-        .analyze();
-      for (const v of results.violations) {
-        if (!AXE_BLOCKING.has(v.impact) && v.id !== "label-content-name-mismatch") continue;
-        fail(name, `${v.id} (${v.impact}) on ${v.nodes.length} node(s)`);
-      }
+      await axeScan(page, name);
     }
     for (const e of pageErrors) fail(`axe ${width}px`, `page error: ${e}`);
   } finally {
@@ -3024,6 +3033,69 @@ async function syncApplyCheck(browser, { view, width, touch, card, title, fresh 
   }
 }
 
+/* ---------- claim 21: the extension's options page ---------- */
+
+/* It is served from memory on a made-up origin, since a module script does not load from a file: URL. */
+const OPTIONS_ORIGIN = "https://extension.test";
+const OPTIONS_FILES = {
+  "options.html": [join(ROOT, "extension", "options.html"), "text/html"],
+  "options.css": [join(ROOT, "extension", "options.css"), "text/css"],
+  "tokens.css": [join(ROOT, "extension", "tokens.css"), "text/css"],
+  "options.mjs": [join(ROOT, "extension", "options.mjs"), "text/javascript"],
+  "core.mjs": [join(ROOT, "extension", "core.mjs"), "text/javascript"],
+};
+const OPTIONS_WIDTHS = [402, 1280];
+const OPTIONS_AT = Date.parse("2026-06-01T12:00:00Z");
+/* What the background answers: nothing saved yet, then every block filled, and a pull under way. */
+const OPTIONS_STATES = [
+  { label: "no key", want: "No key saved.", answer: { hasKey: false, pulling: false, run: null, failure: null, lastSuccessAt: null } },
+  { label: "failed pull", want: "Signed out of TCGplayer", answer: { hasKey: true, pulling: false, run: { at: OPTIONS_AT, ok: false, kind: "signed-out" }, failure: { at: OPTIONS_AT, kind: "signed-out" }, lastSuccessAt: OPTIONS_AT - 86400000 } },
+  { label: "pulling", want: "Pulling order page 3", answer: { hasKey: true, pulling: true, stoppable: true, page: 3, run: { at: OPTIONS_AT, ok: true, orders: 120, added: 45 }, failure: null, lastSuccessAt: OPTIONS_AT } },
+];
+
+/* Overflow and axe for one width and colour set. No 44px floor: the page opens only in desktop Chrome, under a mouse. */
+async function optionsCheck(browser, width, scheme) {
+  for (const { label, want, answer } of OPTIONS_STATES) {
+    const name = `options ${scheme} ${label} ${width}px`;
+    checks++;
+    const ctx = await browser.newContext({ viewport: { width, height: 874 }, colorScheme: scheme, reducedMotion: "reduce" });
+    try {
+      await ctx.route(`${OPTIONS_ORIGIN}/**`, (route) => {
+        const file = OPTIONS_FILES[new URL(route.request().url()).pathname.slice(1)];
+        return file ? route.fulfill({ contentType: file[1], body: readFileSync(file[0], "utf8") }) : route.fulfill({ status: 404 });
+      });
+      await ctx.addInitScript((state) => {
+        window.chrome = {
+          runtime: {
+            sendMessage: async (m) => (m.type === "state" ? state : { server: null }),
+            onMessage: { addListener() {} },
+          },
+          tabs: { create() {} },
+        };
+      }, answer);
+      const page = await ctx.newPage();
+      const pageErrors = [];
+      page.on("pageerror", (e) => pageErrors.push(e.message));
+      await page.goto(`${OPTIONS_ORIGIN}/options.html`);
+      const drew = await page.waitForFunction((t) => document.body.innerText.includes(t), want, { timeout: 8000 }).then(() => true, () => false);
+      if (!drew) {
+        fail(name, `the page did not show "${want}"; ${pageErrors.join("; ")}`);
+        continue;
+      }
+      if (!(await page.evaluate((s) => matchMedia(`(prefers-color-scheme: ${s})`).matches, scheme))) {
+        fail(name, `the page does not report the ${scheme} scheme, so its colours are not scanned`);
+        continue;
+      }
+      const { sw, iw } = await page.evaluate(overflowOf);
+      if (sw > iw) fail(name, `document is ${sw}px wide in a ${iw}px viewport`);
+      await axeScan(page, name);
+      for (const e of pageErrors) fail(name, `page error: ${e}`);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 async function main() {
   const t0 = Date.now();
   if (!existsSync(PAGE)) {
@@ -3046,10 +3118,13 @@ async function main() {
     const paperPhases = PAPER_PANELS.flatMap((panel) =>
       WIDTHS.map((width) => () => panelFillCheck(browser, width, panel))
     );
+    const optionsPhases = ["light", "dark"].flatMap((scheme) => OPTIONS_WIDTHS.map((width) => () => optionsCheck(browser, width, scheme)));
     const phases = process.env.SCREENS_ONLY === "16"
       ? syncApplyPhases
       : process.env.SCREENS_ONLY === "19"
       ? paperPhases
+      : process.env.SCREENS_ONLY === "21"
+      ? optionsPhases
       : RECORD
       ? WIDTHS.map((width) => () => touchCheck(browser, width))
       : [
@@ -3082,8 +3157,10 @@ async function main() {
       ...WIDTHS.map((width) => () => canceledPageCheck(browser, width)),
       ...paperPhases,
       ...syncApplyPhases,
+      ...optionsPhases,
     ];
-    for (const phase of phases) {
+    /* SCREENS_PART=n runs one part (test/app-parts.mjs). A record run writes one file, so it is never split. */
+    for (const phase of RECORD ? phases : screenPhases(phases, process.env)) {
       try {
         await phase();
       } catch (e) {
