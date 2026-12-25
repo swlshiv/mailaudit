@@ -87,4 +87,21 @@ final class DuoFindPillUITests: XCTestCase {
         XCTAssertLessThanOrEqual(line.frame.maxY, keyboard.minY, "the keyboard covers the first matching line on the folded Duo")
         XCTAssertTrue(line.isHittable, "the first matching line is not hittable with the keyboard up on the folded Duo")
     }
+
+    /// Pose: flat. Packages is one page, so its merge notice sits in the list, above the rows, and the find row sits at the foot: at rest they
+    /// share no area (native-reply-waits-generation, item 2). A guard: on 3dce0794 and a593ff25 the notice never floated on Packages.
+    func testFlatDuoPackagesNoticeDoesNotOverlapTheFindRow() {
+        let app = XCUIApplication.launchedOnSeed(extra: MergeNotice.flags(delayMs: 0))
+        guard app.requirePose(.flat) else { return }
+        openPackages(app)
+        guard let notice = MergeNotice.landed(app, within: MergeNotice.slowWait) else {
+            return XCTFail("the merge notice did not land on the open Duo's Packages")
+        }
+        let find = app.element("packages-find-row")
+        XCTAssertTrue(find.waitForExistence(timeout: 5), "scope: packages-find-row is missing on the open Duo's Packages")
+        MergeNotice.expectApart([
+            (name: "merge notice", frame: notice.frame),
+            (name: "find row", frame: find.frame),
+        ])
+    }
 }
