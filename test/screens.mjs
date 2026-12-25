@@ -130,6 +130,7 @@
         the panel, the overlay's geometry, and the Orders from, Sync and Recent panels, which
         carry the fill as a default the owner did not confirm.
         `SCREENS_ONLY=19 node test/screens.mjs` runs this claim alone.
+    CI runs the check in parts: `SCREENS_PART=1` to 3 (test/app-parts.mjs), unset for the whole check.
     20. Filters popover and Canceled page (decisions ledger-tab-holds-options and
         canceled-orders-leave-the-list) at 402, 440, 466 and 375x667: the
         popover ends 8px above the Find pill, starts on screen, scrolls inside itself when it is
@@ -149,6 +150,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { SYNC_KEY_STORAGE } from "../src/sync-rules.mjs";
+import { screenPhases } from "./app-parts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE = path.resolve(process.argv[2] || path.join(ROOT, "index.html"));
@@ -3083,7 +3085,8 @@ async function main() {
       ...paperPhases,
       ...syncApplyPhases,
     ];
-    for (const phase of phases) {
+    /* SCREENS_PART=n runs one part (test/app-parts.mjs). A record run writes one file, so it is never split. */
+    for (const phase of RECORD ? phases : screenPhases(phases, process.env)) {
       try {
         await phase();
       } catch (e) {

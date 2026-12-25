@@ -182,6 +182,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
 import { evalExpr, interpolate } from "./gha-expr.mjs";
+import * as appParts from "./app-parts.mjs";
 import { PART_COUNT, partFromEnv, partGate } from "./app-parts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -5167,6 +5168,28 @@ function scopeReadCheck(text) {
   expect("fixture red: a workflow with no scope read fails assertion 51", none.detail === "no job reads a scope output", none.detail);
   const real = scopeReadCheck(WORKFLOW_TEXT);
   expect(real.label, real.ok, real.detail);
+}
+
+// Assertion 57: the parts of the screen check. Every phase runs in exactly one part, and a value that names
+// no part is refused, so a mistyped part cannot run nothing and report green.
+{
+  const { SCREENS_PARTS: count, screenPhases } = appParts;
+  if (screenPhases === undefined) expect("57 test/app-parts.mjs splits the screen check into parts", false, "it exports no screenPhases");
+  else {
+    const all = Array.from({ length: 3 * count + 1 }, (_, i) => i);
+    const parts = Array.from({ length: count }, (_, i) => screenPhases(all, { SCREENS_PART: String(i + 1) }));
+    expect("57 each phase of the screen check runs in exactly one part, and no part is empty", parts.every((p) => p.length > 0) && JSON.stringify(parts.flat().sort((a, b) => a - b)) === JSON.stringify(all), JSON.stringify(parts));
+    expect("57 with no SCREENS_PART the whole screen check runs", screenPhases(all, {}).length === all.length && screenPhases(all, { SCREENS_PART: "" }).length === all.length);
+    const accepted = ["0", String(count + 1), "x", "1.5"].filter((v) => {
+      try {
+        screenPhases(all, { SCREENS_PART: v });
+        return true;
+      } catch (e) {
+        return !e.message.startsWith("SCREENS_PART ");
+      }
+    });
+    expect("57 a SCREENS_PART that names no part is refused by name", accepted.length === 0, `not refused: ${JSON.stringify(accepted)}`);
+  }
 }
 
 // The real files: every Swift file of the UI test target.
