@@ -269,6 +269,8 @@ jobs:
   # Scope says whether a change can move a screen. With no such change the job
   # starts an ubuntu runner and skips every step, so it passes and no Mac starts.
   # !cancelled() lets it run when scope itself failed (fail safe).
+  # Three parts, one job id: the rollup needs `screens`, and its result is the worst part's.
+  # test/app-parts.mjs gives each phase of the check to exactly one part. It was the job a full run ended on.
   screens:
     needs: [scope]
     if: ${{ !cancelled() && !github.event.pull_request.draft }}
@@ -277,10 +279,15 @@ jobs:
       WORK: ${{ needs.scope.result != 'success' || needs.scope.outputs.screens != 'false' }}
       # screens.mjs records the base boxes only when this is exactly "1".
       A11Y_RECORD: ${{ inputs.record && '1' || '' }}
+    # fail-fast is off so a red part does not hide the other parts' verdicts.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     # Cancel a superseded run on a PR ref (draft state in the group); never cancel a run on main, where
     # each merge needs its own verdict (own group per sha on main).
     concurrency:
-      group: screens-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
+      group: screens-${{ matrix.part }}-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - name: Download hang-shell
@@ -304,9 +311,12 @@ jobs:
         if: env.WORK == 'true'
       - run: npm run check:screens
         if: env.WORK == 'true'
+        env:
+          SCREENS_PART: ${{ matrix.part }}
       # A run with floor failures is red but still writes the file, so upload even then.
+      # A record run is never split, so every part writes the whole file and part 1 uploads it.
       - name: keep the recorded base boxes
-        if: ${{ !cancelled() && inputs.record }}
+        if: ${{ !cancelled() && inputs.record && matrix.part == 1 }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: a11y-base-boxes
