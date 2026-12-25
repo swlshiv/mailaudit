@@ -38,7 +38,7 @@ need=0
 for loc in $locs; do [ -f "$loc/INSTALLATION_COMPLETE" ] || need=1; done
 if [ "$need" = 0 ]; then
   say "Chromium for Playwright $PW already in the image"
-elif PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD= timeout 180 npx --yes "playwright@$PW" install chromium >/tmp/mailaudit-playwright.log 2>&1; then
+elif PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD='' timeout 180 npx --yes "playwright@$PW" install chromium >/tmp/mailaudit-playwright.log 2>&1; then
   say "Chromium for Playwright $PW installed"
 else
   say "Chromium install failed (log /tmp/mailaudit-playwright.log); is cdn.playwright.dev on the network list?"
