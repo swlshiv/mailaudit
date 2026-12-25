@@ -8,6 +8,10 @@ name: screen-check
 
 # Repo values: a copy edits this block only. The Xcode and xcodegen pins are the ones in duo-ui.yml.
 env:
+  # git ends a transfer that stays under 10 bytes a second for 600 seconds, and checkout then tries again: a `uses:`
+  # step has no hang shell (claude-settings decision hang-stop).
+  GIT_HTTP_LOW_SPEED_LIMIT: "10"
+  GIT_HTTP_LOW_SPEED_TIME: "600"
   # Xcode that xcode-select picks on the runner.
   XCODE_APP: /Applications/Xcode_27.1.app
   # The runner image holds no xcodegen, so the job installs one pinned release (scripts/ci-sim.sh install-xcodegen checks the zip

@@ -17,6 +17,10 @@ name: duo-ui
 # Steps and scripts/ci-sim.sh read these from env and hard-code none of them; ci-sim.sh fails when a value it needs is unset.
 # The second place a copy edits is marked below: the trigger paths and the labels, which GitHub cannot read from env.
 env:
+  # git ends a transfer that stays under 10 bytes a second for 600 seconds, and checkout then tries again: a `uses:`
+  # step has no hang shell (claude-settings decision hang-stop).
+  GIT_HTTP_LOW_SPEED_LIMIT: "10"
+  GIT_HTTP_LOW_SPEED_TIME: "600"
   # The Xcode and xcodegen pins must match those of app-build in checks.yml, and a test holds them equal.
   # Xcode that xcode-select picks on the runner.
   XCODE_APP: /Applications/Xcode_27.1.app
