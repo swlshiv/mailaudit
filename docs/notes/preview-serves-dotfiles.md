@@ -1,0 +1,1 @@
+- preview-serves-dotfiles: `dev-server.mjs` serves each file of the checkout, `.git/config` and other dotfiles included, and follows a link that points outside the folder. It listens on this machine only, so no other device can ask. Mend: refuse a path part that starts with a dot, and compare the real path with the folder. Seen: 2026-12-26.
