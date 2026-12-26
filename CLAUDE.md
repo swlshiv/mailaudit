@@ -51,6 +51,7 @@ Eight rules. Breaking one costs the owner months of check-in data.
 - `dependabot-security-only` — Dependabot opens security fixes only, as in claude-settings.
 - `orchestrator-may-merge` — Who merges here, and what a batch checks first.
 - `session-tiers-adopted` — This repo runs the session tiers, with the record branch `roadmap`.
+- `silent-undo-verdicts` — What each old commit that took lines back did, one line each.
 - `usage-pause-at-93` — Lapsed: sessions paused at 93% of the weekly usage.
 - `invariants-cited-by-slug` — Invariants are cited by slug, never by number.
 
