@@ -1,4 +1,5 @@
-// The repo's own rules on its files: what git ignores, the cloud environment's setup script, and no native dialog.
+// The repo's own rules on its files: what git ignores, the cloud environment's setup script, no native dialog,
+// and no storage API in the component.
 // reads: .gitignore docs/plans/*.sh
 //
 // Run: node test/repo-config.test.mjs
@@ -71,11 +72,12 @@ await check("cloud-setup.sh exits 0 with GitHub down, says so, and links the com
 });
 // Invariant no-native-dialogs. esbuild parses each source and renames every use of a dialog global to DIALOG, so
 // a name in a comment or a string is not a use, and a parameter or property of the same name is not the global.
-const DIALOG = "__native_dialog__";
-const define = Object.fromEntries(
-  ["confirm", "alert", "prompt"].flatMap((n) => ["", "window.", "globalThis.", "self."].map((p) => [p + n, DIALOG])),
-);
-const usesDialog = (code) => transformSync(code, { loader: "jsx", define, logLevel: "silent" }).code.includes(DIALOG);
+const usesGlobal = (names) => {
+  const MARK = "__banned_global__";
+  const define = Object.fromEntries(names.flatMap((n) => ["", "window.", "globalThis.", "self."].map((p) => [p + n, MARK])));
+  return (code) => transformSync(code, { loader: "jsx", define, logLevel: "silent" }).code.includes(MARK);
+};
+const usesDialog = usesGlobal(["confirm", "alert", "prompt"]);
 // extension/build.mjs writes these two.
 const BUILT = new Set(["extension/pull.js", "extension/badge-colors.mjs"]);
 
@@ -98,4 +100,20 @@ await check("no source in src/ or extension/ calls a native dialog", () => {
   const bad = files.filter((f) => usesDialog(readFileSync(join(root, f), "utf8")));
   return bad.length && `a native dialog in: ${bad.join(", ")}`;
 });
+
+// Decision storage-split-three-adapters: the component reaches storage only through the adapters of entry.jsx.
+const usesStorage = usesGlobal(["localStorage", "indexedDB"]);
+
+await check("the storage scan sees a use, and not a name in a comment, a string or a template", () => {
+  const uses = ['localStorage.getItem("k")', 'window.localStorage.setItem("k", 1)', 'globalThis["indexedDB"].open("d")',
+    "const s = localStorage;", 'const u = "/*"; indexedDB.open("d"); const v = "*/";', "const a = <p>Don't {localStorage.length}</p>;"];
+  const clean = ["// localStorage\n/* indexedDB.open() */", 'const s = "localStorage // indexedDB";', "const t = `\nlocalStorage\n`;",
+    "const a = <p>Don't use localStorage</p>;", "const o = { indexedDB: 1 }; o.indexedDB;"];
+  const missed = uses.filter((c) => !usesStorage(c));
+  const flagged = clean.filter(usesStorage);
+  return (missed.length || flagged.length) && `missed: ${JSON.stringify(missed)}; flagged: ${JSON.stringify(flagged)}`;
+});
+
+await check("src/app.jsx uses neither localStorage nor indexedDB", () =>
+  usesStorage(readFileSync(join(root, "src/app.jsx"), "utf8")) && "the component calls a storage API; use an adapter of src/entry.jsx");
 done((failed, total) => failLine(failed, total));
