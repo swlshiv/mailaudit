@@ -8,6 +8,8 @@ A tap anywhere in the viewer dismisses it. Escape dismisses it too. On close, fo
 
 **Holds while:** `PhotoStrip` in `src/app.jsx` sets each thumbnail to 56 by 56 pixels. `PhotoViewer` in `src/app.jsx` is the dialog, with `role="dialog"` and `aria-modal="true"`. Its backdrop is `C.scrim`, and its click closes it. Test group 70.3 pins the dialog semantics.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoViewerModelTests.swift (its header names this rule).
+
 ## See also
 
 - `photos-stay-out-of-the-ledger` — where the photo blobs are kept, which this record does not change.

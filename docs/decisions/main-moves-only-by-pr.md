@@ -6,6 +6,8 @@ A merge queue sits on `main` (owner, 2026-12-22 15:06 CST: "all repos are to get
 
 **Holds while:** branch protection on `main` requires the `all-jobs-passed` check and applies to admins, and ruleset 30304656 is active. `npm run deploy` opens its pull request with `gh pr create`.
 
+**No check:** GitHub's branch ruleset refuses a direct push to main. No repo test reads the ruleset; the compliance probe reads it only when run.
+
 ## See also
 
 - `build-and-deploy` — the deploy script that opens the pull request.

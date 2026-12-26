@@ -4,6 +4,8 @@ The progress bar fills with accent violet while it is in progress. It turns gree
 
 **Holds while:** `ProgressBar` in `src/app.jsx` fills with `C.green` at 100% and `C.accent` below it, and the two card bars pass `radius={0}`.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadPaintTests.swift (its header names this rule).
+
 `ink` is a near-black violet. On parchment, an `ink` bar would read as flat black. The old theme used `ink` for this bar, when `ink` was a near-black green. That worked. The new `ink` does not, so the fill is `accent`.
 
 The masthead bar and the two card bars use one component, `ProgressBar`. The masthead bar keeps its full pill. The two card bars have no radius of their own. `card-the-bar-is-out-of-flow` gives the reason.

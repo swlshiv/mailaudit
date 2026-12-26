@@ -1,6 +1,6 @@
 # Native Packages load time
 
-**Status:** measured 2026-10-26 on an Apple M5 Pro, macOS 27.0, Swift 6.4, a debug build under `swift test`. Before: the head `c40f925` (the card branch with the review fixes half done). After: the same code with the one-hop `load()` below. Six loads each, in a scratch package that is not committed.
+**Status:** measured 2026-10-26 on an Apple M5 Pro, macOS 27.0, Swift 6.4, a debug build under `swift test`. Before: the head `c40f925` (Merge remote-tracking branch 'origin/ta/cards-round2' into) (the card branch with the review fixes half done). After: the same code with the one-hop `load()` below. Six loads each, in a scratch package that is not committed.
 
 This record holds the time `PackagesModel.load()` takes on a large ledger: 600 packages, 1500 lines. The Packages screen cannot show rows until `load()` ends, so this is the wait after a launch, a pull or a restore. Re-measure after a change to `PackagesModel.load()`, to `refresh`, or to any rule the card calls.
 

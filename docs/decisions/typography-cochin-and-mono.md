@@ -4,6 +4,8 @@ Cochin sets everything that is not a number. Monospace sets numbers, ids, and la
 
 **Holds while:** the `cochin` and `mono` constants are defined in `src/app.jsx`, no `sans` constant is defined there, and the root `div` sets `fontFamily: cochin`.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/LedgerPaintTests.swift (its header names this rule).
+
 The `cochin` constant is the Cochin font stack. Its last family is the generic `serif`. The `mono` constant is the monospace stack. The `sans` constant is gone.
 
 The root element sets `fontFamily: cochin`. Every element inherits that font. Form controls do not inherit it on their own, so they need their own rule. See `design-form-controls-no-inherit`.
@@ -14,7 +16,7 @@ The native client sets words in Cochin and numbers in Menlo through `Font.cochin
 
 No visible text is smaller than 10px. The owner ruled on 2026-10-11, accept all: record a 10px micro-label floor. Per `ux-house-rules-govern`, some labels were smaller than 10px until `type-floor-unbuilt` was fixed.
 
-**Status:** ruled 2026-10-11, built (tests 61.29 to 61.32). Build: lane L1, see `ux-house-rules-govern`. Debt: `type-floor-unbuilt`, fixed and awaiting its Retire cite.
+**Status:** ruled 2026-10-11, built (tests 61.29 to 61.32). Build: lane L1 (the house UX lane), see `ux-house-rules-govern`. Debt: `type-floor-unbuilt`, fixed and awaiting its Retire cite.
 
 Kind: build
 

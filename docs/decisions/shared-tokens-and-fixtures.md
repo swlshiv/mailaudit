@@ -6,6 +6,8 @@ The palette and the test data have one home each. The web build and the Swift cl
 
 **Holds while:** `shared/tokens.json` holds the palette, and the Swift client needs the same values.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/ControlPaintTokensTests.swift (its header names this rule).
+
 ## Tokens
 
 - The file shared/tokens.json replaces the literal `C` in `src/app.jsx`.

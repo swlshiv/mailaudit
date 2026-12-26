@@ -1,6 +1,6 @@
 # Six parts of the Card in Hand mockup are not built
 
-**What.** Poses 1, 2, 3 and 5 of the Duo round 2 design, archived at `origin/archive/design/duo-round2` (draft PR 144, the Duo round 2 design pull request, before the archive), show six parts that the build lacks:
+**What.** Poses 1, 2, 3 and 5 of the Duo round 2 design, archived at `origin/archive/design/duo-round2` (draft PR 144 (design: Duo round 2, Card in Hand), the Duo round 2 design pull request, before the archive), show six parts that the build lacks:
 - Pose 1: the cards so far under "This envelope" (or "Nothing checked in yet").
 - Poses 2, 3 and 5: Keep held, the held marking on lines, a per-envelope "Post here" at a tie, two pieces of the End of mail day view (part 7), and Suspense ranking of accounts by named copies.
 

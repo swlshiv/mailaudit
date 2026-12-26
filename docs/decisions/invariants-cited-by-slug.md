@@ -4,6 +4,8 @@ A record or a code comment cites an invariant by its slug, such as `parser-filte
 
 **Holds while:** invariant records live in `invariants/` and `check:records` checks the cites and Pinned-by lines described above.
 
+**Pinned by:** `npm run check:records` (claim 6): a numbered citation of an invariant fails.
+
 ## See also
 
 - `records-hold-current-text-only` — the other rule for what a record holds.

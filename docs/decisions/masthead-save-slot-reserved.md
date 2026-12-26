@@ -4,6 +4,8 @@ The tally footer holds the count line, which reads `N packages · autosaves` on 
 
 **Holds while:** the `.mdl-foot` save slot in `src/app.jsx` sets `minWidth` to `13ch`. The idle state renders a non-breaking space, not an empty string.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadMotionTests.swift (its header names this rule).
+
 The slot reserves `min-width: 13ch`. That is the width of its longest state, `couldn’t save`. The content swaps inside a box that never changes size. Reserving the width alone is not enough. An empty flex item is zero pixels tall. A line that holds only that item collapses, and the shift returns. Measured: 14px idle against 26px saving, with the width already reserved. So the idle state renders a non-breaking space, written `\u00a0`, and not nothing. That gives one line box, with no hard-coded height. If you change any of the three messages, measure again. 13ch is the longest message, counted.
 
 Measured on the built page against the seeded ledger: 12 realistic figure pairs × 4 indicator states, at each of 320 / 375 / 390 / 430 / 760px. Height is constant in every pair. Horizontal overflow is 0 throughout. Before the fix, 4 of 10 pairs at 375px moved by 12–14px. At 375px the row is 26px (two lines) for every pair the seed can produce. At 760px it is 12px (one line). Group 42 pins the mechanism underneath. jsdom has no layout, so tests cannot assert the shift itself.

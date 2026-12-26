@@ -8,6 +8,8 @@ The control region uses the masthead's own vocabulary. It has hairline rules and
 
 **Holds while:** `src/app.jsx` renders Showing, Sorted by and Orders from as `LedgerRow` rows in the Filters popover, labels "Orders from" and shows a count of lines outside the range.
 
+**No check:** A design choice. A check would have to know which look is right, and only the owner's eye can say.
+
 On both clients, the three controls are rows of the Filters popover on Tally and Packages (`ledger-tab-holds-options`, page item 158 a).
 
 The rows report the state and say what changes it:

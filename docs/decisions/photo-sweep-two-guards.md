@@ -4,6 +4,8 @@ The photo sweep deletes blobs that no envelope or draft references. Two guards s
 
 **Holds while:** the sweep effect in `src/app.jsx` checks `syncBusy` before it arms its 2000 ms timer, and the timer callback checks `syncingRef.current` again.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoSweepTests.swift (names this rule).
+
 Removing either guard alone leaves test 30.16 green. Removing both turns it red. The ref is set synchronously. The state behind `syncBusy` commits on React's schedule. jsdom does not reproduce that reliably. So no test pins either guard alone. Do not read a surviving single mutant as dead code.
 
 Test 30.16 needs a slow download. `remote.photoDelay` makes a download slow. It is the only way to put the 2s sweep between two arriving photos.

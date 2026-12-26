@@ -4,6 +4,8 @@ A shared chokepoint can have two read paths. A mutant on one branch can hide beh
 
 **Holds while:** `liveItems` and `rangedItems` in `src/app.jsx` both call `dropGks` in `src/view-rules.mjs` (V12.18 to V12.20) to filter out refunded packages.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 ## See also
 
 - `testing-isolate-each-tier` — a related shape, where one tier can hide a mutant on another

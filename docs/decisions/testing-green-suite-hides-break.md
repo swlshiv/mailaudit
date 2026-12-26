@@ -4,6 +4,8 @@ A fully passing suite proved nothing about the single most important scenario. E
 
 **Holds while:** test 28.1 in `test/app.test.mjs` checks that the repair kit is reachable on an empty ledger.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 Group 28 now pins this bug. A live check of the deployed page found it. The suite was all green, and the feature was still broken in its most important scenario. A green run covers only the states its fixtures actually build.
 
 ## See also

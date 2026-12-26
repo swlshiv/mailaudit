@@ -4,6 +4,8 @@ The private repo `mailaudit-data` holds the frozen ledger history on branch `dat
 
 **Holds while:** `photoName` in `src/photo-rules.mjs` names the photo files, and `REMOTE` in `src/entry.jsx` names the `data` branch.
 
+**No check:** The repo's visibility and the data repo's setup are GitHub settings. No repo test reads them.
+
 Privacy was the whole reason for two repos. A mailing label shows a delivery address. The ledger repo was public. That reason ended when the ledger repo went private.
 
 The merge happened when `mailaudit` went public. The ledger had to leave it regardless. Before that, `mailaudit` held the ledger on its own `data` branch, which is why it had to stay private. Moving the ledger out let the source repo go public. `swlshiv.github.io` is one origin across every Pages project. So a key stored on that origin is exposed to every project there. See `token-sits-on-shared-origin`.

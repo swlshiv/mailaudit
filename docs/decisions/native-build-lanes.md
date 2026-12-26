@@ -72,7 +72,7 @@ Order set on 2026-10-27 for the iPhone Duo view. The governing record is `duo-ca
 Orchestrator defaults of 2026-10-20, not owner rulings:
 
 - The masthead sits on every tab, as the web masthead sits above every view (N18 notes).
-- Lane N8 puts only the Backup row on the Ledger tab, in the Data group, see `ledger-tab-holds-options`. Lane N9 adds History and Reset.
+- Lane N8 (the masthead and backup lane) puts only the Backup row on the Ledger tab, in the Data group, see `ledger-tab-holds-options`. Lane N9 (the version store lane) adds History and Reset.
 - `LedgerStore.backup()` exports the raw document as `save()` writes it, from memory. It writes nothing and does not move the generation. A store that is not loaded exports the file bytes as they are, so Backup has no data gate (`recovery-control-not-state-gated`). The app keeps the store before it loads it, so the Backup row works when the load throws.
 - The file name is mailday-backup-YYYY-MM-DD.json, the web name, with the UTC date of the store's clock.
 - The native backup holds no photos.
@@ -92,7 +92,7 @@ Proof: BackupExportTests, MastheadModelTests and MastheadMotionTests run under S
 
 ## N10 notes
 
-- The seam: `PhotoSync` moves blobs to and from the Worker `/photos` route through the `PhotoTransport` protocol (list, put, get). A 413 on put reaches `PhotoSync` as `tooLarge`. `HTTPPhotoTransport` (lane N4b) implements it, and nothing creates it yet.
+- The seam: `PhotoSync` moves blobs to and from the Worker `/photos` route through the `PhotoTransport` protocol (list, put, get). A 413 on put reaches `PhotoSync` as `tooLarge`. `HTTPPhotoTransport` (lane N4b (the sync post-timer and socket lane)) implements it, and nothing creates it yet.
 - File names, the image type of a stored name and the push-pull plan come from the rules bundle (`photoName`, `photoIdFromName`, `mimeFromName`, `photoPlan`). Swift holds no copy, see `rules-run-in-javascriptcore`.
 - Three constants are copies of `shrinkImage` in `src/app.jsx`: the 2000px long edge, JPEG quality 0.8, and the pass-through size under 800000 bytes. `PhotoCapture.newID` copies the id shape of `newPhotoId` there. A test checks that every new id passes `photoIdFromName`. No test ties the three constants to the web.
 - The tests are the `Photo*` classes in `ManifestKitTests`, and ST runs them:
@@ -203,7 +203,7 @@ Other risks live in the record for their lane:
 
 - `native-swift-rebuild` — the ruling and the reasons for the rebuild.
 - `native-parity-table` — the scope of each feature.
-- `native-ci-on-hosted-macos` — the job that lane C1 adds.
+- `native-ci-on-hosted-macos` — the job that lane C1 (the native CI job) adds.
 - `one-simulator-per-mac` — the simulator rules that every lane follows before it uses the simulator.
 - `rules-run-in-javascriptcore` — why S2, S3 and N1 exist.
 - `worker-keeps-snapshots` — the ruling behind lane W3.

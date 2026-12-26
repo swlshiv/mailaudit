@@ -4,6 +4,8 @@ The check tick draws as one stroke, from left to right. It takes 300ms. That cei
 
 **Holds while:** `.mdl-nib` in `src/app.jsx` draws the tick with `stroke-dashoffset` over 300ms, and the glyph is an SVG `path`.
 
+**No check:** Motion is judged by looking at it in a real browser. No test measures timing.
+
 The glyph is an SVG path, not the `✓` character. The path is what lets the tick be drawn. The `aria-label` carries the meaning either way.
 
 The partial state stays a typographic dash. A half-drawn stroke would read as a tick still arriving.

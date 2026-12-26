@@ -14,7 +14,7 @@ paths:
 
 Holds the native client rules, and the debts for the native app.
 
-A change to a Duo screen adds the label `duo-ui` to its pull request. The Duo tests do not start without it.
+A change to a Duo screen adds the label `duo-ui` to its pull request. The Duo tests do not start without it. Pinned by test/duo-ui-wiring.test.mjs (the gate runs on the label). No check sees a Duo change that lacks the label (decision `duo-ui-runs-on-pr-label`).
 
 ## The native client
 

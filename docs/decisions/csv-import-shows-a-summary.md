@@ -4,6 +4,8 @@ A CSV import works by drag and drop, or by the file picker. The import merges in
 
 **Holds while:** `src/app.jsx` writes "Imported N lines across your orders." after a CSV import.
 
+**Pinned in part by:** test/app.test.mjs:135 imports the merge summary. No test names the import summary.
+
 The merge rules sit in `imports-merge-never-replace`. The summary states how many lines the import read. A re-import that refreshed `tracking` or renamed stored lines adds how many of each.
 
 ## See also

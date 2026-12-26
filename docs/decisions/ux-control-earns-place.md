@@ -13,3 +13,5 @@ Owner ruling, page item 79 a, 2026-11-19 23:23 CST: the End of mail day view ope
 Departs from: before item 79 a, main's empty query showed the start hint (`HandScreen.answer`). The build keeps that hint until one card is in today; then the empty query shows the day's pile and what is not normal. The design notes for this part are `docs/design/duo-hand-gaps-notes.md`, part 7.
 
 **Holds while:** the empty query is the way into the End of mail day view. Option b stays unbuilt.
+
+**No check:** A design choice. A check would have to know which look is right, and only the owner's eye can say.

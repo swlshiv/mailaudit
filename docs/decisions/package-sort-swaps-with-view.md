@@ -4,6 +4,8 @@ The Packages view has its own sort, separate from the Tally sort. The sort contr
 
 **Holds while:** `packageOrder` in `src/app.jsx` ranks the packages through `sortPackages` in `src/view-rules.mjs` (V9), and it reads `itemSort` for no package key.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PackagesSortTests.swift (its header names this rule).
+
 Both orders freeze while the user checks cards. The unit rate for a package is set out in `unit-rate-is-not-the-position`.
 
 `packageOrder` ranks whichever source is live. A refunded package in the stamped filter sorts with the rest. See `stamped-filter-on-the-pipeline`.

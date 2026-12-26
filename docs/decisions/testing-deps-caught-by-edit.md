@@ -4,6 +4,8 @@ A memo that omits a dependency stays hidden while the memo re-runs for other rea
 
 **Holds while:** `visible` in `src/app.jsx` lists `stamps` in its dependency array, and test 37.34 edits a note under a live search.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 Test 37.34 edits a note under a live search. The hit must disappear. That is the only shape that catches `stamps` missing from `visible`'s dependency array. Keep this test if group 37 is ever trimmed.
 
 ## See also

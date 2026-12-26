@@ -18,6 +18,8 @@ A pull request that merges alone needs one local check: a session that deletes a
 
 **Holds while:** the owner has not withdrawn the grant, and branch protection on `main` requires `all-jobs-passed` for every PR, admins included.
 
+**No check:** Who merges and what a batch checks first are set by the merge tool and the owner's grants. No repo check reads them.
+
 ## See also
 
 - `main-moves-only-by-pr` — the protection this grant works inside.

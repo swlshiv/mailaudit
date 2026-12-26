@@ -8,7 +8,7 @@
 - A tap on `SyncAdvisoryLine` in `SyncViews.swift` calls `RootView.showSync`, which opens the Ledger tab with the Sync panel open and History closed.
 - `ManifestApp` calls `SyncClient.persistLastSync` at boot, so the last sync time survives a relaunch. The unit tests call `persistLastSync` themselves.
 
-The only UI tests of lane N4b cover the 401 and 413 line. The gap closes when a UI test or a hosted test pins each call.
+The only UI tests of lane N4b (the sync post-timer and socket lane) cover the 401 and 413 line. The gap closes when a UI test or a hosted test pins each call.
 
 **Status:** open. The owner's device check names none of them (`n11-device-check-not-run`).
 

@@ -4,6 +4,8 @@ The app defines one fixed set of color tokens, each with a named role. Every tok
 
 **Holds while:** `shared/tokens.json` defines each value in the table below, and `src/app.jsx` reads that file as `C`. The values are hex, except `shadow` and `scrim`, which are `rgba()`.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/ControlPaintTokensTests.swift (its header names this rule).
+
 | token | value | role | contrast |
 |---|---|---|---|
 | `paper` | `#F2E9DA` | the page | — |

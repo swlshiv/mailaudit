@@ -4,6 +4,8 @@ A null `remoteInfo` means that the status has not loaded yet. It does not mean t
 
 **Holds while:** `syncBroken` in `src/app.jsx` returns null while `remoteInfo == null` is true.
 
+**No check:** A test would have to pass a null remote status and see it read as unknown, not as no key. None names that case.
+
 `remoteInfo` stays null until its effect runs. That is one commit after first paint. If null read as `"no-key"`, a configured device would flash the manila banner on every cold start.
 
 This follows the rule that `peek` and `listPhotos` follow. "I have not looked" is not "all clear". The same holds in the other direction too.

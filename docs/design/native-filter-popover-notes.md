@@ -88,4 +88,4 @@ All were read on 2026-12-09, from `https://developer.apple.com/tutorials/data/de
 ## Found, outside this lane
 
 - On the open Duo the Ledger tab is one page across the fold (`DuoSpread.spreads(.ledger)` is false), so its cards cross the fold, and the new Canceled card does too. This is today's layout, unchanged here.
-- Native has no Packages sort and no date filter model today. Sorted by and Orders from on Packages need them: see draft PR 238, the native sort and date filter. Tally's sorts exist (`TallySort`).
+- Native has no Packages sort and no date filter model today. Sorted by and Orders from on Packages need them: see draft PR 238 (Restyle step 8: search pill, filters and sort draft, lane handoff), the native sort and date filter. Tally's sorts exist (`TallySort`).

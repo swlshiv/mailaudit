@@ -4,6 +4,8 @@
 
 **Holds while:** `boot()` in `test/harness.mjs` seeds `opts.remote` after mounting, and `opts.remoteAtBoot` seeds the remote before it.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 `opts.remoteAtBoot` is the explicit before-mount form. Group 40 uses it for the cold-start assertions. The change needed no call sites to move. It is also a more faithful model of the wire.
 
 ## See also

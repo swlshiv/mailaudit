@@ -1,6 +1,6 @@
 # The native job runs on a hosted macOS runner
 
-**Status:** ruled. The owner accepted this on 2026-10-11 with the plan. Owner ruling, 2026-11-08 16:50 CST: native work runs in hosted macOS CI. Owner ruling, 2026-11-22 about 17:45 CST, given in chat: native UI tests may also run locally on this Mac through the shared `sim-test` (`~/.claude/bin/sim-test`), which takes and gives the shared simulator lease (`~/.claude/bin/sim-lease`). A local run is proof before a PR's own hosted run. It supersedes the 2026-11-08 words "the only place" and "with no Mac simulators". `sim-test` takes the shared lock, and the lease only when it boots a device itself; `one-simulator-per-mac` holds the boot rules. Hosted macOS CI stays the required check (`all-jobs-passed`). Lane C1 landed the job in PR #76 (native CI job, C1). The `all-jobs-passed` rollup needs it, so it is required, see Required check. Its unmeasured facts are debts, see Unmeasured: `native-runner-image-unverified`, `native-runner-keychain-unverified` and `native-job-hosted-time-unmeasured`.
+**Status:** ruled. The owner accepted this on 2026-10-11 with the plan. Owner ruling, 2026-11-08 16:50 CST: native work runs in hosted macOS CI. Owner ruling, 2026-11-22 about 17:45 CST, given in chat: native UI tests may also run locally on this Mac through the shared `sim-test` (`~/.claude/bin/sim-test`), which takes and gives the shared simulator lease (`~/.claude/bin/sim-lease`). A local run is proof before a PR's own hosted run. It supersedes the 2026-11-08 words "the only place" and "with no Mac simulators". `sim-test` takes the shared lock, and the lease only when it boots a device itself; `one-simulator-per-mac` holds the boot rules. Hosted macOS CI stays the required check (`all-jobs-passed`). Lane C1 (the native CI job) landed the job in PR #76 (native CI job, C1). The `all-jobs-passed` rollup needs it, so it is required, see Required check. Its unmeasured facts are debts, see Unmeasured: `native-runner-image-unverified`, `native-runner-keychain-unverified` and `native-job-hosted-time-unmeasured`.
 
 The native job in `.github/workflows/checks.yml` runs the Swift package tests on a hosted macOS runner, and the `app-build` job compiles the app. Degen's self-hosted runner is not copied. Native builds, simulator and UI tests, and screenshots run in macOS CI jobs, see Still open.
 
@@ -26,6 +26,21 @@ Plan: docs/decisions/native-ci-on-hosted-macos.md#still-open (native)
 - The job is named `app-build`. With work, it runs on `xcode-27`, the hosted image that holds the iOS 27.1 SDK.
 - It has the needs, draft guard, scope and concurrency pattern of the native job. So it has work when the native job has work. A draft and a docs-only change start no Mac for it.
 - It installs the pinned xcodegen and runs `make app-build`, which compiles the app and its tests for a generic iOS Simulator. It boots no simulator and runs no test.
+
+## Measured times
+
+The job times of four full runs, from `gh api repos/swlshiv/mailaudit/actions/runs/<id>/jobs`. Each figure is the job's own run time in seconds.
+
+| Run | Event | scope | native | app-build |
+| --- | --- | --- | --- | --- |
+| 51781040692 | pull request, ready | 9 | 117 | 110 |
+| 51777809935 | pull request, ready | 8 | 135 | 85 |
+| 51782227175 | merge queue | 7 | 86 | 114 |
+| 51902316363 | nightly (schedule) | 12 | 118 | 128 |
+
+The longer of the two jobs changes with the event. `native` is longer on the two ready runs. `app-build` is longer on the merge queue and nightly runs.
+
+Neither job is split. Each one is one command: `native` runs the Swift package tests, and `app-build` runs `make app-build`. Both wait for `suite` (`needs: [suite, scope]`). A split of one command adds a second macOS runner start to each run and no less work. Draft runs skip both jobs (`ci-skips-draft-prs`).
 
 ## Required check
 

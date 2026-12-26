@@ -4,6 +4,8 @@ The app states what is still outstanding at three levels: the whole ledger, each
 
 **Holds while:** `src/app.jsx` renders the whole-ledger figure in the words "still missing".
 
+**Pinned by:** test/view-rules.test.mjs:1022 (names this rule).
+
 The masthead says "$X still missing" for the whole ledger. Each package says "N left · $Y". Each Tally item says the same. The red figure is what is still outstanding. Basis is what was paid.
 
 ## See also

@@ -4,6 +4,8 @@ The masthead builds itself once per load, in the order a page is made: wax, rule
 
 **Holds while:** `src/app.jsx` runs `mdl-press` for 600ms, starts `mdl-shine` at 420ms, and starts `mdl-draw` at 240ms. A comment there says the sequence finishes by about 1060ms.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadMotionTests.swift (its header names this rule).
+
 The sequence needs room. A version that ran inside 700ms read as one blur, not as a sequence. The owner chose this price knowingly. It is the thing to re-examine if this is revisited. **The tallies arrive last.** They are the figures the app is opened to read. If you retime it, keep the final beat under ~1.1s. Never let the tallies start after the house line.
 
 `mdl-shine` is scoped to `.mdl-head .mdl-seal`. The running head renders a second `<Seal>`, and that second seal is deliberately not selected. Its highlight keeps the `opacity="0.22"` presentation attribute throughout. The masthead falls back to that same value under reduced motion.

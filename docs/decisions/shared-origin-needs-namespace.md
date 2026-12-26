@@ -4,6 +4,8 @@
 
 **Holds while:** `src/entry.jsx` still sets the storage namespace `mailday:`, and the app is still served from swlshiv.github.io.
 
+**Pinned by:** test/screens.mjs:162 (seeds the literal key mailday:mailday:v1 and fails if the app reads another).
+
 It is also why the storage quota is shared. The quota is per origin, so every other Pages project on that origin uses the same quota.
 
 ## See also

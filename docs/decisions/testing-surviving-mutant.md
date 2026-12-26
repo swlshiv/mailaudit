@@ -4,6 +4,8 @@ A surviving mutant shows that the fixtures never reach the state where the bug m
 
 **Holds while:** tests 40.12 and 40.13 stay in `test/app.test.mjs`. The sync effect in `src/app.jsx` re-runs on every `syncBusy` change.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 A fixture that ends with both ends in step cannot expose a signal left unconsumed. In step, no further merge is possible, so a flag left standing costs nothing. The mutant "the signal is never consumed" survived that draft. The state that nothing reached is this: `check()` re-runs on every `syncBusy` flip, not only on visibility. So an unconsumed flag lets the other device's push land mid-session, with no resume in sight. Tests 40.12 and 40.13 pin it.
 
 Selecting a commit by `message.split(" ")[0]` picks the newest row. Every push message starts with `ledger`, so that selector restores the version the app already has. Group 41 first selected a commit this way, and its test passed while proving nothing.

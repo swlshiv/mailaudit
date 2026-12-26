@@ -4,6 +4,8 @@ The `gold` token is ornament only. It carries no meaning. At 2.09:1 on `card`, i
 
 **Holds while:** `gold` is `#C9A961` in `shared/tokens.json`, and no text uses it. Its two uses are `background` values in the `<style>` block: `.mdl-rule i` and `.mdl-gild`.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadPaintTests.swift (its header names this rule).
+
 ## See also
 
 - `palette-contrast` — the measured ratio behind this ruling.

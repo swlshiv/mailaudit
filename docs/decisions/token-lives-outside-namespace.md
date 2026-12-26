@@ -8,6 +8,8 @@ Home: docs/decisions/token-lives-outside-namespace.md
 
 **Holds while:** `src/entry.jsx` stores a GitHub token at `mailday-remote:v1`, `src/sync-rules.mjs` sets `SYNC_KEY_STORAGE` to `mailday-sync:v1`, and neither key starts with `mailday:`.
 
+**Pinned by:** test/harness.mjs:462 (the test sync key sits outside the mailday namespace).
+
 `window.storage.list()` enumerates that prefix. Nothing calls it today. But the day someone adds a backup of everything in the namespace, the token would be swept into a file the user emails to themselves. Keeping the token outside the namespace makes that impossible by construction. Nobody has to remember the rule.
 
 Verified in a browser. After saving a key, `storage.list()` still returns only `["mailday:v1"]`.

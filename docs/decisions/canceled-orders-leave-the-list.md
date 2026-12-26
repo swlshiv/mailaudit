@@ -4,6 +4,8 @@ A canceled order leaves the list. It also leaves every count. The app keeps it o
 
 **Holds while:** `src/app.jsx` renders a Canceled card on the Ledger tab while the ledger holds items, and a `section` labelled "Canceled orders" while `canceledOpen` is set.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/CanceledCountTests.swift (its header names this rule).
+
 On the web, canceled orders open as a page of the Ledger tab. Tally and Packages show nothing about them (owner, chat, 2026-12-03 23:29 and 23:32 CST).
 
 - The entry is a card of its own under the Ledger heading, above Data (page item 156 c): "Canceled", the sub line "Kept for cross-checking refunds", the count of canceled lines at 44px, and a chevron.

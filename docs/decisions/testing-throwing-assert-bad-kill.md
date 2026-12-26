@@ -4,6 +4,8 @@ A test that throws on a mutant is worse than one that fails cleanly. Three of gr
 
 **Holds while:** the group 39 reads in `test/app.test.mjs` are guarded as `beforeReset && JSON.parse(...)`.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 ## See also
 
 - `testing-unfailable-assert-decor` — the neighboring failure mode of a weak assertion

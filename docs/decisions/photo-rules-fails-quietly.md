@@ -4,6 +4,8 @@ The photo-sync rules live in `src/photo-rules.mjs`. Their rationale matches the 
 
 **Holds while:** `src/photo-rules.mjs` exports `photoName`, `photoIdFromName`, `mimeFromName`, `isAlreadyThere` and `photoPlan`, and `src/app.jsx` imports exactly five local modules.
 
+**Pinned by:** test/app.test.mjs:116 (the tests import src/photo-rules.mjs and test its pure rules).
+
 The module holds three rules:
 
 - Naming: `photoName`, `photoIdFromName`, and `mimeFromName`. The image type has to survive in the filename. A raw GET answers with GitHub's media type, not the file's own type.

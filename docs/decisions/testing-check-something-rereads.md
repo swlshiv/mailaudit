@@ -4,6 +4,8 @@ Changing a value an adapter owns tests nothing unless a component reads it again
 
 **Holds while:** `remoteInfo` is set by an effect keyed on `[loaded, syncOpen]` in `src/app.jsx`.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 The first draft could not fail. It aged `remote.pushedAt`, called `foreground()`, and asserted. But `foreground()` re-peeks and never re-reads `status()`. So the component kept the timestamp from the push above, and the mutant survived all of it.
 
 `remoteInfo` is refreshed by an effect keyed on `[loaded, syncOpen]`. So the test has to toggle the panel to make the device record land.

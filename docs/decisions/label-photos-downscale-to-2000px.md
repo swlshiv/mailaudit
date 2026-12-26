@@ -4,6 +4,8 @@ An envelope photo is a snap of the mailing label. The label keeps a tracking num
 
 **Holds while:** `MAX_EDGE` in `src/app.jsx` is 2000, and the JPEG encode quality is 0.8.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoCaptureTests.swift:5 (names this rule).
+
 The camera opens from `<input capture="environment">`. The image is canvas-downscaled to a 2000px long edge at JPEG 0.8. That size is big enough to read a label. It is small enough not to matter.
 
 The file goes straight to IndexedDB. Envelopes carry only photo ids. So the blob never enters the ledger JSON.

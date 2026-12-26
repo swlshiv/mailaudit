@@ -22,6 +22,13 @@ paths:
 - `photo-rules-fails-quietly` — Photo rules are pure and separately tested.
 - `remote-rules-fail-quietly` — Remote status mapping is pure and tested.
 
+## Storage and the platform layer
+
+Nothing in the component touches a storage API. Three adapters do, and each fails in its own way.
+
+- `single-file-architecture` — One component file, one platform layer.
+- `storage-split-three-adapters` — The component never touches a storage API directly.
+
 ## Sync, the remote and the token
 
 Sync runs itself. These records say what it refuses to do, and why each refusal is the safe direction to fail in.

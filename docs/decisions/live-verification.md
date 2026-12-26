@@ -100,7 +100,7 @@ Two traps found while probing. Both are about a probe deploy, not about the code
 
 ## Live deploy
 
-Run on 2026-10-12 at 15:39 UTC from main at 2cecd18 (merge of PR #80, native ledger store), with wrangler 4.149.0. The new version is 85a7a137 (Worker version, 2026-10-12 deploy). The rollback version is 1f09b61e (rollback Worker version, 2026-10-12).
+Run on 2026-10-12 at 15:39 UTC from main at 2cecd18 (merge of PR #80 (testnative: ledger store red tests lane N3), native ledger store), with wrangler 4.149.0. The new version is 85a7a137 (Worker version, 2026-10-12 deploy). The rollback version is 1f09b61e (rollback Worker version, 2026-10-12).
 
 - Before and after, the ledger read rev 3, 908 items and 4 envelopes.
 - The Durable Object ran the old code for about 3 minutes after the deploy, then the new code. Measured: /health gave 401 until 15:40:31, then 200 by 15:43:09. Check again after a few minutes before calling a deploy failed.
@@ -108,7 +108,7 @@ Run on 2026-10-12 at 15:39 UTC from main at 2cecd18 (merge of PR #80, native led
 
 ## Live deploy of the shape check and kept copies
 
-Run on 2026-10-13 at about 01:10 UTC, from main at e1ea8ac (merge of PR #89, salvage damaged), with wrangler 4.149.0, on the owner's word ("Deploy live"). The new version is fdea6a6b (Worker version, 2026-10-13 deploy). The rollback version is 85a7a137.
+Run on 2026-10-13 at about 01:10 UTC, from main at e1ea8ac (merge of PR #89 (Native: copy, mend and count a damaged ledger list tests), salvage damaged), with wrangler 4.149.0, on the owner's word ("Deploy live"). The new version is fdea6a6b (Worker version, 2026-10-13 deploy). The rollback version is 85a7a137.
 
 - Before, a read-only probe ran `salvageLedger` on the live ledger: rev 3, 908 items, 4 envelopes, 0 damaged.
 - The new code answered at 01:13:52 UTC, a few minutes after the deploy.
@@ -116,7 +116,7 @@ Run on 2026-10-13 at about 01:10 UTC, from main at e1ea8ac (merge of PR #89, sal
 
 ## Live deploy of 2026-10-14
 
-Run from main `7729d31` (merge of PR #99, checkers debts) at 21:15 CDT on 2026-10-14 (02:15 UTC on 2026-10-15), on the owner's word of 21:12 CDT. The new version is `65bc7095 (Worker version, 2026-10-14 deploy)-2142-4569-a699-47d0ce7a5c0d (Worker version, 2026-10-15 deploy)`. The rollback version is `fdea6a6b`.
+Run from main `7729d31` (Merge pull request #99 from shivinate7/build/checkers-debts) (merge of PR #99 (checks: check-docs reads debts/; CI runs test:check-records; claim 8), checkers debts) at 21:15 CDT on 2026-10-14 (02:15 UTC on 2026-10-15), on the owner's word of 21:12 CDT. The new version is `65bc7095 (Worker version, 2026-10-14 deploy)-2142-4569-a699-47d0ce7a5c0d (Worker version, 2026-10-15 deploy)`. The rollback version is `fdea6a6b`.
 
 - The probe read the live store: GET /kept with the key gave 200, and with no key gave 401. GET /ledger read rev 3, 908 items and 4 envelopes.
 - The deploy includes the merge fix from PR #96 (integration 2026-10-14 PR), which keeps unknown top-level keys in a merge. The probe did not exercise that path, so the fix is unmeasured on live data.
@@ -124,17 +124,17 @@ Run from main `7729d31` (merge of PR #99, checkers debts) at 21:15 CDT on 2026-1
 
 ## Live deploy of 2026-11-23
 
-Run from main `b0aedbbf` (merge of PR #409, undo clears check-in) at 12:13 CST on 2026-11-23, on the owner's word: page item 128, answer a, "Deploy main as is" (12:06 CST), confirmed in chat at 12:11 CST. The new version is `ca2bf6c6 (Worker version, 2026-11-23 deploy)-8d0c-47ca-8c46-48bc031e5b3e (Worker version, 2026-11-23 deploy)`. The rollback version is `320c719d` (older Worker version, live from 2026-10-28), live since 2026-10-28.
+Run from main `b0aedbbf` (Merge pull request #409 from shivinate7/undo-clears-checkin) (merge of PR #409 (Undo restores the check-in time debt mark-all-undo-keeps-checkin), undo clears check-in) at 12:13 CST on 2026-11-23, on the owner's word: page item 128, answer a, "Deploy main as is" (12:06 CST), confirmed in chat at 12:11 CST. The new version is `ca2bf6c6 (Worker version, 2026-11-23 deploy)-8d0c-47ca-8c46-48bc031e5b3e (Worker version, 2026-11-23 deploy)`. The rollback version is `320c719d` (older Worker version, live from 2026-10-28), live since 2026-10-28.
 
 - It takes live the Worker-side changes merged since 2026-10-28: the tracking-stamp merge (item 94), the check-in time field `checkedInAt` (items 107 b and 127 c), the Recent-log merge, and POST /orders with GET /orders/status. The CSV re-import's tracking refresh reaches the Worker through its `trackingAt` stamp: a POST with a later stamp takes its tracking and its stamp (Worker test 73.2). The name refresh stays on the importing device (debt `reimport-refresh-stays-on-device`).
-- It also takes live commit `9e4facce` (via PR 257): the orders parse in `worker/orders.mjs` drops nameless lines and orders with no id, and counts them unreadable. Its message said its fix check was pending and its mutant run for 72.13 was not done. A fix check on 2026-11-23 passed the five round-1 fixes in `9e4facce` on main and ran the mutants: 72.13 pins the shipping status, 72.26 pins the nameless count and status kind, and 72.27 pins the id-less drop. The orders endpoints stay idle until the extension calls them.
+- It also takes live commit `9e4facce` (Round-1 fixes: end page vs logon page, repeat page, ISO last-success,) (via PR 257 (Batch orders-ext-22: Worker POST /orders and the Chrome extension PR 243)): the orders parse in `worker/orders.mjs` drops nameless lines and orders with no id, and counts them unreadable. Its message said its fix check was pending and its mutant run for 72.13 was not done. A fix check on 2026-11-23 passed the five round-1 fixes in `9e4facce` on main and ran the mutants: 72.13 pins the shipping status, 72.26 pins the nameless count and status kind, and 72.27 pins the id-less drop. The orders endpoints stay idle until the extension calls them.
 - A GET /ledger with no key gave 401 after the deploy. No keyed call was made, so the new merge rules are unmeasured on live data.
 
 ## Switch and photo copy, 2026-10-16
 
 Recorded from the orchestrator's report. This lane made no live call.
 
-- PR #100 (sync switch batch PR) merged as `a214855` (merge of PR #100, sync switch), committed at 03:02:14 CDT. The web app syncs through Cloudflare only. Photos are on the Worker, the public seed is removed, and the restore rules are in. That merge changed no file under `worker/`, so the Worker was not redeployed. The live Worker stays at version `65bc7095`.
+- PR #100 (sync switch batch PR) merged as `a214855` (Merge pull request #100 from shivinate7/web/restore-drop-unheld) (merge of PR #100, sync switch), committed at 03:02:14 CDT. The web app syncs through Cloudflare only. Photos are on the Worker, the public seed is removed, and the restore rules are in. That merge changed no file under `worker/`, so the Worker was not redeployed. The live Worker stays at version `65bc7095`.
 - Between 03:02 and 03:08 CDT (exact minutes unmeasured) the one-time photo copy ran as a dry run, then with `--apply`. It copied 8 photos and failed 0. A second dry run read 0 to copy and 8 on the Worker. The run used a scratch copy of the script, because the script accepts only `github_pat_` and `ghp_` tokens. The `gh` login token is a `gho_` OAuth token, and it reads the photo repo.
 - Between 03:02 and 03:08 CDT the backup watchdog workflow (id `356631798`, backup watchdog workflow id) in `swlshiv/mailaudit-data` was disabled with `gh workflow disable`. The owner ruled on 2026-10-14 at 21:55 CDT that it is turned off. See `backup-unwatched`.
 - Between 03:02 and 03:08 CDT a probe read the live Worker. `/kept` gave 401 without the key and 200 with it. `/photos` listed 8 photos. `/ledger` read rev 4, 908 items and 4 envelopes.

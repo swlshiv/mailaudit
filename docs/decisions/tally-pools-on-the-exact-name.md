@@ -4,6 +4,8 @@ The Tally view pools line items by *exact* Product Name, across every seller and
 
 **Holds while:** `tallyGroups` in `src/view-rules.mjs` keys each group on `it.name`, with no name normalization before the lookup. The `itemGroups` memo in `src/app.jsx` calls it (V7.1 and V7.2).
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/TallyModelTests.swift (names this rule).
+
 ## See also
 
 - `unit-rate-is-not-the-position` — the figure this pooling feeds.

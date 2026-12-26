@@ -8,6 +8,8 @@
 
 **Holds while:** within `src/`, only `src/entry.jsx` imports the naming helpers from `src/photo-rules.mjs`. Within `worker/`, only `worker/core.mjs` does. `src/app.jsx` never contains `ledger.json`, and `window.storage` uses localStorage.
 
+**No check:** A test would have to see that window.remote makes no storage call. No test does.
+
 localStorage remains the source of truth on each device. With a Worker key, the Worker holds the shared ledger. The GitHub `data` branch is frozen, and no device writes it. The app works fully offline either way.
 
 Kind: build
