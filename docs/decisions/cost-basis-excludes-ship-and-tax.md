@@ -4,6 +4,8 @@
 
 **Holds while:** `g.basis` set by `tallyGroups` in `src/view-rules.mjs` sums `price * qty` only (V7.4 and V7.8), and no code reads the CSV Shipping Amount or Tax Amount columns.
 
+**Pinned by:** test/view-rules.test.mjs:810 (names this rule).
+
 Basis is what was paid. It never moves when copies are checked in. The red figure beside it is what is still outstanding.
 
 ## See also

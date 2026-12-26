@@ -4,6 +4,8 @@ Every moment in the motion design was built two or three ways, as a side-by-side
 
 **Holds while:** `motion-timings` holds the timings that these sheets chose.
 
+**No check:** Motion is judged by looking at it in a real browser. No test measures timing.
+
 `_studies.html` is not in the repo, but the method is worth keeping.
 
 ## See also

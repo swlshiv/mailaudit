@@ -6,6 +6,8 @@ No caller in the web app writes the branch now, so the rule that it must exist b
 
 **Holds while:** `PHOTOS` in `src/entry.jsx` names branch `main` under `photos`, and `swlshiv/mailaudit-data` is private and has a `main` branch.
 
+**No check:** The photo branch is on GitHub. No repo test reads it.
+
 Kind: process
 
 Home: docs/decisions/sync-revamp-cloudflare.md

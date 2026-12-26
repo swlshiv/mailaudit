@@ -4,6 +4,8 @@ A collapsed Tally row shows `got/ordered`, the unit rate, the outstanding figure
 
 **Holds while:** the expanded Tally row in `src/app.jsx` still renders its `across` line.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/TallyModelTests.swift:457 (the row lists every copy it counts).
+
 Each row shows "N left · $Y" for what is still missing. Expanding a row adds the line "$X across N copies · $Y avg". The expanded row lists every source copy. Each entry gives the seller, the date, the set and the order id.
 
 Each source copy has the same tap-to-check control and qty stepper as the package view. Each copy also has its own lost-mail flag.

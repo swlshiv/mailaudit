@@ -9,7 +9,7 @@ Mockup: `docs/design/design-churn/mockups/find-package-directed-1.html`. It is a
 - Packages tab, native app. The poses come in this order: Duo folded, Duo folded at AX5, iPhone 18 Pro, then Duo open.
 - `layout.py devices` prints `unknown` for this repo, so the sizes come from the brief and the records:
   - Duo folded: 466 x 678 pt. The tab bar starts at y 595 (`duo-fold-and-keyboard`).
-  - Duo open: 951 x 669 pt, with the fold at 455.5 to 495.5 pt. The Duo bar is 76 pt (`DuoBarMetrics.height`, PR 238, the step 8 build pull request).
+  - Duo open: 951 x 669 pt, with the fold at 455.5 to 495.5 pt. The Duo bar is 76 pt (`DuoBarMetrics.height`, PR 238 (Restyle step 8: search pill, filters and sort draft, lane handoff), the step 8 build pull request).
   - iPhone 18 Pro: 402 x 874 pt, with the tab bar from y 791. These figures are in PR 238's step 8 notes, on the unmerged branch `origin/step8-build`.
 - Keys:
   - Folded: drawn from y 389. That uses the 289 pt keyboard frame reading. The drawn top on the outer screen is unmeasured.

@@ -8,6 +8,8 @@ A test must be able to turn red under a real defect. The suite is mutation-teste
 
 **Holds while:** `npm test` runs `test/app.test.mjs`, the mutation-tested suite this record describes.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 Do the same when you add a claim. An assertion that cannot fail is decoration. A check written without that proof only looks like coverage.
 
 Tests 33.35, 33.40 and 33.45 each fail when the later-savedAt guard in `carryUnknownKeys` reads an inherited key as its own.

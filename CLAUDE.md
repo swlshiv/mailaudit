@@ -15,7 +15,7 @@ The in-app masthead is MANIFEST. Home-screen labels read CH Post on iOS and web,
 
 ## How to read this file
 
-This file is an index, and it holds no argument of its own. Rulings sit in records. Read only the records a task needs.
+This file is an index, and it holds no argument of its own. Rulings sit in records. Read only the records a task needs. No check: which records a task needs is the session's choice.
 
 - `invariants/` holds a rule that must not break.
 - `docs/decisions/` holds a ruling and the reason it still holds.
@@ -23,10 +23,10 @@ This file is an index, and it holds no argument of its own. Rulings sit in recor
 - `docs/debts/` holds one known gap per file, each pointing at its decision.
 - `docs/plans/` holds unshipped work. `docs/specs/` holds how a shipped feature works now. `docs/todo.md` holds caught tasks not yet done. `.claude/rules/` holds rules for one folder.
 
-Cite by slug. `npm run check:records` proves the corpus; its claims head `check-records.mjs`.
+Cite by slug. `npm run check:records` proves the corpus; its claims head `check-records.mjs`. Checked in part: claim 6 fails a numbered invariant cite.
 
 An open question carries a `**Status:**` line. That line is the only thing that
-separates a question still open from a ruling already settled, so keep it.
+separates a question still open from a ruling already settled, so keep it. Checked: `npm run check:records` (claim 7) fails an open thread with no Status line.
 
 ## Invariants
 
@@ -39,14 +39,7 @@ Eight rules. Breaking one costs the owner months of check-in data.
 - `parser-filters` — Parser keeps only TCG purchases.
 - `saved-state-shape` — Saved-state shape is fixed.
 - `storage-keys-are-frozen` — Storage keys are frozen.
-- `the-token-is-a-credential`
-
-## Storage and the platform layer
-
-Nothing in the component touches a storage API. Three adapters do, and each fails in its own way.
-
-- `single-file-architecture` — One component file, one platform layer.
-- `storage-split-three-adapters` — The component never touches a storage API directly.
+- `the-token-is-a-credential` — The device key, and any stored GitHub token, never enters the ledger, a backup, the repo, the bundle or React state.
 
 ## Process
 
@@ -63,7 +56,7 @@ Nothing in the component touches a storage API. Three adapters do, and each fail
 
 ## Reference
 
-A fact an agent needs, that argues nothing. Read the CSV record before touching the parser.
+A fact an agent needs, that argues nothing. Read the CSV record before touching the parser. No check: no check sees which record a session reads.
 
 - `assets-and-icons` — Icon files and how to export them.
 - `build-and-deploy` — Build, test and deploy commands, and `ios-ship testflight`.
@@ -82,10 +75,11 @@ A question this repo has not closed, or a risk it accepted on purpose. Each reco
 - `nothing-recovers-without-the-key` — A fresh device needs its device key to recover.
 - `photos-in-git-are-permanent`
 - `ledger-private-source-public`
-- `token-sits-on-shared-origin`
+- `token-sits-on-shared-origin` — The device key sits on the shared Pages origin. Open.
 - `vendor-toggle-undecided` — The vendor toggle stays undecided.
 - `merge-later-change-wins` — Clock skew can pin a merge key, including a line's tracking stamp. Accepted risk.
 - `design-churn-directions` — The design churn folder's directions are parked, no ruling.
+- `design-mockups-parked` — The page-item mockups are parked, no ruling.
 
 ## Measurements
 

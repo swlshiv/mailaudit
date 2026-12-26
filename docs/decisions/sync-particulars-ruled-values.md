@@ -6,6 +6,8 @@ The particulars under the sync grid are the head cells' two parts, laid on their
 
 **Holds while:** `partGrid` in `src/app.jsx` lays out the particulars.
 
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/LedgerPaintTests.swift (the colour of the label and value parts). No test checks the ruled labels.
+
 The particulars replace a target line. That line floated after the buttons as bare text.
 
 The value track is `minmax(0, 1fr)`. So the 44-character photo target wraps inside the track at 375px. It does not push the panel past the page.

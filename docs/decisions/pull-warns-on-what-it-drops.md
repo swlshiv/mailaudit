@@ -6,6 +6,8 @@ The grace period exists because the Worker lacking a blob does not mean no devic
 
 **Holds while:** the build below is in place, and these stay true. The build is `pushPhotos` setting `lostPhotos` from `plan.lost`, and `EnvelopeCard` handing it to `PhotoStrip` when `createdAt` is over 7 days old. The tile stays 56px: it reads "Lost", is not a button and takes no tap, and its accessible name is the full sentence.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoNoticeTests.swift (its header names this rule).
+
 - `photoPlan` in `src/photo-rules.mjs` lists a photo in `lost` only when neither this device nor the Worker holds its blob. `lost` stays empty when the Worker answer is unknown (`listphotos-is-three-valued`, a device that cannot see the Worker reports nothing lost).
 - A photo shows as lost only when its envelope's `createdAt` is more than 7 days old. Under 7 days, nothing shows. The clock is `createdAt`, so no new saved state is added (`saved-state-shape`, the saved-state shape is fixed).
 - The warning is the tile in that envelope's photo slot, in place of the thumbnail. It adds no height (`no-layout-shift-under-pointer`, no layout shift under the pointer). jsdom has no layout. `npm run check:screens` proves it: its "Lost photo tile" state checks the box, overflow and accessibility at 402, 440 and 466px, and claim 15 holds the tile at 56 by 56, the size of a thumbnail.

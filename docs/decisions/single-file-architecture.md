@@ -4,6 +4,8 @@ The whole application lives in one React component file, `src/app.jsx`. It has n
 
 **Holds while:** `package.json` lists only react, react-dom and papaparse as dependencies, and `src/app.jsx` holds the application.
 
+**No check:** A test would have to count the dependencies in package.json and the files that hold the app. No test does.
+
 A separate platform layer, `src/entry.jsx`, gives the browser storage and network APIs a single home. It provides these objects:
 
 - `window.storage`: async get, set, delete and list over localStorage. It holds the ledger.

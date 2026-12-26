@@ -12,6 +12,8 @@ Home: docs/decisions/records-hold-current-text-only.md
 
 **Holds while:** `check-records.mjs` parses the fences in every record, and no record under `docs/decisions/` keeps a fenced CLAUDE.md quote.
 
+**No check:** Whether a record holds only current text is judged on review. A check would have to compare each record with its history.
+
 ## Kind lines
 
 The owner ruled on 2026-10-14 that each ruling declares its kind, on a line of its own. A mailaudit decision record is its own plan. A build record carries "Kind: build" and one "Plan:" line for each platform: web, native or worker. The Plan line points at a heading in that same record. That section says what to build. A process record carries "Kind: process" and a "Home:" line. The Home line names a rule id or a path where the ruling lives. This record is the home of its own ruling, so its Home line names this file. Each record gains these lines on its next touch. The lint checks decision records only.

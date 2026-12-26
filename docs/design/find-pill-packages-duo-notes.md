@@ -1,6 +1,6 @@
 # Find pill on Packages: placement notes
 
-Mockup: `find-pill-packages-duo.html` (beside this file). It draws the Find pill as PR 238 builds it, on branch `find-pill-skip` (PR 387 sits on PR 238). The source is `native/Manifest/FindPill.swift`, `FindPill`, `findPill` and `findPillOnDuo`. The pill floats like the web, with no paper band (owner item 95 b, 2026-11-21 19:54 CST, decision `audit-skips-measured-flags`: the contrast skip on the pill's frame, which closed the paper-band item 101). The 8 pt gap above the bar comes from `findPill` and `findPillOnDuo`, as the web's `.mdl-pill` (12 + 64 + 8) does, and from Duo ruling Q5 (`duo-card-in-hand`).
+Mockup: `find-pill-packages-duo.html` (beside this file). It draws the Find pill as PR 238 (Restyle step 8: search pill, filters and sort draft, lane handoff) builds it, on branch `find-pill-skip` (PR 387 (The audit skips the Find pill's frame item 95 b) sits on PR 238). The source is `native/Manifest/FindPill.swift`, `FindPill`, `findPill` and `findPillOnDuo`. The pill floats like the web, with no paper band (owner item 95 b, 2026-11-21 19:54 CST, decision `audit-skips-measured-flags`: the contrast skip on the pill's frame, which closed the paper-band item 101). The 8 pt gap above the bar comes from `findPill` and `findPillOnDuo`, as the web's `.mdl-pill` (12 + 64 + 8) does, and from Duo ruling Q5 (`duo-card-in-hand`).
 
 ## Departures
 

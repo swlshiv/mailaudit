@@ -12,6 +12,8 @@ Green and red are not kept scarce in Orphaned. Each colour keeps one meaning: gr
 
 **Holds while:** `EnvelopeCard` in `src/app.jsx` paints Discard with `C.red`. `PhotoStrip` paints Remove photo with `C.red`, and only `EnvelopeComposer` passes it `onRemove`. `Notice` paints `C.greenSoft` with a `C.green` border. The exact-match text paints `C.green`. `EnvelopeComposer` paints its "as typed" row with `C.manila`.
 
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/OrphanedPaintTokensTests.swift (green match and notice, red Discard) and ControlPaintTokensTests.swift (the manila advisory line). No test checks that Remove photo is red.
+
 ## See also
 
 - `palette-tokens-contrast-floor` — the role each colour carries across the whole app.

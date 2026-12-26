@@ -17,6 +17,8 @@ The New envelope control ends the current envelope. It belongs to the iPhone Duo
 
 **Holds while:** `HandModel.newEnvelope` moves each held name to `strays`, and the round 2 answer on item 26 stands.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/HandModelTests.swift (names this rule).
+
 ## See also
 
 - `duo-card-in-hand` — the Duo view that holds this control.

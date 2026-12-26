@@ -33,7 +33,7 @@ The merge never applies mid-thought and never applies a remote it could not read
 
 ## Native client
 
-Lane N4b built the native gate. `PressGate` asks `pressHeld` in the rules bundle, which holds `PRESS_TAIL_MS` and `PRESS_MAX_MS`, as the web app does. A press on iOS is a finger down until it lifts or iOS cancels it. A scroll takes the touch and cancels it, so a scroll ends the hold like a lift. `PressWatcher` in `native/Manifest/SyncViews.swift` watches every touch in the window. It recognizes nothing, cancels no touch and delays none.
+Lane N4b (the sync post-timer and socket lane) built the native gate. `PressGate` asks `pressHeld` in the rules bundle, which holds `PRESS_TAIL_MS` and `PRESS_MAX_MS`, as the web app does. A press on iOS is a finger down until it lifts or iOS cancels it. A scroll takes the touch and cancels it, so a scroll ends the hold like a lift. `PressWatcher` in `native/Manifest/SyncViews.swift` watches every touch in the window. It recognizes nothing, cancels no touch and delays none.
 
 - Hover and scroll never hold. A press holds for at most `PRESS_MAX_MS`.
 - An open Undo bar never holds a reply (owner ruling 2026-10-21 13:30 CDT, see above). Nothing in the client reads the Undo bar.

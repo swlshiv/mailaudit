@@ -4,6 +4,8 @@ The source repository, `mailaudit`, is public and holds no data. That arrangemen
 
 **Holds while:** `REMOTE` and `PHOTOS` in `src/entry.jsx` both name `mailaudit-data`, and `mailaudit` answers 200 to an anonymous request. Checked 2026-10-10.
 
+**Pinned in part by:** `npm run check:seed` and test 38d.5 refuse ledger data in `index.html`. No test reads the repos' visibility.
+
 Measured anonymously after the repo move, the Pages site answers 200. `api.github.com/repos/swlshiv/mailaudit-data` and `raw.githubusercontent.com/swlshiv/mailaudit-data/data/ledger.json` both answer 404.
 
 The real cost is that a device with no GitHub token cannot read the private repo. GitHub hides a repo you cannot see behind a 404, not a 403.

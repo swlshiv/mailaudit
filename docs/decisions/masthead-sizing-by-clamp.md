@@ -4,6 +4,8 @@ Every size in the masthead is set with `clamp()`. Each curve is tuned to hit its
 
 **Holds while:** `.mdl-seal` in `src/app.jsx` sets `clamp(36px, calc(20px + 4.2vw), 52px)`, and its only `@media` rules are `prefers-reduced-motion` and `(pointer: coarse)`, never a width.
 
+**No check:** A test would have to find a breakpoint in the masthead's sizing and fail on it. None does.
+
 The seal is `clamp(36px, calc(20px + 4.2vw), 52px)`. It measures 36px at 375px.
 
 ## See also

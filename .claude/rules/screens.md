@@ -58,7 +58,7 @@ One stamp per package, set by hand. A refund takes the package out of every coun
 
 ## House UX
 
-House UX rules that govern the screens. Read these before changing a screen.
+House UX rules that govern the screens. Read these before changing a screen. No check: whether a session read them first is not seen by any check.
 
 - `ux-house-rules-govern` — MANIFEST screens follow the house UX rules.
 - `ux-control-earns-place` — A control earns its place.
@@ -69,7 +69,7 @@ House UX rules that govern the screens. Read these before changing a screen.
 
 ## The ruled head
 
-The control region is the masthead's own vocabulary continued. Read these before changing a control there.
+The control region is the masthead's own vocabulary continued. Read these before changing a control there. No check: whether a session read them first is not seen by any check.
 
 - `ruled-head-resume-is-reopening` — A resume counts as reopening.
 - `ruled-head-masthead-vocabulary` — The ruled head continues the masthead.
@@ -93,7 +93,7 @@ The control region is the masthead's own vocabulary continued. Read these before
 
 ## Motion
 
-The register is stationery, not software. One rule governs all of it: nothing may reflow.
+The register is stationery, not software. One rule governs all of it: nothing may reflow. Pinned in part by the no-layout-shift invariant's tests (`invariants/no-layout-shift-under-pointer.md`): a check-in or a remote reply moves no other row once at rest. No test reads an animation.
 
 - `motion-a-card-opens-in-order` — A card lays its rows down in order.
 - `motion-completed-package-gilded` — A completed package is gilded, not badged.

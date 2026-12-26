@@ -4,6 +4,8 @@ The collapsed Tally row shows the **unit rate**, not the basis. The unit rate is
 
 **Holds while:** the collapsed Tally row shows `item.avg` in `src/app.jsx`, and `sortTally` in `src/view-rules.mjs` orders the "Cost Basis" sort by `basis` (V8.3).
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/TallyModelTests.swift:371 (the row shows the unit rate) and test/app.test.mjs group 22 (the two sorts differ).
+
 The "Cost Basis" sort still ranks by total basis. That order is deliberately different from "unit rate". A cheap card bought in bulk has a large position and a small rate.
 
 The unit rate is `basis / qty`. The row shows it as "$X / copy". In Tally, the value is `g.avg`. For a package, the unit rate is that package's basis over its own copies. `sortPackages` in `src/view-rules.mjs` computes it (V9.5 and V9.6).

@@ -4,6 +4,8 @@ Every decision record carries one line that starts with "**Holds while:**". The 
 
 **Holds while:** decision records are the home of each ruling in this repo, and `check:records` reads them.
 
+**Pinned by:** `npm run check:records` (claim 7): each decision holds a Holds while line.
+
 ## See also
 
 - `records-hold-current-text-only` — the other rule for what a record holds.

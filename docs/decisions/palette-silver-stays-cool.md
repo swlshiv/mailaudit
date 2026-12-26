@@ -4,6 +4,8 @@ The `silver` token was chosen on looks, not on legibility. It was chosen for a s
 
 **Holds while:** the `silver` token in `shared/tokens.json` is `#C4C3C0`, and it measures 3.17:1 against `accent`.
 
+**Pinned in part by:** test/app.test.mjs:7813 (silver's contrast row). No test checks that silver stays cool.
+
 ## See also
 
 - `palette-contrast` — the measured ratios behind this choice.

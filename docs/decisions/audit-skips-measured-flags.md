@@ -24,6 +24,8 @@ Four more skips. Each is named by the owner, except two readings of the Find pil
 
 **Holds while:** the skips in `native/ManifestUITests` name only these elements. One is the contrast type on the four named elements, which `TokenContrast` unit tests pin at 4.5:1 or more. The fifth is the contrast type on the done row's detail line (`PackageCard.doneDetailIDPrefix`). The shared audit helper adds a contrast-type skip on the frame of the Find pill it finds (owner, page item 95 b, 2026-11-21 19:54 CST). Its own children, `find-field` and `find-clear`, stay audited (coordinator pick). Another is contrast on disabled elements in `OrphanedUITests`. The Dynamic Type type on the running head's two texts, as the bullet above names (owner item 160 a, 2026-12-04 22:22 CST). The tab bar, any element with any overlap with it, and any element wholly below the window are skipped (owner item 148, pick b, 2026-11-06). So are the keyboard prediction cells in the two composer audits. No skip names the Tally meta line; the truncated-meta audit raises no finding on it, while the shell and rows audits still flag it with the masthead (debt `tally-audit-contrast-flags`).
 
+**Pinned by:** native/ManifestUITests/AuditSkippingTabBarUITests.swift (audits off by default, named skips only) and FindPillSkipTests.swift (the Find pill skip). The UI audits run in labelled or dispatch jobs.
+
 ## The pull request skip list
 
 Owner, page item 134 d, 2026-11-28 23:48 CST, in the item's words: "A check may join the pull-request skip list without asking you when every flagged color pair computes to 4.5 to 1 or more, a recorded gap lists the failing runs, and full and local runs keep running it." The list is `UI_KNOWN_RED` in the Makefile. It is not a skip inside an audit.

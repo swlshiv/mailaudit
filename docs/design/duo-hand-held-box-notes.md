@@ -1,6 +1,6 @@
 # Card in Hand: a held card shows above the keys
 
-Mockup: `duo-hand-held-box.html`. Debt: `hand-held-box-under-keys`, retired by the pick: the seven chip tests passed on the first attempt in CI run 42666668781 (duo-ui run, head b59cff0, passed first try). Decision: `duo-card-in-hand`. Invariant: `no-layout-shift-under-pointer`.
+Mockup: `duo-hand-held-box.html`. Debt: `hand-held-box-under-keys`, retired by the pick: the seven chip tests passed on the first attempt in CI run 42666668781 (duo-ui run, head b59cff0 (Rebuild the records page), passed first try). Decision: `duo-card-in-hand`. Invariant: `no-layout-shift-under-pointer`.
 Lane kind: informed (the brief names no kind).
 
 Deep links: `#s=today`, `#s=field`, `#s=row`, `#s=strip`, `#s=press`, `#s=folded`. Filters: `z=default` or `z=ax3`, `c=1` or `c=2` (matches), `k=down` (keys left out, to see under them). Join with `&`, for example `#s=field&z=ax3&c=2`. No hash shows all. Three buttons hide one option each.
@@ -43,7 +43,7 @@ Focus ids for the waiting page (default text, two matches): `focus-today` (the S
 
 4. **A tap on the chip.** Not drawn. A tap could close the keys and scroll the left page to the boxes. Gain: one press to see which card. Lose: a control that moves the page; the keys' own close does it today. Pick: no; the chip stays inert. Owner grant: no.
 
-5. **Not drawn: the header row and the right page.** The header at AX3 already wraps to 94 pt (title and count), so "1 held" there would move every part below it. The right page was drawn and rejected in `duo-hand-notice-match-notes` item 1: a box above the sender puts Post under the keys. That reason predates item 42 b (`duo-hand-post-order`, built on PR 362), which pinned the Post bar above the keys; that reason is not re-measured. Owner grant: no.
+5. **Not drawn: the header row and the right page.** The header at AX3 already wraps to 94 pt (title and count), so "1 held" there would move every part below it. The right page was drawn and rejected in `duo-hand-notice-match-notes` item 1: a box above the sender puts Post under the keys. That reason predates item 42 b (`duo-hand-post-order`, built on PR 362 (Card in Hand: pinned sender and one-row Post bar above the keys)), which pinned the Post bar above the keys; that reason is not re-measured. Owner grant: no.
 
 6. **Post at AX3, outside this lane.** On the right page at AX3, Post sits under the keys in every frame here, today included. That was the place item 42 asked about; item 42 b is ruled and built on PR 362. Reported, not drawn as a change.
 

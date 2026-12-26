@@ -10,6 +10,8 @@ Plan: docs/decisions/card-tally-row-counts-first.md#web-plan (web)
 
 **Holds while:** the Tally row meta line in `src/app.jsx` (`ItemTotalRow`) lists the seller count and the order count before the set label. The outstanding line in that component stays mounted, hidden once `done`.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/TallyModelTests.swift (its header names this rule).
+
 ## Web plan
 
 Keep the outstanding line in `ItemTotalRow` mounted once the copy is done. Hide it with `visibility: hidden` and `aria-hidden`. Built at `1607933` (Tally row shift fix commit). The 13px line height in the same commit sits on the copy rows (`ItemRow`), not on this meta line.

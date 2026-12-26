@@ -5,6 +5,8 @@ The live origin changed once, on 2026-11-26 (commit caec870d, Pages host move co
 
 **Holds while:** the live site answers at `swlshiv.github.io/mailaudit/`, and `dev-server.mjs` serves on port 4173 by default.
 
+**No check:** A test would have to load two origins and see two separate ledgers. No test does.
+
 ## See also
 
 - `shared-origin-needs-namespace` — the namespace rule inside one of those origins

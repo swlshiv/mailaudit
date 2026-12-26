@@ -9,7 +9,7 @@ paths:
 
 ## Saved versions and recovery
 
-A milestone is taken before the risky step, never after. Read these before changing anything that restores.
+A milestone is taken before the risky step, never after. Read these before changing anything that restores. No check: whether a session read them first is not seen by any check.
 
 - `milestones-taken-before-risk` — Milestones save before the risky step.
 - `a-restore-is-not-local` — A restore is not local. Tracking is the exception.

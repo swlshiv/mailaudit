@@ -4,6 +4,8 @@ When several rules can each keep or drop the same record, a test on one rule mus
 
 **Holds while:** `src/version-rules.mjs` keeps four retention tiers, and group 38 in `test/app.test.mjs` tests them.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 Group 38's own assertions were wrong before the code was, four separate times, always the same way. A tier's fixture did not neutralize the other tiers. So another tier quietly decided the outcome. Examples:
 
 - The day anchor kept records that the recent ring dropped. That was the union working, not the ring failing.

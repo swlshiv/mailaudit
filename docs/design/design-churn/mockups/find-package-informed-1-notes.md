@@ -20,7 +20,7 @@ The sample data holds the hard case: three open Gamma Cards orders across four w
 ## Frame
 
 - iPhone Duo folded, 466 x 678 pt. System tab bar from y 595 pt, 83 pt tall (`duo-fold-and-keyboard`). Keys frame 250 to 289 pt tall; drawn at 289.
-- iPhone Duo open, 951 x 669 pt. Fold at 455.5 to 495.5 pt. Keys drawn from y 405 pt (frame from 449). The Duo bar sits on the right page, 64 pt tall, 12 pt up (`DuoBarMetrics.height` 76, PR 238).
+- iPhone Duo open, 951 x 669 pt. Fold at 455.5 to 495.5 pt. Keys drawn from y 405 pt (frame from 449). The Duo bar sits on the right page, 64 pt tall, 12 pt up (`DuoBarMetrics.height` 76, PR 238 (Restyle step 8: search pill, filters and sort draft, lane handoff)).
 - iPhone 18 Pro, 402 x 874 pt. The brief gives no size. It comes from PR 238's notes (`FindPillUITests` log) and the item 95 mockup, which measured the pill top at 731 pt. Keys are not drawn: the 18 Pro keyboard frame is unmeasured.
 - Largest text (AX5): the folded Duo. Body text drawn at 53/17 of its size.
 - Top safe area unmeasured: drawn at 20 pt (Duo) and 54 pt (18 Pro), as PR 238 drew it.

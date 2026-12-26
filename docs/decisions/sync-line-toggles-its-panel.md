@@ -4,6 +4,8 @@ The sync line renders when sync is broken or the panel is open. It is also the c
 
 **Holds while:** `src/app.jsx` renders the sync line when `syncBroken || syncOpen` is true.
 
+**Pinned by:** test/app.test.mjs:1595 (28.8 to 28.12: the sync line opens and closes the panel).
+
 A disclosure must give its own way back out. The panel used to open on tap, and nothing closed it. The bug was reported from the phone within the hour.
 
 Removing the Sync cell had removed the only control that could close it. Worse, once the problem was fixed, `syncBroken` went null. The line disappeared, and the panel stayed open with no control at all.

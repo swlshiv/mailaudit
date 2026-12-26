@@ -4,6 +4,8 @@ GitHub Pages serves the site from the main branch root. When the Pages workflow 
 
 **Holds while:** the Pages source for `mailaudit` is branch `main`, path `/`.
 
+**No check:** A stuck Pages deploy shows on GitHub's Pages page. No repo file reports it.
+
 ## See also
 
 - `ci-filters-guarantee-no-rebuild` — the workflow filters this deploy quirk sits beside
