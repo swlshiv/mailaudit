@@ -125,6 +125,18 @@ const get = (port, path) => new Promise((resolve, reject) => {
   req.end();
 });
 
+// Loaded into the server's process: it writes the address the server is bound to, which holds on a host with any
+// set of network interfaces.
+const ADDRESS_HOOK = `
+import { writeFileSync } from "node:fs";
+import { Server } from "node:net";
+const listen = Server.prototype.listen;
+Server.prototype.listen = function (...args) {
+  this.once("listening", () => writeFileSync(process.env.ADDRESS_FILE, this.address().address));
+  return listen.apply(this, args);
+};
+`;
+
 // A served folder `site` beside a file outside it and a sibling folder whose name starts with `site`.
 async function withServer(use) {
   const dir = tempDir("serve");
@@ -136,13 +148,17 @@ async function withServer(use) {
   writeFileSync(join(dir, "outside.txt"), "outside");
   writeFileSync(join(dir, "site-private", "secret.txt"), "sibling secret");
   const port = await freePort();
-  const child = spawn(process.execPath, [join(site, "dev-server.mjs"), String(port)], { stdio: ["ignore", "pipe", "ignore"] });
+  const hook = join(dir, "hook.mjs");
+  const addressFile = join(dir, "address");
+  writeFileSync(hook, ADDRESS_HOOK);
+  const child = spawn(process.execPath, ["--import", pathToFileURL(hook).href, join(site, "dev-server.mjs"), String(port)],
+    { stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, ADDRESS_FILE: addressFile } });
   try {
     await new Promise((resolve, reject) => {
       child.stdout.once("data", resolve);
       child.once("exit", (code) => reject(new Error(`the server exited ${code}`)));
     });
-    return await use(port);
+    return await use(port, () => readFileSync(addressFile, "utf8"));
   } finally {
     child.kill();
   }
@@ -158,6 +174,9 @@ await check("the preview server serves the built page and its files uncached, an
     const missing = await get(port, "/none");
     return missing.status !== 404 && `missing file: ${missing.status}`;
   }));
+
+await check("the preview server listens on loopback only, so no other device reads the checkout", () =>
+  withServer(async (port, address) => address() !== "127.0.0.1" && `it listens on ${address()}`));
 
 await check("the preview server refuses a path that climbs above its folder", () =>
   withServer(async (port) => {

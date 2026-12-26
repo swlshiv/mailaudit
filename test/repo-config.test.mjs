@@ -102,13 +102,23 @@ await check("no source in src/ or extension/ calls a native dialog", () => {
 });
 
 // Decision storage-split-three-adapters: the component reaches storage only through the adapters of entry.jsx.
-const usesStorage = usesGlobal(["localStorage", "indexedDB"]);
+// Any use of either name in code fails, whatever object it is read from. `define` sees the bare global, and
+// `mangleProps` sees the name as a property or a destructured key.
+const STORAGE = ["localStorage", "indexedDB"];
+const usesBareStorage = usesGlobal(STORAGE);
+const usesStorage = (code) => {
+  const { mangleCache } = transformSync(code, {
+    loader: "jsx", mangleProps: new RegExp(`^(${STORAGE.join("|")})$`), mangleQuoted: true, mangleCache: {}, logLevel: "silent",
+  });
+  return usesBareStorage(code) || Object.keys(mangleCache).length > 0;
+};
 
 await check("the storage scan sees a use, and not a name in a comment, a string or a template", () => {
   const uses = ['localStorage.getItem("k")', 'window.localStorage.setItem("k", 1)', 'globalThis["indexedDB"].open("d")',
-    "const s = localStorage;", 'const u = "/*"; indexedDB.open("d"); const v = "*/";', "const a = <p>Don't {localStorage.length}</p>;"];
+    "const s = localStorage;", "const {localStorage: s} = window;", "const {indexedDB} = window;",
+    "const w = window; w.localStorage.clear();", 'document.defaultView.localStorage.clear()', 'const w = window; w["indexedDB"];', 'const u = "/*"; indexedDB.open("d"); const v = "*/";', "const a = <p>Don't {localStorage.length}</p>;"];
   const clean = ["// localStorage\n/* indexedDB.open() */", 'const s = "localStorage // indexedDB";', "const t = `\nlocalStorage\n`;",
-    "const a = <p>Don't use localStorage</p>;", "const o = { indexedDB: 1 }; o.indexedDB;"];
+    "const a = <p>Don't use localStorage</p>;"];
   const missed = uses.filter((c) => !usesStorage(c));
   const flagged = clean.filter(usesStorage);
   return (missed.length || flagged.length) && `missed: ${JSON.stringify(missed)}; flagged: ${JSON.stringify(flagged)}`;
