@@ -2,7 +2,7 @@
 
 **Status:** ruled. The owner ruled on 2026-10-11: "Cloudflare does it all". The owner ruled on 2026-10-14 that the snapshots are the backup, see `sync-revamp-cloudflare`. The backup watchdog in the private repo is off by that ruling. The orchestrator carries that out. Lane W3a (the Worker daily snapshots lane) built the snapshots. It landed on main in PR #79 (Worker daily snapshots, W3a). Group 13 (tests 13.1 to 13.9) holds the snapshot tests. At W3a, `npm run test:worker` read 312 passed, 0 failed.
 
-GitHub leaves the sync role entirely. The Worker keeps daily snapshots of the ledger for History and for backup. The backup watchdog is off by the owner's ruling of 2026-10-14. The public seed is gone. The owner ruled on 2026-10-11 and on 2026-10-14/15 to drop it, and `82e45d4` (build: remove the public seed) (public-seed removal commit) removed it. The page carries no ledger, so a visitor sees an empty app. The seed stays in public git history, see debt `seed-in-public-history`.
+GitHub leaves the sync role entirely. The Worker keeps daily snapshots of the ledger for History and for backup. The backup watchdog is off by the owner's ruling of 2026-10-14. The public seed is gone. The owner ruled on 2026-10-11 and on 2026-10-14/15 to drop it, and `82e45d4` (public-seed removal commit) removed it. The page carries no ledger, so a visitor sees an empty app. The seed stays in public git history, see debt `seed-in-public-history`.
 
 **Holds while:** History still reads the frozen `data` branch (`window.remote.listVersions` and `getVersion` in `src/app.jsx`), and no web code reads the Worker snapshot routes (`web-reads-no-worker-snapshots`).
 

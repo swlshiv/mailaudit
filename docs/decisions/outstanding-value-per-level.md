@@ -4,7 +4,7 @@ The app states what is still outstanding at three levels: the whole ledger, each
 
 **Holds while:** `src/app.jsx` renders the whole-ledger figure in the words "still missing".
 
-**Pinned by:** test/view-rules.test.mjs:1022 (names this rule).
+**Pinned in part by:** test/app.test.mjs:2272 (web package), native/ManifestKit/Tests/ManifestKitTests/MastheadModelTests.swift:110 and TallyModelTests testOutstandingLineKeepsItsTextOnceTheRowIsIn (native). No test checks the web masthead line.
 
 The masthead says "$X still missing" for the whole ledger. Each package says "N left · $Y". Each Tally item says the same. The red figure is what is still outstanding. Basis is what was paid.
 

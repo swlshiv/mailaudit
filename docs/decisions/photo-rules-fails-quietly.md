@@ -4,7 +4,7 @@ The photo-sync rules live in `src/photo-rules.mjs`. Their rationale matches the 
 
 **Holds while:** `src/photo-rules.mjs` exports `photoName`, `photoIdFromName`, `mimeFromName`, `isAlreadyThere` and `photoPlan`, and `src/app.jsx` imports exactly five local modules.
 
-**Pinned by:** test/app.test.mjs:116 (the tests import src/photo-rules.mjs and test its pure rules).
+**Pinned by:** test/app.test.mjs:2157 (group 31 tests the pure rules of src/photo-rules.mjs).
 
 The module holds three rules:
 
