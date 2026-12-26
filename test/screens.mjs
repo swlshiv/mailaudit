@@ -5,7 +5,7 @@
    its localStorage, and checks the two layout claims jsdom cannot see, because
    jsdom has no layout:
 
-     1. No sideways overflow, in every view, at 402, 440 and 466px, and in the
+     1. No sideways overflow, in every view, at 402, 440 and 466px and at the desktop width of 1280px, and in the
         lost-photo tile state (LOST_STATE). The Filters popover on Packages and Tally, open
         with its Sorted by grid open and set to the longest label, must hold no overflow (decision ledger-tab-holds-options;
         the popover took the sort row the ruled head's three cells held;
@@ -37,7 +37,7 @@
         ruling 2026-10-12) at 402, 440 and 466px: the panel opens from its Sync cell,
         holds no GitHub control (Pull from GitHub, Push, Push anyway, Merge & push),
         and causes no sideways overflow.
-     8. An axe scan (ux-house-rules-govern L8) at 402, 440 and 466px in every state
+     8. An axe scan (ux-house-rules-govern L8) at 402, 440, 466 and 1280px in every state
         of SCREEN_STATES, and in the open photo viewer. Fails on any serious or
         critical violation, and on the experimental label-content-name-mismatch rule.
         LOST_STATE is the last state of SCREEN_STATES and of the scan: it needs a key,
@@ -144,6 +144,8 @@
         lit state, the dot's colour, and the page's colour. The dot's presence is pinned in
         test/app.test.mjs group 63b.
 
+   `SCREENS_ONLY=desktop node test/screens.mjs` runs claims 1 and 8 at 1280px alone.
+
    Reduced motion is on, so animation does not skew the numbers. Exit 0 when all
    checks pass; exit 1 with one `FAIL` line per failure and one summary line. */
 import { chromium } from "playwright";
@@ -171,8 +173,12 @@ const FORMS = [
   { width: 466, height: 678 },
 ];
 const WIDTHS = FORMS.map((form) => form.width);
+/* The web page also opens on a computer (`desktop-width` in .claude/layout-extras.json). Only the overflow and axe
+   claims run there: the others are about a phone's touch layout. */
+const DESKTOP = { width: 1280, height: 800 };
+const PAGE_WIDTHS = [...WIDTHS, DESKTOP.width];
 const heightFor = (width) => {
-  const form = FORMS.find((f) => f.width === width);
+  const form = [...FORMS, DESKTOP].find((f) => f.width === width);
   if (!form) throw new Error(`${width}px is not one of the forms`);
   return form.height;
 };
@@ -823,14 +829,14 @@ async function filterPopoverWidest(page) {
   return { ok: true, sw: Math.max(grid.sw, row.sw), iw: row.iw };
 }
 
-async function overflowChecks(browser) {
-  const { ctx, page, pageErrors } = await openSeeded(browser, WIDTHS[0]);
+async function overflowChecks(browser, widths) {
+  const { ctx, page, pageErrors } = await openSeeded(browser, widths[0]);
   try {
     if (!(await loadedOk(page))) {
       fail("load", "seeded ledger did not render; no view can be checked");
       return;
     }
-    for (const width of WIDTHS) {
+    for (const width of widths) {
       await page.setViewportSize({ width, height: heightFor(width) });
       await page.waitForTimeout(200);
       for (const view of VIEWS) {
@@ -3119,7 +3125,14 @@ async function main() {
       WIDTHS.map((width) => () => panelFillCheck(browser, width, panel))
     );
     const optionsPhases = ["light", "dark"].flatMap((scheme) => OPTIONS_WIDTHS.map((width) => () => optionsCheck(browser, width, scheme)));
-    const phases = process.env.SCREENS_ONLY === "16"
+    const pagePhases = (widths) => [
+      () => overflowChecks(browser, widths),
+      ...widths.map((width) => () => lostTileOverflow(browser, width)),
+      ...widths.map((width) => () => axeCheck(browser, width)),
+    ];
+    const phases = process.env.SCREENS_ONLY === "desktop"
+      ? pagePhases([DESKTOP.width])
+      : process.env.SCREENS_ONLY === "16"
       ? syncApplyPhases
       : process.env.SCREENS_ONLY === "19"
       ? paperPhases
@@ -3128,10 +3141,8 @@ async function main() {
       : RECORD
       ? WIDTHS.map((width) => () => touchCheck(browser, width))
       : [
-      () => overflowChecks(browser),
-      ...WIDTHS.map((width) => () => lostTileOverflow(browser, width)),
+      ...pagePhases(PAGE_WIDTHS),
       ...WIDTHS.map((width) => () => lostTileSize(browser, width)),
-      ...WIDTHS.map((width) => () => axeCheck(browser, width)),
       ...WIDTHS.map((width) => () => touchCheck(browser, width)),
       ...WIDTHS.map((width) => () => stampChipCheck(browser, width)),
       ...WIDTHS.map((width) => () => sortedByRuleCheck(browser, width)),

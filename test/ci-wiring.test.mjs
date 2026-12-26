@@ -172,6 +172,8 @@
 //  56  the screens job runs the screen check in the 3 parts of test/app-parts.mjs, under one job id;
 //  57  each phase of the screen check runs in exactly one part;
 //  58  no job of any workflow has its workflow's own concurrency group, the workflow name filled in.
+//  59  each checkout step of every workflow has GIT_HTTP_LOW_SPEED_LIMIT "1" and GIT_HTTP_LOW_SPEED_TIME "600" in
+//      force, so git ends a silent transfer (claude-settings decision hang-stop).
 //
 // No YAML library is in node_modules, and none may be added. The workflow is read as
 // text by indentation: jobs sit under jobs: at 2 spaces, job keys at 4, step keys at 8.
@@ -5443,6 +5445,43 @@ function groupClashes(files) {
   files["checks.yml"] = WORKFLOW_TEXT;
   const clashes = groupClashes(files);
   expect("58 no job has its workflow's own concurrency group", clashes.length === 0, clashes.join(", "));
+}
+
+// Assertion 59: a uses: step has no hang shell, so only git's own stall limit ends a silent checkout. The value in
+// force is the step's, else the job's, else the workflow's.
+const STALL = { GIT_HTTP_LOW_SPEED_LIMIT: "1", GIT_HTTP_LOW_SPEED_TIME: "600" };
+function stallLimits(files) {
+  const bad = [];
+  let checkouts = 0;
+  for (const [file, text] of Object.entries(files)) {
+    const doc = parsedDoc(text);
+    if (doc === null) bad.push(`${file} does not parse`);
+    for (const [id, job] of Object.entries(doc?.jobs ?? {})) {
+      for (const step of steps(job).filter((s) => String(s.uses ?? "").startsWith(CHECKOUT_ACTION))) {
+        checkouts++;
+        for (const [name, want] of Object.entries(STALL)) {
+          const got = step.env?.[name] ?? job.env?.[name] ?? doc.env?.[name];
+          if (String(got) !== want) bad.push(`${file} job ${id}: ${name} is ${got}`);
+        }
+      }
+    }
+  }
+  return { bad: [...new Set(bad)], checkouts };
+}
+{
+  const workflow = (env) => `name: w\n${env}jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v5\n`;
+  const env = (limit, time) => `env:\n  GIT_HTTP_LOW_SPEED_LIMIT: "${limit}"\n  GIT_HTTP_LOW_SPEED_TIME: "${time}"\n`;
+  const fake = (text) => stallLimits({ "w.yml": text }).bad.length;
+  expect("fixture good: a checkout under the pair passes assertion 59", fake(workflow(env("1", "600"))) === 0);
+  expect("fixture red: a checkout with a limit of 10 fails assertion 59", fake(workflow(env("10", "600"))) === 1);
+  expect("fixture red: a checkout with no pair fails assertion 59", fake(workflow("")) === 2);
+
+  const dir = resolve(ROOT, ".github/workflows");
+  const files = Object.fromEntries(readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, readFileSync(resolve(dir, f), "utf8")]));
+  files["checks.yml"] = WORKFLOW_TEXT;
+  const { bad, checkouts } = stallLimits(files);
+  expect("59 every checkout ends a silent transfer: limit 1 byte a second, for 600 s", checkouts > 0 && bad.length === 0,
+    checkouts ? bad.join("; ") : "no checkout step was read");
 }
 
 // The real files: every Swift file of the UI test target.
