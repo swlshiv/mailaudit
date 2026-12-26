@@ -1,5 +1,7 @@
 {
   "rolled-out": true,
+  "kind": "ios",
+  "devices": ["iphone-duo-folded", "iphone-duo-unfolded", "iphone-regular", "phone-width", "desktop-width"],
   "visibility": "public",
   "kinds": {
     "invariants": { "path": "invariants", "record": true, "listed": true, "about": "One record per rule that must not break, each naming the test that pins it." },
