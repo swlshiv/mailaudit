@@ -4,7 +4,7 @@ The date filter applies to the Tally view and the Packages view. Orphaned hides 
 
 **Holds while:** `RANGES` in `src/app.jsx` lists the date options.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/OrdersFromTests.swift (its header names this rule).
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/OrdersFromTests.swift (both ledger views) and test/app.test.mjs 62.8d (Orphaned hides it).
 
 The options are All Time, 30 Days, 45 Days, 60 Days and 90 Days. "Last…" takes a free day count. "By Month" sets a custom range from the months in the ledger. The native from–to pair sits behind an "Exact Dates" disclosure. Search and Showing also apply to both ledger views.
 

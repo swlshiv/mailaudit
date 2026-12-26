@@ -39,7 +39,7 @@ Eight rules. Breaking one costs the owner months of check-in data.
 - `parser-filters` — Parser keeps only TCG purchases.
 - `saved-state-shape` — Saved-state shape is fixed.
 - `storage-keys-are-frozen` — Storage keys are frozen.
-- `the-token-is-a-credential`
+- `the-token-is-a-credential` — The device key, and any stored GitHub token, never enters the ledger, a backup, the repo, the bundle or React state.
 
 ## Process
 
@@ -75,11 +75,11 @@ A question this repo has not closed, or a risk it accepted on purpose. Each reco
 - `nothing-recovers-without-the-key` — A fresh device needs its device key to recover.
 - `photos-in-git-are-permanent`
 - `ledger-private-source-public`
-- `token-sits-on-shared-origin`
+- `token-sits-on-shared-origin` — The device key sits on the shared Pages origin. Open.
 - `vendor-toggle-undecided` — The vendor toggle stays undecided.
 - `merge-later-change-wins` — Clock skew can pin a merge key, including a line's tracking stamp. Accepted risk.
 - `design-churn-directions` — The design churn folder's directions are parked, no ruling.
-- `design-mockups-parked` — The page-item and Find pill mockups are parked, no ruling.
+- `design-mockups-parked` — The page-item mockups are parked, no ruling.
 
 ## Measurements
 

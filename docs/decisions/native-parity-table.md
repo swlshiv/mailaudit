@@ -12,7 +12,7 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 
 **Holds while:** the index (CLAUDE.md and `.claude/rules/`) lists no view or control that this record does not cover, and a change to a behaviour in the audit table rewrites its row in the same pull request.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoSyncTests.swift (its header names this rule; the native job runs it).
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/PhotoSyncTests.swift (the photo sync row only).
 
 ## Both clients
 

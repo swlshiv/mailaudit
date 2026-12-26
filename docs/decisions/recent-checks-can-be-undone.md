@@ -4,7 +4,7 @@
 
 **Holds while:** `src/recent-rules.mjs` holds the log rules, `mergeLedger` carries the field `recent`, `undoRecent` in `src/app.jsx` runs every web undo, the Undo notice's included, and RecentUndo runs a native row's and the native assign notice's.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/BulkRulesTests.swift (names this rule).
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/RecentModelTests.swift:80 (an undo writes the inverse and one undo entry).
 
 Kind: build
 

@@ -4,7 +4,7 @@ The top of the page is one composed letterhead, not stacked boxes. A wax seal si
 
 **Holds while:** `src/app.jsx` renders the `Seal`, the `Manifest` title and the house line inside one `.mdl-head` block.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadModelTests.swift (its header names this rule).
+**Pinned by:** native/ManifestUITests/MastheadBackupUITests.swift (testLetterheadIsOneBlockInOrder).
 
 The stats used to sit in their own bordered card. The two edges fought each other, 20px apart. The `ruled-head-heights` record holds the measured gap.
 

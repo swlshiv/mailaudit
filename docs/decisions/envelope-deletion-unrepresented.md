@@ -4,7 +4,7 @@
 
 **Holds while:** `mergeEnvelopes` in `src/merge-rules.mjs` keeps the copy with the later `updatedAt`, and a discard writes `deletedAt`.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/OrphanedBadgeTests.swift (a discarded envelope stays as a tombstone).
+**Pinned by:** test/app.test.mjs 49.7a (a tombstone beats an older live envelope) and 49.B1 (a discard leaves a tombstone).
 
 A discard now leaves a tombstone. It sets `deletedAt`, and it empties `entries` and `photos`. Every envelope reader skips it. A merge keeps the later `updatedAt`, so a discard beats a stale copy. A newer live edit still beats the tombstone.
 

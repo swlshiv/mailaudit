@@ -6,7 +6,7 @@ GitHub leaves the sync role entirely. The Worker keeps daily snapshots of the le
 
 **Holds while:** History still reads the frozen `data` branch (`window.remote.listVersions` and `getVersion` in `src/app.jsx`), and no web code reads the Worker snapshot routes (`web-reads-no-worker-snapshots`).
 
-**Pinned by:** worker/core.test.mjs:129 (the hasSnapshot cases for the daily snapshots).
+**Pinned by:** worker/core.test.mjs:1056 (13.1 to 13.9, the daily snapshots).
 
 Kind: build
 

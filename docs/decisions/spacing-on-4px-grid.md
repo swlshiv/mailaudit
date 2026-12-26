@@ -10,7 +10,7 @@ Spacing uses a 4px step. Every gap is a multiple of 4px. The card corner radius 
 
 **Holds while:** the house default in the claude-settings record `ux-house-rules` sets a 4px step and an 8px radius. A change to that default calls for a fresh look at this record.
 
-**No check:** A test would have to read every spacing value and find one that is not a multiple of 4. None does.
+**Pinned by:** claim 14 of `npm run check:screens` (`test/screens.mjs`): margin, padding and gap are multiples of 4px, and card corners are 8px.
 
 ## Web plan
 

@@ -4,7 +4,7 @@ The app decides `offline` only by a failed `fetch`, and by nothing else. It neve
 
 **Holds while:** `src/` makes no live `navigator.onLine` check. The only mentions of that flag are comments.
 
-**Pinned in part by:** test/app.test.mjs:456 sets an offline status. No test shows a failed fetch deciding it.
+**No check:** the tests stub the adapter, and none runs the fetch in `src/entry.jsx`. No test shows a failed fetch deciding it.
 
 The `navigator.onLine === false` pre-flight check is gone from `api()` and `apiRaw()`. Do not add it back. The flag is not reliable. Chrome on macOS can leave it stuck at false after a sleep, a wake, or a VPN interface change. One laptop was measured at `onLine: false`, while the same fetch reached GitHub and answered 404. During that outage, the only symptom was a banner that said the connection was gone. The app declined requests that worked. The advisory line stated its own refusal as a fact about the network.
 

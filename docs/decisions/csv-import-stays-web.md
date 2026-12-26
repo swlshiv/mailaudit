@@ -12,7 +12,7 @@ Orders enter the ledger through the web app's CSV import, and through the browse
 
 **Holds while:** `parseItems` is the only code that applies `parser-filters` (the web import calls it, and `POST /orders` will too), and the native client has no CSV import.
 
-**Pinned in part by:** native/ManifestUITests/LedgerSyncUITests.swift:143 (its comment names the native Data order, with no CSV import).
+**Pinned in part by:** worker/core.test.mjs 72.25 (`POST /orders` stores what `parseItems` makes). No case fails if the native client gains a CSV import.
 
 ## Why
 

@@ -10,7 +10,7 @@ Plan: docs/decisions/build-and-deploy.md#ios-ship-testflight (native)
 
 **Holds while:** the shared `ios-ship install` command installs a Release build from `tools/ios-ship.json`, and `ios-ship testflight` archives and uploads from the same file. Also, the `testflight` workflow runs that upload from CI on a manual dispatch.
 
-**Pinned by:** test/ci-wiring.test.mjs (pins the ship job of .github/workflows/testflight.yml).
+**Pinned in part by:** test/ci-wiring.test.mjs (items 25 to 34 and 53, the CI ship job). No test checks the Mac install or the manual-only trigger.
 
 ## The command
 

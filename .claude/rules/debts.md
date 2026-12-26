@@ -9,7 +9,7 @@ Holds the known gaps outside the native app.
 
 ## Debts
 
-One known gap per file under `docs/debts/`. Each carries a Status line and a Decision line that names its record or says none. Checked: `npm run check:records` (claim 8).
+One known gap per file under `docs/debts/`. Each carries a Status line and a Decision line that names its record or says none. Checked in part: `npm run check:records` (claim 8) reads the Status and Decision lines, not one gap per file.
 
 - `amend-after-refused-commit` — An amend after a refused commit can rewrite a commit of main.
 - `seed-in-public-history` — The seed stays in git history, deferred by the owner.

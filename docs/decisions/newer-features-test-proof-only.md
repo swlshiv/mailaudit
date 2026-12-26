@@ -13,7 +13,7 @@ Daily use verifies most features. These features are newer. Only `npm test` prov
 
 **Holds while:** `live-verification` records no field run of these features. It records no real iPhone run of the camera or the resume reset.
 
-**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+**No check:** Whether a feature has run in the field is a fact about real use. No test can read it.
 
 Auto-push is the one feature here with a field record. That record is bad. Its first day of real two-device use destroyed a check-in. The merge was not wrong. Replayed against the two real ledgers, it is correct.
 

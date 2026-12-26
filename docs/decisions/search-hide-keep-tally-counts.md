@@ -4,7 +4,7 @@ Search and hide-received filter the copy breakdown under a Tally item. They can 
 
 **Holds while:** `src/app.jsx` still builds the Tally groups from `rangedItems` through `tallyGroups` in `src/view-rules.mjs` (V7). `filterTally` in that file narrows copies without changing a shown row's counts (V10.14 to V10.18). `src/app.jsx` still shows a note through `hidden by filters`.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadModelTests.swift:44 (names this rule).
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/TallyModelTests.swift:204 and :232 (search and Hide received keep every shown figure).
 
 A note reads `N copies hidden by filters` when search or hide-received hides copies from the breakdown. The counts stay complete. So the figures never change because a search or hide-received changed.
 

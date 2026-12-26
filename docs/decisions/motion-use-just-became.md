@@ -4,7 +4,7 @@ Every celebration marks a state that a package can already be in. So a bare CSS 
 
 **Holds while:** `src/app.jsx` defines `useJustBecame`, `PackageCard` gates its stamp on `useJustBecame(done)`, and tests 43.4 and 43.6 exist in `test/app.test.mjs`.
 
-**No check:** The rule is that one guard covers each celebration animation. No test reads the animations to find an unguarded one.
+**Pinned in part by:** tests 43.4 and 43.6 pin the stamp's guard. No test finds another unguarded animation.
 
 So `useJustBecame` is the load-bearing piece, and it must be protected. The hook returns true only when its value rises false → true **while the component stays mounted**. It never returns true on a fresh mount. That is also the more honest reading. The moment worth marking is the check-in, not the fact of having been checked in.
 

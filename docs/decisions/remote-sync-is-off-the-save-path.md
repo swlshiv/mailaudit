@@ -4,7 +4,7 @@ The local save runs on its own debounced path, with a 500ms debounce and a saved
 
 **Holds while:** only the local save effect in `src/app.jsx` calls `setSaving`, on a 500ms debounce.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/LedgerNoticeTests.swift:42 (the save line never names the sync path).
+**No check:** no test fails a remote call and then reads the save indicator.
 
 ## See also
 

@@ -4,7 +4,7 @@ The tally footer holds the count line, which reads `N packages · autosaves` on 
 
 **Holds while:** the `.mdl-foot` save slot in `src/app.jsx` sets `minWidth` to `13ch`. The idle state renders a non-breaking space, not an empty string.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadMotionTests.swift (its header names this rule).
+**Pinned by:** native/ManifestUITests/MastheadBackupUITests.swift (testSaveSlotKeepsOneSizeInEveryState), test/app.test.mjs 42.1 and 42.2, and MastheadMotionTests.swift (the values).
 
 The slot reserves `min-width: 13ch`. That is the width of its longest state, `couldn’t save`. The content swaps inside a box that never changes size. Reserving the width alone is not enough. An empty flex item is zero pixels tall. A line that holds only that item collapses, and the shift returns. Measured: 14px idle against 26px saving, with the width already reserved. So the idle state renders a non-breaking space, written `\u00a0`, and not nothing. That gives one line box, with no hard-coded height. If you change any of the three messages, measure again. 13ch is the longest message, counted.
 

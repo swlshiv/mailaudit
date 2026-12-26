@@ -4,7 +4,7 @@ Every keyframe touches only opacity, transform, colour, or box-shadow. Nothing e
 
 **Holds while:** the motion rules stay in one commented `<style>` block in `src/app.jsx`, and `.mdl-thumb` stays absolutely positioned.
 
-**Pinned in part by:** invariants/no-layout-shift-under-pointer.md names its tests, which pin the reflow cases.
+**No check:** no test reads the keyframes, and `test/screens.mjs` runs with reduced motion.
 
 All the animation rules sit in one commented block in the `<style>` tag. The rule behind them is not a style preference: **nothing may reflow.** That is `no-layout-shift-under-pointer` restated as a stylesheet constraint. Two choices follow from it. The view switch's sliding fill was an absolutely positioned element, not a background that moved between three buttons. L11a retired that switch (`phone-nav-is-bottom-bar`), so the example is history now. The check tick is drawn with `stroke-dashoffset` inside a box whose 30px never changes.
 

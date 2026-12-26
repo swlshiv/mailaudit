@@ -39,7 +39,7 @@ Screenshots: `shots/orphaned-meta-line-wraps/<option>-<size>.png`, one per optio
 
 2. **Shrink to fit.** `lineLimit(1)` with `minimumScaleFactor(0.5)`, then "…": what the seller line ships today. Drawn as `#o=shrink`.
    - Gain: one line at every size, as on the web.
-   - Lose: the audit called the meta line "Text clipped" with this rule (measured 2026-10-27, debt `native-candidate-lines-wrap`; commit 1cbc69b (Orphaned: Save is ready on the suggestion tap, Cochin composer fields,), Orphaned composer fixes commit). At xxxLarge the untracked row shrinks to 9.7 pt, smaller than at the default size, while the other rows grow. From AX3 on it hides the whole order number.
+   - Lose: the audit called the meta line "Text clipped" with this rule (measured 2026-10-27, debt `native-candidate-lines-wrap`; commit 1cbc69b (Orphaned: Save is ready on the suggestion tap, Cochin composer fields, one-line seller), Orphaned composer fixes commit). At xxxLarge the untracked row shrinks to 9.7 pt, smaller than at the default size, while the other rows grow. From AX3 on it hides the whole order number.
    - Pick: no. Fails the audit.
 
 3. **Cut at full size.** `lineLimit(1)`, tail truncation: the web's rule. Drawn as `#o=cut`.

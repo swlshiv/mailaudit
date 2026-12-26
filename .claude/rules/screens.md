@@ -93,7 +93,7 @@ The control region is the masthead's own vocabulary continued. Read these before
 
 ## Motion
 
-The register is stationery, not software. One rule governs all of it: nothing may reflow. Pinned in part by the no-layout-shift invariant's tests (`invariants/no-layout-shift-under-pointer.md`).
+The register is stationery, not software. One rule governs all of it: nothing may reflow. Pinned in part by the no-layout-shift invariant's tests (`invariants/no-layout-shift-under-pointer.md`): a check-in or a remote reply moves no other row once at rest. No test reads an animation.
 
 - `motion-a-card-opens-in-order` — A card lays its rows down in order.
 - `motion-completed-package-gilded` — A completed package is gilded, not badged.

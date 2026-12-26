@@ -4,7 +4,7 @@ One sweep effect covers every path that orphans a photo. Nothing deletes photos 
 
 **Holds while:** the sweep effect in `src/app.jsx` returns early when `undo`, `composing` or `syncBusy` is set.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoCaptureTests.swift:165 (names this rule).
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoSweepTests.swift.
 
 The sweep covers discard, assign-away, restore, and a cancelled composer. It drops any blob that no envelope or draft references. A closed draft's photos are kept, as `orphan-entry-takes-one-input` rules.
 

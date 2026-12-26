@@ -10,7 +10,7 @@ Plan: docs/decisions/masthead-tallies-unequal-thirds.md#the-native-client (nativ
 
 **Holds while:** `.mdl-wide` has `flex: 1.7` in the `<style>` block of `src/app.jsx`, and `compact()` in `src/view-rules.mjs` formats the value cell.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadModelTests.swift (its header names this rule).
+**Pinned by:** native/ManifestUITests/MastheadBackupUITests.swift (testTalliesAreUnequalThirdsAt375pt).
 
 The value cell is `flex: 1.7`. Measured at 375px, all three cells now land on the same headroom: 23.3, 23.3, and 23.2px. The six-figure case `$100.24k/$118.60k` fits rather than clipping. Re-measure if the type size or the 6px cell padding changes. The `ruled-head-heights` record has the measured headroom for each cell.
 

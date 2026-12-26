@@ -4,7 +4,7 @@ Closing a card happens at once, with no exit animation. The `motion-timings` rec
 
 **Holds while:** the card caret transition in `src/app.jsx` (`PackageCard` and `ItemTotalRow`) runs for `200ms`.
 
-**No check:** Motion is judged by looking at it in a real browser. No test measures timing.
+**Pinned in part by:** tests 76.17 and 76.21: a closed card's rows are gone right after the tap. No test reads the caret time.
 
 An exit animation would keep the rows mounted past the tap. It would shrink the card a fifth of a second later. That is a delayed layout change under a thumb that has already moved on. It is worse than an immediate change.
 

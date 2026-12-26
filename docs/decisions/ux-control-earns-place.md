@@ -14,4 +14,4 @@ Departs from: before item 79 a, main's empty query showed the start hint (`HandS
 
 **Holds while:** the empty query is the way into the End of mail day view. Option b stays unbuilt.
 
-**No check:** A design choice. A check would have to know which look is right, and only the owner's eye can say.
+**Pinned in part by:** `testEmptyQueryShowsTodaysPileAndNotNormalOnceACardIsInToday` and `testEmptyQueryKeepsTheStartHintBeforeAnyCheckInToday` (duo-ui, on a labelled pull request). No test checks that no header control exists.

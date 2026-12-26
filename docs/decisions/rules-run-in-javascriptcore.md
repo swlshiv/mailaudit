@@ -6,7 +6,7 @@ JavaScriptCore runs the same JavaScript rules module that the web app uses, so t
 
 **Holds while:** the view rules are JavaScript under `src/`, and the native client must run them offline on the device.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/BulkRulesTests.swift (its header names this rule; the native job runs it).
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/RulesGoldenTests.swift (the bundle in JavaScriptCore gives the golden output) and TallyModelTests.swift:519 (the model calls the bundle's sort).
 
 Kind: build
 

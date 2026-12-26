@@ -77,7 +77,7 @@ On Card in Hand, with the query empty and one card checked in today, the left pa
 
 **Holds while:** the owner's pick of Card in Hand stands. Item 22 holds until the owner reviews the test build. Item 98 is closed as moot (roadmap staleness check, 2026-11-21). Item 101 is closed as moot by item 95 b (owner, 2026-11-21 19:54 CST). Item 102 is closed: built and merged on PR 370 (Hide the Orphaned composer's keys on a list drag), closed 2026-11-21 19:48 CST. It asks about the Orphaned form, so it holds nothing here.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/DuoSpreadTests.swift (its header names this rule).
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/HandModelTests.swift (check-in by name) and DuoSpreadTests.swift (the two-page layout).
 
 ## See also
 

@@ -6,7 +6,7 @@ The particulars under the sync grid are the head cells' two parts, laid on their
 
 **Holds while:** `partGrid` in `src/app.jsx` lays out the particulars.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/LedgerPaintTests.swift (its header names this rule).
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/LedgerPaintTests.swift (the colour of the label and value parts). No test checks the ruled labels.
 
 The particulars replace a target line. That line floated after the buttons as bare text.
 

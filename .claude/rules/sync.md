@@ -1,12 +1,7 @@
 ---
 paths:
-  - "src/app.jsx"
-  - "src/entry.jsx"
-  - "src/b64.mjs"
-  - "src/sync-rules.mjs"
-  - "src/remote-rules.mjs"
-  - "src/merge-rules.mjs"
-  - "src/photo-rules.mjs"
+  - "src/**"
+  - "package.json"
   - "worker/**"
   - "scripts/send-key.mjs"
   - "scripts/copy-photos-to-worker.mjs"

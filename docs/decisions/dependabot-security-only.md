@@ -8,7 +8,7 @@ Owner, 2026-12-06 13:02 CST, waiting-page item 170 (answer "none of these", note
 
 **Holds while:** claude-settings' `.github/dependabot.yml` still lets no version update open a pull request.
 
-**Pinned by:** .github/dependabot.yml (version updates are off: open-pull-requests-limit 0).
+**No check:** no test reads `.github/dependabot.yml`; the file itself sets `open-pull-requests-limit: 0`.
 
 Kind: process
 

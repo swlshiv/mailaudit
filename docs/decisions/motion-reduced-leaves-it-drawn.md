@@ -4,7 +4,7 @@ Turning off animation must never hide anything. Each animation's resting state i
 
 **Holds while:** the `@media (prefers-reduced-motion: reduce)` block in `src/app.jsx` sets `animation: none`, and it is the only `@media` rule in that file.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/MastheadMotionTests.swift (its header names this rule).
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/MastheadMotionTests.swift (the native letterhead). No test covers the web block, the tick or the stamp.
 
 Every rule is switched off under `prefers-reduced-motion`. The resting state is each animation's own final frame. So `animation: none` leaves the thing drawn, not hidden. The seal is visible. The rules are full width. The tick is complete. The stamp sits at its inline angle. The thumb sits on its third.
 

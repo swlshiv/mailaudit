@@ -4,7 +4,7 @@ The stamped filter narrows the Packages view to stamped packages. The filter sit
 
 **Holds while:** `stampedPackages` in `src/app.jsx` calls `stampedPackagesOf` in `src/view-rules.mjs` (V12.21), and it reads `rangedActive`, which holds the in-range items before the refund exclusion.
 
-**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/HandStampedFilterTests.swift (its header names this rule).
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/StampRulesTests.swift:261 (the stamped list holds a refunded package) and PackagesShowingTests.swift:106 (it obeys Showing).
 
 The date range, Showing and Find all still apply. So a stamped package that is fully received stays hidden under Unreceived. The count can read higher than the list. `N lines` can do the same.
 

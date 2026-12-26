@@ -14,7 +14,7 @@ The harness bundles `app.jsx` with esbuild. It sets `platform: "node"` and `form
 
 Run `npm test` and read its summary line. The count is passed plus failed. A green run prints `all green`. Time the run with the shell's own timer, or with `verdict`, which prints the elapsed seconds.
 
-At `f956873` (L11f: GitHub-free photo, drain and restore copy; Sync row never reads) (L11f GitHub-free photo commit), the New York process printed its summary and `all green`, then stayed alive with no CPU use for 13 minutes. It was killed by hand. The UTC and machine-zone processes were stopped by hand just after their summaries. Their exit codes and the cause are debt `suite-hang-cause-unmeasured`.
+At `f956873` (L11f: GitHub-free photo, drain and restore copy; Sync row never reads Backed up without a Worker agreement; workerSyncedAt save failure is logged) (L11f GitHub-free photo commit), the New York process printed its summary and `all green`, then stayed alive with no CPU use for 13 minutes. It was killed by hand. The UTC and machine-zone processes were stopped by hand just after their summaries. Their exit codes and the cause are debt `suite-hang-cause-unmeasured`.
 
 Measured 2026-10-15 at `e3891fe` (sync: a restore drops the photo ids this device does not hold) (restore drops photo ids commit), the head of `web/restore-drop-unheld` before the photo-id tests, which was green. Its count was 2 above `4db47be` (records: the suite is green after the drop-seed merge) (suite-green record commit), because 19.13pre and 19.13 were added in `8c23d39` (test: a restore drops the photo ids this device lacks) (restore photo-id drop test):
 
@@ -27,7 +27,7 @@ Measured 2026-10-15 at `4db47be`, the head of `web/sync-switch`, which was green
 - UTC (`TZ=UTC`): 1433 passed, 0 failed, exit 0. 168.1 s.
 - Machine zone (America/Chicago), measured at the drop-seed merge the same day: 1434 passed, 0 failed, exit 0. 168.2 s. Not re-run.
 
-Measured 2026-10-15 at `49b6911` (sync: a restore sticks, a server apply keeps photo ids, a POST during a) (restore and photo-id sync commit), the head of `web/sync-switch`, which is red:
+Measured 2026-10-15 at `49b6911` (sync: a restore sticks, a server apply keeps photo ids, a POST during a photo push is not lost) (restore and photo-id sync commit), the head of `web/sync-switch`, which is red:
 
 - New York (`TZ=America/New_York`): 1433 passed, 1 failed, exit 1. 166.5 s.
 - UTC (`TZ=UTC`): 1432 passed, 1 failed, exit 1. 166.0 s.
@@ -40,12 +40,12 @@ Measured 2026-10-15 at `8268a67` (Photos go through the Worker; a restore stamps
 - UTC (`TZ=UTC`): 1335 passed, 3 failed, exit 1. 153.9 s.
 - The failures are 26.13c, 73.2b and 73.2c. The photo and restore cases are in groups 26 and 73.
 
-Measured on 2026-10-14 at `e641956` (Merge web/weak-tests-68 into web/int-2026-10-14) (merge of weak-tests-68 into integration), the merge of `web/tally-shift`, `web/merge-unknown-keys` and `web/weak-tests-68`. The count was 1312 at `b28e282` (merge: carry prototype-named unknown keys as data; incoming wins a) (merge of unknown-keys carry commit). It rose by 6 because groups 68 and 69 changed in `web/weak-tests-68`. Tests 68.9 and 68.10a were rewritten, and 69.3 was added. The 1-minute load was about 8 to 10 during the runs. The times may be inflated:
+Measured on 2026-10-14 at `e641956` (Merge web/weak-tests-68 into web/int-2026-10-14) (merge of weak-tests-68 into integration), the merge of `web/tally-shift`, `web/merge-unknown-keys` and `web/weak-tests-68`. The count was 1312 at `b28e282` (merge: carry prototype-named unknown keys as data; incoming wins a conflict) (merge of unknown-keys carry commit). It rose by 6 because groups 68 and 69 changed in `web/weak-tests-68`. Tests 68.9 and 68.10a were rewritten, and 69.3 was added. The 1-minute load was about 8 to 10 during the runs. The times may be inflated:
 
 - New York zone (`TZ=America/New_York`): 1318 passed, 0 failed, exit 0. 126.9 s.
 - UTC (`TZ=UTC`): 1317 passed, 0 failed, exit 0. 134.5 s.
 
-On `web/carry-savedat` at `787e822` (savedAt joins the synced ledger; a conflict over an unknown key takes) (savedAt sync commit), measured 2026-10-14:
+On `web/carry-savedat` at `787e822` (savedAt joins the synced ledger; a conflict over an unknown key takes the later savedAt) (savedAt sync commit), measured 2026-10-14:
 
 - New York (`TZ=America/New_York`, the pinned zone): 1329 passed, 0 failed, exit 0. 125.1 s.
 - UTC (`TZ=UTC`): 1328 passed, 0 failed, exit 0. 124.0 s.

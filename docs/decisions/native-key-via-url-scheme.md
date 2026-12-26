@@ -17,7 +17,7 @@ Plan: docs/decisions/native-key-via-url-scheme.md#the-universal-link-fallback (n
 - `scripts/send-key.mjs` gains the flag `--native`. It builds manifestledger://sync#k=<key> in place of the Pages URL. The flag follows the device: `scripts/send-key.mjs <device> --native`.
 - Mac: the script uses `open` to send the URL to the app.
 - iPhone: the QR holds the same URL. The Camera opens the app.
-- Lane N5 (the check-in toggle lane) registers the scheme (`CFBundleURLTypes` in `native/project.yml`) and calls `KeyIntake.accept` from the open-URL handler in `native/Manifest/ManifestApp.swift`. Accept asks `keyFromHash` in the rules bundle to check the key with `KEY_RE`. It stores the key and drops the URL.
+- Lane N5 (the native shell and Packages lane) registers the scheme (`CFBundleURLTypes` in `native/project.yml`) and calls `KeyIntake.accept` from the open-URL handler in `native/Manifest/ManifestApp.swift`. Accept asks `keyFromHash` in the rules bundle to check the key with `KEY_RE`. It stores the key and drops the URL.
 - The key never prints, as in the web flow.
 
 ## The universal-link fallback

@@ -4,7 +4,7 @@ The source repository, `mailaudit`, is public and holds no data. That arrangemen
 
 **Holds while:** `REMOTE` and `PHOTOS` in `src/entry.jsx` both name `mailaudit-data`, and `mailaudit` answers 200 to an anonymous request. Checked 2026-10-10.
 
-**No check:** The repo's visibility and the data repo's setup are GitHub settings. No repo test reads them.
+**Pinned in part by:** `npm run check:seed` and test 38d.5 refuse ledger data in `index.html`. No test reads the repos' visibility.
 
 Measured anonymously after the repo move, the Pages site answers 200. `api.github.com/repos/swlshiv/mailaudit-data` and `raw.githubusercontent.com/swlshiv/mailaudit-data/data/ledger.json` both answer 404.
 
