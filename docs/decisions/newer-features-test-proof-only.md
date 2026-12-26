@@ -13,6 +13,8 @@ Daily use verifies most features. These features are newer. Only `npm test` prov
 
 **Holds while:** `live-verification` records no field run of these features. It records no real iPhone run of the camera or the resume reset.
 
+**No check:** Whether a feature has run in the field is a fact about real use. No test can read it.
+
 Auto-push is the one feature here with a field record. That record is bad. Its first day of real two-device use destroyed a check-in. The merge was not wrong. Replayed against the two real ledgers, it is correct.
 
 The adapter advanced the stored sha before the app applied the bytes. So a stale ledger pushed with no conflict. Group 35 pins the fix. The rule is in `sha-accepted-only-after-apply`.

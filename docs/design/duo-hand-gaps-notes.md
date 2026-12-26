@@ -2,7 +2,7 @@
 
 Mockup: `docs/design/duo-hand-gaps.html`. Open it from disk. Deep links: `#s=folded`, `#s=line-now`, `#s=this-envelope`, `#s=still-owed`, `#s=keep-held`, `#s=held-lines`, `#s=tie-post`, `#s=end-of-day`, `#s=suspense-rank`. With no hash, every part shows. Each option has a Hide button. "Show hidden options" brings them back.
 
-Debt `duo-hand-mockup-gaps` (Card in Hand mockup gaps). Decision `duo-card-in-hand` (Card in Hand on the Duo). The October mockup, "the round 2 mockup" below, is `docs/design/duo-card-in-hand/index.html` at commit b8d11e7 (Duo round 2 draws Lost and degen's stack order as options). It was never on main. Its home now is the archive branch `origin/archive/design/duo-round2` (head commit 441b4e46, Duo round 2 option images). Its line numbers below are at commit b8d11e7.
+Debt `duo-hand-mockup-gaps` (Card in Hand mockup gaps). Decision `duo-card-in-hand` (Card in Hand on the Duo). The October mockup, "the round 2 mockup" below, is `docs/design/duo-card-in-hand/index.html` at commit b8d11e7 (Duo round 2 draws Lost and degen's stack order as options). It was never on main. Its home now is the archive branch `origin/archive/design/duo-round2` (head commit 441b4e46 (Bake one image per option of the Duo round 2 design), Duo round 2 option images). Its line numbers below are at commit b8d11e7.
 
 Designer kind: informed. No brief named a kind.
 
@@ -59,7 +59,7 @@ None of the eight parts lives in PackagesView, TallyView, OrphanedView or RootVi
 
 4. **Keep held.** Carried over.
    - Source: round 2 mockup index.html:271 to :272. Today the offer has Post only (`offerRow` in `HandScreen.swift`).
-   - Placement: Keep held goes beside Post in the offer slot, the bar pinned above the keys. That is the place in decision `duo-card-in-hand`, Post offer paragraph (item 42 b, built on PR 362).
+   - Placement: Keep held goes beside Post in the offer slot, the bar pinned above the keys. That is the place in decision `duo-card-in-hand`, Post offer paragraph (item 42 b, built on PR 362 (Card in Hand: pinned sender and one-row Post bar above the keys)).
    - A press hides the offer and leaves a receipt of the same height, as the Post receipt does (`receiptRow` in `HandScreen.swift`). The receipt says "Kept on the Suspense line. Nothing is checked in." It clears with the next card or New envelope. The held card stays held, and the typed card's own line tap still works.
    - Test: Keep held changes no line frame and no slot height. `hand.held` is unchanged. Nothing is saved: the store generation is the same.
 

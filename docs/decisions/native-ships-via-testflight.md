@@ -10,6 +10,8 @@ Plan: docs/decisions/build-and-deploy.md#ios-ship-testflight (native)
 
 **Holds while:** the shared `ios-ship install` command installs a Release build from `tools/ios-ship.json`, and `ios-ship testflight` archives and uploads from the same file. Also, the `testflight` workflow runs that upload from CI on a manual dispatch.
 
+**Pinned in part by:** test/ci-wiring.test.mjs (items 25 to 34 and 53, the CI ship job). No test checks the Mac install or the manual-only trigger.
+
 ## The command
 
 - `ios-ship testflight tools/ios-ship.json --app Manifest` runs `xcodegen`, archives Release for `generic/platform=iOS`, then uploads the archive to App Store Connect. The steps and flags are in `build-and-deploy`. It does not run `npm run build`, so check `npm run check:rules` first. The workflow does not run it either. Main's required checks run it in the `suite` job, see `.github/workflows/checks.yml`, and keep `native/ManifestKit/Sources/ManifestKit/rules.js` fresh.
@@ -55,7 +57,7 @@ A TestFlight install puts a native build on the phone. So the first install is t
 
 ## Measured
 
-- Dry run 42745528705 (TestFlight dry run, 2026-11-09), on main at 6a55afc (merge of PR #304, waiting-page batch), 2026-11-09 20:51 CST: green on the xcode-27 runner. A clean runner signs with the ASC key and `TEAM_ID` alone, with no certificate secret. The job took 3 min 6 s, and the Ship step took 2 min 58 s.
+- Dry run 42745528705 (TestFlight dry run, 2026-11-09), on main at 6a55afc (merge of PR #304 (Batch 41: waiting page URL PR 303), waiting-page batch), 2026-11-09 20:51 CST: green on the xcode-27 runner. A clean runner signs with the ASC key and `TEAM_ID` alone, with no certificate secret. The job took 3 min 6 s, and the Ship step took 2 min 58 s.
 - Upload run 42750597378 (TestFlight upload run, 2026-11-09), on main at 727a7b3 (merge of PR #308, TestFlight dry run), 2026-11-09 22:04 CST: build 202611100404 (TestFlight build number) uploaded to TestFlight. The Ship step took 4 min 4 s. The runner keychain went from 0 to 1 signing identity, so the run made one Apple Development certificate. The home repo saw the same 0 to 1 count.
 - Upload run 42747709994 (failed TestFlight upload run) failed with nothing uploaded. It waited 14 min for a runner while a merge moved main, and ios-ship refused because HEAD was not origin/main.
 

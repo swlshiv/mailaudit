@@ -10,12 +10,14 @@ Plan: docs/decisions/native-key-via-url-scheme.md#the-universal-link-fallback (n
 
 **Holds while:** the iPhone Camera opens `manifestledger://` from a QR code, as the device check of 2026-10-22 19:50 CDT showed (`native-build-lanes`). No unbuilt piece waits on that check now.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/KeyIntakeTests.swift (key intake from the custom URL).
+
 ## The flow
 
 - `scripts/send-key.mjs` gains the flag `--native`. It builds manifestledger://sync#k=<key> in place of the Pages URL. The flag follows the device: `scripts/send-key.mjs <device> --native`.
 - Mac: the script uses `open` to send the URL to the app.
 - iPhone: the QR holds the same URL. The Camera opens the app.
-- Lane N5 registers the scheme (`CFBundleURLTypes` in `native/project.yml`) and calls `KeyIntake.accept` from the open-URL handler in `native/Manifest/ManifestApp.swift`. Accept asks `keyFromHash` in the rules bundle to check the key with `KEY_RE`. It stores the key and drops the URL.
+- Lane N5 (the native shell and Packages lane) registers the scheme (`CFBundleURLTypes` in `native/project.yml`) and calls `KeyIntake.accept` from the open-URL handler in `native/Manifest/ManifestApp.swift`. Accept asks `keyFromHash` in the rules bundle to check the key with `KEY_RE`. It stores the key and drops the URL.
 - The key never prints, as in the web flow.
 
 ## The universal-link fallback

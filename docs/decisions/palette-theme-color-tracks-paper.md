@@ -4,6 +4,8 @@ The `theme-color` value in `build.mjs` and the `<style>` page background both tr
 
 **Holds while:** the built `index.html` sets the theme colour and page background to `#F2E9DA`, the `paper` token value in `shared/tokens.json`.
 
+**Pinned by:** test/app.test.mjs:7831 (reads the theme-color meta tag).
+
 The icon was designed against this palette first. The interface followed from it. See `icon/gen-icon.py` for the icon side.
 
 ## See also

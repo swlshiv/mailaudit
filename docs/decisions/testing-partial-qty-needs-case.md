@@ -4,6 +4,8 @@ Every assignment in groups 1 to 19 takes a card's full quantity. So the mutation
 
 **Holds while:** group 20 in `test/app.test.mjs` records one copy of a quantity-2 line and expects the line at 1.
 
+**Pinned by:** group 20 in `test/app.test.mjs`: assign checks in one copy of a quantity-2 line.
+
 ## See also
 
 - `testing-mutant-dies-check-cause`, the lesson on a kill for the wrong reason.

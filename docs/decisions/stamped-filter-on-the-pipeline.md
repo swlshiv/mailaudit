@@ -4,6 +4,8 @@ The stamped filter narrows the Packages view to stamped packages. The filter sit
 
 **Holds while:** `stampedPackages` in `src/app.jsx` calls `stampedPackagesOf` in `src/view-rules.mjs` (V12.21), and it reads `rangedActive`, which holds the in-range items before the refund exclusion.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/StampRulesTests.swift:261 (the stamped list holds a refunded package) and PackagesShowingTests.swift:106 (it obeys Showing).
+
 The date range, Showing and Find all still apply. So a stamped package that is fully received stays hidden under Unreceived. The count can read higher than the list. `N lines` can do the same.
 
 On the web, the filter is the Stamped row of the Filters popover (owner, page item 153 b). The row reads `○ N`, or `● N` while on, with `aria-pressed`. A filter is a state, not a disclosure. The row is absent at 0 stamped, and it is absent on Tally (page item 155 a). While the filter is on, the Filters button counts it and shows its dot (page item 154 a).

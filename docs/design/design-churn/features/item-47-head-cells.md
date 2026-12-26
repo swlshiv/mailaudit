@@ -1,7 +1,7 @@
 # item-47-head-cells: Should the native Ledger tab get the View group that the web already has?
 
 **Set:** item-47-head-cells | **Change size:** small | **Where:** native
-**Mockups:** PR 241, docs/design/item-47-head-cells/a.html, docs/design/item-47-head-cells/b.html, docs/design/item-47-head-cells/notes.md
+**Mockups:** PR 241 (Mockups for waiting-page item 47, the head cells draft), docs/design/item-47-head-cells/a.html, docs/design/item-47-head-cells/b.html, docs/design/item-47-head-cells/notes.md
 **Already ruled or built:**
 - ruled-head-masthead-vocabulary: The head cells live in the Ledger tab's View group, not in a row under the masthead (item 47 a, 2026-11-08 15:23 CST). The row under the masthead (the mockup's b) is not chosen. Built on the web; not built on native.
 - ledger-tab-holds-options: The Ledger tab holds the options, and the working screens hold none (owner, 2026-10-11). Built on the web.

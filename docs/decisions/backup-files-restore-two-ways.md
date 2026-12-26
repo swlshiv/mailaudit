@@ -4,6 +4,8 @@ A local backup downloads one JSON file. A second form adds the photos. The file 
 
 **Holds while:** `snapshot()` in `src/app.jsx` returns `mailday`, `items`, `received`, `envelopes`, `stamps`, `dateFilter`, `sortBy` and `itemSort`.
 
+**Pinned by:** test/app.test.mjs 19.2 to 19.8 (both forms and their restore) and native/ManifestKit/Tests/ManifestKitTests/BackupExportTests.swift (the native plain backup).
+
 Backup downloads the payload from `snapshot()`. An older backup holds `{mailday:1, items, received, envelopes, dateFilter, sortBy, itemSort}`. It has no `stamps`. The picker still restores it, and `stamps` starts empty.
 
 A backup is small and quick, and it holds the irreplaceable part. Backup + Photos appears only when photos exist. It adds `photos` as an `{id: dataURL}` map. Photos are memory aids, so their file size is opt-in.

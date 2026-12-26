@@ -4,6 +4,8 @@ The harness boots the app inside jsdom. jsdom lacks several browser parts, so th
 
 **Holds while:** `test/harness.mjs` writes its bundle to `node_modules/.mailday-test/app.bundle.cjs`, sets `navigator` with `Object.defineProperty`, calls `win.close()`, and mocks `window.versions` as a `Map`.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 - `navigator` cannot be assigned onto Node's `global`. Use `Object.defineProperty`.
 - Write the esbuild output under the project, in `node_modules/.mailday-test/`. A bundle written elsewhere resolves its own `require("react")`. That gives a second React copy, and the hooks fail.
 - `boot()` unmounts the previous root before it calls `createRoot` on the same container again.

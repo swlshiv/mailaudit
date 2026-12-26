@@ -8,6 +8,8 @@ The branch is frozen. Once the switch merges, no device writes it. It is not del
 
 **Holds while:** the private repo `mailaudit-data` has a `data` branch that holds `ledger.json`, and `REMOTE.branch` in `src/entry.jsx` is `data`.
 
+**No check:** test/app.test.mjs:1509 passes `data` in itself, and no case reads `REMOTE.branch`.
+
 If the branch must be recreated, it starts as an orphan branch with one empty commit. It must never merge into `main`. To recreate it from scratch, run:
 
 ```bash

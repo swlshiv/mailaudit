@@ -4,6 +4,8 @@ Browsers force their own UI font onto `button`, `input`, `select` and `textarea`
 
 **Holds while:** the `<style>` tag in `src/app.jsx` keeps the rule `button, input, select, textarea { font-family: inherit; }`.
 
+**No check:** No test reads a form control's font rule. The inherit hits in the tests are unrelated.
+
 No test can catch a regression here, because jsdom has no UA stylesheet. The regression was caught by reading `getComputedStyle` in a real browser. That is the only way to catch it again.
 
 ## See also

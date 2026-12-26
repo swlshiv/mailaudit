@@ -4,6 +4,8 @@ The public repo has a short README. It holds the name, one sentence, a link to t
 
 **Holds while:** `mailaudit` is a public repo and the owner keeps all rights to its code.
 
+**No check:** A line count does not show that prose is minimal. Judged on review.
+
 ## See also
 
 - `ledger-private-source-public` — why this repo is public.

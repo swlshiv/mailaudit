@@ -4,11 +4,11 @@ Kind: build
 
 Plan: docs/decisions/native-reply-waits-generation.md#the-client (native)
 
-**Status:** ruled. The owner accepted this on 2026-10-11 with the plan, and ruled two details on 2026-10-21. Lane N4a built the HTTP half (`SyncClient`). Lane N4b built the socket half, the press gate, resume, the POST timer, the wiring and the 401 and 413 lines. Some details are open, see Still open.
+**Status:** ruled. The owner accepted this on 2026-10-11 with the plan, and ruled two details on 2026-10-21. Lane N4a (the sync client lane) built the HTTP half (`SyncClient`). Lane N4b (the sync post-timer and socket lane) built the socket half, the press gate, resume, the POST timer, the wiring and the 401 and 413 lines. Some details are open, see Still open.
 
 The native sync client applies a Worker reply only if the local ledger did not change since the request left. If the ledger changed, the client POSTs again. This removes the in-flight race with no local merge. The merge stays on the Worker.
 
-**Holds while:** the Worker merges and answers a POST with the ledger, the rev and `stats` (lane W1, PR #61, POST /ledger merge stats, W1), and no native code merges.
+**Holds while:** the Worker merges and answers a POST with the ledger, the rev and `stats` (lane W1, PR #61 (worker: POST /ledger reply carries merge stats W1), POST /ledger merge stats, W1), and no native code merges.
 
 ## The client
 

@@ -1,12 +1,7 @@
 ---
 paths:
-  - "src/app.jsx"
-  - "src/entry.jsx"
-  - "src/b64.mjs"
-  - "src/sync-rules.mjs"
-  - "src/remote-rules.mjs"
-  - "src/merge-rules.mjs"
-  - "src/photo-rules.mjs"
+  - "src/**"
+  - "package.json"
   - "worker/**"
   - "scripts/send-key.mjs"
   - "scripts/copy-photos-to-worker.mjs"
@@ -21,6 +16,13 @@ paths:
 - `b64-fails-with-plausible-data` — Base64 lives in its own module.
 - `photo-rules-fails-quietly` — Photo rules are pure and separately tested.
 - `remote-rules-fail-quietly` — Remote status mapping is pure and tested.
+
+## Storage and the platform layer
+
+Nothing in the component touches a storage API. Three adapters do, and each fails in its own way.
+
+- `single-file-architecture` — One component file, one platform layer.
+- `storage-split-three-adapters` — The component never touches a storage API directly.
 
 ## Sync, the remote and the token
 

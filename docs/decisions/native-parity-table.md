@@ -12,6 +12,8 @@ Every feature has one scope: both clients, web-only or native-only. A feature th
 
 **Holds while:** the index (CLAUDE.md and `.claude/rules/`) lists no view or control that this record does not cover, and a change to a behaviour in the audit table rewrites its row in the same pull request.
 
+**Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/PhotoSyncTests.swift (the photo sync row only).
+
 ## Both clients
 
 Each client draws its own screen. The logic has one home, see `rules-run-in-javascriptcore`.
@@ -21,12 +23,12 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 - Lost-mail flags, outstanding value per level, and canceled orders.
 - The Packages card header: the order id is a link to the TCGplayer order search, and the header text selects. The owner ruled on 2026-10-21 that native gets it, see `order-id-button-stops-propagate`. The web app has it, and the native card has it since N15.
 - Check-in and un-check, the steppers and the bulk row.
-- Envelopes: record, edit, discard (a tombstone), assign, undo, and candidates with ties, with refunded packages out of every candidate. `OrphanedModel` (lane N7) builds all of these. The photos are in the Photos section below.
+- Envelopes: record, edit, discard (a tombstone), assign, undo, and candidates with ties, with refunded packages out of every candidate. `OrphanedModel` (lane N7 (the Orphaned composer lane)) builds all of these. The photos are in the Photos section below.
 - Stamps: the tombstone, a refund that leaves every count, and the stamped filter.
-- Worker sync: POST, GET, the WebSocket, the press gate, resume, and the sync advisory lines. `SyncClient` (lane N4a) covers POST and GET. Lane N4b built the WebSocket, the press gate, resume and the POST timer after a local save. It wired the client into the app and drew the first two lines, 401 and 413 (orchestrator assignment 2026-10-21, process-only). Debts: `native-sync-live-unrun` and `native-sync-glue-unpinned`.
-- Backup export, the masthead and ruled head, the palette, Cochin and monospace type, and motion with reduced motion. Lane N8 built the Backup export, and the masthead with its tallies, save slot and reduced motion. It built nothing else in this line. Lane N18 put the masthead on every tab. The Backup file holds no photos. Debts: `native-compose-is-one-fade` and `native-backup-has-no-photos`.
-- Envelope photo capture, the 2000px downscale at JPEG 0.8, the 56pt tiles and the modal viewer. Photo sync for both clients runs through the Worker photo route, see `sync-revamp-cloudflare`. Native has the photo kit and its views (lane N10), and the HTTP photo transport (lane N4b). The Orphaned screen and the Ledger Sync panel call them.
-- Milestones of local versions. Native saves them, prunes them by the same rule as the web app, lists them, and restores one. The owner ruled on 2026-10-11: "yeah list and restore". Lane N9 built it, see N9 notes in `native-build-lanes`.
+- Worker sync: POST, GET, the WebSocket, the press gate, resume, and the sync advisory lines. `SyncClient` (lane N4a (the sync client lane)) covers POST and GET. Lane N4b (the sync post-timer and socket lane) built the WebSocket, the press gate, resume and the POST timer after a local save. It wired the client into the app and drew the first two lines, 401 and 413 (orchestrator assignment 2026-10-21, process-only). Debts: `native-sync-live-unrun` and `native-sync-glue-unpinned`.
+- Backup export, the masthead and ruled head, the palette, Cochin and monospace type, and motion with reduced motion. Lane N8 (the masthead and backup lane) built the Backup export, and the masthead with its tallies, save slot and reduced motion. It built nothing else in this line. Lane N18 (the masthead-on-every-tab lane) put the masthead on every tab. The Backup file holds no photos. Debts: `native-compose-is-one-fade` and `native-backup-has-no-photos`.
+- Envelope photo capture, the 2000px downscale at JPEG 0.8, the 56pt tiles and the modal viewer. Photo sync for both clients runs through the Worker photo route, see `sync-revamp-cloudflare`. Native has the photo kit and its views (lane N10 (the photo lane)), and the HTTP photo transport (lane N4b). The Orphaned screen and the Ledger Sync panel call them.
+- Milestones of local versions. Native saves them, prunes them by the same rule as the web app, lists them, and restores one. The owner ruled on 2026-10-11: "yeah list and restore". Lane N9 (the version store lane) built it, see N9 notes in `native-build-lanes`.
 
 ## Rows with one scope
 
@@ -51,7 +53,7 @@ Each client draws its own screen. The logic has one home, see `rules-run-in-java
 
 ## Parity audit
 
-The web app is the default, and the Web column is the target. The table was read from the code at main commit `037cd591` (merge of PR #423, CSV unescape) on 2026-11-29 CST. The Filters popover, Find pill, Canceled, Stamped and sort rows were re-read on 2026-12-09 CST from the Filters popover build, which is not on main yet. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
+The web app is the default, and the Web column is the target. The table was read from the code at main commit `037cd591` (merge of PR #423 (Decode CSV entities in one pass, with the same output), CSV unescape) on 2026-11-29 CST. The Filters popover, Find pill, Canceled, Stamped and sort rows were re-read on 2026-12-09 CST from the Filters popover build, which is not on main yet. Nothing was built or run, so a row about runtime behaviour is unproven on a device. The three Packages search rows are the exception: they describe the Find pill, run in the simulator on 2026-11-29. The Showing, empty-message and keyboard rows were read from the code that added them, not from `037cd591`. The owner asked for it on 2026-11-29 02:41 CST: "i think in general the ios swift app is not fully built vs the website/web-app, please definitely verify that you kept a similar spine while having to pivot for whatever ios only stuff you had to".
 
 Classes:
 

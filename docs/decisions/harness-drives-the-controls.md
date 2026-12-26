@@ -4,6 +4,8 @@ The ruled head replaced the native select and the chip disclosures. The harness 
 
 **Holds while:** `cell`, `toggleShowing`, `openRange` and `pickSort` are exported from `test/harness.mjs`.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 - `cell(re)` finds a ruled-head cell by its text.
 - `toggleShowing()` flips Showing.
 - `openRange()` opens the range panel. `pickSort(label)` picks a sort option by its visible label. No native select is left to drive with `choose()`.

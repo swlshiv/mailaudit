@@ -8,6 +8,8 @@ The stamp-note leak was found by decoding the built page and grepping it. It was
 
 **Holds while:** `npm run check:seed` runs `build.mjs --check-seed`, and `checks.yml` runs `check:seed` in its `suite` job.
 
+**Pinned in part by:** `npm run check:seed` (three leak shapes in the committed page). No check covers other shapes.
+
 ## The check
 
 `npm run check:seed` refuses three shapes in the committed `index.html`:

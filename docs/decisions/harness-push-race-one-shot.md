@@ -4,6 +4,8 @@
 
 **Holds while:** `remote.pushFailOnce` in `test/harness.mjs` is cleared after one push, and the pull path does not read it.
 
+**No check:** This is a lesson about writing tests. A check would have to see the blind spot it names, and none does.
+
 The one-shot models the real race. The remote moves between the `peek` and the `PUT`.
 
 ## See also

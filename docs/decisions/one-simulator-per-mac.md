@@ -8,6 +8,8 @@ Home: docs/decisions/one-simulator-per-mac.md
 
 **Holds while:** the global load brake and the `sim-lease` queue stay in force. Also, `bin/sim-test` in claude-settings still reuses a booted iPhone and shuts down only what it booted.
 
+**Checked by:** the claude-settings simulator guards, such as `simulator-boot-twin`. No check in this repo.
+
 Mailaudit's load and simulator rules come from the owner's global settings. This record keeps only the steps those rules do not cover.
 
 ## Global homes

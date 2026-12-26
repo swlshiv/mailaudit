@@ -4,6 +4,8 @@ The `inkSoft` token was darkened. It came from the originally chosen `#7A6E86`, 
 
 **Holds while:** `shared/tokens.json` sets `inkSoft` to `#6E6379` and `manilaInk` to `#695832`.
 
+**Pinned by:** test/app.test.mjs:7804 (60.7: `inkSoft` on `card`) and :7811 (`manilaInk` on `manila`).
+
 The `manilaInk` token is checked against `manila`, not against `card`. It sits on the advisory background. Pick it on the wrong pair, and it looks fine in isolation. It fails everywhere it is actually used.
 
 The measured ratios for both tokens live in `palette-contrast`.

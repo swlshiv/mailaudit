@@ -4,6 +4,8 @@ Envelope photos live in IndexedDB. Only their ids travel inside the ledger. The 
 
 **Holds while:** `snapshot()` in `src/app.jsx` builds the payload from named fields with no photo blobs, and `payload.photos` is set only when `withPhotos` is true.
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/PhotoCaptureTests.swift (its header names this rule).
+
 Thumbnails appear on the card. Tapping one opens a full-screen viewer. The app revokes each thumbnail object URL on unmount. Leaking those URLs would pin whole images in memory for the life of the page.
 
 ## See also

@@ -4,6 +4,8 @@ The app defines one fixed set of color tokens, each with a named role. Every tok
 
 **Holds while:** `shared/tokens.json` defines each value in the table below, and `src/app.jsx` reads that file as `C`. The values are hex, except `shadow` and `scrim`, which are `rgba()`.
 
+**Pinned by:** test/app.test.mjs:7802 (60.7, the floor of each text pair).
+
 | token | value | role | contrast |
 |---|---|---|---|
 | `paper` | `#F2E9DA` | the page | — |

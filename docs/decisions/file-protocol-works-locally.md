@@ -4,6 +4,8 @@ Opening `index.html` straight off disk works. Measured under the `file://` proto
 
 **Holds while:** `src/entry.jsx` keeps the ledger in localStorage and the photos in IndexedDB, and browsers allow both on `file://`, Blobs included.
 
+**Pinned in part by:** `test/screens.mjs` opens the built `index.html` over `file://` in Chromium and fails if the seeded ledger does not render. No other browser is checked.
+
 `npm run serve` exists only to give a scheme that matches production. That matters when a bug depends on the origin.
 
 ## See also

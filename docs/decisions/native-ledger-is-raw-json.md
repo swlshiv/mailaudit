@@ -16,6 +16,8 @@ The native store holds the ledger as `[String: Any]`, parsed and written with `J
 
 **Holds while:** `saved-state-shape` names the saved ledger shape, the Worker rejects a `mailday` other than 1, and no lane needs a typed value. Add a typed value when a lane needs one, not before (YAGNI).
 
+**Pinned by:** native/ManifestKit/Tests/ManifestKitTests/LedgerStoreTests.swift (testUnknownFieldRoundTripsThroughSave) and LedgerStoreTests+LoadPins.swift (kept copy name, missing file).
+
 ## Load and save
 
 The Swift client's rules, as built in PR #89. The web rules are in `saved-state-shape`.
@@ -38,7 +40,7 @@ The Swift client's rules, as built in PR #89. The web rules are in `saved-state-
 
   A later save throws until a good load. A failed reload leaves the store unsaveable.
 - A save before a load throws and writes nothing.
-- `LedgerStore.backup()` hands the share sheet the document as `save()` writes it, from memory, and writes nothing. A store that is not loaded hands over the file bytes as they are. Lane N8 built it, see `native-build-lanes`.
+- `LedgerStore.backup()` hands the share sheet the document as `save()` writes it, from memory, and writes nothing. A store that is not loaded hands over the file bytes as they are. Lane N8 (the masthead and backup lane) built it, see `native-build-lanes`.
 - A top level that is not an object throws. A bad `mailday` and a bad mend result throw `CocoaError(.fileReadCorruptFile)`. A missing file, invalid JSON and a failed copy throw whatever Foundation throws.
 
 ## What an edit may touch
@@ -55,7 +57,7 @@ An edit changes only `received`, `receivedAt`, `checkedInAt`, `envelopes`, `stam
 
 ## Proof
 
-Lane N3 landed in PR #80 (ledger store red tests, N3) with a test for each item above, in LedgerStoreTests, under `native/ManifestKit/`. The unknown-field test, testUnknownFieldRoundTripsThroughSave, proves the round trip through a file save. It does not prove a Worker POST, see Known gap. The two failed-reload tests prove the failed-reload rule for a top-level array and for invalid JSON. Each checks that the reload throws, the save throws, and the file bytes stay as written. Those tests are testFailedReloadOfTopLevelArrayLeavesStoreUnloaded and testFailedReloadOfInvalidJSONLeavesStoreUnloaded.
+Lane N3 (the ledger store lane) landed in PR #80 (ledger store red tests, N3) with a test for each item above, in LedgerStoreTests, under `native/ManifestKit/`. The unknown-field test, testUnknownFieldRoundTripsThroughSave, proves the round trip through a file save. It does not prove a Worker POST, see Known gap. The two failed-reload tests prove the failed-reload rule for a top-level array and for invalid JSON. Each checks that the reload throws, the save throws, and the file bytes stay as written. Those tests are testFailedReloadOfTopLevelArrayLeavesStoreUnloaded and testFailedReloadOfInvalidJSONLeavesStoreUnloaded.
 
 The 2026-10-12 ruling is pinned in the same file by these tests:
 
@@ -86,7 +88,7 @@ No native view opens the kept copy that the notice line names. Debt: `native-kep
 
 The Worker's shape refusal and its mend of stored damage are built on PR #87, merged (see Built state). This gap is separate from them.
 
-**Status:** ruled. The carry is on main (`75a96b8`, carry-unknown-keys merge commit); the `savedAt` rule is built on main, in `carryUnknownKeys` in `src/merge-rules.mjs`. The Worker deploy of 2026-10-14, from main `7729d31` (merge of PR #99, checkers debts), carries the merge fix (PR #96, integration 2026-10-14 PR). Whether a live unknown field survives is unmeasured, see `live-verification`.
+**Status:** ruled. The carry is on main (`75a96b8` (merge: carry top-level keys the build does not know), carry-unknown-keys commit); the `savedAt` rule is built on main, in `carryUnknownKeys` in `src/merge-rules.mjs`. The Worker deploy of 2026-10-14, from main `7729d31` (merge of PR #99 (checks: check-docs reads debts/; CI runs test:check-records; claim 8), checkers debts), carries the merge fix (PR #96 (Integration 2026-10-14: tally-shift, merge-unknown-keys, weak-tests-68), integration 2026-10-14 PR). Whether a live unknown field survives is unmeasured, see `live-verification`.
 
 Owner ruling 2026-10-14: `mergeLedger` carries unknown top-level keys, and `savedAt` joins the synced ledger. A key that both sides hold with different values keeps the side with the later `savedAt`; a tie, or a side with no `savedAt`, keeps incoming. Its rule and pins are in `saved-state-shape`.
 

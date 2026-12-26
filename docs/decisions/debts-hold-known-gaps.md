@@ -12,6 +12,8 @@ Home: docs/decisions/debts-hold-known-gaps.md
 
 **Holds while:** `check-records.mjs` reads `docs/debts/` (claim 8), and CLAUDE.md lists that folder and `docs/todo.md`.
 
+**Pinned in part by:** `npm run check:records` (claim 8) holds each debt's shape. Which finding is a debt is judged on review.
+
 ## See also
 
 - `records-hold-current-text-only` — a rewrite keeps current text only, and git keeps the history.
