@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 0dfacd6fc6da1aba9128f89cd8dfd77f70f8100e
+Built from commit cd84016c649d9d9c6ced3575067e20393234ffbd
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -42,6 +42,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 | `pushforce-sha-only-after-write` | **Status:** retired 2026-10-14. | [`docs/decisions/pushforce-sha-only-after-write.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/pushforce-sha-only-after-write.md) |
 | `records-hold-current-text-only` | A record states what is true now, in the fewest words. | [`docs/decisions/records-hold-current-text-only.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/records-hold-current-text-only.md) |
 | `ruled-head-hand-elapsed-forward` | **Status:** retired 2026-10-14. | [`docs/decisions/ruled-head-hand-elapsed-forward.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/ruled-head-hand-elapsed-forward.md) |
+| `silent-undo-verdicts` | Kind: process | [`docs/decisions/silent-undo-verdicts.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/silent-undo-verdicts.md) |
 | `stale-push-conflict-pull-two-tap` | **Status:** retired 2026-10-14. | [`docs/decisions/stale-push-conflict-pull-two-tap.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/stale-push-conflict-pull-two-tap.md) |
 | `sync-runs-itself` | Sync runs itself, and there is no toggle. | [`docs/decisions/sync-runs-itself.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/sync-runs-itself.md) |
 | `testing-unfailable-assert-decor` | Kind: process | [`docs/decisions/testing-unfailable-assert-decor.md`](https://github.com/swlshiv/mailaudit/blob/main/docs/decisions/testing-unfailable-assert-decor.md) |
