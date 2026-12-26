@@ -51,7 +51,7 @@ On `web/carry-savedat` at `787e822` (savedAt sync commit), measured 2026-10-14:
 - UTC (`TZ=UTC`): 1328 passed, 0 failed, exit 0. 124.0 s.
 - Machine zone (CDT, not the pinned zone): 1329 passed, 0 failed, exit 0. 126.5 s.
 
-The rise from 1318 to 1329 is the `savedAt` cases. They are 13.7, 13.8pre, 13.8, 33.51 to 33.53, 58.N6pre and 58.N6a to 58.N6d. The rise from 1329 to 1334 is 58.N6e to 58.N6h and 58.N6g-pre. No file under `test/`, `src/` or `worker/` differs between `e641956` and `971e229` (Merge pull request #96 from shivinate7/web/int-2026-10-14) (merge of PR #96 (Integration 2026-10-14: tally-shift, merge-unknown-keys, weak-tests-68), integration 2026-10-14).
+The rise from 1318 to 1329 is the `savedAt` cases. They are 13.7, 13.8pre, 13.8, 33.51 to 33.53, 58.N6pre and 58.N6a to 58.N6d. The rise from 1329 to 1334 is 58.N6e to 58.N6h and 58.N6g-pre. No file under `test/`, `src/` or `worker/` differs between `e641956` and `971e229` (merge of PR #96 (Integration 2026-10-14: tally-shift, merge-unknown-keys, weak-tests-68), integration 2026-10-14).
 
 On `web/carry-savedat` at `c722dd9` (restore savedAt commit), measured 2026-10-14 after the restore stamp:
 
