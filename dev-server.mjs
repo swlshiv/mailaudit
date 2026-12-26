@@ -28,11 +28,17 @@ const TYPES = {
 };
 
 createServer(async (req, res) => {
-  const url = decodeURIComponent((req.url || "/").split("?")[0]);
+  let url;
+  try {
+    url = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    res.writeHead(400).end("bad request");
+    return;
+  }
   const rel = url === "/" ? "index.html" : url.replace(/^\/+/, "");
   const file = path.join(ROOT, rel);
   // don't serve anything above the project root
-  if (!file.startsWith(ROOT)) {
+  if (!file.startsWith(ROOT + path.sep)) {
     res.writeHead(403).end("forbidden");
     return;
   }
@@ -46,6 +52,7 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end("not found");
   }
-}).listen(PORT, () => {
+// Loopback only: it serves the whole checkout, and no other device uses it.
+}).listen(PORT, "127.0.0.1", () => {
   console.log(`mail day ledger → http://localhost:${PORT}`);
 });
