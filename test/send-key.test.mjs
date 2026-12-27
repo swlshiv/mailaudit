@@ -292,7 +292,7 @@ function runThenInterrupt(sb, args) {
     child.stderr.on("data", (d) => {
       err += d;
     });
-    const guard = setTimeout(() => child.kill("SIGKILL"), 20000);
+    const guard = setTimeout(() => child.kill("SIGKILL"), 20000); // time-pinned-ok: a hang guard, cleared when the child closes
     child.on("close", (status, signal) => {
       clearTimeout(guard);
       resolve({ status, signal, out, err });
