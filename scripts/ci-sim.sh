@@ -122,21 +122,62 @@ fetch_hinge() {
   echo "HINGE=$bin" >> "$GITHUB_ENV"
 }
 
-# hinge_do <args>: one hinge call. A failure is a warning, not an end: the tests check the pose they get and fail on a wrong one.
+# hinge_do <args>: one hinge call. A failure is a warning: its confirm can time out after the move landed, so await_pose decides.
 hinge_do() {
   echo "hinge $*"
-  "$HINGE" -d "$SIM_UDID" "$@" || echo "ci-sim: warning: hinge $* failed or timed out; the posture below says what was set"
+  "$HINGE" -d "$SIM_UDID" "$@" || echo "ci-sim: warning: hinge $* failed or timed out; reading the pose"
+}
+
+# The most reads of one await_pose, a second apart.
+POSE_TRIES=60
+
+# await_pose <angle> <tolerance> <orientation|-> <display> [soft]: reads hinge's posture until all of them read as asked.
+# `-` leaves the orientation unread. LCD is the outer display and LCD-1 the inner. `soft` marks a middle step of a pose:
+# a display that never switches there is a warning, because the outer screen may not update after the first close.
+await_pose() {
+  local want="$1" tol="$2" turn="$3" screen="$4" soft="${5:-}" i out="" angle orientation display posed
+  for ((i = 1; i <= POSE_TRIES; i++)); do
+    posed=0
+    if out="$("$HINGE" -d "$SIM_UDID" posture --json)"; then
+      angle="$(sed -n 's/.*"angle": \([^,}]*\).*/\1/p' <<<"$out")"
+      orientation="$(sed -n 's/.*"orientation": "\([^"]*\)".*/\1/p' <<<"$out")"
+      display="$(sed -n 's/.*"activeDisplay": "\([^"]*\)".*/\1/p' <<<"$out")"
+      if [[ "$angle" =~ $DUO_FOLD_ANGLE_RE ]] && [[ "$turn" == - || "$orientation" == "$turn" ]] &&
+        awk -v a="$angle" -v t="$want" -v tol="$tol" 'BEGIN { d = a - t; if (d < 0) d = -d; exit (d <= tol) ? 0 : 1 }'; then
+        posed=1
+        if [[ "$display" == "$screen" ]]; then
+          echo "pose reads angle $angle, orientation $orientation, display $display (read $i)"
+          return 0
+        fi
+      fi
+    fi
+    sleep 1
+  done
+  if [[ -n "$soft" && "${posed:-0}" == 1 ]]; then
+    echo "ci-sim: warning: the display did not switch to $screen after $POSE_TRIES reads"
+    return 0
+  fi
+  die "pose not reached after $POSE_TRIES reads: asked angle $want, orientation $turn, display $screen; last read: ${out:-none}"
 }
 
 pose() {
-  : "${HINGE:?}" "${SIM_UDID:?}"
+  : "${HINGE:?}" "${SIM_UDID:?}" "${RUNNER_WORKSPACE:?}"
+  # The angle's tolerances and pattern have their home in claude-settings bin/duo-fold, which the runner holds with its actions.
+  local fold="${RUNNER_WORKSPACE%/*}/_actions/swlshiv/claude-settings/stable/bin/duo-fold"
+  [[ -f "$fold" ]] || die "no duo-fold at $fold"
+  # shellcheck source=/dev/null
+  source "$fold"
+  local tol="$DUO_FOLD_TOLERANCE" half="$DUO_FOLD_HALF_TOLERANCE"
   case "$1" in
-    flat) hinge_do open; sleep 5 ;;
+    flat) hinge_do open; await_pose 180 "$tol" - LCD-1 ;;
     # The outer screen may not update after the first close, so close, open and close again.
-    closed) hinge_do close; sleep 3; hinge_do open; sleep 3; hinge_do close; sleep 5 ;;
+    closed)
+      hinge_do close; await_pose 0 "$tol" - LCD soft
+      hinge_do open; await_pose 180 "$tol" - LCD-1 soft
+      hinge_do close; await_pose 0 "$tol" - LCD ;;
     # Both stacked poses need a tall window (669 x 951) with the fold across it, which `orient landscape-left` gives.
-    laptop) hinge_do half; sleep 3; hinge_do orient landscape-left; sleep 5 ;;
-    tall) hinge_do open; sleep 3; hinge_do orient landscape-left; sleep 5 ;;
+    laptop) hinge_do half; await_pose 90 "$half" - LCD-1 soft; hinge_do orient landscape-left; await_pose 90 "$half" landscape-left LCD-1 ;;
+    tall) hinge_do open; await_pose 180 "$tol" - LCD-1 soft; hinge_do orient landscape-left; await_pose 180 "$tol" landscape-left LCD-1 ;;
     *) die "unknown pose: $1" ;;
   esac
   hinge_do posture || true

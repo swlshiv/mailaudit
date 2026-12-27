@@ -39,7 +39,7 @@ struct OrphanedView: View {
             }
         }
         .task { try? await model.load() }
-        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }    }
+        .overlay(alignment: .topLeading) { if UITestValue.exposed { DiscardLapsesProbe() } }    }
 
     private var detail: some View {
         ScrollView {
@@ -109,21 +109,14 @@ struct OrphanedView: View {
 /// that destroys the card does not reset it. The UI test reads it to tell a carried-over ask from one that simply timed out.
 @MainActor @Observable final class DiscardLapses {
     static let shared = DiscardLapses()
-    /// Only a seeded UI run exposes the count; a user's VoiceOver never meets it.
-    static let exposed = ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed")
     private(set) var count = 0
     func lapsed() { count += 1 }
 }
 
-/// The count as one 1 pt clear element: it takes no layout, takes no touch, and is exposed to XCUITest only.
+/// Reads the count in its own body, so a lapse redraws the probe and not the page.
 private struct DiscardLapsesProbe: View {
     var body: some View {
-        Color.clear.frame(width: 1, height: 1)
-            .allowsHitTesting(false)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Discard lapses")
-            .accessibilityValue("\(DiscardLapses.shared.count)")
-            .accessibilityIdentifier("discard-lapses")
+        UITestValue(id: "discard-lapses", label: "Discard lapses", value: "\(DiscardLapses.shared.count)")
     }
 }
 

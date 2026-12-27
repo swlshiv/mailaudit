@@ -34,6 +34,7 @@ struct AskPanel: View {
     let cancel: () -> Void
     let confirm: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.askLapse) private var askLapse
 
     var body: some View {
         let panel = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
@@ -49,7 +50,31 @@ struct AskPanel: View {
         .padding(4)
         .background(RoundedRectangle(cornerRadius: 8).fill(paint(.askPanelFill)).shadow(color: Parchment.shadow, radius: 2, y: 1))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(paint(.askPanelBorder), lineWidth: 1))
+        // The lapse this ask runs under, in ms, so a UI test reads it and does not wait it out.
+        .overlay(alignment: .topLeading) {
+            if UITestValue.exposed {
+                UITestValue(id: "ask-lapse", label: "Ask lapse", value: "\(Int((askLapse / .milliseconds(1)).rounded()))")
+            }
+        }
         .zIndex(1)
+    }
+}
+
+/// A value for XCUITest as one 1 pt clear element: it takes no layout and no touch.
+struct UITestValue: View {
+    /// Only a seeded UI run exposes it; a user's VoiceOver never meets it.
+    static let exposed = ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed")
+    let id: String
+    let label: String
+    let value: String
+
+    var body: some View {
+        Color.clear.frame(width: 1, height: 1)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityIdentifier(id)
     }
 }
 
