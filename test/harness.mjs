@@ -79,6 +79,18 @@ for (const k of [
   global[k] = win[k];
 global.requestAnimationFrame = (cb) => setTimeout(cb, 0);
 global.cancelAnimationFrame = (id) => clearTimeout(id);
+/* jsdom's FileReader answers on its own time, and Papa reads a CSV through it too. The count of
+   reads in flight is what dropFile waits on. */
+let reads = 0;
+class TrackedFileReader extends win.FileReader {}
+for (const read of ["readAsText", "readAsDataURL", "readAsArrayBuffer"])
+  TrackedFileReader.prototype[read] = function (...args) {
+    reads++;
+    this.addEventListener("loadend", () => reads--, { once: true });
+    return win.FileReader.prototype[read].apply(this, args);
+  };
+global.FileReader = TrackedFileReader;
+
 /* jsdom implements no scrolling at all, so this method simply isn't there and
    calling it throws. The app scrolls in two places (the canceled reference and
    the Tally view's jump to an order); neither is a claim a test can check —
@@ -971,6 +983,16 @@ export const sleep = (ms) =>
   vclock && Number(ms) >= 1
     ? advanceClock(Number(ms))
     : new Promise((r) => realSetTimeout(r, ms));
+/* Polls for an event the app or a mock produces, on the real clock even while the virtual one
+   is installed, then flushes React. The limit only ends a hang: the caller's assert reads the
+   state afterwards, and a slow machine only takes longer to reach it. */
+export const until = async (done, limit = 8000) => {
+  const t0 = realDateNow();
+  while (!done() && realDateNow() - t0 < limit)
+    await act(async () => await new Promise((r) => realSetTimeout(r, 5)));
+  await drain();
+  return done();
+};
 export const text = () => document.body.textContent;
 export const buttons = () => [...document.querySelectorAll("button")];
 export const btn = (re) => buttons().find((b) => re.test(b.textContent));
@@ -1235,9 +1257,7 @@ export const dropFile = async (name, contents) => {
     });
     zone.dispatchEvent(ev);
   });
-  await act(async () => {
-    await sleep(80); // FileReader is async
-  });
+  await until(() => reads === 0);
 };
 
 /* An OrderWand export, as the real thing is shaped. `rows` are objects keyed by

@@ -97,6 +97,7 @@ import {
   clearSyncStore,
   holdRemotePushes,
   installClock,
+  until,
   uninstallClock,
   text,
   toggleShowing,
@@ -635,12 +636,14 @@ await goTo("orphaned");
 await record(["Ponder"]);
 await sleep(SAVE_WAIT);
 eq(saved().envelopes.length, 1, "10.1 envelope saved before reset");
+installClock(); // the debounce the reset must cancel runs on the virtual clock
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
 await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
-await sleep(800); // past the debounce, which is when a stale value would reappear
+await sleep(800); // virtual: past the debounce, when a stale value would come back
 eq(saved().envelopes ?? [], [], "10.2 envelopes gone and NOT rewritten by the debounce");
 eq(saved().items ?? [], [], "10.3 items gone");
+uninstallClock();
 
 /* ── 11. candidates are derived, so they self-correct ──────────────────── */
 
@@ -889,7 +892,7 @@ await reachFor(/^Reset$/);
 
 await click(btn(/^Reset$/), "reset");
 await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
-await sleep(800);
+await until(() => photoKeys().length === 0);
 eq(photoKeys(), [], "18.3 reset clears the photo store too");
 
 /* ── 19. the two backups, and what each restore does to photo ids ──────── */
@@ -920,10 +923,10 @@ const small = JSON.parse(smallText);
 ok(!small.photos, "19.2 plain backup carries no images");
 eq(small.envelopes[0].photos, ["pho-3"], "19.3 but keeps the ids");
 
+const plainBlob = captured;
 await click(btn(/Backup \+ Photos/), "photo backup");
-await act(async () => {
-  await sleep(60);
-});
+/* a thumbnail is a createObjectURL call too, so wait for the next backup file */
+await until(() => captured !== plainBlob && captured.type === "application/json");
 const bigText = await captured.text();
 const big = JSON.parse(bigText);
 ok(!!big.photos?.["pho-3"], "19.4 photo backup inlines the image");
@@ -1418,6 +1421,8 @@ eq(
 );
 
 /* and the case that used to be conflated with it: the list cannot be read */
+/* the POST and the photo phase after it run on the app's timers, so the clock drives them */
+installClock();
 await boot({ items: ITEMS, received: {} }, [], {
   syncKey: KEY26,
   syncLedger: GONE_LEDGER,
@@ -1442,6 +1447,7 @@ ok(
   /Photos need/i.test(text()),
   "26.13c and it says so rather than reporting them lost"
 );
+uninstallClock();
 
 /* Reset and the other destructive ask stay one at a time */
 await fresh();
@@ -1920,13 +1926,6 @@ const dated30 = (days, ids) => ({
     },
   ],
 });
-/* poll for an event the app emits, bounded, then flush React. No fixed delay. */
-const waitFor30 = async (done, limit = 8000) => {
-  const t0 = Date.now();
-  while (!done() && Date.now() - t0 < limit) await act(async () => await sleep(20));
-  await drain();
-  return done();
-};
 /* the Worker has answered the photo survey, which is what the photo slot is decided on */
 const surveyed30 = () => workerPhotoCalls30().some((c) => c.op === "photoList");
 /* the visible "Lost" on screen, found by its text so it reads the same whatever element
@@ -1946,7 +1945,7 @@ const cardOf30 = (el) => {
 await boot(dated30(8, ["pho-a"]), null, { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
+await until(surveyed30);
 ok(surveyed30(), "30.21a the Worker answered the photo survey, so the absence below is real");
 const tile30b = document.querySelector(LOST_TILE30);
 const card30b = tile30b && cardOf30(tile30b);
@@ -1963,7 +1962,7 @@ ok(
 await boot(dated30(2, ["pho-a"]), null, { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
+await until(surveyed30);
 ok(surveyed30(), "30.22a the Worker answered the photo survey, so the absence below is real");
 ok(
   !!document.querySelector('button[aria-label="View photo"]'),
@@ -1975,7 +1974,7 @@ ok(!lostLeaf30(), "30.22 an envelope 2 days old shows no lost tile, even with ne
 await boot(dated30(8, ["pho-a"]), [["pho-a", jpegOf(1)]], { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(() => photoPuts30().length > 0);
+await until(() => photoPuts30().length > 0);
 ok(photoPuts30().length > 0, "30.23a the photo this device holds reached the Worker");
 ok(!lostLeaf30(), "30.23 an envelope 8 days old, whose photo this device holds, shows no lost tile");
 
@@ -1983,7 +1982,7 @@ ok(!lostLeaf30(), "30.23 an envelope 8 days old, whose photo this device holds, 
 await boot(dated30(8, ["pho-a"]), null, { syncKey: KEY30, syncPhotos: [["pho-a.jpg", jpegOf(1)]] });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
+await until(surveyed30);
 ok(surveyed30(), "30.24a the Worker answered the photo survey, so the absence below is real");
 ok(!lostLeaf30(), "30.24 an envelope 8 days old, whose photo the Worker holds, shows no lost tile");
 
@@ -1995,7 +1994,7 @@ await boot({ items: ITEMS, received: {} }, null, {
 });
 await goTo("orphaned");
 await resume30();
-await waitFor30(() => surveyed30() && (saved().envelopes ?? []).some((e) => e.id === "env-lost"));
+await until(() => surveyed30() && (saved().envelopes ?? []).some((e) => e.id === "env-lost"));
 ok(surveyed30(), "30.25a the merge surveyed the photos it named, so the absence below is real");
 eq(
   saved().envelopes?.find((e) => e.id === "env-lost")?.photos ?? null,
@@ -2011,8 +2010,8 @@ ok(!lostLeaf30(), "30.25 and a merge shows no lost tile, not even for an old env
 await boot(dated30(8, ["pho-a"]), null, { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
-await waitFor30(lostLeaf30, 2000);
+await until(surveyed30);
+await until(lostLeaf30, 2000);
 const leaf30 = lostLeaf30();
 ok(!!leaf30, "30.26a the lost tile is on screen");
 ok(!!leaf30 && !leaf30.closest("button"), "30.26 the lost tile is not a button and sits inside none");
@@ -2035,7 +2034,7 @@ setServerLedger(
 );
 addSyncPhoto("pho-a.jpg", jpegOf(1));
 await resume30();
-await waitFor30(() => !!document.querySelector('button[aria-label="View photo"]'));
+await until(() => !!document.querySelector('button[aria-label="View photo"]'));
 ok(
   !!document.querySelector('button[aria-label="View photo"]'),
   "30.26d the photo arrived, so its slot is a View photo button now"
@@ -2049,13 +2048,13 @@ ok(!document.querySelector('[role="dialog"]'), "30.26e and the viewer stays shut
 await boot(dated30(8, ["pho-a"]), null, { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
-await waitFor30(lostLeaf30, 2000);
+await until(surveyed30);
+await until(lostLeaf30, 2000);
 ok(!!lostLeaf30(), "30.27a a known survey shows the lost tile first");
 const lists30 = photoLists30();
 setSyncPhotosRefused(true);
 await wakeWorker();
-await waitFor30(() => photoLists30() > lists30);
+await until(() => photoLists30() > lists30);
 ok(photoLists30() > lists30, "30.27b the Worker's photo list was asked again, and refused");
 ok(!lostLeaf30(), "30.27 an unknown survey clears the lost tile");
 ok(
@@ -2067,8 +2066,8 @@ setSyncPhotosRefused(false);
 await boot(dated30(8, ["pho-a"]), null, { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
-await waitFor30(lostLeaf30, 2000);
+await until(surveyed30);
+await until(lostLeaf30, 2000);
 ok(!!lostLeaf30(), "30.28a a known survey shows the lost tile first");
 const realKeys30 = win.photos.keys;
 let keyReads30 = 0;
@@ -2077,7 +2076,7 @@ win.photos.keys = async () => {
   throw new Error("idb unreadable");
 };
 await wakeWorker();
-await waitFor30(() => keyReads30 > 0);
+await until(() => keyReads30 > 0);
 win.photos.keys = realKeys30;
 ok(keyReads30 > 0, "30.28b the next survey read this device's photo store, and it threw");
 ok(!lostLeaf30(), "30.28 an unreadable survey clears the lost tile");
@@ -2099,8 +2098,8 @@ ok(
 await boot(dated30(8, ["pho-a"]), null, { syncKey: KEY30 });
 await goTo("orphaned");
 await wakeWorker();
-await waitFor30(surveyed30);
-await waitFor30(lostLeaf30, 2000);
+await until(surveyed30);
+await until(lostLeaf30, 2000);
 ok(!!lostLeaf30(), "30.29a a known survey shows the lost tile first");
 ok(!document.querySelector('button[aria-label="View photo"]'), "30.29b and the slot is no thumbnail yet");
 {
@@ -2120,8 +2119,8 @@ ok(!document.querySelector('button[aria-label="View photo"]'), "30.29b and the s
   Date.now = () => realNow() + 3 * IDLE_MS_30;
   try {
     await fireSyncRev(syncRev() + 1, peer);
-    await waitFor30(() => photoKeys().includes("pho-a"));
-    await waitFor30(() => !!document.querySelector('button[aria-label="View photo"]'), 2000);
+    await until(() => photoKeys().includes("pho-a"));
+    await until(() => !!document.querySelector('button[aria-label="View photo"]'), 2000);
   } finally {
     Date.now = realNow;
   }
@@ -3592,7 +3591,7 @@ eq(
 );
 
 /* a refund is the stamp that changes the numbers */
-await sleep(5);
+await sleep(5); // time-pinned-ok: a floor so the next updatedAt is later; a longer sleep only widens the gap
 await stampPkg(/Alpha Cards/, "Refunded");
 ok(!card(/Alpha Cards/), "37.16 a refunded package leaves the list");
 ok(
@@ -3820,15 +3819,17 @@ ok(
 );
 await stampPkg(/Alpha Cards/, "Claim Filed", "");
 await sleep(SAVE_WAIT);
+installClock(); // the debounce the reset must cancel runs on the virtual clock
 await reachFor(/^Reset$/);
 await click(btn(/^Reset$/), "reset");
 await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
-await sleep(800); // past the debounce, which is when a stale value would reappear
+await sleep(800); // virtual: past the debounce, when a stale value would come back
 eq(saved().stamps ?? {}, {}, "37.50 Reset clears stamps and the debounce does not write them back");
 ok(
   saved().recent?.some((e) => e.kind === "stamp"),
   "37.50b and Reset does not clear the log, so the stamp's row stays in it"
 );
+uninstallClock();
 
 await boot({ items: ITEMS, received: {} }, null, { syncKey: "device-37-key" });
 await stampPkg(/Alpha Cards/, "Claim Filed", "pushed");
@@ -5134,7 +5135,7 @@ const PHOTO_WAIT47 = 1500; /* the photo phase follows the ledger POST by one sec
      for a clock: the apply follows the rev and the 1.5 s read, and the save
      debounce adds 500 ms after it. A fixed sleep here raced that chain. */
   win.photos.keys = async () => {
-    await sleep(1500);
+    await sleep(1500); // time-pinned-ok: the fake slow store's own delay; the test waits on the ledger write, so a longer read changes nothing
     throw new Error("local photo store unreadable");
   };
   const carriesPho = (v) => {
@@ -5527,7 +5528,7 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   await click(lineRow(/Alpha Cards/, "Lightning Bolt"), "check Lightning Bolt in");
   await sleep(SAVE_WAIT);
   const checkedCopy = saved(); /* what the other device holds */
-  await sleep(5); /* a later change has to read a later time */
+  await sleep(5); // time-pinned-ok: a floor so the un-check reads a later time; a longer sleep only widens the gap
   await click(lineRow(/Alpha Cards/, "Lightning Bolt"), "un-check Lightning Bolt");
   await sleep(SAVE_WAIT);
   ok(typeof saved().receivedAt?.[K] === "number", "49.A1 an un-check writes its time");
@@ -5617,11 +5618,13 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   ok(typeof backedUp.receivedAt?.[K] === "number", "49.C3 it survives a reload into the Backup file");
 
   await openHistory();
+  installClock(); // the debounce the reset must cancel runs on the virtual clock
   await reachFor(/^Reset$/);
   await click(btn(/^Reset$/), "reset");
   await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
-  await sleep(800); /* past the debounce, when a stale value would come back */
+  await sleep(800); // virtual: past the debounce, when a stale value would come back
   eq(saved().receivedAt ?? {}, {}, "49.C4 Reset clears receivedAt, and the debounce does not write it back");
+  uninstallClock();
 }
 
 /* ---- 86. the check-in time (checkedInAt; plan check-in-time-field, act 1). A check-in is a count
@@ -5680,12 +5683,14 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
 
   await boot({ items: ITEMS, received: { [K]: 1 }, receivedAt: { [K]: 100 }, checkedInAt: { [K]: 100 } }, null, { syncKey: KEY49 });
   await openHistory();
+  installClock(); // the debounce the reset must cancel runs on the virtual clock
   await reachFor(/^Reset$/);
   await click(btn(/^Reset$/), "reset");
   await click(btn(/Tap Again to Clear \d+ Cards?/), "confirm reset");
-  await sleep(800); /* past the debounce, when a stale value would come back */
+  await sleep(800); // virtual: past the debounce, when a stale value would come back
   eq(saved().received ?? {}, {}, "86.6 scope: Reset cleared the counts");
   eq(saved().checkedInAt, {}, "86.6a Reset clears checkedInAt, and the debounce does not write it back");
+  uninstallClock();
 
   /* the merge: each key takes the time of the side that won that key's receivedAt */
   const side = (received, receivedAt, checkedInAt) => ({
@@ -5934,8 +5939,9 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
      autoMerge stands down while one is open */
   await boot({ items: ITEMS, received: { [K]: 1 }, receivedAt: { [K]: 100 } }, null, { syncKey: KEY49 });
   await openSync();
+  const posted1 = workerPosts().length;
   await wakePush();
-  await sleep(60);
+  await until(() => workerPosts().length > posted1);
   const local = saved();
   setServerLedger(
     asRemote({ ...local, received: {}, receivedAt: { [K]: 1100 } })
@@ -5962,8 +5968,9 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
   /* the quiet unattended merge, whose only change is that stamp removal */
   await boot({ items: ITEMS, received: {}, stamps: STAMPED50 }, null, { syncKey: KEY49 });
   await openSync();
+  const posted2 = workerPosts().length;
   await wakePush();
-  await sleep(60);
+  await until(() => workerPosts().length > posted2);
   setServerLedger(
     asRemote({ items: ITEMS, received: {}, receivedAt: {}, envelopes: [], stamps: STAMP_GONE50 })
   );
@@ -5977,8 +5984,9 @@ const freshKeyed49 = () => boot({ items: ITEMS, received: {} }, null, { syncKey:
      had. The quiet merge takes it, and leaves no notice. */
   await boot({ items: ITEMS, received: {} }, null, { syncKey: KEY49 });
   await openSync();
+  const posted3 = workerPosts().length;
   await wakePush();
-  await sleep(60);
+  await until(() => workerPosts().length > posted3);
   setServerLedger(
     asRemote({ items: ITEMS, received: {}, receivedAt: {}, envelopes: [], stamps: STAMP_GONE50 })
   );
