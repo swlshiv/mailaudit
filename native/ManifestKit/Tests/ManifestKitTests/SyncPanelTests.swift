@@ -136,7 +136,7 @@ final class SyncPanelTests: SyncTestCase {
         XCTAssertEqual(failed, .unknown)
         XCTAssertEqual(client.lastSyncAt, stamp, "a failed call is not agreement")
 
-        try await Task.sleep(for: .milliseconds(5))
+        try await Task.sleep(for: .milliseconds(5))  // time-pinned-ok: a floor so the next stamp reads later; a longer wake only widens the gap
         let t1 = Self.nowMs
         let again = await client.pull()
         XCTAssertEqual(again, .applied)

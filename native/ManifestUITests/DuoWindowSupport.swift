@@ -109,7 +109,7 @@ extension XCTestCase {
     func keepShot(_ app: XCUIApplication, _ name: String) {
         guard ProcessInfo.processInfo.environment["DUO_SHOTS"] != nil else { return }
         print("DUO-SHOT \(name)")
-        Thread.sleep(forTimeInterval: 4)
+        Thread.sleep(forTimeInterval: 4)  // time-pinned-ok: holds the screen for an outside simctl shot, off unless DUO_SHOTS; no assert reads the time
     }
 }
 

@@ -70,9 +70,9 @@ actor PhotoFakeTransport: PhotoTransport {
     private(set) var getCalls: [String] = []
     private(set) var listCancelled = 0
 
-    /// A put or list in `.hang` mode waits this long unless it is cancelled. A run that Stop does not
-    /// cancel still ends, so a missing Stop fails an assert and does not hang the suite.
-    static let hangSeconds = 4
+    /// A put or list in `.hang` mode waits until it is cancelled. This is only a hang guard: a run that Stop
+    /// does not cancel ends here and fails by name, so a missing Stop does not hang the suite.
+    static let hangCapSeconds = 60
 
     init(held: [String: Data] = [:], list: ListMode = .names, put: PutMode = .ok,
          putModes: [String: PutMode] = [:], getFailNames: Set<String> = [],
@@ -99,10 +99,11 @@ actor PhotoFakeTransport: PhotoTransport {
         case .unknown: return nil
         case .down: throw PhotoFakeNetworkDown()
         case .hang:
-            do { try await Task.sleep(for: .seconds(Self.hangSeconds)) } catch {
+            do { try await Task.sleep(for: .seconds(Self.hangCapSeconds)) } catch {  // time-pinned-ok: a hang guard; a cancel ends it, and reaching its end fails the case
                 listCancelled += 1
                 throw error
             }
+            XCTFail("hang guard: the list call in .hang mode was never cancelled")
             return held.keys.sorted()
         }
     }
@@ -115,10 +116,11 @@ actor PhotoFakeTransport: PhotoTransport {
         case .tooLarge: throw PhotoTransportError.tooLarge
         case .fail: throw PhotoFakeNetworkDown()
         case .hang:
-            do { try await Task.sleep(for: .seconds(Self.hangSeconds)) } catch {
+            do { try await Task.sleep(for: .seconds(Self.hangCapSeconds)) } catch {  // time-pinned-ok: a hang guard; a cancel ends it, and reaching its end fails the case
                 putCancelled.append(name)
                 throw error
             }
+            XCTFail("hang guard: the put of \(name) in .hang mode was never cancelled")
             held[name] = data
         case .hold:
             await hold?.enter()

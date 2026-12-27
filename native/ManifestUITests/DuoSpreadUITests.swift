@@ -211,12 +211,12 @@ final class DuoSpreadUITests: XCTestCase {
             expect(app.byID("tally-copy:\(key)"), on: .right, in: app, "the copy tally-copy:\(key)")
         }
 
-        Thread.sleep(forTimeInterval: 0.5)  // a row that does move has stopped by now
         let after = app.elements(prefix: "tally-row:")
         XCTAssertEqual(after.count, rows.count, "a tap on a row changed how many rows the list holds")
         for row in after {
             guard let was = before[row.identifier] else { XCTFail("a tap on a row added the list row \(row.identifier)"); continue }
-            XCTAssertTrue(sameFrame(row.frame, was), "a tap on Lightning Bolt moved \(row.identifier) from \(was) to \(row.frame): a row tap must change the right page only")
+            let now = row.settledFrame()
+            XCTAssertTrue(sameFrame(now, was), "a tap on Lightning Bolt moved \(row.identifier) from \(was) to \(now): a row tap must change the right page only")
         }
 
         let scan = app.partsInFoldStrip(prefixes: ["tally-"])
@@ -313,9 +313,12 @@ final class DuoSpreadUITests: XCTestCase {
         expect(lowerCell, on: .left, in: app, "the lower envelope's list cell \(two.ids[1])")
         let upperBefore = upperCell.frame, lowerBefore = lowerCell.frame
 
+        // The heading ends in its envelope's card count, which the two envelopes do not share (openFlatOrphanedWithTwo).
+        let upperCount = upperCell.label.lowercased().contains("\u{00B7} 2 cards") ? "\u{00B7} 2 cards" : "\u{00B7} 1 card"
         upperCell.tap()
         expect(title, on: .right, in: app, "the right page's heading orphaned-detail-title")
-        Thread.sleep(forTimeInterval: 0.3)  // a tap that does change the pick has rendered by now
+        XCTAssertTrue(waitUntil { title.label.lowercased().hasSuffix(upperCount) },
+                      "a tap on the upper cell left the right page on \(title.label), which does not end in \(upperCount)")
         let upper = title.label
         expect(app.byID("assign:D1::Delta Cards"), on: .right, in: app, "the candidate's button assign:D1::Delta Cards")
 
@@ -328,9 +331,9 @@ final class DuoSpreadUITests: XCTestCase {
         upperCell.tap()
         XCTAssertTrue(waitForLabel(title, upper), "a tap back on the upper cell left the right page on \(lower), not \(upper)")
 
-        Thread.sleep(forTimeInterval: 0.5)
-        XCTAssertTrue(sameFrame(upperCell.frame, upperBefore), "a tap moved the upper cell from \(upperBefore) to \(upperCell.frame): a row tap must change the right page only")
-        XCTAssertTrue(sameFrame(lowerCell.frame, lowerBefore), "a tap moved the lower cell from \(lowerBefore) to \(lowerCell.frame): a row tap must change the right page only")
+        let upperNow = upperCell.settledFrame(), lowerNow = lowerCell.settledFrame()
+        XCTAssertTrue(sameFrame(upperNow, upperBefore), "a tap moved the upper cell from \(upperBefore) to \(upperNow): a row tap must change the right page only")
+        XCTAssertTrue(sameFrame(lowerNow, lowerBefore), "a tap moved the lower cell from \(lowerBefore) to \(lowerNow): a row tap must change the right page only")
 
         let scan = app.partsInFoldStrip(prefixes: Self.orphanedPrefixes)
         XCTAssertGreaterThan(scan.seen, 0, "the fold scan found no Orphaned part, so it proves nothing")

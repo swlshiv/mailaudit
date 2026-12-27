@@ -61,7 +61,7 @@ final class SyncPostTimerTests: SyncTestCase {
         try store.commitReceived(Self.keyA, count: 1)
         guard await armed("a local check-in arms the POST timer") else { return }
         XCTAssertEqual(gate.delays, [1234], "one timer, and its delay comes from the bundle")
-        await settle()
+        await settle(parked: [.post])
         XCTAssertEqual(net.requests.count, 0, "nothing leaves before the timer returns")
 
         gate.release()
@@ -88,7 +88,7 @@ final class SyncPostTimerTests: SyncTestCase {
         guard await armed("the first save of the burst arms the POST timer") else { return }
         try store.commitReceived(Self.keyA, count: 2)
         try store.commitReceived(Self.keyB, count: 1)
-        await settle()
+        await settle(parked: [.post])
         XCTAssertEqual(gate.delays, [post], "later saves do not move the timer: a re-armed timer would sleep again")
         XCTAssertEqual(net.requests.count, 0)
 
@@ -121,7 +121,7 @@ final class SyncPostTimerTests: SyncTestCase {
         try store.commitReceived(Self.keyB, count: 1)
         guard await armed("a check-in after the fire arms a new timer", count: 2) else { return }
         XCTAssertEqual(gate.delays, [post, post])
-        await settle()
+        await settle(parked: [.post])
         XCTAssertEqual(net.requests.count, 1, "the second POST waits for its timer")
         gate.release()
         let out = await net.waitForRequests(2)
@@ -251,7 +251,7 @@ final class SyncPostTimerTests: SyncTestCase {
         XCTAssertEqual(store.received(), [Self.keyC: 2], "anchor: the restore was applied")
         guard await armed("a restore arms the POST timer") else { return }
         XCTAssertEqual(gate.delays, [1234], "one timer, and its delay comes from the bundle")
-        await settle()
+        await settle(parked: [.post])
         XCTAssertEqual(net.requests.count, 0, "nothing leaves before the timer returns")
 
         gate.release()
@@ -280,7 +280,7 @@ final class SyncPostTimerTests: SyncTestCase {
         XCTAssertEqual(store.received(), [:], "anchor: the reset was applied")
         guard await armed("a reset arms the POST timer") else { return }
         XCTAssertEqual(gate.delays, [1234], "one timer, and its delay comes from the bundle")
-        await settle()
+        await settle(parked: [.post])
         XCTAssertEqual(net.requests.count, 0, "nothing leaves before the timer returns")
 
         gate.release()
