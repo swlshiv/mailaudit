@@ -2448,11 +2448,18 @@ const headerDragPoints = () => {
   seller.parentElement.scrollIntoView({ block: "center", behavior: "instant" });
   const s = rectOf(seller);
   const m = rectOf(meta);
+  /* the line is cut off with an ellipsis, so the date can lie past the card: a drag released there
+     sends the header no click. The drag ends inside what the line shows. */
+  const x1 = Math.min(m.left + Math.min(40, m.width / 2), meta.parentElement.getBoundingClientRect().right - 4);
+  const y1 = m.top + m.height / 2;
+  let both = seller.parentElement;
+  while (!both.contains(meta)) both = both.parentElement;
   return {
     x0: s.left + 1,
     y0: s.top + s.height / 2,
-    x1: m.left + Math.min(40, m.width / 2),
-    y1: m.top + m.height / 2,
+    x1,
+    y1,
+    onHeader: both.contains(document.elementFromPoint(x1, y1)),
     cx: s.left + Math.min(s.width / 2, 30),
     cy: s.top + s.height / 2,
   };
@@ -2785,6 +2792,8 @@ async function orderIdCheck(browser, width, touch) {
       const pts = await page.evaluate(headerDragPoints);
       if (!pts) {
         fail(name, "the seller name or the date line of Alpha's header was not found");
+      } else if (!pts.onHeader) {
+        fail(name, "the drag would end off Alpha's header, so it cannot show whether a drag collapses the card");
       } else {
         await page.mouse.move(pts.x0, pts.y0);
         await page.mouse.down();
