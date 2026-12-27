@@ -113,7 +113,7 @@ public final class SyncClient {
     /// The newest rev heard while a call was out. One GET follows that call if its reply is older.
     private var heardRev = 0
     private var socketTask: Task<Void, Never>?
-    /// Every task the client started that has not ended, cancelled ones included. `inflight` holds the calls.
+    /// Starts the client's tasks. A debug build holds the unended ones, cancelled ones included, for drain(). `inflight` holds the calls.
     private let own = OwnTasks()
     /// The POST timer. Set at the first local save of a burst and not moved by later ones; nil once it
     /// fires (sync-runs-itself, auto-apply-happens-now).
@@ -307,6 +307,8 @@ public final class SyncClient {
 
     // MARK: draining
 
+#if DEBUG
+
     /// A loop a test holds waiting (its sleep not released, its connection open), so drain() must not wait for it.
     enum Parked { case post, retry, socket }
 
@@ -334,16 +336,21 @@ public final class SyncClient {
         case .socket: socketTask
         }
     }
+#endif
 
-    /// The unended tasks. Locked, so a task counts from the moment a caller off the main actor starts it.
+    /// Starts tasks. A debug build, which the tests are, also holds the unended ones. Locked, so a task counts from the moment
+    /// a caller off the main actor starts it.
     private final class OwnTasks: @unchecked Sendable {
+#if DEBUG
         private let lock = NSLock()
         private var tasks: [UUID: Task<Void, Never>] = [:]
 
         var running: [Task<Void, Never>] { lock.withLock { Array(tasks.values) } }
+#endif
 
         @discardableResult
         func start(_ body: @escaping @MainActor @Sendable () async -> Void) -> Task<Void, Never> {
+#if DEBUG
             let id = UUID()
             // The lock is held until the task is stored, so its removal cannot run first.
             lock.lock()
@@ -354,9 +361,14 @@ public final class SyncClient {
             }
             tasks[id] = task
             return task
+#else
+            return Task { @MainActor in await body() }
+#endif
         }
 
+#if DEBUG
         private func end(_ id: UUID) { lock.withLock { tasks[id] = nil } }
+#endif
     }
 
     // MARK: flows
