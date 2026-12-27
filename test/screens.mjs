@@ -95,7 +95,7 @@
         count"). At each form with a mouse at rest on a row, and at each form touch with a row
         in view, in Packages and in Tally: a mocked Worker pushes {rev} over the socket and
         answers the GET with a ledger that adds rows above the row. 16a: the reply is applied
-        within 1.5 s (a hover is not a press, so nothing holds it). 16b: once it has landed
+        within 1.5 s of the page's own clock (a hover is not a press, so nothing holds it). 16b: once it has landed
         (up to 13 s, so a build that still waits lands too), the row has moved no more than
         0.5px and is still under the pointer, merge notice and new rows included.
         Chromium anchors scroll natively. Whether the owner's WebKit does is unmeasured, so the
@@ -549,7 +549,7 @@ async function openRecent(page) {
   await cell.waitFor({ timeout: 4000 }).catch(() => {});
   if (!(await cell.count())) return false;
   await cell.click({ timeout: 3000 });
-  await page.waitForTimeout(250);
+  await undoControl(page).waitFor({ timeout: 4000 }).catch(() => {});
   return true;
 }
 /* Every element's drawn box in the viewport, keyed by its path from the body, with the text it
@@ -627,6 +627,13 @@ async function settleAnimations(page) {
   return still.length ? still : null;
 }
 
+/* settleAnimations with its verdict: a page still moving at the bound is reported under `name`. */
+async function atRest(page, name) {
+  const still = await settleAnimations(page);
+  if (still)
+    fail(name, `still animating ${ANIMATION_BOUND_MS}ms later, so the page was not read at rest: ${still.slice(0, 3).join("; ")}`);
+}
+
 async function recentUndoCheck(browser, width) {
   const [closed, open, undone] = RECENT_STATES.map((s) => `${s} ${width}px`);
   const { ctx, page, pageErrors } = await openSeeded(browser, width, { ledger: recentLedger() });
@@ -648,7 +655,7 @@ async function recentUndoCheck(browser, width) {
     checks++;
     if (await undoControl(page).count()) fail(closed, "the closed row shows an Undo control before the panel opens");
     await recentCell(page).click({ timeout: 3000 });
-    await page.waitForTimeout(250);
+    await undoControl(page).waitFor({ timeout: 4000 }).catch(() => {});
     checks++;
     if (!(await undoControl(page).count())) fail(open, "the open panel holds no Undo control for the live row");
     /* bring UNDO into view first, so any scroll that follows the tap is the app's, not the click's */
@@ -694,7 +701,7 @@ async function recentUndoCheck(browser, width) {
     if (!(await page.getByText("Undo a tap").count()))
       fail(undone, "with the panel still open, the cell does not read Undo a tap after the last undo");
     await recentCell(page).click({ timeout: 3000 });
-    await page.waitForTimeout(250);
+    await atRest(page, undone);
     checks++;
     if (!(await page.getByText("Nothing to undo").count()))
       fail(undone, "after the panel closes, the cell does not read Nothing to undo");
@@ -724,7 +731,7 @@ async function recentSubjectCheck(browser, width) {
       return;
     }
     await subject.click({ timeout: 3000 });
-    await page.waitForTimeout(300);
+    await atRest(page, name);
     checks++;
     if (!(await undoControl(page).count()))
       fail(name, "tapping the subject text undid the row; only the Undo control may be a tap target");
@@ -772,7 +779,7 @@ async function showView(page, view) {
   } catch {
     return false;
   }
-  await page.waitForTimeout(250);
+  await atRest(page, `tab ${view} ${page.viewportSize().width}px`);
   return true;
 }
 
@@ -804,7 +811,8 @@ async function filterPopoverWidest(page) {
   if (!(await filters.click({ timeout: 3000 }).then(() => true, () => false)))
     return { ok: false, why: "no Filters button on this view" };
   const dialog = page.locator('[role="dialog"][aria-label="Filters"]');
-  await page.waitForTimeout(150);
+  await dialog.waitFor({ timeout: 4000 }).catch(() => {});
+  await atRest(page, "overflow filters");
   const grid = await page.evaluate(overflowOf);
   const picked = await page.evaluate(() => {
     const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
@@ -822,10 +830,9 @@ async function filterPopoverWidest(page) {
   });
   if (picked === "nohead") return { ok: false, why: 'no "Sorted by" head in the Filters popover' };
   if (picked === "noopt") return { ok: false, why: "the Sorted by grid holds no option" };
-  await page.waitForTimeout(150);
+  await atRest(page, "overflow filters, longest sort label");
   const row = await page.evaluate(overflowOf);
   if (await dialog.count()) await filters.click({ timeout: 3000 }).catch(() => {});
-  await page.waitForTimeout(150);
   return { ok: true, sw: Math.max(grid.sw, row.sw), iw: row.iw };
 }
 
@@ -838,7 +845,6 @@ async function overflowChecks(browser, widths) {
     }
     for (const width of widths) {
       await page.setViewportSize({ width, height: heightFor(width) });
-      await page.waitForTimeout(200);
       for (const view of VIEWS) {
         checks++;
         if (!(await showView(page, view))) {
@@ -976,7 +982,7 @@ async function rowShiftCheck(browser, { view, anchorText, expand, showAll, stopS
     await showView(page, view);
     if (expand) {
       await page.locator("button", { hasText: anchorText }).first().click();
-      await page.waitForTimeout(250);
+      await atRest(page, name);
     }
     const start = await page.evaluate(measureRows, { anchorText, radius: CARD_RADIUS_PX });
     if (!start || start.length < 3) {
@@ -1009,7 +1015,7 @@ async function rowShiftCheck(browser, { view, anchorText, expand, showAll, stopS
         fail(name, `${label}: the tap on "${tapped.key}" did not save to received`);
         return;
       }
-      await page.waitForTimeout(600);
+      await atRest(page, name);
       const after = await page.evaluate(measureRows, { anchorText, radius: CARD_RADIUS_PX });
       if (!after) {
         fail(name, `${label}: the card is gone after the tap on "${tapped.key}"`);
@@ -1090,7 +1096,7 @@ async function discardArmCheck(browser, width) {
       fail(name, "the first tap did not open the Discard ask");
       return;
     }
-    await page.waitForTimeout(300);
+    await atRest(page, name);
     const moved = await page.evaluate(boxesMovedSince, TAP_TOLERANCE_PX);
     if (moved.gone)
       fail(name, `${moved.gone} element(s) left the page when Discard was armed`);
@@ -1286,9 +1292,9 @@ async function barCheck(browser, width) {
        proves nothing, so that case is a failure too. */
     for (const view of ["Tally", "Packages"]) {
       await page.locator(BAR_SEL).getByRole("button", { name: new RegExp(`^${view}`) }).click();
-      await page.waitForTimeout(250);
+      await atRest(page, name);
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(250);
+      await atRest(page, name);
       const at = await page.evaluate(barState);
       const last = await page.evaluate(lastRowBottom);
       const stackTop = at.pill ? Math.min(at.pill.top, at.bar.top) : at.bar.top;
@@ -1303,7 +1309,17 @@ async function barCheck(browser, width) {
       await cdp.send("Emulation.setSafeAreaInsetsOverride", {
         insets: { top: 0, bottom: HOME_INDICATOR_PX, left: 0, right: 0 },
       });
-      await page.waitForTimeout(250);
+      /* the override restyles on the renderer's own time: wait for the lift, then judge it */
+      await page
+        .waitForFunction(
+          ([sel, want]) => {
+            const bar = document.querySelector(sel);
+            return !!bar && innerHeight - bar.getBoundingClientRect().bottom >= want;
+          },
+          [BAR_SEL, HOME_INDICATOR_PX + BAR_BOTTOM_PX - 1],
+          { timeout: ANIMATION_BOUND_MS }
+        )
+        .catch(() => {});
       const inset = await page.evaluate(barState);
       const lift = inset.vh - inset.bar.bottom;
       if (lift < HOME_INDICATOR_PX + BAR_BOTTOM_PX - 1)
@@ -1351,7 +1367,7 @@ async function ledgerCheck(browser, width) {
       return;
     }
     await page.locator(BAR_SEL).getByRole("button", { name: /^Ledger/ }).click();
-    await page.waitForTimeout(250);
+    await atRest(page, name);
     const controls = await page.evaluate(ledgerState);
     /* the gap from the ruled head to the Ledger title is pinned to its decided 16px
        (decision spacing-on-4px-grid, ruled 2026-10-12). */
@@ -1382,7 +1398,7 @@ async function ledgerCheck(browser, width) {
     }
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(250);
+    await atRest(page, name);
     const at = await page.evaluate(barState);
     const after = await page.evaluate(ledgerState);
     const resetAtBottom = after.find((x) => /^Reset$/.test(x.name));
@@ -1410,13 +1426,16 @@ async function syncPanelCheck(browser, width) {
       return;
     }
     await page.locator(BAR_SEL).getByRole("button", { name: /^Ledger/ }).click();
-    await page.waitForTimeout(250);
+    await atRest(page, name);
     const syncCell = page.locator("button", { hasText: /^Sync/ }).first();
     if (!(await syncCell.count())) {
       fail(name, "no Sync cell on the Ledger tab");
     } else {
       await syncCell.click();
-      await page.waitForTimeout(250);
+      /* the key field draws once hasKey() resolves, so a GitHub control has had its chance by then */
+      await page
+        .waitForSelector('input[aria-label="Sync key"]', { timeout: 4000 })
+        .catch(() => fail(name, "the Sync panel drew no key field, so its controls cannot be judged"));
     }
     const names = await page.evaluate(() =>
       [...document.querySelectorAll("button")].map((b) => b.textContent.trim())
@@ -1556,7 +1575,7 @@ async function filterPopoverCheck(browser, { width, height }) {
       fail(name, "no Filters button on Packages");
       return;
     }
-    await page.waitForTimeout(150);
+    await atRest(page, name);
     const g = await page.evaluate(() => {
       const box = (el) => {
         if (!el) return null;
@@ -1590,7 +1609,7 @@ async function filterPopoverCheck(browser, { width, height }) {
        the Filters heading must stay on screen (decision ledger-tab-holds-options) */
     if (width === 375 && height === 667) {
       await page.getByRole("button", { name: /Exact Dates/ }).click({ timeout: 3000 }).catch(() => {});
-      await page.waitForTimeout(150);
+      await atRest(page, name);
       const heading = await page.evaluate(() => {
         const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
         const h = d?.querySelector("h2");
@@ -1611,9 +1630,9 @@ async function filterPopoverCheck(browser, { width, height }) {
     /* the dot is visible in forced colors, where a background colour is dropped, so it needs its own edge
        (decision ledger-tab-holds-options). A range is picked first, so the dot is on the button. */
     await page.getByRole("button", { name: "45 Days", exact: true }).click({ timeout: 3000 }).catch(() => {});
-    await page.waitForTimeout(150);
+    await atRest(page, name);
     await page.emulateMedia({ forcedColors: "active" });
-    await page.waitForTimeout(150);
+    await atRest(page, name);
     const dot = await page.evaluate(() => {
       const b = [...document.querySelectorAll("button")].find((x) => /^Filters/.test(x.getAttribute("aria-label") ?? ""));
       const el = b?.querySelector(".mdl-dot");
@@ -1654,7 +1673,7 @@ async function canceledPageCheck(browser, width) {
       fail(name, "no Canceled card on the Ledger tab");
       return;
     }
-    await page.waitForTimeout(150);
+    await atRest(page, name);
     const stuck = await page.evaluate(() => {
       const sec = document.querySelector('section[aria-label="Canceled orders"]');
       if (!sec) return { page: false };
@@ -1834,7 +1853,7 @@ async function openScreenState(page, state) {
   if (state === "Tally card open") {
     if (!(await showView(page, "Tally"))) return false;
     await page.locator("button", { hasText: "Lightning Bolt" }).first().click();
-    await page.waitForTimeout(250);
+    await atRest(page, `open ${state}`);
     return true;
   }
   if (state === "Photo viewer") {
@@ -1854,7 +1873,6 @@ async function openScreenState(page, state) {
     try {
       /* Beta Games is unstamped in both fixtures, so its bulk row has "Stamp" */
       await page.getByText("Beta Games", { exact: true }).first().click({ timeout: 3000 });
-      await page.waitForTimeout(250);
       await page.getByRole("button", { name: "Stamp", exact: true }).first().click({ timeout: 3000 });
       await page.waitForSelector('input[aria-label="Stamp note"]', { timeout: 4000 });
     } catch {
@@ -1944,7 +1962,7 @@ async function axeCheck(browser, width) {
         fail(name, "the state did not open, so it cannot be scanned");
         continue;
       }
-      await page.waitForTimeout(150);
+      await atRest(page, name);
       await axeScan(page, name);
     }
     for (const e of pageErrors) fail(`axe ${width}px`, `page error: ${e}`);
@@ -2142,7 +2160,7 @@ async function touchCheck(browser, width) {
         fail(stateName, "the state did not open, so it cannot be measured");
         continue;
       }
-      await page.waitForTimeout(150);
+      await atRest(page, stateName);
       /* measureTouch scrolls and hit-tests in one evaluate. The running head's stuck flag from an earlier
          scroll clears a frame later, and until then the head covers the top of the targets under it. */
       await page.evaluate(() => scrollTo(0, 0));
@@ -2285,7 +2303,7 @@ async function stampChipCheck(browser, width) {
       fail(name, "the Stamp editor did not open, so its chips cannot be measured");
       return;
     }
-    await page.waitForTimeout(150);
+    await atRest(page, name);
     const count = await page.evaluate(() => document.querySelectorAll("button.mdl-chip").length);
     if (count !== STAMP_CHIPS) {
       fail(name, `${count} stamp chips, want ${STAMP_CHIPS}`);
@@ -2333,7 +2351,7 @@ async function sortedByRuleCheck(browser, width) {
       fail(name, "no Filters button on Packages");
       return;
     }
-    await page.waitForTimeout(150);
+    await atRest(page, name);
     const res = await page.evaluate(() => {
       const d = document.querySelector('[role="dialog"][aria-label="Filters"]');
       const row = [...(d?.querySelectorAll(".mdl-lrow.mdl-static") ?? [])].find((h) =>
@@ -2430,11 +2448,18 @@ const headerDragPoints = () => {
   seller.parentElement.scrollIntoView({ block: "center", behavior: "instant" });
   const s = rectOf(seller);
   const m = rectOf(meta);
+  /* the line is cut off with an ellipsis, so the date can lie past the card: a drag released there
+     sends the header no click. The drag ends inside what the line shows. */
+  const x1 = Math.min(m.left + Math.min(40, m.width / 2), meta.parentElement.getBoundingClientRect().right - 4);
+  const y1 = m.top + m.height / 2;
+  let both = seller.parentElement;
+  while (!both.contains(meta)) both = both.parentElement;
   return {
     x0: s.left + 1,
     y0: s.top + s.height / 2,
-    x1: m.left + Math.min(40, m.width / 2),
-    y1: m.top + m.height / 2,
+    x1,
+    y1,
+    onHeader: both.contains(document.elementFromPoint(x1, y1)),
     cx: s.left + Math.min(s.width / 2, 30),
     cy: s.top + s.height / 2,
   };
@@ -2532,7 +2557,6 @@ async function orderIdTapSweep(browser, width, stamped) {
       fail(name, "the Packages tab did not open");
       return;
     }
-    await page.waitForTimeout(250);
     const g = await page.evaluate(idTapGeometry, stamped);
     if (!g) {
       checks++;
@@ -2596,8 +2620,18 @@ async function orderIdTapSweep(browser, width, stamped) {
       } catch {
         settled = false;
       }
-      await page.waitForTimeout(100);
+      /* one marker tap after the sweep: an extra click from any tap lands before the marker's own,
+         so the count is exact once the marker's click is in */
+      if (settled) {
+        await dispatch([farEnd], radius);
+        try {
+          await page.waitForFunction((n) => window.__idClicks.length >= n, sent.length + 1, { timeout: 20000 });
+        } catch {
+          settled = false;
+        }
+      }
       const clicks = await page.evaluate(() => window.__idClicks.splice(0));
+      if (settled) clicks.pop();
       if (!settled || clicks.length !== sent.length) {
         fail(name, `${label}: sent ${sent.length} taps and got ${clicks.length} clicks, so no click can be matched to its tap (unknown, not clear)`);
         continue;
@@ -2678,7 +2712,6 @@ async function orderIdCheck(browser, width, touch) {
       fail(name, "the Packages tab did not open");
       return;
     }
-    await page.waitForTimeout(250);
     const rowsOf = async () =>
       ((await page.evaluate(measureRows, { anchorText: "Alpha Cards", radius: CARD_RADIUS_PX })) || []).length;
     if ((await rowsOf()) < 3) {
@@ -2709,7 +2742,7 @@ async function orderIdCheck(browser, width, touch) {
         if (!pts) return;
         if (touch) await page.touchscreen.tap(pts.cx, pts.cy);
         else await page.mouse.click(pts.cx, pts.cy);
-        await page.waitForTimeout(150);
+        await atRest(page, name);
       };
       const acts = [
         [
@@ -2737,7 +2770,7 @@ async function orderIdCheck(browser, width, touch) {
             continue;
           }
           await act();
-          await page.waitForTimeout(150);
+          await atRest(page, name);
           const seen = await page.evaluate(() => window.__selAtClick.splice(0));
           const open = (await rowsOf()) >= 3;
           if (seen.length === 0) fail(name, `${label} sent no click`);
@@ -2754,17 +2787,19 @@ async function orderIdCheck(browser, width, touch) {
       if ((await rowsOf()) < 3) {
         const p = await page.evaluate(headerDragPoints);
         if (p) await page.mouse.click(p.cx, p.cy);
-        await page.waitForTimeout(150);
+        await atRest(page, name);
       }
       const pts = await page.evaluate(headerDragPoints);
       if (!pts) {
         fail(name, "the seller name or the date line of Alpha's header was not found");
+      } else if (!pts.onHeader) {
+        fail(name, "the drag would end off Alpha's header, so it cannot show whether a drag collapses the card");
       } else {
         await page.mouse.move(pts.x0, pts.y0);
         await page.mouse.down();
         await page.mouse.move(pts.x1, pts.y1, { steps: 8 });
         await page.mouse.up();
-        await page.waitForTimeout(150);
+        await atRest(page, name);
         const picked = await page.evaluate(() => String(getSelection()));
         if (!picked.includes("Alpha Cards"))
           fail(name, `a mouse drag across Alpha's header selected ${JSON.stringify(picked.slice(0, 40))}, want text that holds "Alpha Cards"`);
@@ -2773,7 +2808,7 @@ async function orderIdCheck(browser, width, touch) {
         const plainClick = async () => {
           await page.evaluate(() => getSelection().removeAllRanges());
           await page.mouse.click(pts.cx, pts.cy);
-          await page.waitForTimeout(150);
+          await atRest(page, name);
         };
         if ((await rowsOf()) < 3) await plainClick();
         await plainClick();
@@ -2865,7 +2900,7 @@ async function gridCheck(browser, { width, touch = false }) {
         fail(name, "the state did not open, so it cannot be measured");
         continue;
       }
-      await page.waitForTimeout(150);
+      await atRest(page, name);
       const res = await page.evaluate(gridProbe, {
         exempt,
         cardBg: CARD_BG,
@@ -2911,8 +2946,9 @@ const SYNC16_SERVER = {
     ...mk("X2", "Omega Outlet", "2026-08-16", "without tracking", [["Sol Ring Prime", 1, 450]]),
   ],
 };
-const SYNC16_LANDED_MS = 1500; /* "within about a second", plus the mocked round trips */
+const SYNC16_LANDED_MS = 1500; /* "within about a second", counted on the page's own clock */
 const SYNC16_LATE_MS = 13000; /* long enough for the ten-second wait to end, so 16b can still measure */
+const SYNC16_CAP_MS = 8000; /* hang guard on each wait for the mocked Worker and the page */
 const SYNC16_CASES = [
   ...WIDTHS.flatMap((width) => [
     { view: "Packages", width, touch: false, card: "Epsilon Cards", title: "Counterspell", fresh: "Omega Trading" },
@@ -2969,6 +3005,16 @@ async function syncApplyCheck(browser, { view, width, touch, card, title, fresh 
       },
       [SYNC_KEY_STORAGE, LOST_DEVICE_KEY]
     );
+    /* 16a counts the app's time, not the machine's: the page's clock runs freely until the push */
+    await page.clock.install();
+    const answered = [];
+    page.on("requestfinished", (r) => answered.push(`${r.method()} ${new URL(r.url()).pathname}`));
+    const times = (what) => answered.filter((a) => a === what).length;
+    const until = async (cond) => {
+      const t0 = Date.now();
+      while (!cond() && Date.now() - t0 < SYNC16_CAP_MS) await new Promise((r) => setTimeout(r, 25));
+      return cond();
+    };
     await page.reload();
     if (!(await loadedOk(page))) {
       fail(name, "the seeded ledger did not render, so nothing can be measured");
@@ -2981,26 +3027,32 @@ async function syncApplyCheck(browser, { view, width, touch, card, title, fresh 
       fail(name, `no tab opens ${view}`);
       return;
     }
-    /* the cold open's GET, POST and photo survey all settle first, so nothing but the push moves the page */
-    await page.waitForTimeout(2500);
-    for (let i = 0; i < 20 && !live.sockets.length; i++) await page.waitForTimeout(100);
+    /* the cold open's GET and POST settle first, so nothing but the push moves the page */
+    const coldDone = await until(
+      () => times("GET /ledger") && times("POST /ledger") && live.sockets.length
+    );
     checks++;
     if (!live.sockets.length) {
       fail(name, "the page never opened its socket, so no rev can be pushed");
       return;
     }
+    if (!coldDone) {
+      fail(name, `the cold open did not finish its GET and POST; answered: ${answered.join(", ")}`);
+      return;
+    }
+    await atRest(page, name);
     const spec = { view, card, title };
     const seen = await page.evaluate(syncRowProbe, { ...spec, scroll: true });
     if (!seen) {
       fail(name, `no "${title}" row to look at before the push`);
       return;
     }
-    await page.waitForTimeout(200);
+    await atRest(page, name);
     const at = await page.evaluate(syncRowProbe, spec);
     if (!touch) {
       await page.mouse.move(at.cx - 20, at.cy - 10);
       await page.mouse.move(at.cx, at.cy, { steps: 4 });
-      await page.waitForTimeout(150);
+      await atRest(page, name);
     }
     const point = { x: at.cx, y: at.cy };
     const before = await page.evaluate(syncRowProbe, { ...spec, point });
@@ -3008,6 +3060,9 @@ async function syncApplyCheck(browser, { view, width, touch, card, title, fresh 
       fail(name, `the "${title}" row is not under the probe point before the push, so the fixture cannot test it`);
       return;
     }
+    /* paused: a reply held on a timer now stays held until the clock is run on */
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+    const gets = times("GET /ledger");
     live.ledger = SYNC16_SERVER;
     live.rev = 2;
     live.sockets[0].send(JSON.stringify({ rev: 2 }));
@@ -3015,14 +3070,21 @@ async function syncApplyCheck(browser, { view, width, touch, card, title, fresh 
       page
         .waitForFunction((t) => document.body.textContent.includes(t), fresh, { timeout: ms })
         .then(() => true, () => false);
+    if (!(await until(() => times("GET /ledger") > gets))) {
+      fail(`${name} 16a`, "the pushed rev brought no GET, so no reply can be applied");
+      return;
+    }
+    await page.clock.runFor(SYNC16_LANDED_MS);
     checks++;
-    const quick = await landedBy(SYNC16_LANDED_MS);
+    const quick = await landedBy(SYNC16_CAP_MS);
     if (!quick) fail(`${name} 16a`, `the reply was not applied within ${SYNC16_LANDED_MS} ms with the ${touch ? "page untouched" : "mouse at rest"}`);
-    if (!quick && !(await landedBy(SYNC16_LATE_MS - SYNC16_LANDED_MS))) {
+    if (!quick) await page.clock.runFor(SYNC16_LATE_MS - SYNC16_LANDED_MS);
+    if (!quick && !(await landedBy(SYNC16_CAP_MS))) {
       fail(`${name} 16b`, `the reply was not applied within ${SYNC16_LATE_MS} ms, so the row cannot be measured`);
       return;
     }
-    await page.waitForTimeout(400);
+    await page.clock.resume();
+    await atRest(page, name);
     const after = await page.evaluate(syncRowProbe, { ...spec, point });
     checks++;
     if (!after) fail(`${name} 16b`, `the "${title}" row is gone after the apply`);
