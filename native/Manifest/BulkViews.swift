@@ -62,8 +62,7 @@ struct BulkRow: View {
         .zIndex(1)  // the armed ask hangs over the lines below
         .task(id: armed) {
             guard armed else { return }
-            armedLapse = askLapse
-            try? await Task.sleep(for: armedLapse ?? .zero)
+            try? await waitOutAsk(askLapse, shown: $armedLapse)
             armed = false
         }
         .onChange(of: armed) { _, a in overhang = a }

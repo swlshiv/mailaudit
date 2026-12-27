@@ -515,9 +515,8 @@ private struct EnvelopeCard: View {
         }
         .task(id: armed) {
             guard armed else { return }
-            armedLapse = askLapse
             // A cancelled sleep (a pick that destroys the card, Cancel, a re-tap or Confirm) is not a lapse.
-            do { try await Task.sleep(for: armedLapse ?? .zero) } catch { return }
+            do { try await waitOutAsk(askLapse, shown: $armedLapse) } catch { return }
             guard !Task.isCancelled else { return }
             // The count goes up in the step that clears the ask, so a reader that sees the ask gone also sees the count.
             DiscardLapses.shared.lapsed()

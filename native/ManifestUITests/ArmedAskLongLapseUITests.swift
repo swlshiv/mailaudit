@@ -1,4 +1,4 @@
-// Each armed Clear and Remove Stamp ask runs under the lapse of the UI tests' launch argument, -ManifestUITestAskLapseMs
+// Each armed Clear, Remove Stamp and Discard ask runs under the lapse of the UI tests' launch argument, -ManifestUITestAskLapseMs
 // (ScreenKit.launch sets longAskLapseMs, 30 s), not the app's own 4 s, which a slow CI query outlasted. Each case here arms
 // one ask and reads the lapse it shows (ask-lapse, in ms), so no case waits a lapse out.
 //
@@ -58,5 +58,19 @@ final class ArmedAskLongLapseUITests: XCTestCase {
         ScreenKit.tap(app, "stamp-remove:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Stamp Remove did not arm: its ask is not on screen after the first tap")
         Self.expectLongLapse(app, "stamp Remove")
+    }
+
+    /// Orphaned Discard: one envelope recorded, the first tap on its Discard arms it under the long lapse.
+    func testOrphanedDiscardAskArmsUnderTheLaunchedLapse() throws {
+        let app = ScreenKit.launch(tab: "Orphaned")
+        XCTAssertTrue(ScreenKit.el(app, "orphaned-record", .button).waitForExistence(timeout: 5), "the Orphaned view has no Record control")
+        app.recordEnvelope([("urza", "Urza's Saga")])
+        let discard = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "discard:")).firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "the recorded envelope's card has no Discard (discard:<id>)")
+        if !app.isReachable(discard) { app.reveal(discard) }
+        discard.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap Again to Discard")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Orphaned Discard did not arm: its ask is not on screen after the first tap")
+        Self.expectLongLapse(app, "Orphaned Discard")
     }
 }

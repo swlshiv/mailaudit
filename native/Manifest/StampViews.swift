@@ -56,6 +56,13 @@ struct AskPanel: View {
     }
 }
 
+/// Waits out an armed ask's lapse. It puts that lapse in `shown`, which AskLapseProbe draws, and sleeps on the same value.
+/// Every ask timer waits here, so an ask that sleeps some other way shows no lapse. Throws when the wait is cancelled.
+@MainActor func waitOutAsk(_ lapse: Duration, shown: Binding<Duration?>) async throws {
+    shown.wrappedValue = lapse
+    try await Task.sleep(for: lapse)
+}
+
 /// The lapse an armed ask sleeps on, in ms, so a UI test reads it and does not wait it out. Absent until it is set.
 struct AskLapseProbe: View {
     let lapse: Duration?
@@ -192,8 +199,7 @@ struct StampSection: View {
         .zIndex(2)  // the armed ask hangs over the bulk row and the lines below
         .task(id: armed) {
             guard armed else { return }
-            armedLapse = askLapse
-            try? await Task.sleep(for: armedLapse ?? .zero)
+            try? await waitOutAsk(askLapse, shown: $armedLapse)
             armed = false
         }
         .onChange(of: armed) { _, a in overhang = a }
