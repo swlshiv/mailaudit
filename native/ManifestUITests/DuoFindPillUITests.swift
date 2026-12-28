@@ -15,7 +15,7 @@ final class DuoFindPillUITests: XCTestCase {
     /// Opens Packages on the Duo: the custom bar when the Duo draws one, else the system tab bar.
     func openPackages(_ app: XCUIApplication) {
         let bar = app.duoBar.exists ? app.duoBar : app.tabBars.firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "scope: no tab bar is on the Duo")
+        XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "scope: no tab bar is on the Duo")
         bar.buttons["Packages"].tap()
     }
 
@@ -25,7 +25,7 @@ final class DuoFindPillUITests: XCTestCase {
         guard app.requirePose(.closed) else { return }
         openPackages(app)
         let pill = app.element(FindPillID.pill)
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "the find pill \(FindPillID.pill) is missing on the folded Duo's Packages")
+        XCTAssertTrue(pill.waitForExistence(timeout: UIWait.hang), "the find pill \(FindPillID.pill) is missing on the folded Duo's Packages")
         XCTAssertTrue(app.window.frame.contains(pill.frame), "the find pill is drawn outside the folded Duo's window: \(pill.frame)")
         XCTAssertTrue(app.element(FindPillID.field).exists, "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
     }
@@ -36,9 +36,9 @@ final class DuoFindPillUITests: XCTestCase {
         guard app.requirePose(.flat) else { return }
         openPackages(app)
         let pill = app.element(FindPillID.pill)
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "the find pill \(FindPillID.pill) is missing on the open Duo's Packages")
+        XCTAssertTrue(pill.waitForExistence(timeout: UIWait.hang), "the find pill \(FindPillID.pill) is missing on the open Duo's Packages")
         let field = app.element(FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing on the open Duo")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing on the open Duo")
         field.tap()
         field.typeText("Urza")
         XCTAssertTrue(app.element(FindPillID.pill).exists, "the find pill left the open Duo's Packages page after a search")
@@ -52,13 +52,13 @@ final class DuoFindPillUITests: XCTestCase {
         guard app.requirePose(.closed) else { return }
         openPackages(app)
         let field = app.element(FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
         field.tap()
         field.typeText("zzz-no-such-card")
         let keyboard = app.keyboards.firstMatch
         _ = ScreenKit.requireKeysUp(app)
         let clear = app.element("package-clear")
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the empty list's Clear search is missing on the folded Duo")
+        XCTAssertTrue(clear.waitForExistence(timeout: UIWait.hang), "scope: the empty list's Clear search is missing on the folded Duo")
         XCTAssertTrue(clear.isHittable, "the empty list's Clear search is not hittable with the keyboard up on the folded Duo")
         XCTAssertLessThanOrEqual(clear.frame.maxY, keyboard.frame.minY, "the keyboard covers the empty list's Clear search on the folded Duo")
         XCTAssertLessThanOrEqual(clear.frame.maxY, app.element(FindPillID.pill).frame.minY,
@@ -72,17 +72,17 @@ final class DuoFindPillUITests: XCTestCase {
         guard app.requirePose(.closed) else { return }
         openPackages(app)
         let field = app.element(FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing on the folded Duo's Packages")
         field.tap()
         field.typeText("Urza")
         let keyboard = ScreenKit.requireKeysUp(app)
         let line = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
-        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: the Urza match shows no line on the folded Duo")
+        XCTAssertTrue(line.waitForExistence(timeout: UIWait.hang), "scope: the Urza match shows no line on the folded Duo")
         // The list scrolls to the match one turn after the query lands.
         let above = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             line.frame.maxY <= app.element(FindPillID.pill).frame.minY && line.frame.minY > 0
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: 5), .completed,
+        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: UIWait.hang), .completed,
                        "the first matching line is not above the find pill on the folded Duo: line \(line.frame), pill \(app.element(FindPillID.pill).frame)")
         XCTAssertLessThanOrEqual(line.frame.maxY, keyboard.minY, "the keyboard covers the first matching line on the folded Duo")
         XCTAssertTrue(line.isHittable, "the first matching line is not hittable with the keyboard up on the folded Duo")

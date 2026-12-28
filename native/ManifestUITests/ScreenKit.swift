@@ -24,10 +24,11 @@ enum ScreenKit {
     /// The fixtures in shared/fixtures that a test seeds from by name. The bundled ledger.json is the default seed.
     static let twoOrdersSeed = "ledger-two-orders.json", oneOrderSeed = "ledger-one-order.json"
 
-    /// The armed-ask lapse the UI tests run under, in ms (-ManifestUITestAskLapseMs). The app's own lapse is 4 s, and a UI query
+    /// The armed-ask lapse the UI tests run under, in ms (-ManifestUITestAskLapseMs). The app's own lapse is 4 s. This one outlasts
+    /// UIWait.hang, so an ask that goes within a wait was disarmed by a press. A UI query
     /// on the CI runner takes 1 to 3 s, so an ask armed in a test lapsed before the test read it. Only the cases whose point
     /// is the lapse itself keep the app's 4 s (`realAskLapse`).
-    static let longAskLapseMs = 30_000
+    static let longAskLapseMs = Int(2 * UIWait.hang * 1000)
 
     /// The seeded app on a tab (Packages unless told), at the width the shell tests pass (-ManifestUITestWidth). A nil width
     /// passes no width, so the app runs at the device's own width. `seed` is a fixture name, passed right after
@@ -53,10 +54,10 @@ enum ScreenKit {
         app.descendants(matching: type).matching(identifier: id).firstMatch
     }
 
-    @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 15,
+    @MainActor static func wait(_ predicate: String, for e: XCUIElement, _ message: String,
                                 file: StaticString = #filePath, line: UInt = #line) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: e)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message, file: file, line: line)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, message, file: file, line: line)
     }
 
     /// Waits for the element, scrolls it into reach when no tap would reach it (isReachable: not hittable, or under the Find
@@ -64,7 +65,7 @@ enum ScreenKit {
     @MainActor static func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
                                file: StaticString = #filePath, line: UInt = #line) {
         let e = el(app, id, type)
-        XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing", file: file, line: line)
+        XCTAssertTrue(e.waitForExistence(timeout: UIWait.hang), "\(id) is missing", file: file, line: line)
         if !app.isReachable(e) { app.reveal(e) }
         e.tap()
     }
@@ -93,13 +94,15 @@ enum ScreenKit {
         el(app, id, .button).tap()
     }
 
-    /// Waits 2 seconds for the element, then scrolls toward it with reveal: the Packages list is lazy, so a card far down is not
+    /// Once the list is up, scrolls toward a missing element with reveal: the Packages list is lazy, so a card far down is not
     /// in the accessibility tree until the list has scrolled near it. Returns whether it exists. Pass the type the view draws:
     /// a package card is a container (PackagesView.swift, package-row), so it is .other.
     @MainActor @discardableResult static func mount(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> Bool {
         let e = el(app, id, type)
-        if !e.waitForExistence(timeout: 2) { app.reveal(e) }
-        return e.exists
+        let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))
+        _ = UIWait.until { e.exists || rows.firstMatch.exists }
+        if !e.exists { app.reveal(e) }
+        return e.waitForExistence(timeout: UIWait.hang)
     }
 
     /// A hand check-in on a line (Packages: checkin:, Tally: tally-checkin:), waited out until its label reads Undo.
@@ -114,7 +117,7 @@ enum ScreenKit {
     /// The row is a container (`.accessibilityElement(children: .contain)`, TallyView.swift), so it is typed .other.
     @MainActor static func openTallyRow(_ app: XCUIApplication, _ name: String, copy: String, file: StaticString = #filePath, line: UInt = #line) {
         tap(app, "tally-toggle:\(name)", .button, file: file, line: line)
-        XCTAssertTrue(el(app, "tally-copy:\(copy)").waitForExistence(timeout: 5), "the \(name) row did not list its copies", file: file, line: line)
+        XCTAssertTrue(el(app, "tally-copy:\(copy)").waitForExistence(timeout: UIWait.hang), "the \(name) row did not list its copies", file: file, line: line)
         app.reveal(el(app, "tally-row:\(name)", .other), whole: true)
     }
 
@@ -135,7 +138,7 @@ enum ScreenKit {
     /// audit, so the audit reads the subject whole.
     @MainActor static func assertClearOfTheTabBar(_ app: XCUIApplication, _ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let e = el(app, id)
-        XCTAssertTrue(e.waitForExistence(timeout: 5), "\(id) is missing before the audit", file: file, line: line)
+        XCTAssertTrue(e.waitForExistence(timeout: UIWait.hang), "\(id) is missing before the audit", file: file, line: line)
         assertFrameClearOfTheTabBar(app, e.frame, id, file: file, line: line)
     }
 
@@ -147,7 +150,7 @@ enum ScreenKit {
         XCTAssertGreaterThanOrEqual(f.height, 44 - 0.001, "\(what) is \(f.height)pt high, under 44pt", file: file, line: line)
     }
 
-    /// At least `atLeast` elements whose identifier starts with `prefix` come up within 5 seconds, and each lies wholly clear of
+    /// At least `atLeast` elements whose identifier starts with `prefix` come up, and each lies wholly clear of
     /// the tab bar (assertFrameClearOfTheTabBar). Read before an audit, as assertClearOfTheTabBar is.
     @MainActor static func assertRowsClearOfTheTabBar(_ app: XCUIApplication, prefix: String, atLeast: Int,
                                                       file: StaticString = #filePath, line: UInt = #line) {
@@ -169,7 +172,7 @@ enum ScreenKit {
         app.tabBars.buttons["Packages"].tap()
         tap(app, "filters-button", .button, file: file, line: line)
         let value = el(app, "filters-showing-value")
-        XCTAssertTrue(value.waitForExistence(timeout: 5), "the Showing row's value is missing from the Filters popover", file: file, line: line)
+        XCTAssertTrue(value.waitForExistence(timeout: UIWait.hang), "the Showing row's value is missing from the Filters popover", file: file, line: line)
         if value.label.contains("Unreceived") { tap(app, "filters-showing", .button, file: file, line: line) }
         wait("label CONTAINS 'Everything'", for: value, "Showing did not change to Everything", file: file, line: line)
         tap(app, "filters-button", .button, file: file, line: line)  // the lit button shuts the popover
@@ -191,7 +194,7 @@ enum ScreenKit {
         tap(app, "stamp-button:\(gk)", .button, file: file, line: line)  // Stamp, Kind and Save are Buttons (StampViews.swift)
         // The editor is a container (StampViews.swift, stamp-editor). The gone-check after Save reuses this query, which finds it first.
         let editor = el(app, "stamp-editor:\(gk)", .other)
-        XCTAssertTrue(editor.waitForExistence(timeout: 5), "Stamp did not open the editor on \(gk)", file: file, line: line)
+        XCTAssertTrue(editor.waitForExistence(timeout: UIWait.hang), "Stamp did not open the editor on \(gk)", file: file, line: line)
         tap(app, "stamp-kind:\(gk)|\(kind)", .button, file: file, line: line)
         if let note {
             tap(app, "stamp-note:\(gk)", file: file, line: line)
@@ -242,7 +245,7 @@ enum ScreenKit {
     /// Measured keyboard heights: 263 pt on the open Duo, 245 pt folded, 226 pt on the 18 Pro.
     @MainActor static func requireKeysUp(_ app: XCUIApplication) -> CGRect {
         let keys = app.keyboards.firstMatch
-        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the system keys are not up, so nothing here shows the space above them is clear; with a hardware keyboard attached the keys never draw (Simulator, I/O, Keyboard, Connect Hardware Keyboard off); with the simulator preference AutomaticMinimizationEnabled true they come up minimized (set it false: xcrun simctl spawn <udid> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false; debt duo-keys-minimize-pref)")
+        XCTAssertTrue(keys.waitForExistence(timeout: UIWait.hang), "the system keys are not up, so nothing here shows the space above them is clear; with a hardware keyboard attached the keys never draw (Simulator, I/O, Keyboard, Connect Hardware Keyboard off); with the simulator preference AutomaticMinimizationEnabled true they come up minimized (set it false: xcrun simctl spawn <udid> defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool false; debt duo-keys-minimize-pref)")
         let k = keys.frame, win = app.window.frame
         XCTAssertGreaterThan(k.height, 200, "the keyboard frame \(k) is too short to be the keys")
         XCTAssertGreaterThanOrEqual(k.minY, win.minY, "the keyboard frame \(k) starts above the window \(win)")

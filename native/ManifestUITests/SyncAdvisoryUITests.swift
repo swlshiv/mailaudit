@@ -33,6 +33,11 @@ import XCTest
 
 @MainActor
 final class SyncAdvisoryUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let lineId = "sync-advisory"
     static let workingTabs = ["Packages", "Tally", "Orphaned"]
 
@@ -58,7 +63,7 @@ final class SyncAdvisoryUITests: XCTestCase {
             XCTAssertFalse(el.label.isEmpty, "the \(tab) line says something")
         }
         openTab(app, "Ledger")
-        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
+        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: UIWait.hang), "anchor: the Ledger tab is open")
         XCTAssertFalse(line(app).exists, "the line does not show on the Ledger tab")
         ScreenKit.attach(app, "sync-row-\(code)", to: self)
     }
@@ -74,7 +79,7 @@ final class SyncAdvisoryUITests: XCTestCase {
     /// The line on the open tab, or a failed assertion that names it.
     func needLine(_ app: XCUIApplication, on tab: String) throws -> XCUIElement {
         let el = line(app)
-        let found = try XCTUnwrap(el.waitForExistence(timeout: 10) ? el : nil, "\(Self.lineId) is missing on \(tab)")
+        let found = try XCTUnwrap(el.waitForExistence(timeout: UIWait.hang) ? el : nil, "\(Self.lineId) is missing on \(tab)")
         // The design verdict reads these from the CI run's artifacts.
         ScreenKit.attach(app, "sync-line-\(found.value as? String ?? "none")-\(tab)", to: self)
         return found
@@ -111,7 +116,7 @@ final class SyncAdvisoryUITests: XCTestCase {
         openTab(app, "Packages")
         _ = try needLine(app, on: "Packages")
         openTab(app, "Ledger")
-        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
+        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: UIWait.hang), "anchor: the Ledger tab is open")
         XCTAssertFalse(line(app).exists, "the line does not show on the Ledger tab")
         ScreenKit.attach(app, "sync-row-no-access", to: self)
     }
@@ -143,11 +148,11 @@ final class SyncAdvisoryUITests: XCTestCase {
         app.launch()
         for tab in Self.workingTabs {
             openTab(app, tab)
-            XCTAssertTrue(line(app).waitForExistence(timeout: 10), "no sync line on \(tab) at 320")
+            XCTAssertTrue(line(app).waitForExistence(timeout: UIWait.hang), "no sync line on \(tab) at 320")
             ScreenKit.attach(app, "sync-320-\(tab)", to: self)
         }
         openTab(app, "Ledger")
-        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: 5), "anchor: the Ledger tab is open")
+        XCTAssertTrue(app.buttons["backup"].waitForExistence(timeout: UIWait.hang), "anchor: the Ledger tab is open")
         ScreenKit.attach(app, "sync-320-row", to: self)
     }
 
@@ -211,13 +216,20 @@ final class SyncAdvisoryUITests: XCTestCase {
         return drawn ? (Int(bytes[0]), Int(bytes[1]), Int(bytes[2])) : (-1, -1, -1)
     }
 
-    // A server with nothing stored is healthy. No line. The sync call is asynchronous, so the screens wait
-    // for as long as the failing cases needed before they claim there is none (a bounded fence).
+    // A server with nothing stored is healthy. No line. The sync call is asynchronous, so the screens are read only
+    // after Ledger's Last sync has left "Not yet": the 404 has then been served and taken.
     func testAnEmptyStoreShowsNoLine() throws {
         let app = launch(status: 404)
+        openTab(app, "Ledger")
+        let row = ScreenKit.el(app, "sync")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the Sync row is missing on Ledger")
+        app.reveal(row)
+        row.tap()
+        let last = ScreenKit.el(app, "sync-last")
+        XCTAssertTrue(UIWait.until { last.exists && last.label != "Not yet" }, "Last sync never left Not yet, so the 404 was not taken")
         for tab in Self.workingTabs {
             openTab(app, tab)
-            XCTAssertFalse(line(app).waitForExistence(timeout: 4), "no failure, no line on \(tab)")
+            XCTAssertFalse(line(app).exists, "no failure, no line on \(tab)")
         }
     }
 }

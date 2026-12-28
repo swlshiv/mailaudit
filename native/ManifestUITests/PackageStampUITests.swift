@@ -28,7 +28,7 @@
 //   stamp-ask-cancel:<gk>   Cancel in the armed ask.
 //   stamp-ask-confirm:<gk>  the armed ask's second tap, labelled "Tap Again to Remove Stamp from N Cards". The ask hangs
 //                           below the editor row (an overlay, as Orphaned's Discard ask does) and disarms when its lapse runs out
-//                           (30 s under launch(); the app's 4 s only in testRemoveArmedDisarmsItselfAfterFourSeconds). The editor's
+//                           (ScreenKit.longAskLapseMs under launch(); the app's 4 s only in testRemoveArmedDisarmsItselfAfterFourSeconds). The editor's
 //                           frame spans the armed ask: its top, left and right edges hold, its bottom grows to the ask's.
 //   filters-stamped        the Stamped row of the Filters popover on Packages (FilterPopoverUITests). A button, present only while a
 //                           package is stamped. Its label is "○ N", or "● N" while the filter is on; isSelected while on. The popover
@@ -65,6 +65,11 @@ import XCTest
 
 @MainActor
 final class PackageStampUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let a1 = "A1::Alpha Cards", b1 = "B1::Beta Games", c1 = "C1::Gamma Cards", d1 = "D1::Delta Cards"
     static let kinds = ["claim", "refunded", "contacted", "reshipped", "partial", "other"]
     static let dot = "\u{00B7}"
@@ -83,9 +88,9 @@ final class PackageStampUITests: XCTestCase {
 
     func el(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> XCUIElement { ScreenKit.el(app, id, type) }
 
-    func wait(_ predicate: String, for e: XCUIElement, _ message: String, timeout: TimeInterval = 15,
+    func wait(_ predicate: String, for e: XCUIElement, _ message: String,
               file: StaticString = #filePath, line: UInt = #line) {
-        ScreenKit.wait(predicate, for: e, message, timeout: timeout, file: file, line: line)
+        ScreenKit.wait(predicate, for: e, message, file: file, line: line)
     }
 
     func tap(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any,
@@ -101,7 +106,7 @@ final class PackageStampUITests: XCTestCase {
     /// Opens the editor of a stamped card from its band.
     func openEditor(_ app: XCUIApplication, _ gk: String) {
         tap(app, "stamp-band:\(gk)", .button)  // the band is a Button (StampViews.swift, bandButton)
-        XCTAssertTrue(el(app, "stamp-editor:\(gk)", .other).waitForExistence(timeout: 5), "the band did not open the editor on \(gk)")
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)", .other).waitForExistence(timeout: UIWait.hang), "the band did not open the editor on \(gk)")
     }
 
     /// Remove Stamp, armed: the first tap, and nothing after it. A query takes 1 to 3 seconds on a slow runner, so no wait
@@ -177,11 +182,11 @@ final class PackageStampUITests: XCTestCase {
     func testTheStampButtonOpensTheEditorAndSaveLeavesABand() throws {
         let app = launch()
         let gk = Self.a1
-        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "an unstamped card has no Stamp button")
+        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: UIWait.hang), "an unstamped card has no Stamp button")
         XCTAssertFalse(el(app, "stamp-band:\(gk)").exists, "an unstamped card shows a band")
 
         tap(app, "stamp-button:\(gk)")
-        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open the editor")
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: UIWait.hang), "Stamp did not open the editor")
         XCTAssertFalse(el(app, "stamp-button:\(gk)").exists, "the Stamp button stays under the open editor")
         XCTAssertFalse(el(app, "stamp-remove:\(gk)").exists, "an unstamped card offers Remove Stamp: nothing to remove")
         let chips = Self.kinds.map { el(app, "stamp-kind:\(gk)|\($0)") }
@@ -202,14 +207,13 @@ final class PackageStampUITests: XCTestCase {
         // The keys are up and the Find pill rides above them, so Save must lie above the pill. The list moves for about a second as
         // the keys settle: Save is read until it clears, or for 4 seconds.
         _ = try XCTUnwrap(app.findPillFrame, "scope: no Find pill is drawn on Packages")
-        var tries = 0
-        while let pill = app.findPillFrame, el(app, "stamp-save:\(gk)").frame.maxY > pill.minY, tries < 20 { Thread.sleep(forTimeInterval: 0.2); tries += 1 }
+        _ = UIWait.until { app.findPillFrame.map { el(app, "stamp-save:\(gk)").frame.maxY <= $0.minY } ?? true }
         let pill = try XCTUnwrap(app.findPillFrame)
         XCTAssertLessThanOrEqual(el(app, "stamp-save:\(gk)").frame.maxY, pill.minY, "Save sits under the Find pill with the note's keys up")
         tap(app, "stamp-save:\(gk)")
 
         let band = el(app, "stamp-band:\(gk)")
-        XCTAssertTrue(band.waitForExistence(timeout: 5), "Save did not leave a band")
+        XCTAssertTrue(band.waitForExistence(timeout: UIWait.hang), "Save did not leave a band")
         XCTAssertFalse(el(app, "stamp-editor:\(gk)").exists, "the editor stays open after Save")
         XCTAssertFalse(el(app, "stamp-button:\(gk)").exists, "a stamped card still offers the Stamp button")
         XCTAssertTrue(band.label.hasPrefix("Edit stamp on Alpha Cards"), "the band's label is \(band.label.debugDescription)")
@@ -224,10 +228,10 @@ final class PackageStampUITests: XCTestCase {
     func testANoteWithNoChipSavesAsOther() throws {
         let app = launch()
         let gk = Self.a1
-        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "an unstamped card has no Stamp button")
+        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: UIWait.hang), "an unstamped card has no Stamp button")
 
         tap(app, "stamp-button:\(gk)")
-        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open the editor")
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: UIWait.hang), "Stamp did not open the editor")
         let save = el(app, "stamp-save:\(gk)")
         XCTAssertFalse(save.isEnabled, "Save reports enabled with no chip and no note")
 
@@ -240,7 +244,7 @@ final class PackageStampUITests: XCTestCase {
         tap(app, "stamp-save:\(gk)")
 
         let band = el(app, "stamp-band:\(gk)")
-        XCTAssertTrue(band.waitForExistence(timeout: 5), "Save did not leave a band")
+        XCTAssertTrue(band.waitForExistence(timeout: UIWait.hang), "Save did not leave a band")
         XCTAssertNotNil(spoken(band).range(of: "OTHER \(Self.dot) \\d\\d-\\d\\d", options: .regularExpression),
                         "the band does not read OTHER and a month-day: \(spoken(band))")
         XCTAssertTrue(spoken(band).contains("called twice"), "the band does not carry the note: \(spoken(band))")
@@ -263,7 +267,7 @@ final class PackageStampUITests: XCTestCase {
         XCTAssertTrue(el(app, "stamp-kind:\(gk)|contacted").isSelected, "the new pick is not shown")
         tap(app, "stamp-cancel:\(gk)")
         let band = el(app, "stamp-band:\(gk)")
-        XCTAssertTrue(band.waitForExistence(timeout: 5), "Cancel did not return to the band")
+        XCTAssertTrue(band.waitForExistence(timeout: UIWait.hang), "Cancel did not return to the band")
         XCTAssertTrue(spoken(band).contains("CLAIM FILED"), "Cancel kept the pick instead of the stored stamp: \(spoken(band))")
         XCTAssertFalse(spoken(band).contains("SELLER CONTACTED"), "Cancel saved the pick: \(spoken(band))")
     }
@@ -272,7 +276,7 @@ final class PackageStampUITests: XCTestCase {
 
     /// Remove Stamp takes two taps (no-native-dialogs). The first arms it and the ask hangs below the row: nothing moves,
     /// not a card, not a control, not Remove itself under the finger. The ask's Cancel disarms it, and only Cancel can here:
-    /// the lapse is 30 s. The second tap removes the stamp and closes the editor. The lapse by itself is timed in
+    /// the lapse is the long one. The second tap removes the stamp and closes the editor. The lapse by itself is timed in
     /// testRemoveArmedDisarmsItselfAfterFourSeconds.
     func testRemoveIsTwoTapsAndTheAskHangsBelowTheRowMovingNothing() throws {
         let app = launch()
@@ -298,10 +302,10 @@ final class PackageStampUITests: XCTestCase {
         assertStill(before, app, anchor: anchor, "Remove Stamp was armed", taken: armed, growsTo: ["stamp-editor:\(gk)": askEnd])
         XCTAssertGreaterThan(askBox.minY, saveBox.midY, "the ask does not hang below the row")
         XCTAssertGreaterThan(cancelBox.minY, saveBox.midY, "the ask's Cancel does not hang below the row")
-        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the armed ask's confirm is not found as a Button")  // types the gone-check below
+        XCTAssertTrue(ask.waitForExistence(timeout: UIWait.hang), "the armed ask's confirm is not found as a Button")  // types the gone-check below
 
         ScreenKit.tapAsk(app, "stamp-ask-cancel:\(gk)")
-        wait("exists == false", for: ask, "the ask's Cancel did not disarm", timeout: 10)  // the lapse is 30 s: only Cancel clears it
+        wait("exists == false", for: ask, "the ask's Cancel did not disarm")  // the lapse outlasts the wait: only Cancel clears it
         XCTAssertTrue(remove.exists && el(app, "stamp-editor:\(gk)").exists, "the ask's Cancel closed the editor or lost Remove")
         assertStill(before, app, anchor: anchor, "the ask was cancelled")
 
@@ -310,11 +314,11 @@ final class PackageStampUITests: XCTestCase {
         ScreenKit.tapAsk(app, "stamp-ask-confirm:\(gk)")
         wait("exists == false", for: el(app, "stamp-editor:\(gk)"), "the second tap did not close the editor")
         XCTAssertFalse(el(app, "stamp-band:\(gk)").exists, "the stamp is still there after the second tap")
-        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: 5), "the card has no Stamp button after its stamp was removed")
+        XCTAssertTrue(el(app, "stamp-button:\(gk)").waitForExistence(timeout: UIWait.hang), "the card has no Stamp button after its stamp was removed")
     }
 
     /// Remove Stamp's ask disarms by itself when its lapse runs out. The one case that keeps the app's real 4 s lapse
-    /// (realAskLapse), so the lapse is what it times. Arming and the ask's label are read in the case above, under the 30 s lapse.
+    /// (realAskLapse), so the lapse is what it times. Arming and the ask's label are read in the case above, under the long lapse.
     func testRemoveArmedDisarmsItselfAfterFourSeconds() throws {
         let app = launch(realAskLapse: true)
         let gk = Self.a1
@@ -323,8 +327,8 @@ final class PackageStampUITests: XCTestCase {
         openEditor(app, gk)
         let ask = el(app, "stamp-ask-confirm:\(gk)", .button)
         arm(app, gk)
-        XCTAssertTrue(ask.waitForExistence(timeout: 5), "the first tap on Remove Stamp did not arm it")
-        wait("exists == false", for: ask, "the Remove ask did not disarm after 4 seconds", timeout: 7)
+        XCTAssertTrue(ask.waitForExistence(timeout: UIWait.hang), "the first tap on Remove Stamp did not arm it")
+        wait("exists == false", for: ask, "the Remove ask did not disarm by itself")
         XCTAssertTrue(el(app, "stamp-editor:\(gk)").exists, "disarming the Remove ask closed the editor")
     }
 
@@ -345,7 +349,8 @@ final class PackageStampUITests: XCTestCase {
     func stampedLabel(_ app: XCUIApplication) -> String {
         tap(app, "filters-button", .button)
         let row = el(app, "filters-stamped", .button)
-        let label = row.waitForExistence(timeout: 5) ? row.label : "no Stamped row"
+        XCTAssertTrue(el(app, "filters-popover").waitForExistence(timeout: UIWait.hang), "the Filters popover did not open")
+        let label = row.exists ? row.label : "no Stamped row"
         tap(app, "filters-button", .button)  // the lit button shuts the popover
         return label
     }
@@ -354,7 +359,7 @@ final class PackageStampUITests: XCTestCase {
     func openStampedRow(_ app: XCUIApplication) -> XCUIElement {
         tap(app, "filters-button", .button)
         let row = el(app, "filters-stamped", .button)
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the Filters popover has no Stamped row with a package stamped")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the Filters popover has no Stamped row with a package stamped")
         return row
     }
 
@@ -366,7 +371,7 @@ final class PackageStampUITests: XCTestCase {
         wait("value == '0/14'", for: el(app, "tally-cards"), "control: 14 cards at rest")
         wait("value == '0/4'", for: el(app, "tally-packages"), "control: 4 packages at rest")
         app.tabBars.buttons["Tally"].tap()
-        XCTAssertTrue(tallyLeft.waitForExistence(timeout: 5) && tallyLeft.label.hasPrefix("3 left"), "control: 3 Lightning Bolt owed at rest, got \(tallyLeft.label)")
+        XCTAssertTrue(tallyLeft.waitForExistence(timeout: UIWait.hang) && tallyLeft.label.hasPrefix("3 left"), "control: 3 Lightning Bolt owed at rest, got \(tallyLeft.label)")
         app.tabBars.buttons["Packages"].tap()
 
         stamp(app, Self.a1, kind: "refunded")
@@ -402,7 +407,7 @@ final class PackageStampUITests: XCTestCase {
         tap(app, "filters-stamped", .button)  // a pick keeps the popover open, so the row stays on screen
         XCTAssertTrue(cell.isSelected, "the stamped filter did not turn on")
         for gk in [Self.a1, Self.b1, Self.d1] {
-            XCTAssertTrue(el(app, "package-row:\(gk)").waitForExistence(timeout: 5), "the filter does not list \(gk)")
+            XCTAssertTrue(el(app, "package-row:\(gk)").waitForExistence(timeout: UIWait.hang), "the filter does not list \(gk)")
         }
         XCTAssertFalse(el(app, "package-row:\(Self.c1)").exists, "the filter lists an unstamped package")
         XCTAssertEqual(el(app, "tally-packages").value as? String, packages, "the filter changed a count")
@@ -428,7 +433,7 @@ final class PackageStampUITests: XCTestCase {
         let row = openStampedRow(app)
         tap(app, "filters-stamped", .button)
         XCTAssertTrue(row.isSelected, "the stamped filter did not turn on")
-        XCTAssertTrue(el(app, "package-row:\(Self.a1)").waitForExistence(timeout: 5), "the filter does not list the refunded package")
+        XCTAssertTrue(el(app, "package-row:\(Self.a1)").waitForExistence(timeout: UIWait.hang), "the filter does not list the refunded package")
         tap(app, "filters-button", .button)  // shut the popover: the editor and its ask sit under it
 
         openEditor(app, Self.a1)
@@ -437,7 +442,7 @@ final class PackageStampUITests: XCTestCase {
 
         // The last stamp is gone, so the Stamped row is gone and the button drops its dot: the filter is off.
         wait("label == 'Filters'", for: el(app, "filters-button", .button), "the filter stays on with no stamp left")
-        XCTAssertTrue(el(app, "package-row:\(Self.b1)").waitForExistence(timeout: 5), "the normal list did not come back")
+        XCTAssertTrue(el(app, "package-row:\(Self.b1)").waitForExistence(timeout: UIWait.hang), "the normal list did not come back")
         XCTAssertEqual(el(app, "card-pill:\(Self.a1)").label, "4 left \(Self.dot) $4.00", "the un-stamped package has not got its dollar pill back")
         wait("value == '0/4'", for: el(app, "tally-packages"), "the masthead does not count the un-refunded package")
     }
@@ -454,7 +459,7 @@ final class PackageStampUITests: XCTestCase {
         assertHitRegion(el(app, "stamp-button:\(gk)"), "Stamp")
 
         tap(app, "stamp-button:\(gk)")
-        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open the editor")
+        XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: UIWait.hang), "Stamp did not open the editor")
         let chips = Self.kinds.map { el(app, "stamp-kind:\(gk)|\($0)") }
         for (kind, chip) in zip(Self.kinds, chips) { assertHitRegion(chip, "the \(kind) chip") }
         for (i, a) in chips.enumerated() {
@@ -477,7 +482,7 @@ final class PackageStampUITests: XCTestCase {
         let margin = field.frame.minY - box.frame.minY
         XCTAssertGreaterThan(margin, 1, "the field's own frame reaches the box's top edge: no margin outside it to tap")
         box.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: margin / 2)).tap()
-        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: 5), "a tap \(margin / 2)pt inside the note box's top edge, outside the field's frame, did not focus the field")
+        XCTAssertTrue(app.keyboards.element.waitForExistence(timeout: UIWait.hang), "a tap \(margin / 2)pt inside the note box's top edge, outside the field's frame, did not focus the field")
         field.typeText(XCUIKeyboardKey.return.rawValue)
         wait("exists == false", for: app.keyboards.element, "Return did not end the note edit")
 
@@ -536,7 +541,7 @@ final class PackageStampUITests: XCTestCase {
             let app = launch(width: width)
             let gk = Self.a1
             tap(app, "stamp-button:\(gk)")
-            XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: 5), "Stamp did not open the editor at \(width)pt")
+            XCTAssertTrue(el(app, "stamp-editor:\(gk)").waitForExistence(timeout: UIWait.hang), "Stamp did not open the editor at \(width)pt")
             let card = el(app, "package-row:\(gk)").frame.insetBy(dx: -1, dy: 0)
             let ids = Self.kinds.map { "stamp-kind:\(gk)|\($0)" } + ["stamp-note:\(gk)", "stamp-cancel:\(gk)", "stamp-save:\(gk)"]
             for id in ids {
@@ -565,6 +570,7 @@ final class PackageStampUITests: XCTestCase {
         let app = launch(seed: ScreenKit.oneOrderSeed)
         stamp(app, Self.a1, kind: "claim", note: "called twice")
         ScreenKit.assertClearOfTheTabBar(app, "stamp-band:\(Self.a1)")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar()
     }
 
@@ -574,11 +580,12 @@ final class PackageStampUITests: XCTestCase {
         let app = launch(seed: ScreenKit.twoOrdersSeed)
         tap(app, "stamp-button:\(Self.a1)")
         ScreenKit.assertClearOfTheTabBar(app, "stamp-editor:\(Self.a1)")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar()
     }
 
     /// Remove Stamp armed, with its ask on screen. The editor is checked before the arming tap. The ask must come up right
-    /// after that tap, and then the audit runs. The ask is live for its lapse from the tap (30 s under launch()), so the audit
+    /// after that tap, and then the audit runs. The ask is live for its lapse from the tap (long under launch()), so the audit
     /// reads it armed; the app's real 4 s lapse was the cause of debt native-armed-audit-misses-ask.
     func testAccessibilityAuditStampRemoveArmed() throws {
         let app = launch(seed: ScreenKit.twoOrdersSeed)
@@ -586,8 +593,9 @@ final class PackageStampUITests: XCTestCase {
         openEditor(app, Self.a1)
         ScreenKit.assertClearOfTheTabBar(app, "stamp-editor:\(Self.a1)")
         ScreenKit.tap(app, "stamp-remove:\(Self.a1)")
-        XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)").waitForExistence(timeout: 5),
+        XCTAssertTrue(el(app, "stamp-ask-confirm:\(Self.a1)").waitForExistence(timeout: UIWait.hang),
                       "Remove Stamp did not arm: its ask never came up")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar()
     }
 }

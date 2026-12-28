@@ -34,6 +34,11 @@ import XCTest
 
 @MainActor
 final class OrphanedUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let minHit: CGFloat = 44
     static let emptyLine = "Nothing waiting: record a package here when you can\u{2019}t tell who sent it."
     static let tieLine2 = "2 packages fit these cards equally well \u{2014} pick the right one yourself."
@@ -62,7 +67,7 @@ final class OrphanedUITests: XCTestCase {
     /// The Orphaned tab, and an element only the real view has, so no check below passes on the placeholder.
     func openOrphaned(_ app: XCUIApplication) {
         tab(app, "Orphaned").tap()
-        XCTAssertTrue(el(app, "orphaned-record").waitForExistence(timeout: 5), "the Orphaned view has no Record control")
+        XCTAssertTrue(el(app, "orphaned-record").waitForExistence(timeout: UIWait.hang), "the Orphaned view has no Record control")
     }
 
     /// Types `typed` into the one input and taps the suggestion named `name` (OrphanedRecordSupport.swift).
@@ -81,7 +86,7 @@ final class OrphanedUITests: XCTestCase {
         addCard(app, typed: "brain", name: "Brainstorm")
         addCard(app, typed: "brain", name: "Brainstorm")
         el(app, "orphaned-save").tap()
-        XCTAssertTrue(el(app, "orphaned-tie").waitForExistence(timeout: 5), "a tie of two packages shows the tie line")
+        XCTAssertTrue(el(app, "orphaned-tie").waitForExistence(timeout: UIWait.hang), "a tie of two packages shows the tie line")
     }
 
     func sagaLabel(_ app: XCUIApplication) -> String {
@@ -89,7 +94,7 @@ final class OrphanedUITests: XCTestCase {
         // D1 is the fourth card; Packages builds its rows lazily, so an off-screen card has no element until it is scrolled in.
         app.reveal(el(app, Self.sagaControl))
         let control = el(app, Self.sagaControl)
-        XCTAssertTrue(control.waitForExistence(timeout: 5), "the Packages view has no \(Self.sagaControl)")
+        XCTAssertTrue(control.waitForExistence(timeout: UIWait.hang), "the Packages view has no \(Self.sagaControl)")
         return control.label
     }
 
@@ -100,7 +105,7 @@ final class OrphanedUITests: XCTestCase {
         let app = launch()
         openOrphaned(app)
         let line = el(app, "orphaned-empty")
-        XCTAssertTrue(line.waitForExistence(timeout: 5), "the empty pile shows no empty-state line")
+        XCTAssertTrue(line.waitForExistence(timeout: UIWait.hang), "the empty pile shows no empty-state line")
         XCTAssertEqual(line.label, Self.emptyLine, "the empty-state line differs from the web copy")
         XCTAssertEqual(line.label.filter { ".!?".contains($0) }.count, 1, "the empty state is one sentence")
         XCTAssertEqual(count(app, prefix: "envelope:"), 0, "the empty pile lists an envelope")
@@ -117,12 +122,12 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertEqual(sagaLabel(app), "Check in Urza's Saga", "anchor: the card starts unchecked")
         tab(app, "Orphaned").tap()
         let assign = el(app, "assign:\(Self.d1)")
-        XCTAssertTrue(assign.waitForExistence(timeout: 5), "the saga envelope offers its one package")
+        XCTAssertTrue(assign.waitForExistence(timeout: UIWait.hang), "the saga envelope offers its one package")
         XCTAssertTrue(el(app, "exact:\(Self.d1)").exists, "a single perfect fit carries the exact marker")
 
         assign.tap()
 
-        XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: 5), "one tap leaves an Undo")
+        XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: UIWait.hang), "one tap leaves an Undo")
         XCTAssertEqual(
             app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Tap Again")).count, 0,
             "assign asks for a second tap")
@@ -137,19 +142,19 @@ final class OrphanedUITests: XCTestCase {
         openOrphaned(app)
         recordSaga(app)
         let assign = el(app, "assign:\(Self.d1)")
-        XCTAssertTrue(assign.waitForExistence(timeout: 5), "the saga envelope offers its one package")
+        XCTAssertTrue(assign.waitForExistence(timeout: UIWait.hang), "the saga envelope offers its one package")
         assign.tap()
-        XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: 5), "anchor: an Undo after the assign")
+        XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: UIWait.hang), "anchor: an Undo after the assign")
 
         XCTAssertEqual(sagaLabel(app), "Undo check in Urza's Saga", "anchor: the card is checked in")
         tab(app, "Orphaned").tap()
         let undo = el(app, "orphaned-undo")
-        XCTAssertTrue(undo.waitForExistence(timeout: 5), "the Undo is gone after a trip to Packages")
+        XCTAssertTrue(undo.waitForExistence(timeout: UIWait.hang), "the Undo is gone after a trip to Packages")
         undo.tap()
 
         XCTAssertTrue(
             app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "envelope:")).firstMatch
-                .waitForExistence(timeout: 5), "Undo did not bring the envelope back")
+                .waitForExistence(timeout: UIWait.hang), "Undo did not bring the envelope back")
         XCTAssertFalse(el(app, "orphaned-undo").exists, "the notice stays after Undo")
         XCTAssertEqual(sagaLabel(app), "Check in Urza's Saga", "Undo took the card back out")
     }
@@ -165,7 +170,7 @@ final class OrphanedUITests: XCTestCase {
 
         XCTAssertEqual(el(app, "orphaned-tie").label, Self.tieLine2, "the tie line differs from the web copy")
         let a = el(app, "assign:\(Self.a1)"), b = el(app, "assign:\(Self.b1)")
-        XCTAssertTrue(a.waitForExistence(timeout: 5), "A is not offered")
+        XCTAssertTrue(a.waitForExistence(timeout: UIWait.hang), "A is not offered")
         XCTAssertTrue(b.exists, "B is not offered")
         XCTAssertEqual(count(app, prefix: "exact:"), 0, "a tied candidate carries the exact marker")
         XCTAssertFalse(a.isSelected, "A is preselected")
@@ -177,7 +182,7 @@ final class OrphanedUITests: XCTestCase {
         // Count before sagaLabel scrolls: the scroll can unmount rows A1 and B1, which would hide a wrong check-in.
         tab(app, "Packages").tap()
         for row in [Self.a1, Self.b1] {
-            XCTAssertTrue(el(app, "package-row:\(row)").waitForExistence(timeout: 5), "anchor: the \(row) row is not built on Packages")
+            XCTAssertTrue(el(app, "package-row:\(row)").waitForExistence(timeout: UIWait.hang), "anchor: the \(row) row is not built on Packages")
         }
         XCTAssertEqual(
             app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Undo check in")).count, 0,
@@ -194,7 +199,7 @@ final class OrphanedUITests: XCTestCase {
         app.typeInComposer("Light")
 
         app.dragToHideKeys()
-        XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: 5), "the list drag did not hide the keys")
+        XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: UIWait.hang), "the list drag did not hide the keys")
         XCTAssertEqual(el(app, "orphaned-input").value as? String, "Light", "the drag cleared the draft")
     }
 
@@ -206,14 +211,14 @@ final class OrphanedUITests: XCTestCase {
         app.typeInComposer("Light")
 
         app.dragToHideKeys()
-        XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: 5), "the list drag did not hide the keys")
+        XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: UIWait.hang), "the list drag did not hide the keys")
         tab(app, "Packages").tap()
         // The Filters button sits in the find row on Packages at every count with items, so it shows the tab opened.
-        XCTAssertTrue(el(app, "filters-button").waitForExistence(timeout: 5), "anchor: the Packages view opened")
+        XCTAssertTrue(el(app, "filters-button").waitForExistence(timeout: UIWait.hang), "anchor: the Packages view opened")
         tab(app, "Orphaned").tap()
 
         let back = el(app, "orphaned-input")
-        XCTAssertTrue(back.waitForExistence(timeout: 5), "the composer did not come back")
+        XCTAssertTrue(back.waitForExistence(timeout: UIWait.hang), "the composer did not come back")
         XCTAssertEqual(back.value as? String, "Light", "the draft was lost on a view change")
     }
 
@@ -223,18 +228,18 @@ final class OrphanedUITests: XCTestCase {
         openOrphaned(app)
         el(app, "orphaned-record").tap()
         let input = el(app, "orphaned-input")
-        XCTAssertTrue(input.waitForExistence(timeout: 5), "the composer has no input")
+        XCTAssertTrue(input.waitForExistence(timeout: UIWait.hang), "the composer has no input")
         if !app.keyboards.element.exists { input.tap() }
         input.typeText("Light")
 
         let cancel = el(app, "orphaned-cancel")
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "the composer has no Cancel")
+        XCTAssertTrue(cancel.waitForExistence(timeout: UIWait.hang), "the composer has no Cancel")
         cancel.tap()
         XCTAssertFalse(el(app, "orphaned-input").exists, "Cancel left the composer open")
 
         el(app, "orphaned-record").tap()
         let again = el(app, "orphaned-input")
-        XCTAssertTrue(again.waitForExistence(timeout: 5), "the composer did not reopen")
+        XCTAssertTrue(again.waitForExistence(timeout: UIWait.hang), "the composer did not reopen")
         XCTAssertEqual(again.value as? String, "Light", "Cancel threw the draft away")
     }
 
@@ -249,7 +254,8 @@ final class OrphanedUITests: XCTestCase {
         let app = launch()
         openOrphaned(app)
         el(app, "orphaned-record").tap()
-        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: 5), "the composer did not open before the audit")
+        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: UIWait.hang), "the composer did not open before the audit")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar(ruled: Self.composerAuditSkips)
     }
 
@@ -273,17 +279,18 @@ final class OrphanedUITests: XCTestCase {
     /// it saw, for the log. The composer autofocuses, so the keyboard slides up on its own after the composer opens.
     /// A keyboard that exists but sits below the window (its frame starts past the bottom edge) is not settled: it is
     /// still sliding up, or it is not drawn at all. The log says which reading it ended on.
-    func settleKeyboard(_ app: XCUIApplication, timeout: TimeInterval = 8) -> String {
+    func settleKeyboard(_ app: XCUIApplication) -> String {
         let keyboard = app.keyboards.firstMatch
         let bottom = app.windows.firstMatch.frame.maxY
         let start = Date()
-        guard keyboard.waitForExistence(timeout: timeout) else { return "no keyboard after \(timeout)s" }
+        guard keyboard.waitForExistence(timeout: UIWait.hang) else { return "no keyboard after \(UIWait.hang)s" }
         var last = keyboard.frame, still = 0
-        while still < 3 && Date().timeIntervalSince(start) < timeout {
-            Thread.sleep(forTimeInterval: 0.2)
+        _ = UIWait.until {
+            Thread.sleep(forTimeInterval: 0.1)  // time-pinned-ok: one step between looks
             let now = keyboard.frame
             still = now == last && now.maxY <= bottom + 1 ? still + 1 : 0
             last = now
+            return still >= 3
         }
         let took = String(format: "%.1f", Date().timeIntervalSince(start))
         return "keyboard frame \(last) in a window \(bottom)pt high, \(last.maxY <= bottom + 1 ? "on screen" : "NOT on screen"), still reads \(still) of 3 after \(took)s"
@@ -300,7 +307,7 @@ final class OrphanedUITests: XCTestCase {
         let app = launch()
         openOrphaned(app)
         el(app, "orphaned-record").tap()
-        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: 5), "the composer did not open before the audit")
+        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: UIWait.hang), "the composer did not open before the audit")
         let settled = settleKeyboard(app)
         var seen: [String] = []
         defer {
@@ -308,6 +315,7 @@ final class OrphanedUITests: XCTestCase {
             print("PROBE-AUDIT\n\(log)")
             add(XCTAttachment(string: log + "\n\n" + app.debugDescription))
         }
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar(ruled: { issue in
             let element = issue.element.map { "id=\($0.identifier) label=\($0.label) frame=\($0.frame)" } ?? "no element"
             seen.append("\(issue.auditType.rawValue) | \(issue.compactDescription) | \(issue.detailedDescription) | \(element)")
@@ -322,7 +330,7 @@ final class OrphanedUITests: XCTestCase {
         openOrphaned(app)
         el(app, "orphaned-record").tap()
         let input = el(app, "orphaned-input"), note = el(app, "orphaned-note")
-        XCTAssertTrue(input.waitForExistence(timeout: 5), "the composer has no input")
+        XCTAssertTrue(input.waitForExistence(timeout: UIWait.hang), "the composer has no input")
         XCTAssertTrue(note.exists, "the composer has no note field")
         XCTAssertEqual(input.label, "Card name", "the card-name field lost its accessibility label")
         XCTAssertFalse((input.placeholderValue ?? "").isEmpty, "orphaned-input exposes no placeholder")
@@ -337,6 +345,7 @@ final class OrphanedUITests: XCTestCase {
         el(app, "orphaned-record").tap()
         addCard(app, typed: "urza", name: "Urza's Saga")
         XCTAssertTrue(el(app, "orphaned-save").isEnabled, "a card is added but Save is still disabled before the audit")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
@@ -357,7 +366,7 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertLessThanOrEqual(keys.frame.maxY, screen.maxY,
                                  "the keys are not on screen (keyboard frame \(keys.frame) in a window \(screen)), so the test proves nothing (\(settled))")
         let save = el(app, "orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         let drawnTop = keys.frame.minY - DuoHandUITests.keyboardDrawnAbove
         let f = save.frame
         print("KEYS-UP save \(f) drawnTop \(drawnTop) keyboard \(keys.frame)")
@@ -381,9 +390,9 @@ final class OrphanedUITests: XCTestCase {
         XCTAssertLessThanOrEqual(keys.frame.maxY, screen.maxY,
                                  "the keys are not on screen before the drop (keyboard frame \(keys.frame) in a window \(screen)), so the drop proves nothing (\(settled))")
         let save = el(app, "orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         app.dragToHideKeys()
-        guard keys.waitForNonExistence(timeout: 5) else {
+        guard keys.waitForNonExistence(timeout: UIWait.hang) else {
             XCTFail("the list drag did not hide the keys (keyboard frame \(keys.frame)), so the drop proves nothing")
             return
         }
@@ -402,7 +411,7 @@ final class OrphanedUITests: XCTestCase {
         openOrphaned(app)
         el(app, "orphaned-record").tap()
         let save = el(app, "orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         XCTAssertFalse(save.isEnabled, "the empty composer's Save reports enabled")
         addCard(app, typed: "urza", name: "Urza's Saga")
         XCTAssertTrue(save.isEnabled, "Save still reports disabled after a card was added")
@@ -415,11 +424,11 @@ final class OrphanedUITests: XCTestCase {
         openOrphaned(app)
         app.typeInComposer("")
         let keys = app.keyboards.keys
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the keys are not up")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: UIWait.hang), "the keys are not up")
         for letter in "teh l " {
             let low = String(letter), high = low.uppercased()
             let key = letter == " " ? keys["space"] : keys[low].exists ? keys[low] : keys[high]
-            XCTAssertTrue(key.waitForExistence(timeout: 5), "no key for \(low)")
+            XCTAssertTrue(key.waitForExistence(timeout: UIWait.hang), "no key for \(low)")
             key.tap()
         }
         XCTAssertEqual(el(app, "orphaned-input").value as? String, "Teh L ")
@@ -430,7 +439,7 @@ final class OrphanedUITests: XCTestCase {
         let app = launch()
         openOrphaned(app)
         app.typeInComposer("urza\u{2019}s saga")
-        XCTAssertTrue(el(app, "suggestion:Urza's Saga").waitForExistence(timeout: 5), "anchor: the suggestion shows")
+        XCTAssertTrue(el(app, "suggestion:Urza's Saga").waitForExistence(timeout: UIWait.hang), "anchor: the suggestion shows")
         XCTAssertFalse(el(app, "orphaned-add-typed").exists, "Add as Typed shows beside its own match")
     }
 
@@ -440,7 +449,7 @@ final class OrphanedUITests: XCTestCase {
         openOrphaned(app)
         el(app, "orphaned-record").tap()
         let note = el(app, "orphaned-note")
-        XCTAssertTrue(note.waitForExistence(timeout: 5), "the composer has no note")
+        XCTAssertTrue(note.waitForExistence(timeout: UIWait.hang), "the composer has no note")
         note.tap()
         note.typeText("Ann\n")
         XCTAssertEqual((note.value as? String)?.lowercased(), "ann", "a trailing Return stayed in the field")
@@ -459,7 +468,7 @@ final class OrphanedUITests: XCTestCase {
         recordSaga(app)
         app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "orphaned-edit:")).firstMatch.tap()
         let save = el(app, "orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         XCTAssertEqual(save.label, "Save Changes")
     }
 
@@ -479,7 +488,8 @@ final class OrphanedUITests: XCTestCase {
         let app = launch()
         openOrphaned(app)
         recordTie(app)
-        XCTAssertTrue(el(app, "assign:\(Self.a1)").waitForExistence(timeout: 5), "the candidates did not show before the audit")
+        XCTAssertTrue(el(app, "assign:\(Self.a1)").waitForExistence(timeout: UIWait.hang), "the candidates did not show before the audit")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
@@ -490,14 +500,14 @@ final class OrphanedUITests: XCTestCase {
         func check(_ id: String) { assertHitRegion(el(app, id), id) }
         check("orphaned-record")
         el(app, "orphaned-record").tap()
-        XCTAssertTrue(el(app, "orphaned-save").waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(el(app, "orphaned-save").waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         check("orphaned-save")
         check("orphaned-cancel")
         el(app, "orphaned-cancel").tap()
         recordSaga(app)
         check("assign:\(Self.d1)")
         el(app, "assign:\(Self.d1)").tap()
-        XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: 5), "no Undo to measure")
+        XCTAssertTrue(el(app, "orphaned-undo").waitForExistence(timeout: UIWait.hang), "no Undo to measure")
         check("orphaned-undo")
         check("orphaned-undo-dismiss")
     }
@@ -534,9 +544,9 @@ final class OrphanedUITests: XCTestCase {
         let app = launch()
         openOrphaned(app)
         el(app, "orphaned-record").tap()
-        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: 5), "anchor: the composer did not open")
+        XCTAssertTrue(el(app, "orphaned-input").waitForExistence(timeout: UIWait.hang), "anchor: the composer did not open")
         let add = el(app, "orphaned-photo-add")
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "the composer has no Photo of the Label control")
+        XCTAssertTrue(add.waitForExistence(timeout: UIWait.hang), "the composer has no Photo of the Label control")
         XCTAssertEqual(add.label, "Photo of the Label", "the photo control reads a different label")
         XCTAssertEqual(count(app, prefix: "photo-tile:"), 0, "the composer with no photos shows a photo tile")
         XCTAssertEqual(count(app, prefix: "orphaned-photo-remove:"), 0, "the composer with no photos shows a Remove mark")
@@ -552,7 +562,7 @@ final class OrphanedUITests: XCTestCase {
     func testTheOrphanedTabBadgeShowsTheLiveEnvelopeCount() throws {
         let app = launch()
         let orphaned = tab(app, "Orphaned")
-        XCTAssertTrue(orphaned.waitForExistence(timeout: 5), "the tab bar has no Orphaned tab")
+        XCTAssertTrue(orphaned.waitForExistence(timeout: UIWait.hang), "the tab bar has no Orphaned tab")
         XCTAssertNil(badge(orphaned).rangeOfCharacter(from: .decimalDigits), "an empty pile shows a badge: \(badge(orphaned))")
 
         openOrphaned(app)
@@ -560,7 +570,7 @@ final class OrphanedUITests: XCTestCase {
         recordSaga(app)
         tab(app, "Tally").tap()
 
-        for _ in 0..<25 where !badge(orphaned).contains("2") { Thread.sleep(forTimeInterval: 0.2) }
+        _ = UIWait.until { badge(orphaned).contains("2") }
         XCTAssertTrue(badge(orphaned).contains("2"), "two envelopes in the pile, and the Orphaned tab's value is '\(badge(orphaned))'")
     }
 

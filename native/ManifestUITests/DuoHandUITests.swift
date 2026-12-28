@@ -133,14 +133,14 @@ final class DuoHandUITests: XCTestCase {
 
     // MARK: helpers
 
-    /// An element that must show within 5 s.
+    /// An element that must show.
     func need(_ app: XCUIApplication, _ id: String, _ what: String) -> XCUIElement {
         let el = app.element(id)
-        XCTAssertTrue(el.waitForExistence(timeout: 5), "\(id) is missing: \(what)")
+        XCTAssertTrue(el.waitForExistence(timeout: UIWait.hang), "\(id) is missing: \(what)")
         return el
     }
 
-    /// The held box, which must show within 5 s, with its title "held": the one word a held name is called. The box's label
+    /// The held box, which must show, with its title "held": the one word a held name is called. The box's label
     /// starts with its title (the screen sets it in capitals), then the held name, so the title is the label's first word.
     func needHeldBox(_ app: XCUIApplication, _ what: String) -> XCUIElement {
         let box = need(app, "hand-held", what)
@@ -153,11 +153,9 @@ final class DuoHandUITests: XCTestCase {
     func openHand(_ app: XCUIApplication) {
         let bar = need(app, "duo-tab-bar", "the custom tab bar of the open Duo")
         bar.buttons["Packages"].tap()
-        if !app.element("hand-query").waitForExistence(timeout: 3) {
-            let open = app.element("hand-open")
-            XCTAssertTrue(open.waitForExistence(timeout: 2), "Card in Hand did not open: after a tap on Packages there is neither hand-query nor hand-open")
-            open.tap()
-        }
+        let query = app.element("hand-query"), open = app.element("hand-open")
+        XCTAssertTrue(UIWait.until { query.exists || open.exists }, "Card in Hand did not open: after a tap on Packages there is neither hand-query nor hand-open")
+        if !query.exists { open.tap() }
         _ = need(app, "hand-query", "the query field of Card in Hand")
     }
 
@@ -197,19 +195,20 @@ final class DuoHandUITests: XCTestCase {
     /// Waits until the element's label starts with `prefix`.
     func waitForLabel(_ el: XCUIElement, startingWith prefix: String, _ message: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", prefix), object: el)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, "\(message); the label is \"\(el.label)\"")
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, "\(message); the label is \"\(el.label)\"")
     }
 
     /// Waits until the element is gone.
     func waitGone(_ el: XCUIElement, _ message: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: el)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, message)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, message)
     }
 
     /// Checks in the card the query names, when it alone names the envelope: by Post when the screen offers it, else by the line's own control.
     func checkInTypedCard(_ app: XCUIApplication, key: String) {
-        let post = app.element("hand-post")
-        if post.waitForExistence(timeout: 3) {
+        let post = app.element("hand-post"), line = app.element("hand-checkin:\(key)")
+        _ = UIWait.until { post.exists || line.exists }  // either shows the screen has taken the typed card
+        if post.exists {
             post.tap()
         } else {
             let control = need(app, "hand-checkin:\(key)", "the line of the typed card")
@@ -234,12 +233,12 @@ final class DuoHandUITests: XCTestCase {
     /// scroll. Copied from MastheadBackupUITests.settle, which is an instance method of another XCTestCase and cannot be called here.
     func waitUntilStill(_ els: [XCUIElement]) {
         var last = els.map(\.frame), held = 0
-        for _ in 0..<40 {
-            Thread.sleep(forTimeInterval: 0.2)
+        _ = UIWait.until {
+            Thread.sleep(forTimeInterval: 0.1)  // time-pinned-ok: one step between looks
             let now = els.map(\.frame)
             held = now == last ? held + 1 : 0
-            if held >= 3 { return }
             last = now
+            return held >= 3
         }
     }
 
@@ -282,7 +281,7 @@ final class DuoHandUITests: XCTestCase {
         let cell = need(app, "filters-stamped", "the Stamped row of the Filters popover on the Packages page")
         waitForLabel(cell, startingWith: "○ 1", "the stamp did not reach the Packages page")
         let newest = app.element("package-row:B1::Beta Games")
-        XCTAssertTrue(newest.waitForExistence(timeout: 5), "control: with the filter off the Packages list holds B1, its newest package")
+        XCTAssertTrue(newest.waitForExistence(timeout: UIWait.hang), "control: with the filter off the Packages list holds B1, its newest package")
         cell.tap()  // a pick keeps the popover open
         need(app, "filters-button", "the Filters button, to shut the popover over the list").tap()
         waitGone(newest, "the stamped filter did not narrow the Packages list to A1")
@@ -311,7 +310,7 @@ final class DuoHandUITests: XCTestCase {
     /// pills of the same width can differ, and a read can land between the check-in's label and the refreshed figure.
     func waitForOwed(_ el: XCUIElement, containing text: String, _ message: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text), object: el)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, "\(message); the figure reads \"\(owedText(el))\"")
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, "\(message); the figure reads \"\(owedText(el))\"")
     }
 
     // MARK: the cases
@@ -551,7 +550,7 @@ final class DuoHandUITests: XCTestCase {
         guard app.requirePose(.flat) else { return }
         openHand(app)
         let answer = need(app, "hand-answer", "the answer page of Card in Hand")
-        XCTAssertTrue(answer.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Type the card in hand. The envelope")).firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(answer.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Type the card in hand. The envelope")).firstMatch.waitForExistence(timeout: UIWait.hang),
                       "the empty query shows no start hint before any card is checked in today")
         XCTAssertFalse(app.element("hand-today-pile").exists, "today's pile shows before any card is checked in today")
         XCTAssertFalse(app.element("hand-not-normal").exists, "Not normal today shows before any card is checked in today")
@@ -737,7 +736,7 @@ final class DuoHandUITests: XCTestCase {
         _ = offerPost(app)
         _ = need(app, "hand-who", "the seller of the envelope the held card came from")
         let came = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "It came from")).firstMatch
-        XCTAssertTrue(came.waitForExistence(timeout: 5), "\"It came from\" is not drawn on the head at the normal size: the head keeps the full sender block there (decision duo-card-in-hand)")
+        XCTAssertTrue(came.waitForExistence(timeout: UIWait.hang), "\"It came from\" is not drawn on the head at the normal size: the head keeps the full sender block there (decision duo-card-in-hand)")
     }
 
     /// Pose: flat, launched at `size`, the held card's offer up. From AccessibilityXL the head keeps the seller alone: "It came from" and
@@ -778,7 +777,7 @@ final class DuoHandUITests: XCTestCase {
         let spoken = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS %@ AND label CONTAINS %@", "came from", Self.gammaSeller, "ordered"))
             .firstMatch
-        XCTAssertTrue(spoken.waitForExistence(timeout: 5), "no one element's label holds \"It came from\", the seller and \"ordered\" at AccessibilityXL: the head's VoiceOver label does not carry the text the size hides (decision duo-card-in-hand)")
+        XCTAssertTrue(spoken.waitForExistence(timeout: UIWait.hang), "no one element's label holds \"It came from\", the seller and \"ordered\" at AccessibilityXL: the head's VoiceOver label does not carry the text the size hides (decision duo-card-in-hand)")
 
         let who = need(app, "hand-who", "the seller of the envelope the held card came from")
         let value = who.value as? String ?? ""
@@ -803,7 +802,7 @@ final class DuoHandUITests: XCTestCase {
         let title = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Still owed here")).firstMatch
         XCTAssertTrue(title.exists, "\"Still owed here\" is not drawn on the head: the figure has no title (decision duo-card-in-hand, item 78 a)")
         let ordered = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ordered")).firstMatch
-        XCTAssertTrue(ordered.waitForExistence(timeout: 5), "the head's order line \"ordered ...\" is missing")
+        XCTAssertTrue(ordered.waitForExistence(timeout: UIWait.hang), "the head's order line \"ordered ...\" is missing")
         XCTAssertEqual(owed.frame.midY, ordered.frame.midY, accuracy: 8, "hand-owed, frame \(owed.frame), is not on the order line of the head, frame \(ordered.frame): it sits under the lines or the keys, not at the trailing end of \"ordered\" (owner item 78 a)")
         onRightPage(owed, app, "Still owed here")
 
@@ -929,7 +928,7 @@ final class DuoHandUITests: XCTestCase {
     /// text is not in the accessibility tree, so the label is all a test reads.
     func assertChipSpeaks(_ chip: XCUIElement, _ spoken: String, _ state: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", spoken), object: chip)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, "the held chip reads \"\(chip.label)\", not \"\(spoken)\" \(state)")
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, "the held chip reads \"\(chip.label)\", not \"\(spoken)\" \(state)")
     }
 
     /// Pose: flat, system keys up. The held chip shows while a card is held or released, so it is the one thing above the keys that says
@@ -1326,7 +1325,7 @@ final class DuoHandUITests: XCTestCase {
         typeCard(app, "Path to Exile")
 
         let hit = app.firstElement(prefix: "hand-hit:")
-        XCTAssertTrue(hit.waitForExistence(timeout: 5), "typing Path to Exile listed no match (hand-hit:...)")
+        XCTAssertTrue(hit.waitForExistence(timeout: UIWait.hang), "typing Path to Exile listed no match (hand-hit:...)")
         let heading = need(app, "hand-matches-heading", "the heading over the match list")
         let envelope = need(app, "hand-new-envelope", "the This envelope row's New envelope button")
         XCTAssertLessThanOrEqual(envelope.frame.maxY, heading.frame.minY + Self.tolerance, "the This envelope row, frame \(envelope.frame), is not above the match heading, frame \(heading.frame)")
@@ -1484,7 +1483,7 @@ final class DuoHandUITests: XCTestCase {
         control.tap()
 
         let failure = app.element("hand-checkin-error")
-        let shown = failure.waitForExistence(timeout: 5)
+        let shown = failure.waitForExistence(timeout: UIWait.hang)
         keepShot(app, "hand-checkin-failed")  // before the checks, so a red run still leaves its shot
         let line = control.label
         XCTAssertFalse(line.hasPrefix("Undo check in"), "the check-in saved, so the save did not fail: the app ignored \(Self.ledgerUnwritable) (the seam is not built)")
@@ -1531,20 +1530,17 @@ final class DuoHandUITests: XCTestCase {
     func waitForMatches(_ app: XCUIApplication, _ names: [String], _ message: String) {
         let want = Set(names.map { "hand-hit:\($0)" })
         func ids() -> Set<String> { Set(app.elements(prefix: "hand-hit:").map(\.identifier)) }
-        let deadline = Date().addingTimeInterval(5)
-        while ids() != want && Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
+        _ = UIWait.until { ids() == want }
         XCTAssertEqual(ids(), want, "\(message); the rows are \(ids().sorted())")
     }
 
-    /// The hand-hit rows, top to bottom, once exactly `count` show (a short poll: the list settles 150 ms after the last key
-    /// or tap). Fails with `message` when it never does.
+    /// The hand-hit rows, top to bottom, once exactly `count` show (the list settles 150 ms after the last key or tap). Fails with `message` when it never does.
     func waitForHits(_ app: XCUIApplication, count: Int, _ message: String) -> [XCUIElement] {
         func rows() -> [XCUIElement] {
             var seen = Set<String>()
             return app.elements(prefix: "hand-hit:").filter { seen.insert($0.identifier).inserted }.sorted { $0.frame.minY < $1.frame.minY }
         }
-        let deadline = Date().addingTimeInterval(5)
-        while rows().count != count && Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
+        _ = UIWait.until { rows().count == count }
         let got = rows()
         XCTAssertEqual(got.count, count, "\(message); the rows are \(got.map(\.identifier))")
         return got

@@ -45,19 +45,19 @@ final class TallyCopyStepperUITests: XCTestCase {
     /// The Tally tab with one row open and its first copy on screen.
     func open(_ app: XCUIApplication, _ name: String, firstCopy: String) throws {
         let tab = app.tabBars.buttons["Tally"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 5), "the Tally tab is missing")
+        XCTAssertTrue(tab.waitForExistence(timeout: UIWait.hang), "the Tally tab is missing")
         tab.tap()
         let toggle = element(app, "tally-toggle:\(name)")
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "the header button tally-toggle:\(name) is missing")
+        XCTAssertTrue(toggle.waitForExistence(timeout: UIWait.hang), "the header button tally-toggle:\(name) is missing")
         toggle.tap()
         let copy = element(app, "tally-copy:\(firstCopy)")
-        XCTAssertTrue(copy.waitForExistence(timeout: 5), "row \(name) did not list its copies")
+        XCTAssertTrue(copy.waitForExistence(timeout: UIWait.hang), "row \(name) did not list its copies")
         app.reveal(copy)
     }
 
     func wait(_ format: String, for el: XCUIElement, _ message: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: el)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, message)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, message)
     }
 
     /// A point on a copy's title, which leads its text.
@@ -79,12 +79,12 @@ final class TallyCopyStepperUITests: XCTestCase {
         app.reveal(tallyRow, whole: true)
         func inRow(_ id: String) -> XCUIElement { tallyRow.descendants(matching: .any).matching(identifier: id).firstMatch }
         let readout = inRow("got-qty:\(key)")
-        XCTAssertTrue(readout.waitForExistence(timeout: 3), "the Brainstorm copy has no got/qty read-out")
+        XCTAssertTrue(readout.waitForExistence(timeout: UIWait.hang), "the Brainstorm copy has no got/qty read-out")
         XCTAssertEqual(readout.label, "0/2", "the copy reads 0/2 at rest")
         let plus = inRow("step-plus:\(key)")
         let minus = inRow("step-minus:\(key)")
-        XCTAssertTrue(plus.waitForExistence(timeout: 3), "the Brainstorm copy has no + button")
-        XCTAssertTrue(minus.waitForExistence(timeout: 3), "the Brainstorm copy has no - button")
+        XCTAssertTrue(plus.waitForExistence(timeout: UIWait.hang), "the Brainstorm copy has no + button")
+        XCTAssertTrue(minus.waitForExistence(timeout: UIWait.hang), "the Brainstorm copy has no - button")
         XCTAssertEqual(plus.elementType, .button)
         XCTAssertEqual(minus.elementType, .button)
 
@@ -150,7 +150,7 @@ final class TallyCopyStepperUITests: XCTestCase {
         func inRow(_ id: String) -> XCUIElement { tallyRow.descendants(matching: .any).matching(identifier: id).firstMatch }
         let copy = inRow("tally-copy:\(key)")
         let plus = inRow("step-plus:\(key)")
-        XCTAssertTrue(plus.waitForExistence(timeout: 3), "the Brainstorm copy has no + button")
+        XCTAssertTrue(plus.waitForExistence(timeout: UIWait.hang), "the Brainstorm copy has no + button")
         let before = [copy.frame, plus.frame]
         plus.tap()
         wait("label == '1/2'", for: inRow("got-qty:\(key)"), "+ did not raise the copy to 1/2")
@@ -164,7 +164,7 @@ final class TallyCopyStepperUITests: XCTestCase {
         // Scoped to the Tally row: an absence read app-wide would also see Packages' elements.
         let tallyRow = element(app, "tally-row:Lightning Bolt")
         func inRow(_ id: String) -> XCUIElement { tallyRow.descendants(matching: .any).matching(identifier: id).firstMatch }
-        XCTAssertTrue(inRow("tally-checkin:\(Self.boltA)").waitForExistence(timeout: 3), "the check-in control is missing")
+        XCTAssertTrue(inRow("tally-checkin:\(Self.boltA)").waitForExistence(timeout: UIWait.hang), "the check-in control is missing")
         XCTAssertFalse(inRow("step-plus:\(Self.boltA)").exists, "a qty 1 copy must have no + button")
         XCTAssertFalse(inRow("got-qty:\(Self.boltA)").exists, "a qty 1 copy must have no read-out")
     }

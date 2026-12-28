@@ -45,7 +45,7 @@ final class FilterPopoverUITests: XCTestCase {
     /// Opens the Filters popover from its button and waits for the card.
     func openFilters(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         ScreenKit.tap(app, "filters-button", .button, file: file, line: line)
-        XCTAssertTrue(ScreenKit.el(app, "filters-popover").waitForExistence(timeout: 5),
+        XCTAssertTrue(ScreenKit.el(app, "filters-popover").waitForExistence(timeout: UIWait.hang),
                       "the Filters popover did not open", file: file, line: line)
     }
 
@@ -72,7 +72,7 @@ final class FilterPopoverUITests: XCTestCase {
         let app = ScreenKit.launch(width: 375, tab: "Packages")
         let button = ScreenKit.el(app, "filters-button", .button)
         let pill = ScreenKit.el(app, FindPillID.pill)
-        XCTAssertTrue(button.waitForExistence(timeout: 5) && pill.exists, "the Filters button or the Find pill is missing on Packages")
+        XCTAssertTrue(button.waitForExistence(timeout: UIWait.hang) && pill.exists, "the Filters button or the Find pill is missing on Packages")
         XCTAssertLessThan(button.frame.maxX, pill.frame.minX, "the Filters button is not left of the Find pill")
         XCTAssertEqual(button.frame.midY, pill.frame.midY, accuracy: 1, "the Filters button is not on the Find pill's row")
     }
@@ -92,7 +92,7 @@ final class FilterPopoverUITests: XCTestCase {
 
         let card = ScreenKit.el(app, "filters-popover")
         let rows = app.descendants(matching: .other).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "scope: All time shows no package row to tap")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: UIWait.hang), "scope: All time shows no package row to tap")
         guard let pick = outsideRowPoint(app, card: card.frame) else { return }
         let (row, point) = pick
         let slot = row.identifier.replacingOccurrences(of: "package-row:", with: "card-slot:")
@@ -136,7 +136,7 @@ final class FilterPopoverUITests: XCTestCase {
     func testTheButtonCountsOnlyOrdersFromOffAllTime() throws {
         let app = ScreenKit.launch(width: 375, tab: "Packages")
         let button = ScreenKit.el(app, "filters-button", .button)
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "the Filters button is missing")
+        XCTAssertTrue(button.waitForExistence(timeout: UIWait.hang), "the Filters button is missing")
         XCTAssertEqual(button.label, "Filters", "at the load defaults the button does not read plain Filters")
         openFilters(app)
         ScreenKit.tap(app, "filters-showing", .button)
@@ -153,7 +153,7 @@ final class FilterPopoverUITests: XCTestCase {
         ScreenKit.stamp(app, PackageStampUITests.a1, kind: "claim")
         openFilters(app)
         let stamped = ScreenKit.el(app, "filters-stamped", .button)
-        XCTAssertTrue(stamped.waitForExistence(timeout: 5), "the popover has no Stamped row with a package stamped")
+        XCTAssertTrue(stamped.waitForExistence(timeout: UIWait.hang), "the popover has no Stamped row with a package stamped")
         XCTAssertEqual(stamped.label, "○ 1", "the Stamped row does not read ○ 1 with one package stamped")
         ScreenKit.tap(app, "filters-stamped", .button)
         XCTAssertTrue(ScreenKit.el(app, "filters-popover").exists, "the Stamped pick shut the popover")
@@ -172,7 +172,6 @@ final class FilterPopoverUITests: XCTestCase {
             card.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.8))
                 .press(forDuration: 0.05, thenDragTo: card.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3)))
             drags += 1
-            _ = element.waitForExistence(timeout: 1)
         }
     }
 
@@ -182,31 +181,31 @@ final class FilterPopoverUITests: XCTestCase {
         let app = ScreenKit.launch(width: 375, tab: "Packages")
         openFilters(app)
         let month = ScreenKit.el(app, "filters-range:month", .button)
-        XCTAssertTrue(month.waitForExistence(timeout: 5), "the Orders from grid has no By month button")
+        XCTAssertTrue(month.waitForExistence(timeout: UIWait.hang), "the Orders from grid has no By month button")
         scrollPopover(app, to: month)
         month.tap()
         let exact = ScreenKit.el(app, "filters-range:exact", .button)
-        XCTAssertTrue(exact.waitForExistence(timeout: 5), "By month shows no Exact dates button")
+        XCTAssertTrue(exact.waitForExistence(timeout: UIWait.hang), "By month shows no Exact dates button")
         scrollPopover(app, to: exact)
         exact.tap()
         let from = ScreenKit.el(app, "filters-from", .button)
-        XCTAssertTrue(from.waitForExistence(timeout: 5), "Exact dates shows no From row")
+        XCTAssertTrue(from.waitForExistence(timeout: UIWait.hang), "Exact dates shows no From row")
         XCTAssertEqual(from.value as? String, "none", "From does not read none before a day is tapped")
         scrollPopover(app, to: from)
         from.tap()
         let day = ScreenKit.el(app, "filters-popover").buttons
             .matching(NSPredicate(format: "label MATCHES %@", #".*\b15\b.*"#)).firstMatch
-        XCTAssertTrue(day.waitForExistence(timeout: 5), "the From calendar shows no day 15 to tap")
+        XCTAssertTrue(day.waitForExistence(timeout: UIWait.hang), "the From calendar shows no day 15 to tap")
         scrollPopover(app, to: day)
         day.tap()
         let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value MATCHES %@", #".*\b15\b.*"#), object: from)
-        XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed,
+        XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: UIWait.hang), .completed,
                        "From does not show day 15 after the tap; it reads \(from.value as? String ?? "no value")")
         // A second tap on the picked day clears the grid's mark, and the end keeps its date: From still shows day 15.
         scrollPopover(app, to: day)
         day.tap()
         let kept = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value MATCHES %@", #".*\b15\b.*"#), object: from)
-        XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: 5), .completed,
+        XCTAssertEqual(XCTWaiter.wait(for: [kept], timeout: UIWait.hang), .completed,
                        "a second tap on day 15 cleared From; it reads \(from.value as? String ?? "no value")")
     }
 
@@ -216,7 +215,7 @@ final class FilterPopoverUITests: XCTestCase {
     /// and the sort is in the popover, with Tally's keys (page item 155 a).
     func testTallyHoldsTheFindRowAndNoSearchFieldOrSortMenu() throws {
         let app = ScreenKit.launch(width: 375, tab: "Tally")
-        XCTAssertTrue(ScreenKit.el(app, "tally-find-row").waitForExistence(timeout: 5), "Tally has no find row")
+        XCTAssertTrue(ScreenKit.el(app, "tally-find-row").waitForExistence(timeout: UIWait.hang), "Tally has no find row")
         XCTAssertTrue(ScreenKit.el(app, "filters-button", .button).exists, "the Tally find row holds no Filters button")
         XCTAssertTrue(ScreenKit.el(app, FindPillID.pill).exists, "the Tally find row holds no Find pill")
         XCTAssertFalse(ScreenKit.el(app, "tally-search").exists, "Tally still has its own search field")
@@ -233,7 +232,7 @@ final class FilterPopoverUITests: XCTestCase {
     func testLedgerTabHasAFindGroupAfterDataAndNoViewGroup() throws {
         let app = ScreenKit.launch(width: 375, tab: "Ledger")
         let find = ScreenKit.el(app, "ledger-find-group")
-        XCTAssertTrue(find.waitForExistence(timeout: 5), "the Ledger tab has no Find group")
+        XCTAssertTrue(find.waitForExistence(timeout: UIWait.hang), "the Ledger tab has no Find group")
         XCTAssertFalse(ScreenKit.el(app, "ledger-group-view").exists, "the Ledger tab still has a View group")
         let data = ScreenKit.el(app, "ledger-group-data")
         XCTAssertTrue(data.exists, "scope: the Ledger tab has no Data group to order the Find group against")
@@ -248,14 +247,14 @@ final class FilterPopoverUITests: XCTestCase {
     func testCanceledCardShowsAtZeroAndOpensThePageWithALedgerBack() throws {
         let app = ScreenKit.launch(width: 375, tab: "Ledger")
         let card = ScreenKit.el(app, "canceled-card")
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "the Ledger tab has no Canceled card")
+        XCTAssertTrue(card.waitForExistence(timeout: UIWait.hang), "the Ledger tab has no Canceled card")
         XCTAssertEqual(ScreenKit.el(app, "canceled-count").label, "0", "the Canceled card does not read 0 with no canceled line")
         XCTAssertLessThan(card.frame.minY, ScreenKit.el(app, "ledger-group-data").frame.minY, "the Canceled card is not above Data")
         ScreenKit.tap(app, "canceled-card")
-        XCTAssertTrue(ScreenKit.el(app, "canceled-page").waitForExistence(timeout: 5), "the Canceled card did not open its page")
+        XCTAssertTrue(ScreenKit.el(app, "canceled-page").waitForExistence(timeout: UIWait.hang), "the Canceled card did not open its page")
         XCTAssertFalse(ScreenKit.el(app, FindPillID.pill).exists, "the Canceled page holds a Find pill")
         let back = ScreenKit.el(app, "BackButton", .button)
-        XCTAssertTrue(back.waitForExistence(timeout: 5), "scope: the Canceled page has no system back button")
+        XCTAssertTrue(back.waitForExistence(timeout: UIWait.hang), "scope: the Canceled page has no system back button")
         XCTAssertEqual(back.label, "Ledger", "the back button on the Canceled page is not labelled Ledger")
         ScreenKit.tap(app, "BackButton", .button)
         XCTAssertFalse(ScreenKit.el(app, "canceled-page").exists, "‹ Ledger did not leave the Canceled page")

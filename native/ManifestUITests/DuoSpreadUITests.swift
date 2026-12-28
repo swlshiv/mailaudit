@@ -87,20 +87,16 @@ final class DuoSpreadUITests: XCTestCase {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.flat) else { return nil }
         let bar = app.duoBar
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "the custom tab bar duo-tab-bar is missing on the open Duo")
+        XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "the custom tab bar duo-tab-bar is missing on the open Duo")
         let button = bar.buttons[tab]
         XCTAssertTrue(button.exists && button.isHittable, "the \(tab) button of the custom bar cannot be tapped")
         button.tap()
-        XCTAssertTrue(app.firstElement(prefix: anchor).waitForExistence(timeout: 5), "a tap on the \(tab) button did not open \(tab) (\(anchor) is missing)")
+        XCTAssertTrue(app.firstElement(prefix: anchor).waitForExistence(timeout: UIWait.hang), "a tap on the \(tab) button did not open \(tab) (\(anchor) is missing)")
         return app
     }
 
-    /// Polls `holds` for up to 5 s.
-    func waitUntil(_ holds: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(5)
-        while !holds() && Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
-        return holds()
-    }
+    /// Waits until `holds` is true.
+    func waitUntil(_ holds: () -> Bool) -> Bool { UIWait.until(holds) }
 
     func waitForLabel(_ element: XCUIElement, _ label: String) -> Bool { waitUntil { element.label == label } }
 
@@ -120,7 +116,7 @@ final class DuoSpreadUITests: XCTestCase {
     }
 
     func waitUntilGone(_ element: XCUIElement) -> Bool {
-        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)], timeout: 5) == .completed
+        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)], timeout: UIWait.hang) == .completed
     }
 
     func sameFrame(_ a: CGRect, _ b: CGRect) -> Bool {
@@ -230,7 +226,7 @@ final class DuoSpreadUITests: XCTestCase {
         let title = app.byID("tally-detail-title")
 
         app.byID("tally-toggle:Counterspell").tap()
-        XCTAssertTrue(title.waitForExistence(timeout: 5), "the right page's heading tally-detail-title is missing after a tap on Counterspell")
+        XCTAssertTrue(title.waitForExistence(timeout: UIWait.hang), "the right page's heading tally-detail-title is missing after a tap on Counterspell")
         XCTAssertTrue(waitForLabel(title, "Counterspell"), "after a tap on Counterspell the right page names \(title.label)")
         for key in Self.counterspellCopies { expect(app.byID("tally-copy:\(key)"), on: .right, in: app, "the copy tally-copy:\(key)") }
         for key in Self.lightningCopies {
@@ -371,7 +367,7 @@ final class DuoSpreadUITests: XCTestCase {
             guard let before = lapseCount() else { return }
 
             upperCell.tap()
-            XCTAssertTrue(title.waitForExistence(timeout: 5), "the right page's heading orphaned-detail-title is missing after a tap on the upper cell")
+            XCTAssertTrue(title.waitForExistence(timeout: UIWait.hang), "the right page's heading orphaned-detail-title is missing after a tap on the upper cell")
             if let upper = upper, !waitForLabel(title, upper) {
                 XCTFail("a tap on the upper cell left the right page on \(title.label), not \(upper)")
                 return
@@ -380,10 +376,10 @@ final class DuoSpreadUITests: XCTestCase {
             let shown = title.label
             if upper == nil { upper = shown }
             let discard = app.firstElement(prefix: "discard:")
-            XCTAssertTrue(discard.waitForExistence(timeout: 5), "the right page's card has no Discard (discard:<id>)")
+            XCTAssertTrue(discard.waitForExistence(timeout: UIWait.hang), "the right page's card has no Discard (discard:<id>)")
 
             discard.tap()
-            XCTAssertTrue(ask.waitForExistence(timeout: 2), "a tap on Discard did not arm it: there is no 'Tap Again to Discard' button, so the test would prove nothing")
+            XCTAssertTrue(ask.waitForExistence(timeout: UIWait.hang), "a tap on Discard did not arm it: there is no 'Tap Again to Discard' button, so the test would prove nothing")
             lowerCell.tap()
             XCTAssertTrue(waitUntil { title.label != shown }, "a tap on the lower cell left the right page on \(shown): no pick, so no carry-over to check")
             let carried = ask.exists  // read before the lapse count: an unchanged count means no lapse fired before the ask was read
@@ -415,12 +411,12 @@ final class DuoSpreadUITests: XCTestCase {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.flat) else { return }
         let bar = app.duoBar
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "the custom tab bar duo-tab-bar is missing on the open Duo")
+        XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "the custom tab bar duo-tab-bar is missing on the open Duo")
 
         var bottoms: [String: CGFloat] = [:]
         for title in DuoShellUITests.tabTitles {
             let text = app.byID("duo-tab-title:\(title)")
-            XCTAssertTrue(text.waitForExistence(timeout: 5), "the \(title) button has no title element duo-tab-title:\(title)")
+            XCTAssertTrue(text.waitForExistence(timeout: UIWait.hang), "the \(title) button has no title element duo-tab-title:\(title)")
             let button = bar.buttons[title]
             XCTAssertTrue(button.exists, "the custom tab bar has no \(title) button")
             XCTAssertLessThan(text.frame.height, button.frame.height / 2,
@@ -439,7 +435,7 @@ final class DuoSpreadUITests: XCTestCase {
         let app = XCUIApplication.launchedOnSeed(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         guard app.requirePose(.flat) else { return }
         let bar = app.duoBar
-        guard bar.waitForExistence(timeout: 5) else {
+        guard bar.waitForExistence(timeout: UIWait.hang) else {
             XCTFail("the custom tab bar duo-tab-bar is missing on the open Duo")
             return
         }
@@ -450,7 +446,7 @@ final class DuoSpreadUITests: XCTestCase {
         for title in DuoShellUITests.tabTitles {
             let label = app.byID("duo-tab-title:\(title)")
             let button = bar.buttons[title]
-            guard label.waitForExistence(timeout: 5), button.exists else {
+            guard label.waitForExistence(timeout: UIWait.hang), button.exists else {
                 XCTFail("the \(title) tab has no title element duo-tab-title:\(title) or no button in the custom bar")
                 continue
             }
@@ -485,7 +481,7 @@ final class DuoSpreadUITests: XCTestCase {
         app.addEnvelopeCard(typed: "urza", name: "Urza's Saga")
         let keys = app.requireComposerKeysUp()
         let save = app.byID("orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         let f = save.settledFrame()
         let win = app.window.frame
         XCTAssertLessThanOrEqual(f.maxX, win.midX - DuoMetrics.foldMargin + DuoMetrics.tolerance,
@@ -504,16 +500,16 @@ final class DuoSpreadUITests: XCTestCase {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.closed) else { return }
         let tab = app.tabBars.buttons["Tally"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 5), "the system tab bar has no Tally tab on the closed Duo")
+        XCTAssertTrue(tab.waitForExistence(timeout: UIWait.hang), "the system tab bar has no Tally tab on the closed Duo")
         tab.tap()
         let row = app.byID("tally-row:Lightning Bolt")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "a tap on the Tally tab did not open Tally (tally-row:Lightning Bolt is missing)")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "a tap on the Tally tab did not open Tally (tally-row:Lightning Bolt is missing)")
 
         let win = app.window.frame
         XCTAssertGreaterThan(row.frame.width, win.width * 0.85, "the Tally row is \(row.frame.width) pt wide in a \(win.width) pt window: Tally should be one page")
         app.byID("tally-toggle:Lightning Bolt").tap()
         let copy = app.byID("tally-copy:\(Self.lightningCopies[0])")
-        XCTAssertTrue(copy.waitForExistence(timeout: 5), "a tap on the Lightning Bolt row did not list its copies")
+        XCTAssertTrue(copy.waitForExistence(timeout: UIWait.hang), "a tap on the Lightning Bolt row did not list its copies")
         keepShot(app, "closed-tally")
         let tol = DuoMetrics.tolerance
         XCTAssertTrue(row.frame.insetBy(dx: -tol, dy: -tol).contains(copy.frame),
@@ -528,14 +524,14 @@ final class DuoSpreadUITests: XCTestCase {
         let app = XCUIApplication.launchedOnSeed()
         guard app.requirePose(.closed) else { return }
         let tab = app.tabBars.buttons["Orphaned"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 5), "the system tab bar has no Orphaned tab on the closed Duo")
+        XCTAssertTrue(tab.waitForExistence(timeout: UIWait.hang), "the system tab bar has no Orphaned tab on the closed Duo")
         tab.tap()
-        XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "a tap on the Orphaned tab did not open Orphaned (orphaned-record is missing)")
+        XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: UIWait.hang), "a tap on the Orphaned tab did not open Orphaned (orphaned-record is missing)")
         app.byID("orphaned-record").tap()
         app.addEnvelopeCard(typed: "urza", name: "Urza's Saga")
         let keys = app.requireComposerKeysUp()
         let save = app.byID("orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         let f = save.settledFrame()
         let drawnTop = keys.minY - DuoHandUITests.keyboardDrawnAbove
         keepShot(app, "closed-orphaned-keys")
@@ -551,9 +547,9 @@ final class DuoSpreadUITests: XCTestCase {
             let app = XCUIApplication.launchedOnSeed(extra: size.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])
             guard app.requirePose(pose) else { return }
             let button = pose == .flat ? app.duoBar.buttons["Orphaned"] : app.tabBars.buttons["Orphaned"]
-            XCTAssertTrue(button.waitForExistence(timeout: 5), "no Orphaned tab button")
+            XCTAssertTrue(button.waitForExistence(timeout: UIWait.hang), "no Orphaned tab button")
             button.tap()
-            XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: 5), "Orphaned did not open")
+            XCTAssertTrue(app.byID("orphaned-record").waitForExistence(timeout: UIWait.hang), "Orphaned did not open")
             app.composerShots { ScreenKit.attach(app, "\(name)-\(tag)-\($0)", to: self) }
             app.terminate()
         }
