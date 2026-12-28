@@ -818,7 +818,7 @@ ok(!/Tap Again to Check In/.test(text()), "16.2 assign is not armed: one tap che
    so its armed Discard left with it. Now it asserts that no two-tap ask is
    still armed after the tap. */
 ok(!/Tap Again to Discard/.test(text()), "16.3 no two-tap ask is left armed after the tap");
-/* 16.4 re-pointed (ux-claims-are-true): assign is one tap now, so the card
+/* 16.4 re-pointed (ux-statements-are-true): assign is one tap now, so the card
    must land on that tap. The old count-of-envelopes check also passed when the
    tap fired nothing, which is why the card count is asserted too. */
 eq(text().match(/cards\s*(\d+)\/14/)?.[1], "1", "16.4 one tap checked the card in");
@@ -8083,7 +8083,7 @@ const underFloorL1 = () =>
     )
     .map((el) => el.textContent.trim().slice(0, 24));
 
-/* A1, ux-claims-are-true: the merge copy says what a merge does. Where both
+/* A1, ux-statements-are-true: the merge copy says what a merge does. Where both
    devices changed the same card, the later change wins (merge-rules.mjs). */
 /* Re-pointed (owner ruling 2026-10-12): "pushed newer lines" is GitHub copy and
    left the UI with the verbs. A cold open against a newer remote is the merge
