@@ -349,10 +349,10 @@ final class FindPillUITests: XCTestCase {
         ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away")
         let button = ScreenKit.el(app, "checkin:" + PackageBulkUITests.bolt)
         XCTAssertTrue(button.waitForExistence(timeout: 5), "scope: A1's check-in is missing")
-        Thread.sleep(forTimeInterval: 2)  // the keys' own slide ends before the frames are read
         let pill = ScreenKit.el(app, FindPillID.pill)
-        let overlap = button.frame.maxY - pill.frame.minY
-        XCTAssertTrue(overlap > 0 && overlap < 10, "scope: the check-in \(button.frame) does not rest a few points under the pill \(pill.frame)")
+        let buttonFrame = button.settledFrame(), pillFrame = pill.settledFrame()  // after the keys' own slide
+        let overlap = buttonFrame.maxY - pillFrame.minY
+        XCTAssertTrue(overlap > 0 && overlap < 10, "scope: the check-in \(buttonFrame) does not rest a few points under the pill \(pillFrame)")
 
         ScreenKit.checkIn(app, PackageBulkUITests.bolt)
     }
@@ -374,24 +374,23 @@ final class FindPillUITests: XCTestCase {
     func testADragUpOfAFewPointsScrollsTheList() throws {
         let app = ScreenKit.launch(width: 375)
         let line = topCheckInLine(app)
-        Thread.sleep(forTimeInterval: 2)  // the launch's own motion ends before the frame is read
-        let before = line.frame.minY
+        let before = line.settledFrame().minY  // after the launch's own motion
         app.dragUp(from: app.listBottom - 40, to: app.listBottom - 43, x: app.dragX)
-        Thread.sleep(forTimeInterval: 2)
-        XCTAssertLessThan(line.frame.minY, before - 1, "a drag up of 3 pt left the list where it was: \(before) to \(line.frame.minY)")
+        let after = line.settledFrame().minY
+        XCTAssertLessThan(after, before - 1, "a drag up of 3 pt left the list where it was: \(before) to \(after)")
     }
 
     /// clearRoomForAsk with a shortfall of 4 pt: the control ends with its `room` clear above the Find pill.
     func testClearRoomForAnAskWithAFewPointsShortMovesTheList() throws {
         let app = ScreenKit.launch(width: 375)
         let line = topCheckInLine(app)
-        Thread.sleep(forTimeInterval: 2)  // the launch's own motion ends before the frames are read
+        let start = line.settledFrame()  // after the launch's own motion
         let id = line.identifier
-        XCTAssertGreaterThan(app.listBottom, line.frame.maxY + 8, "scope: the line is not wholly in view above the pill")
-        let room = app.listBottom - line.frame.maxY + 4
+        XCTAssertGreaterThan(app.listBottom, start.maxY + 8, "scope: the line is not wholly in view above the pill")
+        let room = app.listBottom - start.maxY + 4
         ScreenKit.clearRoomForAsk(app, id, .button, room: room)
-        Thread.sleep(forTimeInterval: 2)
-        XCTAssertLessThanOrEqual(line.frame.maxY + room, app.listBottom,
-                                 "the control ends at \(line.frame.maxY) with \(room) pt wanted below it, and the pill starts at \(app.listBottom)")
+        let end = line.settledFrame().maxY
+        XCTAssertLessThanOrEqual(end + room, app.listBottom,
+                                 "the control ends at \(end) with \(room) pt wanted below it, and the pill starts at \(app.listBottom)")
     }
 }

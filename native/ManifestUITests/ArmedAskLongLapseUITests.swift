@@ -1,9 +1,6 @@
-// Each armed Clear and Remove Stamp ask stays up for its whole lapse under the UI tests' launch argument,
-// -ManifestUITestAskLapseMs (ScreenKit.launch sets longAskLapseMs, 30 s). The app's ask lapse was a hardcoded 4 s, which a
-// slow CI query outlasted. Each case here arms one ask, waits 6 s, and reads its confirm as a Button.
-//
-// Red on main: each ask still lapses at 4 s, so each case fails on its own message. With the app reading the argument, each
-// passes. The 6 s is the elapsed time the case is about. The app's lapse is a real timer, so no synthetic clock reaches it.
+// Each armed Clear, Remove Stamp and Discard ask runs under the lapse of the UI tests' launch argument, -ManifestUITestAskLapseMs
+// (ScreenKit.launch sets longAskLapseMs, 30 s), not the app's own 4 s, which a slow CI query outlasted. Each case here arms
+// one ask and reads the lapse it shows (ask-lapse, in ms), so no case waits a lapse out.
 //
 // Every key here is fake. The tests read no Keychain item.
 
@@ -16,13 +13,15 @@ final class ArmedAskLongLapseUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Six seconds: past the app's 4 s lapse, inside the 30 s the UI tests launch with.
-    static func sixSeconds() {
-        Thread.sleep(forTimeInterval: 6)
+    /// The lapse the armed ask on screen runs under is the launched 30 s.
+    static func expectLongLapse(_ app: XCUIApplication, _ ask: String, file: StaticString = #filePath, line: UInt = #line) {
+        let lapse = ScreenKit.el(app, "ask-lapse")
+        XCTAssertTrue(lapse.waitForExistence(timeout: 5), "the \(ask) ask shows no lapse value (ask-lapse)", file: file, line: line)
+        XCTAssertEqual(lapse.value as? String, "30000", "the \(ask) ask does not run under -ManifestUITestAskLapseMs: its lapse in ms is not 30000", file: file, line: line)
     }
 
-    /// Packages Clear: one copy in, the first tap arms it, and six seconds on the ask is still on screen.
-    func testPackagesClearAskStillArmedAfterSixSeconds() throws {
+    /// Packages Clear: one copy in, the first tap arms it under the long lapse.
+    func testPackagesClearAskArmsUnderTheLaunchedLapse() throws {
         let app = ScreenKit.launch()
         let gk = PackageBulkUITests.a1
         ScreenKit.checkIn(app, PackageBulkUITests.brain)
@@ -30,12 +29,11 @@ final class ArmedAskLongLapseUITests: XCTestCase {
         ScreenKit.tap(app, "bulk-clear:\(gk)", .button)
         let confirm = ScreenKit.el(app, "bulk-clear-confirm:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Packages Clear did not arm: its ask is not on screen after the first tap")
-        Self.sixSeconds()
-        XCTAssertTrue(confirm.exists, "the Packages Clear ask lapsed before 6 s: it lapses at the app's hardcoded 4 s, not at -ManifestUITestAskLapseMs")
+        Self.expectLongLapse(app, "Packages Clear")
     }
 
-    /// Tally Clear: the Brainstorm row open with its copy in, the first tap arms Clear, and six seconds on the ask is still there.
-    func testTallyClearAskStillArmedAfterSixSeconds() throws {
+    /// Tally Clear: the Brainstorm row open with its copy in, the first tap arms Clear under the long lapse.
+    func testTallyClearAskArmsUnderTheLaunchedLapse() throws {
         let app = ScreenKit.launch(tab: "Tally")
         let name = "Brainstorm"
         ScreenKit.openTallyRow(app, name, copy: PackageBulkUITests.brainA)
@@ -44,12 +42,11 @@ final class ArmedAskLongLapseUITests: XCTestCase {
         let confirm = ScreenKit.el(app, "tally-bulk-clear-confirm:\(name)", .button)
         ScreenKit.tap(app, "tally-bulk-clear:\(name)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Tally Clear did not arm: its ask is not on screen after the first tap")
-        Self.sixSeconds()
-        XCTAssertTrue(confirm.exists, "the Tally Clear ask lapsed before 6 s: it lapses at the app's hardcoded 4 s, not at -ManifestUITestAskLapseMs")
+        Self.expectLongLapse(app, "Tally Clear")
     }
 
-    /// Stamp Remove: a stamped card's editor open, the first tap on Remove Stamp arms it, and six seconds on the ask is still there.
-    func testStampRemoveAskStillArmedAfterSixSeconds() throws {
+    /// Stamp Remove: a stamped card's editor open, the first tap on Remove Stamp arms it under the long lapse.
+    func testStampRemoveAskArmsUnderTheLaunchedLapse() throws {
         let app = ScreenKit.launch()
         let gk = PackageStampUITests.a1
         ScreenKit.stamp(app, gk, kind: "claim")
@@ -60,7 +57,20 @@ final class ArmedAskLongLapseUITests: XCTestCase {
         ScreenKit.clearRoomForAsk(app, "stamp-remove:\(gk)", .button)
         ScreenKit.tap(app, "stamp-remove:\(gk)", .button)
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Stamp Remove did not arm: its ask is not on screen after the first tap")
-        Self.sixSeconds()
-        XCTAssertTrue(confirm.exists, "the stamp Remove ask lapsed before 6 s: it lapses at the app's hardcoded 4 s, not at -ManifestUITestAskLapseMs")
+        Self.expectLongLapse(app, "stamp Remove")
+    }
+
+    /// Orphaned Discard: one envelope recorded, the first tap on its Discard arms it under the long lapse.
+    func testOrphanedDiscardAskArmsUnderTheLaunchedLapse() throws {
+        let app = ScreenKit.launch(tab: "Orphaned")
+        XCTAssertTrue(ScreenKit.el(app, "orphaned-record", .button).waitForExistence(timeout: 5), "the Orphaned view has no Record control")
+        app.recordEnvelope([("urza", "Urza's Saga")])
+        let discard = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "discard:")).firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5), "the recorded envelope's card has no Discard (discard:<id>)")
+        if !app.isReachable(discard) { app.reveal(discard) }
+        discard.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Tap Again to Discard")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Orphaned Discard did not arm: its ask is not on screen after the first tap")
+        Self.expectLongLapse(app, "Orphaned Discard")
     }
 }

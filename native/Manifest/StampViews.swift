@@ -31,6 +31,8 @@ struct AskPanel: View {
     let confirmTitle: String
     let cancelID: String
     let confirmID: String
+    /// The lapse the caller's timer sleeps on; nil until that timer has set it.
+    let lapse: Duration?
     let cancel: () -> Void
     let confirm: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -49,7 +51,44 @@ struct AskPanel: View {
         .padding(4)
         .background(RoundedRectangle(cornerRadius: 8).fill(paint(.askPanelFill)).shadow(color: Parchment.shadow, radius: 2, y: 1))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(paint(.askPanelBorder), lineWidth: 1))
+        .overlay(alignment: .topLeading) { AskLapseProbe(lapse: lapse) }
         .zIndex(1)
+    }
+}
+
+/// Waits out an armed ask's lapse. It puts that lapse in `shown`, which AskLapseProbe draws, and sleeps on the same value.
+/// Every ask timer waits here, so an ask that sleeps some other way shows no lapse. Throws when the wait is cancelled.
+@MainActor func waitOutAsk(_ lapse: Duration, shown: Binding<Duration?>) async throws {
+    shown.wrappedValue = lapse
+    try await Task.sleep(for: lapse)
+}
+
+/// The lapse an armed ask sleeps on, in ms, so a UI test reads it and does not wait it out. Absent until it is set.
+struct AskLapseProbe: View {
+    let lapse: Duration?
+
+    var body: some View {
+        if UITestValue.exposed, let lapse {
+            UITestValue(id: "ask-lapse", label: "Ask lapse", value: "\(Int((lapse / .milliseconds(1)).rounded()))")
+        }
+    }
+}
+
+/// A value for XCUITest as one 1 pt clear element: it takes no layout and no touch.
+struct UITestValue: View {
+    /// Only a seeded UI run exposes it; a user's VoiceOver never meets it.
+    static let exposed = ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed")
+    let id: String
+    let label: String
+    let value: String
+
+    var body: some View {
+        Color.clear.frame(width: 1, height: 1)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityIdentifier(id)
     }
 }
 
@@ -131,6 +170,8 @@ struct StampSection: View {
     @State private var effectiveKind = ""
     @State private var armed = false
     @Environment(\.askLapse) private var askLapse
+    /// The lapse the armed ask's timer sleeps on.
+    @State private var armedLapse: Duration?
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scrollTo) private var scrollTo
@@ -156,7 +197,11 @@ struct StampSection: View {
             }
         }
         .zIndex(2)  // the armed ask hangs over the bulk row and the lines below
-        .task(id: armed) { if armed { try? await Task.sleep(for: askLapse); armed = false } }
+        .task(id: armed) {
+            guard armed else { return }
+            try? await waitOutAsk(askLapse, shown: $armedLapse)
+            armed = false
+        }
         .onChange(of: armed) { _, a in overhang = a }
     }
 
@@ -320,6 +365,7 @@ struct StampSection: View {
         .hangingAsk(armed) {
             AskPanel(confirmTitle: "Tap Again to Remove Stamp from \(totalQty) Card\(totalQty == 1 ? "" : "s")",
                      cancelID: "stamp-ask-cancel:\(pkg.gk)", confirmID: "stamp-ask-confirm:\(pkg.gk)",
+                     lapse: armedLapse,
                      cancel: { armed = false }, confirm: { armed = false; Task { await remove() } })
         }
     }

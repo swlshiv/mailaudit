@@ -112,6 +112,11 @@ func probeBundleFile(_ js: String, for test: XCTestCase) throws -> URL {
     return url
 }
 
+@MainActor
+private final class Drained {
+    var done = false
+}
+
 // MARK: calls that may return nil
 
 /// A call that returns an optional outcome. `done` tells a nil return from a call still out.
@@ -157,9 +162,18 @@ extension SyncTestCase {
         return p.result
     }
 
-    /// A short bounded wait. It gives a call that must NOT happen a chance to show itself. It proves
-    /// nothing alone: every test that uses it first waits for something that must happen.
-    func settle() async { try? await Task.sleep(for: .milliseconds(60)) }
+    /// Waits until every client this test made has no call out and no task left to end, so a "no request
+    /// happened" assert judges a client with nothing left to do. A cancelled task is waited for too, so
+    /// release its sleep first. `parked` names the loops the test still holds. The 30 s is a hang guard.
+    func settle(parked: Set<SyncClient.Parked> = [], line: UInt = #line) async {
+        let drained = Drained()
+        let held = clients
+        Task {
+            for client in held { await client.drain(parked: parked) }
+            drained.done = true
+        }
+        await until("the client has no task left", timeout: 30, line: line) { drained.done }
+    }
 
     /// A client whose replies wait for `rig`'s gate.
     func makeHeldClient(_ store: LedgerStore, rig: PressRig, bundle: URL = RulesGoldenTests.bundleURL) throws -> SyncClient {

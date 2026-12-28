@@ -30,6 +30,8 @@ struct BulkRow: View {
 
     @State private var armed = false
     @Environment(\.askLapse) private var askLapse
+    /// The lapse the armed ask's timer sleeps on.
+    @State private var armedLapse: Duration?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// A non-breaking hyphen, so the label breaks as "Clear / check-ins", never "check- / ins".
@@ -53,11 +55,16 @@ struct BulkRow: View {
         .background { Color.clear.accessibilityElement().accessibilityLabel("Check-in controls").accessibilityIdentifier(id("row")) }
         .hangingAsk(armed) {
             AskPanel(confirmTitle: "Tap Again to Clear \(checkIns(copiesIn, noun: "Check-in"))", cancelID: id("clear-cancel"), confirmID: id("clear-confirm"),
+                     lapse: armedLapse,
                      cancel: { armed = false }, confirm: { armed = false; Task { await clear() } })
                 .padding(.trailing, 12)
         }
         .zIndex(1)  // the armed ask hangs over the lines below
-        .task(id: armed) { if armed { try? await Task.sleep(for: askLapse); armed = false } }
+        .task(id: armed) {
+            guard armed else { return }
+            try? await waitOutAsk(askLapse, shown: $armedLapse)
+            armed = false
+        }
         .onChange(of: armed) { _, a in overhang = a }
         .onChange(of: copiesIn) { _, n in if n == 0 { armed = false } }  // nothing left to clear, so nothing to ask about
     }

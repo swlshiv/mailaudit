@@ -113,6 +113,8 @@ public final class SyncClient {
     /// The newest rev heard while a call was out. One GET follows that call if its reply is older.
     private var heardRev = 0
     private var socketTask: Task<Void, Never>?
+    /// Starts the client's tasks. A debug build holds the unended ones, cancelled ones included, for drain(). `inflight` holds the calls.
+    private let own = OwnTasks()
     /// The POST timer. Set at the first local save of a burst and not moved by later ones; nil once it
     /// fires (sync-runs-itself, auto-apply-happens-now).
     private var postTask: Task<Void, Never>?
@@ -126,7 +128,7 @@ public final class SyncClient {
         self.store = store
         self.engine = engine
         self.sleep = sleep
-        store.onLocalSave = { [weak self] in Task { @MainActor in self?.armPost() } }
+        store.onLocalSave = { [weak self, own = self.own] in own.start { [weak self] in self?.armPost() } }
         lookForKey()
         Task { [weak self] in self?.staleMs = (try? await engine.constant("SYNC_STALE_MS")).flatMap { Double($0) } }
     }
@@ -135,7 +137,7 @@ public final class SyncClient {
     /// the constant cannot be read, no timer runs and the next foreground or {rev} frame uploads.
     private func armPost() {
         guard postTask == nil else { return }
-        postTask = Task { [self] in
+        postTask = own.start { [self] in
             guard let ms = (try? await engine.constant("SYNC_POST_MS")).flatMap({ Int($0) }) else { postTask = nil; return }
             await sleep(ms)
             // A stop() cancelled this timer, and a newer one may hold postTask now.
@@ -216,7 +218,7 @@ public final class SyncClient {
     public func connect() {
         socketTask?.cancel()
         guard let socket else { socketTask = nil; return }
-        socketTask = Task { await socketLoop(socket) }
+        socketTask = own.start { await self.socketLoop(socket) }
     }
 
     /// n counts the connections that ended since the last one that opened.
@@ -227,7 +229,7 @@ public final class SyncClient {
             let opened = OpenedFlag()
             await socket.run(
                 key: key, opened: { opened.set() },
-                message: { [weak self] text in Task { @MainActor in _ = await self?.receive(socketMessage: text) } })
+                message: { [weak self, own = self.own] text in own.start { [weak self] in _ = await self?.receive(socketMessage: text) } })
             if Task.isCancelled || stopped() { return }
             if opened.value { attempt = 0 }
             guard let ms = await backoff(attempt) else { return }
@@ -260,7 +262,7 @@ public final class SyncClient {
         // A rev heard while this call was out may be newer than its reply. Look once more.
         if outcome == .applied, inflight.isEmpty, !retryOut, heardRev > (rev ?? 0) {
             heardRev = 0
-            Task { _ = await pull() }
+            own.start { _ = await self.pull() }
         }
         return outcome
     }
@@ -301,6 +303,72 @@ public final class SyncClient {
         // Bound first: optional chaining would skip the pull when no hook is set.
         let report = await photoSync.pull(referenced: ids)
         onPhotoPull?(report)
+    }
+
+    // MARK: draining
+
+#if DEBUG
+
+    /// A loop a test holds waiting (its sleep not released, its connection open), so drain() must not wait for it.
+    enum Parked { case post, retry, socket }
+
+    /// Returns once no call is out and every task the client started has ended, so that "no request happened" is
+    /// judged after the client has nothing left to do. A cancelled task is waited for too: release its sleep first.
+    /// `parked` leaves out only the current post timer, retry or socket loop. A task that never ends keeps this
+    /// waiting, so the caller caps it. The app calls none.
+    func drain(parked: Set<Parked> = []) async {
+        while true {
+            let held = parked.compactMap { handle($0) }
+            let tasks = own.running.filter { !held.contains($0) }
+            let calls = Array(inflight.values)
+            if tasks.isEmpty && calls.isEmpty { return }
+            for t in tasks { await t.value }
+            for t in calls { _ = await t.value }
+            // run() clears its entry, and may start a follow-up, after its task has ended.
+            await Task.yield()
+        }
+    }
+
+    private func handle(_ parked: Parked) -> Task<Void, Never>? {
+        switch parked {
+        case .post: postTask
+        case .retry: retryTask
+        case .socket: socketTask
+        }
+    }
+#endif
+
+    /// Starts tasks. A debug build, which the tests are, also holds the unended ones. Locked, so a task counts from the moment
+    /// a caller off the main actor starts it.
+    private final class OwnTasks: @unchecked Sendable {
+#if DEBUG
+        private let lock = NSLock()
+        private var tasks: [UUID: Task<Void, Never>] = [:]
+
+        var running: [Task<Void, Never>] { lock.withLock { Array(tasks.values) } }
+#endif
+
+        @discardableResult
+        func start(_ body: @escaping @MainActor @Sendable () async -> Void) -> Task<Void, Never> {
+#if DEBUG
+            let id = UUID()
+            // The lock is held until the task is stored, so its removal cannot run first.
+            lock.lock()
+            defer { lock.unlock() }
+            let task = Task { @MainActor in
+                await body()
+                self.end(id)
+            }
+            tasks[id] = task
+            return task
+#else
+            return Task { @MainActor in await body() }
+#endif
+        }
+
+#if DEBUG
+        private func end(_ id: UUID) { lock.withLock { tasks[id] = nil } }
+#endif
     }
 
     // MARK: flows
@@ -359,7 +427,7 @@ public final class SyncClient {
         stats = reply.stats
         mergeNotice = await notice(for: reply.stats)
         succeeded(fromPost: fromPost)
-        if let onApplied { Task { await onApplied() } }
+        if let onApplied { own.start { await onApplied() } }
         return .applied
     }
 
@@ -446,7 +514,7 @@ public final class SyncClient {
 
     private func startRetry() {
         guard retryTask == nil else { return }
-        retryTask = Task { [self] in
+        retryTask = own.start { [self] in
             while !Task.isCancelled, let ms = retryInMs {
                 await sleep(ms)
                 if Task.isCancelled { return }

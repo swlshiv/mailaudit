@@ -39,7 +39,7 @@ struct OrphanedView: View {
             }
         }
         .task { try? await model.load() }
-        .overlay(alignment: .topLeading) { if DiscardLapses.exposed { DiscardLapsesProbe() } }    }
+        .overlay(alignment: .topLeading) { if UITestValue.exposed { DiscardLapsesProbe() } }    }
 
     private var detail: some View {
         ScrollView {
@@ -109,21 +109,14 @@ struct OrphanedView: View {
 /// that destroys the card does not reset it. The UI test reads it to tell a carried-over ask from one that simply timed out.
 @MainActor @Observable final class DiscardLapses {
     static let shared = DiscardLapses()
-    /// Only a seeded UI run exposes the count; a user's VoiceOver never meets it.
-    static let exposed = ProcessInfo.processInfo.arguments.contains("-ManifestUITestSeed")
     private(set) var count = 0
     func lapsed() { count += 1 }
 }
 
-/// The count as one 1 pt clear element: it takes no layout, takes no touch, and is exposed to XCUITest only.
+/// Reads the count in its own body, so a lapse redraws the probe and not the page.
 private struct DiscardLapsesProbe: View {
     var body: some View {
-        Color.clear.frame(width: 1, height: 1)
-            .allowsHitTesting(false)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Discard lapses")
-            .accessibilityValue("\(DiscardLapses.shared.count)")
-            .accessibilityIdentifier("discard-lapses")
+        UITestValue(id: "discard-lapses", label: "Discard lapses", value: "\(DiscardLapses.shared.count)")
     }
 }
 
@@ -403,6 +396,8 @@ private struct EnvelopeCard: View {
     @State private var showAll = false
     @State private var armed = false
     @Environment(\.askLapse) private var askLapse
+    /// The lapse the armed ask's timer sleeps on.
+    @State private var armedLapse: Duration?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isCell: Bool { if case .cell = page { true } else { false } }
@@ -464,6 +459,7 @@ private struct EnvelopeCard: View {
                         .buttonStyle(.plain)
                     }
                     .padding(4).modifier(CardChrome(border: .discardBorder))
+                    .overlay(alignment: .topLeading) { AskLapseProbe(lapse: armedLapse) }
                     // Its top sits 4pt under the header, whatever height the header has at the current type size.
                     .padding(.trailing, 12).alignmentGuide(.bottom) { $0[.top] - 4 }.zIndex(1)
                 }
@@ -520,7 +516,7 @@ private struct EnvelopeCard: View {
         .task(id: armed) {
             guard armed else { return }
             // A cancelled sleep (a pick that destroys the card, Cancel, a re-tap or Confirm) is not a lapse.
-            do { try await Task.sleep(for: askLapse) } catch { return }
+            do { try await waitOutAsk(askLapse, shown: $armedLapse) } catch { return }
             guard !Task.isCancelled else { return }
             // The count goes up in the step that clears the ask, so a reader that sees the ask gone also sees the count.
             DiscardLapses.shared.lapsed()
