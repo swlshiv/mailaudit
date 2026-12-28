@@ -15,8 +15,8 @@ and Duo folded at AX5. A tap in any frame moves all four.
   does not match the brief. Drawn at the brief's size.
 - Duo open: 951 x 669 pt, hinge strip x 455.5 to 495.5, from the brief. Nothing sits across the strip.
   The keys draw from y 405 (`duo-fold-and-keyboard`; debt `duo-keyboard-gap-unmeasured`).
-- Large phone: 402 x 874 pt. **No record gives this size.** The brief, `layout.py devices`,
-  `measurements/` and `scripts/screen-check.sh` name none. I chose it, so the size is unsourced.
+- Large phone: 402 x 874 pt, the iPhone 18 Pro in `measurements/phone-form-widths.md`. The brief
+  names no size.
 - Status bar foot: 20 pt on the Duo (the floor in `DuoHandUITests.statusBarFloor`) and 54 pt on the
   phone (an estimate). Tab bar height: 64 pt, an estimate under the 76 pt cap in a `DuoShellUITests`
   comment. Folded and phone keyboard heights (264 pt and 291 pt) are estimates.
