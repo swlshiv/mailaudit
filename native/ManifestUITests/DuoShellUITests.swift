@@ -127,7 +127,7 @@ final class DuoShellUITests: XCTestCase {
 
     /// Pose: flat (open Duo, window 951 x 669 pt). Packages and Ledger run the full width, so the custom bar floats over
     /// them. Each list, scrolled to its end, must leave its last row (and the controls in it) at or above the bar's top
-    /// edge. Seed on 8af0ec3 (the step5-final merge into the Duo spine shell): Packages' last row ends at 627 pt against a bar top of 593 pt, so this test is red there.
+    /// edge.
     func testFlatFullWidthListsClearTheBar() {
         let app = launch()
         guard app.requirePose(.flat) else { return }

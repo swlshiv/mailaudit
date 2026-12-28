@@ -6659,7 +6659,7 @@ await boot({ items: ITEMS.slice(0, 3), received: {} }, null, { noRemote: true })
 await settle();
 eq(connectCount(), 0, "55.7 with no key, sync.connect is never called");
 
-/* ── 56. PR 54 (sync stage 4b) review round (harness contract only) ──
+/* ── 56. Sync mirror mode (harness contract only) ──
    Orchestrator ruling: mirror mode turns on only after a Worker POST or GET
    returns ok in this session, and turns off on any failure. While it is off,
    the device runs today's GitHub path. B1 to B3 are the review's blocking
