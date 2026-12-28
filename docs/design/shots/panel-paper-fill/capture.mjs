@@ -28,7 +28,10 @@ const STYLE = { inflow: null, none: OVERLAY + NOFILL, paper: OVERLAY + FILL, rul
 const PANELS = { sort: /^Sorted by/, history: /^History/ };
 const ROWS = ["Showing", "Sorted by", "Orders from", "Sync", "History", "Re-import CSV", "Backup", "Reset"];
 
-const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const browser = await chromium.launch({
+  args: ["--use-mock-keychain", "--password-store=basic"],
+  ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}),
+});
 const readings = {};
 for (const width of [375, 760]) {
   for (const [panel, re] of Object.entries(PANELS)) {

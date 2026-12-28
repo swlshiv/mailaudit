@@ -22,7 +22,7 @@ const svg = execFileSync("python3", [
 ], { encoding: "utf8" });
 
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--use-mock-keychain", "--password-store=basic"] });
 try {
   for (const size of SIZES) {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
