@@ -1,0 +1,11 @@
+{
+  "build": "(cd native && xcodegen generate) && xcodebuild build -project native/Manifest.xcodeproj -scheme Manifest -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath native/build CODE_SIGNING_ALLOWED=NO",
+  "app": "native/build/Build/Products/Debug-iphonesimulator/Manifest.app",
+  "bundle": "dev.shivinate.manifest",
+  "screens": [
+    {"name": "packages", "args": ["-ManifestUITestSeed", "-ManifestUITestTab", "packages"]},
+    {"name": "ledger", "args": ["-ManifestUITestSeed", "-ManifestUITestTab", "ledger"]},
+    {"name": "tally", "args": ["-ManifestUITestSeed", "-ManifestUITestTab", "tally"]},
+    {"name": "orphaned", "args": ["-ManifestUITestSeed", "-ManifestUITestTab", "orphaned"]}
+  ]
+}
