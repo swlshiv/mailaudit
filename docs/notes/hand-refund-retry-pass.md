@@ -1,0 +1,1 @@
+- hand-refund-retry-pass: 2026-11-09, armed-discard-clock: `testARefundStampedFromHandLeavesTally` passed only on retry in duo-ui run 42600980988 (duo-ui run, passed on retry), at DuoHandUITests.swift:155: the Refunded stamp was not saved. That lane does not touch the Hand tab. Decision: `duo-ui-runs-on-pr-label`.

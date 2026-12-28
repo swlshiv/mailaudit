@@ -25,7 +25,7 @@ Owner ruling 2026-10-20 at 23:36 CDT: the guard must protect that outcome direct
 - An open Undo bar never holds a reply, and the apply keeps the bar and its delta. Owner ruling 2026-10-21 13:30 CDT: "it should just be able to apply anyways why does the undo bar being open have to matter". Undo subtracts its own plan (`undo-removes-only-its-delta`), so it removes only its own change after a merge and keeps the remote one. A CSV import, a restore (a backup file or a saved version) and a Reset still clear the bar.
 - An open import notice does not hold the apply. A notice has no timeout, so one unread notice would hold every reply. The notice the apply writes keeps the import sentence beside the merge sentence, across any number of applies, until the owner dismisses it.
 - When the apply lands, the page scrolls so the row under a resting mouse, or else the first row in view, sits where it did. Each package card, item row, Tally row and envelope card carries `data-anchor`. The correction is measured after layout, so the new rows and the notice are already in. `npm run check:screens` turns native scroll anchoring off, so claim 16 measures the page's own correction. Whether the owner's WebKit anchors on its own is unmeasured.
-- The end-to-end delay with this guard is not measured, see `sync-latency-after-fix-unmeasured`.
+- The end-to-end delay with this guard is not measured, see `sync-delay-after-fix-unmeasured`.
 
 The merge never applies mid-thought and never applies a remote it could not read.
 

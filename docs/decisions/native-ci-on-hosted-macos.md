@@ -1,6 +1,6 @@
 # The native job runs on a hosted macOS runner
 
-**Status:** ruled. The owner accepted this on 2026-10-11 with the plan. Owner ruling, 2026-11-08 16:50 CST: native work runs in hosted macOS CI. Owner ruling, 2026-11-22 about 17:45 CST, given in chat: native UI tests may also run locally on this Mac through the shared `sim-test` (`~/.claude/bin/sim-test`), which takes and gives the shared simulator lease (`~/.claude/bin/sim-lease`). A local run is proof before a PR's own hosted run. It supersedes the 2026-11-08 words "the only place" and "with no Mac simulators". `sim-test` takes the shared lock, and the lease only when it boots a device itself; `one-simulator-per-mac` holds the boot rules. Hosted macOS CI stays the required check (`all-jobs-passed`). Lane C1 (the native CI job) landed the job in PR #76 (native CI job, C1). The `all-jobs-passed` rollup needs it, so it is required, see Required check. Its unmeasured facts are debts, see Unmeasured: `native-runner-image-unverified`, `native-runner-keychain-unverified` and `native-job-hosted-time-unmeasured`.
+**Status:** ruled. The owner accepted this on 2026-10-11 with the plan. Owner ruling, 2026-11-08 16:50 CST: native work runs in hosted macOS CI. Owner ruling, 2026-11-22 about 17:45 CST, given in chat: native UI tests may also run locally on this Mac through the shared `sim-test` (`~/.claude/bin/sim-test`), which takes and gives the shared simulator lease (`~/.claude/bin/sim-lease`). A local run is proof before a PR's own hosted run. It supersedes the 2026-11-08 words "the only place" and "with no Mac simulators". `sim-test` takes the shared lock, and the lease only when it boots a device itself; `one-simulator-per-mac` holds the boot rules. Hosted macOS CI stays the required check (`all-jobs-passed`). Lane C1 (the native CI job) landed the job in PR #76 (native CI job, C1). The `all-jobs-passed` rollup needs it, so it is required, see Required check. Its unmeasured facts are debts, see Unmeasured: `native-runner-image-unverified`, `hosted-keychain-unverified` and `native-hosted-time-unmeasured`.
 
 The native job in `.github/workflows/checks.yml` runs the Swift package tests on a hosted macOS runner, and the `app-build` job compiles the app. Degen's self-hosted runner is not copied. Native builds, simulator and UI tests, and screenshots run in macOS CI jobs, see Still open.
 
@@ -48,7 +48,7 @@ Owner ruling, 2026-10-30 15:03 CDT: branch protection requires one check, `all-j
 
 ## Cost
 
-- The real costs are queue time and wall time. The estimate for the full job is 8 to 15 minutes a run. It is unmeasured. Debt: `native-job-hosted-time-unmeasured`.
+- The real costs are queue time and wall time. The estimate for the full job is 8 to 15 minutes a run. It is unmeasured. Debt: `native-hosted-time-unmeasured`.
 - The last screens job took 37 seconds (run 38169582645, last screens job, 37 seconds).
 - Measured on 2026-10-12, on this Mac and not a hosted runner (Xcode 27.0, an iPhone 17 simulator on iOS 27.0): `build-for-testing` took 26 s. The N5 UI tests took 139 s wall and 78.6 s in XCTest. Five tests ran: 4 passed, 1 skipped (the 760pt case), 0 failed.
 - If the repo goes private, GitHub bills macOS minutes at a multiple of Linux minutes. The rate was not checked. See `ledger-private-source-public`.
@@ -60,8 +60,8 @@ Degen's self-hosted runner. On a public repo, a fork PR would run on the owner's
 ## Unmeasured
 
 - Whether the runner image has Xcode 27 and xcodegen. If it lacks xcodegen, the job installs a pinned version. Debt: `native-runner-image-unverified`.
-- Whether the runner keychain is unlocked. The key store tests use their own service name, see `native-key-via-url-scheme`. Debt: `native-runner-keychain-unverified`.
-- The hosted-runner time of the UI tests. The 139 s figure in Cost is local. Debt: `native-job-hosted-time-unmeasured`.
+- Whether the runner keychain is unlocked. The key store tests use their own service name, see `native-key-via-url-scheme`. Debt: `hosted-keychain-unverified`.
+- The hosted-runner time of the UI tests. The 139 s figure in Cost is local. Debt: `native-hosted-time-unmeasured`.
 
 ## Still open
 
