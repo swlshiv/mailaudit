@@ -1,0 +1,1 @@
+- duo-flat-line-check-retry: 2026-11-09, duo-ci-path: `testFailedLineCheckInShowsInHand` passed only on retry in CI run 42577148982 (duo-ui run, head 3a4863d, green), after a 311 s first-attempt UI-query timeout. It was the first test of the flat pass, so a cold simulator is likely.

@@ -42,7 +42,7 @@ The native path regex is one file, `.github/native-paths.regex`. The `scope` job
 
 ## Cost
 
-Minutes are $0 on a public repo. The costs that hold are wall time and queue time, because hosted macOS runners queue. The run is not on the merge path of a pull request. The milestone proof reads its result, and the merge tool names a red one on main, see Milestone proof. If the repo goes private, GitHub bills macOS minutes at a multiple of Linux minutes, see `ledger-private-source-public`. The time of a hosted run is unmeasured until a green run lands, see `native-job-hosted-time-unmeasured`.
+Minutes are $0 on a public repo. The costs that hold are wall time and queue time, because hosted macOS runners queue. The run is not on the merge path of a pull request. The milestone proof reads its result, and the merge tool names a red one on main, see Milestone proof. If the repo goes private, GitHub bills macOS minutes at a multiple of Linux minutes, see `ledger-private-source-public`. The time of a hosted run is unmeasured until a green run lands, see `native-hosted-time-unmeasured`.
 
 ## Milestone proof
 
