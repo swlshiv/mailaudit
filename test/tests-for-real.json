@@ -76,7 +76,7 @@
   },
   {
     "target": "scripts/ci-sim.sh",
-    "suites": ["test/screen-tools.test.mjs"],
+    "suites": ["test/ci-wiring.test.mjs", "test/duo-ui-wiring.test.mjs", "test/screen-tools.test.mjs"],
     "why": "a shell script"
   },
   {
