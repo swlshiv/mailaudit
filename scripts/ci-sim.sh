@@ -134,6 +134,8 @@ POSE_TRIES=60
 # await_pose <angle> <tolerance> <orientation|-> <display> [soft]: reads hinge's posture until all of them read as asked.
 # `-` leaves the orientation unread. LCD is the outer display and LCD-1 the inner. `soft` marks a middle step of a pose:
 # a display that never switches there is a warning, because the outer screen may not update after the first close.
+# It reads in a loop because no event covers a pose: simctl gives none, and hinge's `--wait` covers only the display
+# switch of a fold, never the orientation, and polls too.
 await_pose() {
   local want="$1" tol="$2" turn="$3" screen="$4" soft="${5:-}" i out="" angle orientation display posed
   for ((i = 1; i <= POSE_TRIES; i++)); do

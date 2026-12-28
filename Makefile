@@ -58,7 +58,7 @@ UI_DUO_STACKED = $(if $(DUO_PART),$(addprefix -only-testing:ManifestUITests/,$(D
 # xcodebuild with no -only-testing runs every test, so a pass that selects no test stops here.
 duo-selects = @test -n "$(strip $(1))" || { echo "$@: no test selected (DUO_PART=$(DUO_PART) DUO_PARTS=$(DUO_PARTS))"; exit 1; }
 
-.PHONY: tokens-check kit-test project app-build ui-test ui-a ui-b ui-b1 ui-b2 ui-b3 ui-duo-flat ui-duo-closed ui-duo-stacked duo-closed-list duo-part-list native-check phone testflight
+.PHONY: tokens-check kit-test project app-build ui-test ui-a ui-b ui-b1 ui-b2 ui-b3 ui-duo-flat ui-duo-closed ui-duo-stacked duo-closed-list duo-part-list native-check phone testflight web-build web-check web-test web-serve web-deploy worker-dev worker-deploy
 
 # index.html embeds shared/tokens.json. This check proves the committed index.html matches this repo's code.
 tokens-check:
@@ -125,6 +125,52 @@ duo-part-list:
 	@echo $(if $(filter flat,$(POSE)),$(DUO_FLAT_IDS)) $(if $(filter closed,$(POSE)),$(DUO_CLOSED_IDS)) $(if $(filter stacked,$(POSE)),$(DUO_STACKED_IDS))
 
 native-check: tokens-check kit-test app-build ui-test
+
+# The npm commands of package.json, one target per group.
+web-build:
+	npm run build
+	npm run build:extension
+	npm run build:extension-icons
+
+web-check:
+	npm run check:build
+	npm run check:rules
+	npm run check:seed
+	npm run check:docs
+	npm run check:records
+	npm run check:golden
+	npm run check:screens
+
+web-test:
+	npm test
+	npm run test:check-docs
+	npm run test:check-records
+	npm run test:ci-wiring
+	npm run test:duo-ui-wiring
+	npm run test:key-state
+	npm run test:ask-focus
+	npm run test:fail-line
+	npm run test:tests-for
+	npm run test:milestone-due
+	npm run test:worker
+	npm run test:extension
+	npm run test:send-key
+	npm run test:view-rules
+	npm run test:golden
+	npm run test:rules
+	npm run test:recent-rules
+
+web-serve:
+	npm run serve
+
+web-deploy:
+	npm run deploy
+
+worker-dev:
+	npm run worker:dev
+
+worker-deploy:
+	npm run worker:deploy
 
 # Install a Release build on the phone from this Mac.
 phone:

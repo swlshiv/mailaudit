@@ -18,6 +18,8 @@ The old no-fill rule kept panels free of square, full-bleed edges, because every
 
 The option grids still read, because `optGrid` paints `line` and each `optCell` paints `card` over it. The cells sit slightly raised against the page. The rule "do not reintroduce the fill" is superseded for Sorted by and History by the ruling above, and for other overlay panels by the default above.
 
+**Mockup:** `docs/design/panel-paper-fill.html` drew a panel with and without the fill.
+
 ## See also
 
 - `ruled-head-masthead-vocabulary` — the region thesis this rule protects.

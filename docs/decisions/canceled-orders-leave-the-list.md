@@ -19,6 +19,8 @@ Tracked and untracked orders show a dot in the header meta. ● means tracked. �
 
 Refunded and partial-refund packages leave the same way. See `a-refund-leaves-every-count`.
 
+**Mockups:** `docs/design/filter-informed-2.html` drew the places for the Canceled entry on the Ledger tab. `docs/design/native-filter-popover.html` drew the native Canceled page.
+
 ## See also
 
 - `a-refund-leaves-every-count` — the refund exclusion that works the same way.

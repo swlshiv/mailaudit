@@ -5,3 +5,5 @@
 **Status:** closed by owner ruling, page item 56 (`orphaned-meta-line-wraps`), option a, 2026-11-18 23:17 CST: the wrap is right on the phone. The debt named two ways to close: a one-line meta line that passes the audit, or this ruling. Option b, keep looking for a one-line version, is not chosen. The deviation is kept on purpose, so the audit reads all the text.
 
 **Decision:** `orphaned-colours-by-meaning`.
+
+**Mockup:** `docs/design/orphaned-meta-line-wraps.html` (page item 56) draws the wrapped and one-line candidate rows.

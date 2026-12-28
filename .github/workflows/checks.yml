@@ -60,11 +60,12 @@ permissions:
 
 # Cancel a superseded PR run whole, not job by job, so cancelled() is true in ci-done and it
 # posts no false red comment. The draft state is in the group, so a draft run never cancels a
-# ready run. Each main run gets its own group by run id: a group keeps one pending run and a newer
-# one replaces it, so a shared sha group could cancel a pending nightly or dispatch run.
+# ready run. Push runs share one group keyed on the ref: GitHub keeps one pending run per group, so a
+# newer push replaces a queued one. Every other run keys on its run id and has its own group, so none
+# cancels a pending nightly or dispatch run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('{0}-{1}', github.ref, github.event.pull_request.draft) || github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # git ends a transfer that stays under 1 byte a second for 600 seconds, and checkout then tries again: a `uses:`
 # step has no hang shell (claude-settings decision hang-stop).
@@ -93,13 +94,14 @@ jobs:
       group: suite-${{ matrix.shard }}-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
-      # fetch-depth 0: test:ci-wiring reads history to check that each known defect's id names a commit.
       - name: Download hang-shell
         if: false
         uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
+      # fetch-depth 0: the test:ci-wiring step reads history, to check that each known defect's id names a commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -345,6 +347,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - id: d
         env:
@@ -469,6 +472,8 @@ jobs:
       group: checks-job-${{ github.ref == 'refs/heads/main' && github.sha || format('{0}-{1}', github.ref, github.event.pull_request.draft) }}
       cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     steps:
+      # fetch-depth 0: the ste-lint and code-check steps diff against the base commit.
+      # no blob filter: the shared code-check action reads the base (claude-settings skill ci-hygiene).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -503,10 +508,12 @@ jobs:
       - name: Download hang-shell
         if: false
         uses: swlshiv/claude-settings/actions/push-skip@stable # tracks claude-settings stable
+      # fetch-depth 0: the dispatch step (scripts/milestone-due.mjs) counts native commits with git log.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - name: dispatch the full Swift suite when it is due
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && env.MILESTONE_AUTO_DISPATCH == 'on' }}
@@ -550,6 +557,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

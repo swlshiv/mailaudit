@@ -44,8 +44,8 @@ Eight rules. Breaking one costs the owner months of check-in data.
 ## Process
 
 - `masthead-is-not-project-name` — The masthead is not the project name. The extension is CH Post.
-- `main-moves-only-by-pr` — Main moves only by pull request, admins included.
-- `records-hold-current-text-only` — Records hold current text only; git keeps history.
+- `main-moves-only-by-pr` — Rule `git-main-only-by-pr` covers admins too.
+- `records-hold-current-text-only` — Rule `speak-rewrite-superseded-in-place` covers records.
 - `debts-hold-known-gaps` — Known gaps live in debts, one file each. Caught tasks live in `docs/todo.md`.
 - `records-name-what-dates-them` — Each decision names the fact that would date it.
 - `dependabot-security-only` — Dependabot opens security fixes only, as in claude-settings.
@@ -84,7 +84,7 @@ A question this repo has not closed, or a risk it accepted on purpose. Each reco
 
 ## Measurements
 
-Each figure was measured in a real viewport or on a real device. A test cannot hold most of them, and each record says how to take the number again. Their index lines live with their subjects in `.claude/rules/`: `native.md`, `screens.md`, `testing.md`, `sync.md` and `versions.md`.
+Each figure was measured in a real viewport or on a real device. A test cannot hold most of them, and each record says how to take the number again. Their index lines live with their subjects in `.claude/rules/`: `build-ci.md`, `native.md`, `screens.md`, `testing.md`, `sync.md` and `versions.md`.
 
 ## Build and deploy
 

@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.argv[2]) || 4173;
+const PORT = Number(process.argv[2] || process.env.PORT) || 4173;
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",

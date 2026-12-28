@@ -1,1 +1,1 @@
-- csv-refresh-cases-33-66-author: 2026-11-16, #342 review: cases 33.66a and 33.66b in `test/app.test.mjs` were edited in a24f14b1 (tracking refresh count pin) after the builder's fixes; whether a test-author wrote them is unconfirmed.
+- csv-refresh-cases-33-66-author: 2026-11-16, #342 (CSV re-import refreshes tracking) review: cases 33.66a and 33.66b in `test/app.test.mjs` were edited in a24f14b1 (tracking refresh count pin) after the builder's fixes; whether a test-author wrote them is unconfirmed.

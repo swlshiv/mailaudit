@@ -59,6 +59,8 @@ The GitHub mirror left the build with the switch, so nothing runs in the backgro
 - The count and Cancel default for Pull's ask and Push anyway's ask no longer applies. Both asks left the UI on 2026-10-12.
 - The advisory line goes to the Ledger tab. It opens the Sync group and closes History (`ruled-head-one-advisory-entrance`).
 
+**Mockups:** `docs/design/filter-blind-1.html` and `docs/design/filter-informed-1.html` drew the choices for the web Filters button and panel. `docs/design/native-filter-popover.html` drew the native popover.
+
 ## See also
 
 - `phone-nav-is-bottom-bar` — the bar that holds the Ledger tab.

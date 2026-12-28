@@ -56,6 +56,8 @@ The line is deliberately **not gated on local data**. A device with an empty led
 
 The line is in the list, so rows move when it arrives or leaves, see `native-sync-line-moves-rows`.
 
+**Mockups:** `docs/design/native-sync-lines.html` drew the native sync lines. `docs/design/orphaned-photos.html` drew the places for the native photo line and its advisory.
+
 ## See also
 
 - `ledger-tab-holds-options` — the Ledger tab and its Sync group.
