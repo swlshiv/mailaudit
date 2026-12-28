@@ -75,7 +75,7 @@
     "why": "the setup script"
   },
   {
-    "target": "scripts/screen-check.sh",
+    "target": "scripts/ci-sim.sh",
     "suites": ["test/screen-tools.test.mjs"],
     "why": "a shell script"
   },
