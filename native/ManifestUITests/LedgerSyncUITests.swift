@@ -81,7 +81,8 @@ final class LedgerSyncUITests: XCTestCase {
         ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything again")
         ScreenKit.tap(app, "filters-button", .button)
 
-        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "Everything does not list the received card A1")
+        // The card returns to the slot it left and no scroll came between, so it is waited for where it is: a scroll before it is back could pass it.
+        XCTAssertTrue(el(app, "package-row:\(PackageBulkUITests.a1)").waitForExistence(timeout: UIWait.hang), "Everything does not list the received card A1")
         ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "A1's slot does not read Received under Everything")
     }
 
