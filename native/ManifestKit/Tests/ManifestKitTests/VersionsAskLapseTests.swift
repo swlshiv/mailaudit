@@ -4,7 +4,7 @@
 // no ledger, no milestone and no error. VersionsModel takes its sleep the way SyncClient and PressGate
 // do, and arming calls sleep(4000).
 //
-// Red on a6c69d49: VersionsModel has no timer, so an armed Reset or Restore stays armed until Cancel
+// Red on a6c69d49 (the native parity audit merge): VersionsModel has no timer, so an armed Reset or Restore stays armed until Cancel
 // or a second press. The fake sleep is SleepGate (StubURLProtocol.swift): it records each delay and
 // returns when the test calls release(). Waits poll the main actor for a capped number of turns and
 // never sleep, so the 4 s lapse costs no real time. Fake fixtures only.

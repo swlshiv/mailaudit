@@ -79,7 +79,7 @@ final class TallyModelTests: XCTestCase {
     /// A ledger file in a fresh temp dir: the shared fixture's items (or `items`), with `received` written in
     /// before the load, so the order the model freezes on load is the order the golden file holds.
     func ledgerURL(items: [[String: Any]]? = nil, received: [String: Int]) throws -> URL {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n6-tally-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let fixture = try JSONSerialization.jsonObject(

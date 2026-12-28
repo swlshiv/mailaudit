@@ -1,1 +1,0 @@
-- swift-code-nested-string: `swiftCode` in `test/swift-code.mjs` does not follow a string nested in an interpolation, so a `//` inside one hides the rest of its line from the checks. Seen: 2026-12-09 x1 Decision: `native-key-via-url-scheme`.

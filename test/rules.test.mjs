@@ -26,17 +26,16 @@ import { spawnSync } from "node:child_process";
 import {
   cpSync,
   existsSync,
-  mkdtempSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
   mkdirSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { tempDir } from "./run-folder.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BUNDLE_REL = path.join("native", "ManifestKit", "Sources", "ManifestKit", "rules.js");
@@ -54,7 +53,7 @@ function ok(cond, id, detail = "") {
 
 /* a copy of what the check reads. Returns the sandbox dir. */
 function sandbox({ withBundle = true } = {}) {
-  const dir = mkdtempSync(path.join(tmpdir(), "rules-"));
+  const dir = tempDir("rules");
   for (const p of ["package.json", "build.mjs", "src", "shared", "scripts"]) {
     const from = path.join(ROOT, p);
     if (existsSync(from)) cpSync(from, path.join(dir, p), { recursive: true });

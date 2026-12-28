@@ -251,7 +251,7 @@ final class MastheadPaintTests: XCTestCase {
 @MainActor
 final class MastheadPaintModelTests: XCTestCase {
     private func opened(_ obj: [String: Any]) throws -> (MastheadModel, LedgerStore) {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n14-paint-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appending(path: "ledger.json")

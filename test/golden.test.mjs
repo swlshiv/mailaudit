@@ -27,17 +27,16 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { tempDir } from "./run-folder.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GOLDEN_REL = path.join("shared", "fixtures", "golden");
@@ -70,7 +69,7 @@ function snap(dir) {
 /* a copy of what the check reads. An optional generator source replaces
    scripts/gen-golden.mjs in the copy. */
 function sandbox(generatorSource) {
-  const dir = mkdtempSync(path.join(tmpdir(), "golden-"));
+  const dir = tempDir("golden");
   for (const p of ["package.json", "src", "shared", "scripts"]) {
     const from = path.join(ROOT, p);
     if (existsSync(from)) cpSync(from, path.join(dir, p), { recursive: true });

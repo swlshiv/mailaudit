@@ -189,15 +189,15 @@
 // MILESTONE_WORKFLOW name other files; a relative path resolves from the repo root.
 
 import { spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
 import { evalExpr, interpolate } from "./gha-expr.mjs";
 import * as appParts from "./app-parts.mjs";
 import { PART_COUNT, partFromEnv, partGate } from "./app-parts.mjs";
+import { runFolder, tempDir } from "./run-folder.mjs";
+import { swiftCode } from "./swift-code.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WORKFLOW = resolve(ROOT, process.env.CI_WORKFLOW || ".github/workflows/checks.yml");
@@ -1039,84 +1039,6 @@ function makeVars(makefile, names) {
     if (m) vars[m[1]] = { origin: m[2], value: m[3].trim() };
   }
   return vars;
-}
-
-// Swift source with comments removed and string contents blanked, so a class word in either is never
-// read as code. A \( ... ) interpolation is code, and the quotes in it do not end the string around
-// it. Block comments nest. A """ string ends at its own """, and a #"..."# raw string ends at "#.
-function swiftCode(src) {
-  let i = 0;
-  const n = src.length;
-  const at = (s) => src.startsWith(s, i);
-  const isRawStart = (k) => {
-    let j = k;
-    while (src[j] === "#") j++;
-    return j > k && src[j] === '"';
-  };
-  function blockComment() {
-    let depth = 0;
-    do {
-      if (at("/*")) {
-        depth++;
-        i += 2;
-      } else if (at("*/")) {
-        depth--;
-        i += 2;
-      } else i++;
-    } while (depth > 0 && i < n);
-  }
-  function literal(hashes) {
-    // After hashes, three quotes open a multi-line string only at a line end: #"""# is one quote.
-    const multi = at('"""') && (hashes === 0 || /^[ \t\r]*\n/.test(src.slice(i + 3)));
-    const close = (multi ? '"""' : '"') + "#".repeat(hashes);
-    const interp = `\\${"#".repeat(hashes)}(`;
-    i += multi ? 3 : 1;
-    while (i < n) {
-      if (!multi && src[i] === "\n") return;
-      if (at(interp)) {
-        i += interp.length;
-        code(true);
-      } else if (hashes === 0 && src[i] === "\\") {
-        i += 2;
-      } else if (at(close)) {
-        i += close.length;
-        return;
-      } else i++;
-    }
-  }
-  function code(inInterp) {
-    let out = "";
-    let depth = 0;
-    while (i < n) {
-      if (at("//")) {
-        while (i < n && src[i] !== "\n") i++;
-      } else if (at("/*")) {
-        blockComment();
-        out += " ";
-      } else if (src[i] === '"') {
-        literal(0);
-        out += '""';
-      } else if (src[i] === "#" && isRawStart(i)) {
-        const start = i;
-        while (src[i] === "#") i++;
-        literal(i - start);
-        out += '""';
-      } else {
-        if (inInterp && src[i] === "(") depth++;
-        if (inInterp && src[i] === ")") {
-          if (depth === 0) {
-            i++;
-            return out;
-          }
-          depth--;
-        }
-        out += src[i];
-        i++;
-      }
-    }
-    return out;
-  }
-  return code(false);
 }
 
 const SWIFT_DECL = /\bclass\s+(\w+)\s*:\s*(\w+)/g;
@@ -2454,6 +2376,9 @@ const SWIFT_CASES = [
   ["a class inside a multi-line string is not a class", 'let t = """\nfinal class DuoFake: XCTestCase {}\n"""\nfinal class DuoReal: XCTestCase {}\n', ["DuoReal"]],
   ["a quote inside an interpolation does not end the string", 'let t = "\\(a ?? "-") x"\nfinal class DuoReal: XCTestCase {}\n', ["DuoReal"]],
   ["a lone quote in a comment does not open a string", '// say "hi and don\'t stop\nfinal class DuoReal: XCTestCase {}\n', ["DuoReal"]],
+  ["a comment opener in a nested string does not hide the class after it", 'let t = "\\(f("//")) \\(g("/*"))"; final class DuoReal: XCTestCase {}\n', ["DuoReal"]],
+  ["a lone quote in a nested string or comment does not open a string", 'let t = "\\(f("a \\") b") /* " */)"; final class DuoReal: XCTestCase {}\n', ["DuoReal"]],
+  ["a multi-line string holding a nested one ends at its own close", 'let t = """\n\\(f("""\nfinal class DuoFake: XCTestCase {}\n"""))\n"""\nfinal class DuoReal: XCTestCase {}\n', ["DuoReal"]],
   ["a class inside a raw string is not a class", 'let r = #"final class DuoFake: XCTestCase {}"#\nfinal class DuoReal: XCTestCase {}\n', ["DuoReal"]],
   ["a subclass of a test class is a test class", "class DuoBase: XCTestCase {}\nfinal class DuoSub: DuoBase {}\n", ["DuoBase", "DuoSub"]],
   ["an extension of XCTestCase is not a class", "extension XCTestCase {\n  func helper() {}\n}\nfinal class DuoReal: XCTestCase {}\n", ["DuoReal"]],
@@ -2462,6 +2387,13 @@ const SWIFT_CASES = [
 for (const [name, src, want] of SWIFT_CASES) {
   const got = testClassesOf(swiftDecls(src));
   expect(`swift reader: ${name}`, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
+}
+// A check reads an index of the blanked code back in the source, so the scan keeps length and line ends.
+{
+  const src = 'a /* b\nc */ "d\\(e("//"))" f\n#"g"# // h\n';
+  const got = swiftCode(src);
+  const want = `a ${" ".repeat(4)}\n${" ".repeat(4)} ${" ".repeat(13)} f\n${" ".repeat(5)} ${" ".repeat(4)}\n`;
+  expect("swift reader: comments and strings are blanked in place", got === want, `got ${JSON.stringify(got)}`);
 }
 // Audit call cases. Each case is the text of one or more Swift files, and the checks that must fail on them.
 const AUD_HELPER = [
@@ -2512,7 +2444,7 @@ for (const [name, texts, want] of AUD_CASES) {
 
 // A UI test file in a subfolder is part of the target, so the reader must reach it.
 {
-  const dir = join(tmpdir(), `ci-wiring-audit-${process.pid}`);
+  const dir = tempDir("ci-wiring-audit");
   try {
     mkdirSync(join(dir, "sub"), { recursive: true });
     writeFileSync(join(dir, "Helper.swift"), AUD_HELPER);
@@ -3966,63 +3898,6 @@ function keychainCause(lines) {
   const set =
     name === undefined ? undefined : lines.find((l) => new RegExp(`^${name}=["']?\\$\\{?RUNNER_TEMP`).test(l.trim()));
   return set === undefined ? `the keychain ${word} is not under RUNNER_TEMP` : "";
-}
-
-// Test temp files follow the run-folder standard (test-temp-standard): one run folder per run, named
-// <pid>-<UUID>, under one temp root for this repo. The first request of a run sweeps the sibling run folders
-// older than a day, and teardown removes this run's folder.
-const TEMP_ROOT = join(tmpdir(), "mailaudit-test-temp");
-const TEMP_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-const RUN_FOLDER_RE = /^[0-9]+-[0-9a-f]{32}$/;
-// Removes each sibling run folder older than a day at `now`. `own` stays, and so does a name that is no run folder.
-function sweepRunFolders(root, own, now) {
-  let names = [];
-  try {
-    names = readdirSync(root);
-  } catch {
-    return;
-  }
-  for (const name of names) {
-    const path = join(root, name);
-    if (path === own || !RUN_FOLDER_RE.test(name)) continue;
-    try {
-      const st = statSync(path);
-      if (st.isDirectory() && now - st.mtimeMs > TEMP_MAX_AGE_MS) rmSync(path, { recursive: true, force: true });
-    } catch {
-      // A folder that vanished or cannot be read is left for a later sweep.
-    }
-  }
-}
-let ownRunFolder = null;
-function runFolder() {
-  if (ownRunFolder === null) {
-    mkdirSync(TEMP_ROOT, { recursive: true });
-    ownRunFolder = join(TEMP_ROOT, `${process.pid}-${randomUUID().replaceAll("-", "")}`);
-    mkdirSync(ownRunFolder);
-    sweepRunFolders(TEMP_ROOT, ownRunFolder, Date.now());
-    process.on("exit", () => rmSync(ownRunFolder, { recursive: true, force: true }));
-  }
-  return ownRunFolder;
-}
-// The sweep proof. The sweep takes `now` as an argument, so the case reads no clock. An old sibling goes, a
-// newer one stays, a name that is no run folder stays, and the run's own folder stays even when it is old.
-{
-  const root = join(runFolder(), "sweep-proof");
-  const own = join(root, `${process.pid}-${"0".repeat(32)}`);
-  const old = join(root, `1-${"a".repeat(32)}`);
-  const fresh = join(root, `2-${"b".repeat(32)}`);
-  const other = join(root, "not-a-run-folder");
-  for (const d of [own, old, fresh, other]) mkdirSync(d, { recursive: true });
-  const now = Date.parse("2026-11-03T00:00:00Z");
-  const longAgo = new Date(Date.parse("2026-11-01T00:00:00Z"));
-  const hourAgo = new Date(now - 60 * 60 * 1000);
-  for (const d of [own, old, other]) utimesSync(d, longAgo, longAgo);
-  utimesSync(fresh, hourAgo, hourAgo);
-  sweepRunFolders(root, own, now);
-  expect("sweep: an old sibling run folder goes", !existsSync(old));
-  expect("sweep: a sibling run folder under a day old stays", existsSync(fresh));
-  expect("sweep: a folder whose name is no run folder stays", existsSync(other));
-  expect("sweep: the run's own folder stays, though it is old", existsSync(own));
 }
 
 // Assertion 29 runs the import script, and 32 the import and count scripts, in a sandbox. A stub security tool answers their calls:

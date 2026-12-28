@@ -9,10 +9,10 @@
 //   a snapshot only load() sets. checkIn moves `received` without a read, so a failed read must not hide the drift.
 //   It sets received, done, readouts, labels and pills to what a fresh load reads from the same store.
 //
-// Red on a6c69d49, with the no-op stub `public func catchUp() async throws {}` after `tap(key:)` (the stub
+// Red on a6c69d49 (the native parity audit merge), with the no-op stub `public func catchUp() async throws {}` after `tap(key:)` (the stub
 // exception in the brief): each red case fails on an #expect, never on a compile error or a crash. The controls
 // pass on a6c69d49: they load Packages after Tally's write, so the stale copy is fresh there.
-// The failed-read case is red on d85f6dcd: its catchUp finds no drift and leaves the Brainstorm row stale.
+// The failed-read case is red on d85f6dcd (the commit that closed the stale-Packages debt): its catchUp finds no drift and leaves the Brainstorm row stale.
 //
 // Counts are chosen so the stale and the fresh answer differ. toggleCount (rules.js, Ce) is 0 when a line is
 // done and its qty when it is not. Lightning Bolt A1|0 has qty 1. Brainstorm A1|2 has qty 2.

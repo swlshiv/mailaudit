@@ -177,7 +177,7 @@ final class FilterPopoverUITests: XCTestCase {
     }
 
     /// A day tap in the From calendar sets From. The popover's tap gesture took the calendar's taps, so no day set either end
-    /// (fix a68541b3). Only the day tapped is asserted: the month and year follow the device clock, so the case does not read them.
+    /// (fix a68541b3, a day tap sets the date). Only the day tapped is asserted: the month and year follow the device clock, so the case does not read them.
     func testADayTapInTheFromCalendarSetsTheFromDate() throws {
         let app = ScreenKit.launch(width: 375, tab: "Packages")
         openFilters(app)

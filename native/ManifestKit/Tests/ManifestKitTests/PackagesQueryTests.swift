@@ -1,4 +1,4 @@
-// Packages' Find query (lane duo-find: the query port from PR 387 onto main). PackagesModel narrows its rows to the
+// Packages' Find query (lane duo-find: the query port from PR 387, the native Find pill, onto main). PackagesModel narrows its rows to the
 // packages whose card, set, seller, order id or stamp text holds the query. A query typed while a reload is in flight
 // decides the rows that reload sets: the race case holds the reload inside its refresh with RulesCallGate.
 //
