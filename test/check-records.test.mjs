@@ -120,7 +120,7 @@ function debt(parts = {}) {
 const SCANNER_STRINGS = [
   "# Fence-quoted decision lines do not count",
   "",
-  "Prose with a lone quote, don't, and the owner's word, plus `/* not a comment` and `// nor this`.",
+  "Prose with a lone quote, don't, and the owner's grant, plus `/* not a comment` and `// nor this`.",
   "",
   '**Status:** open; a "# sign" in a string and `# note` in a span.',
   "",
@@ -345,7 +345,7 @@ for (const [label, debts, opts, slug] of RED) {
 const noRecord = (path) => `${path}: "Decision" names no record and does not say "none"`;
 {
   const plain = runCorpus({
-    "fixture-debt-no-record": debt({ decision: "**Decision:** the owner's word, with no record named." }),
+    "fixture-debt-no-record": debt({ decision: "**Decision:** the owner's grant, with no record named." }),
   });
   expect(
     'red: a Decision line naming no record and not "none" exits non-zero with the branch message',
@@ -355,7 +355,7 @@ const noRecord = (path) => `${path}: "Decision" names no record and does not say
 
   const spansOnly = runCorpus({
     "fixture-debt-spans-only": debt({
-      decision: "**Decision:** the owner's word, `# note`, `/* not a slug` and `// nor this`.",
+      decision: "**Decision:** the owner's grant, `# note`, `/* not a slug` and `// nor this`.",
     }),
   });
   expect(

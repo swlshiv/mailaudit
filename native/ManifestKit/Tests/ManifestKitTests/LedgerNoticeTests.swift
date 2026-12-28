@@ -3,13 +3,6 @@
 // After a damaged load the app shows one plain line. The line is built here, in
 // ManifestKit, by a pure function the app calls. It names no sync words.
 //
-// Red-first. The builder adds this in native/ManifestKit/Sources/ManifestKit/:
-//   public enum LedgerNotice {
-//       /// nil when nothing was dropped; otherwise one plain sentence.
-//       public static func damagedLine(dropped: Int) -> String?
-//   }
-// Until that exists this file does not compile. That compile error is the red proof.
-//
 // Fake fixtures only.
 
 import XCTest

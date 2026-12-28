@@ -196,7 +196,7 @@ Other risks live in the record for their lane:
 - Lane N11, the owner's device check, has run in part. Debt: `n11-device-check-not-run`.
 - The native Orphaned audits are red. Debt: `native-orphaned-colours-unbuilt`.
 - No test pins the native Discard arm. Debt: `native-discard-arm-unpinned`.
-- No test pins that a later Worker reply leaves a native restore in place. Debt: `native-restore-later-reply-unpinned`.
+- No test pins that a later Worker reply leaves a native restore in place. Debt: `native-restore-reply-unpinned`.
 - A Reset's effect on the Worker's copy is unmeasured. Debt: `reset-vs-worker-copy-unmeasured`.
 
 ## See also

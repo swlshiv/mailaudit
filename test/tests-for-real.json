@@ -75,8 +75,8 @@
     "why": "the setup script"
   },
   {
-    "target": "scripts/screen-check.sh",
-    "suites": ["test/screen-tools.test.mjs"],
+    "target": "scripts/ci-sim.sh",
+    "suites": ["test/ci-wiring.test.mjs", "test/duo-ui-wiring.test.mjs", "test/screen-tools.test.mjs"],
     "why": "a shell script"
   },
   {

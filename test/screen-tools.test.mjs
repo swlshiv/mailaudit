@@ -1,6 +1,6 @@
-// The screen tools: scripts/screen-check.sh, the headless screen check and its recorded base boxes.
+// The screen tools: the shell scripts, the headless screen check and its recorded base boxes.
 // reads: scripts/*.sh test/screens.mjs test/a11y-base-boxes.json
-// The two waits run their real script functions with stub xcrun and sleep on PATH.
+// The simulator wait runs the real script with stub xcrun and sleep on PATH.
 //
 // Run: node test/screen-tools.test.mjs
 import { spawnSync } from "node:child_process";
@@ -12,7 +12,6 @@ import { failLine } from "./fail-line.mjs";
 import { tempDir } from "./run-folder.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const SCREEN_CHECK = join(root, "scripts", "screen-check.sh");
 
 // A child that did not start or was stopped has no exit status, and often no output.
 const ended = (run) => run.error ? `did not run: ${run.error.message}` : `exit ${run.status}: ${run.stdout}${run.stderr}`;
@@ -25,27 +24,6 @@ await check("every shell script parses", () => {
     return run.status === 0 ? "" : `${f}: ${ended(run)}\n`;
   }).join("");
 });
-
-// `check-count` only, never a shoot. The caller's inputs are stripped.
-function countRun(pngs, actions = true) {
-  const out = tempDir("shots");
-  for (let i = 0; i < pngs; i++) writeFileSync(join(out, `${i}.png`), "x");
-  const env = { PATH: process.env.PATH, SCREEN_OUT: out, DEVICES: "18pro", SCREENS: "tally,packages" };
-  if (actions) env.GITHUB_ACTIONS = "true";
-  return spawnSync("bash", [SCREEN_CHECK, "check-count"], { env, encoding: "utf8", timeout: 120000 });
-}
-
-await check("screen-check.sh refuses to run outside GitHub Actions", () => {
-  const run = countRun(2, false);
-  return run.status !== 2 && `expected exit 2, ${ended(run)}`;
-});
-
-for (const [pngs, want] of [[0, 1], [1, 1], [2, 0]]) {
-  await check(`check-count with ${pngs} of 2 shots exits ${want}`, () => {
-    const run = countRun(pngs);
-    return run.status !== want && ended(run);
-  });
-}
 
 // A folder with a stub xcrun and a sleep that logs its argument before it sleeps.
 function stubs(xcrun) {
@@ -75,22 +53,6 @@ esac`);
   if (run.status !== 0) return ended(run);
   if (!lines("calls").includes("simctl bootstatus UDID-1 -b")) return "no simctl bootstatus -b call";
   return lines("sleeps").length > 0 && `it slept ${lines("sleeps").length} times after the boot`;
-});
-
-await check("screen-check.sh record_video waits on the recorder's pid, with no poll", () => {
-  // The recorder takes 2 s to finish its file after SIGINT, so a poll would sleep while it does.
-  const { dir, env, lines } = stubs(`file=\${!#}
-trap '/bin/sleep 2; echo video > "$file"; exit 0' INT
-while :; do /bin/sleep 0.1; done`);
-  const fn = /^record_video\(\) \{\n[\s\S]*?\n\}$/m.exec(readFileSync(SCREEN_CHECK, "utf8"))?.[0];
-  if (fn === undefined) return "screen-check.sh defines no record_video";
-  const script = `set -euo pipefail\nLOGS="$STUB_LOG"; RECORD_PID=\n${fn}\nrecord_video udid "$STUB_LOG/out.mp4" 0 true\n`;
-  const run = spawnSync("bash", ["-c", script], { env, encoding: "utf8", timeout: 120000 });
-  if (run.status !== 0) return ended(run);
-  if (readFileSync(join(dir, "out.mp4"), "utf8") !== "video\n") return "the recorder's file is not finished";
-  // One "sleep 1" lets the recorder start. More of them are a poll for its end.
-  const ones = lines("sleeps").filter((s) => s === "1").length;
-  return ones !== 1 && `"sleep 1" ran ${ones} times`;
 });
 
 await check("screens.mjs parses", () => {

@@ -45,7 +45,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-motion-unbuilt` — Native check-in motion is not built.
 - `native-labels-sentence-case` — Some native button labels stay sentence case.
 - `native-apply-no-holds` — A native sync reply holds for a press only.
-- `native-packages-labels-stay-after-failed-refresh` — A failed Packages label refresh is not retried on the next tab return.
+- `native-packages-labels-stale` — A failed Packages label refresh is not retried on the next tab return.
 - `native-task-sleep-abort-ci` — A `Task.sleep` in the lapse task aborted the CI native test process on Xcode 26.6.
 - `native-tally-resorts-on-return` — Native Tally re-sorts after a Packages bulk press or stamp.
 - `native-ui-tests-not-in-ci` — Native UI tests do not run in CI on their own.
@@ -55,7 +55,7 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-kept-copy-has-no-route` — The native app has no route to the kept copy.
 - `native-restore-pill-tap-unpinned` — No test taps the leading part of the native Restore pill.
 - `native-ledger-tab-unbuilt` — The native History version row lacks the web's detail line.
-- `native-restore-later-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
+- `native-restore-reply-unpinned` — No test pins that a later Worker reply leaves a native restore in place.
 - `native-filters-tally-only` — Native Packages and Tally search with separate Find queries.
 - `find-pill-hides-row-contrast` — The Find pill's contrast skip never checks row text under the pill.
 - `native-tally-copy-no-flags` — The native Tally copy has no lost-mail flag and no order id tap.
@@ -87,8 +87,8 @@ MANIFEST is rebuilt in Swift. These records say what both clients share, what th
 - `native-ledger-pins-missing` — No test pins that the app passes its own rules.js to the ledger store.
 - `mac-target-unbuilt` — The Mac has no native app.
 - `native-runner-image-unverified` — Whether the hosted runner image has xcodegen is unverified.
-- `native-runner-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
-- `native-job-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
+- `hosted-keychain-unverified` — Whether the hosted runner keychain is unlocked is unverified.
+- `native-hosted-time-unmeasured` — The native job's time on a hosted runner is unmeasured.
 - `native-photo-sweep-unbuilt` — The native sweep triggers are unpinned, and drafts outlive a Reset.
 - `native-photo-viewer-unpinned` — No test pins the photo viewer's traits or the Stop control.
 - `native-photo-strip-unpinned` — No UI test shows an envelope card's photo strip or the Stop bar.

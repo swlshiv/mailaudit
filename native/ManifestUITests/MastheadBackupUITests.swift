@@ -619,8 +619,8 @@ final class MastheadBackupUITests: XCTestCase {
 
     /// The other three tabs with the masthead on them, as the Packages audit above. The masthead must exist
     /// first, so a tab that passes the audit without one is red. Each masthead pushes its tab's content down,
-    /// so the last rows sit under the glass bar, and auditSkippingTabBar skips only what the bar covers. The
-    /// owner ruling of 2026-10-21 names the Packages tab; these three extend it, which needs the owner's word.
+    /// so the last rows sit under the glass bar, and auditSkippingTabBar skips only what the bar covers
+    /// (decision `audit-skips-measured-flags`).
     /// `seed` names the fixture. `rowsClear` also checks, before the audit, that at least four Tally rows lie clear of the tab bar.
     func assertAuditMastheadSkippingTabBar(on tab: String, seed: String? = nil, rowsClear: Bool = false) throws {
         let app = launch(width: nil, seed: seed)

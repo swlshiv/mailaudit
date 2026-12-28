@@ -475,7 +475,7 @@ const INDEX_NAME = "the index (CLAUDE.md and .claude/rules/)";
 
 /* ---------- claim 8: debts point at their decision ----------
    Owner ruling 2026-10-14: each known gap is one file under docs/debts/, and it
-   points at the decision it belongs to (global rule roles-holes-are-debts).
+   points at the decision it belongs to (global rule roles-findings-are-debts-or-notes).
    A debt holds a "**Status:**" line and one or more "**Decision:**" lines, all
    outside any fence. Every Decision line backticks the slug of a record in invariants/,
    measurements/ or docs/decisions/ (never another debt, never itself), or says
