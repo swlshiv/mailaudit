@@ -536,7 +536,8 @@ final class PackageBulkUITests: XCTestCase {
 
         tap(app, "bulk-vacated-undo:\(gk)")
 
-        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(gk)"), "the notice's Undo did not bring \(gk) back")
+        // The card returns into the slot the tapped notice held, so it is waited for where it is: a scroll before it is back could pass it.
+        XCTAssertTrue(el(app, "package-row:\(gk)").waitForExistence(timeout: UIWait.hang), "the notice's Undo did not bring \(gk) back")
         wait("exists == false", for: el(app, "bulk-vacated-undo:\(gk)"), "the notice stayed after its Undo")
     }
 

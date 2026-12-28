@@ -97,6 +97,7 @@ enum ScreenKit {
     /// Once the list is up, scrolls toward a missing element with reveal: the Packages list is lazy, so a card far down is not
     /// in the accessibility tree until the list has scrolled near it. Returns whether it exists. Pass the type the view draws:
     /// a package card is a container (PackagesView.swift, package-row), so it is .other.
+    /// Only for a card the list already holds. One that an action is bringing back is waited for directly: this scrolls as soon as any row is up.
     @MainActor @discardableResult static func mount(_ app: XCUIApplication, _ id: String, _ type: XCUIElement.ElementType = .any) -> Bool {
         let e = el(app, id, type)
         let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'package-row:'"))

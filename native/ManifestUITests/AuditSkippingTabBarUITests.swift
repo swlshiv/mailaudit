@@ -172,7 +172,7 @@ extension XCUIApplication {
     }
 
     /// The one scroll helper of these tests. Plain: scroll up until the element is reachable (isReachable), at most 5 times.
-    /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward, a second at a time.
+    /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
     /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
     /// It drags the list by the measured gap, at least `leastDrag` (a drag that holds before it lifts has no fling, so it
