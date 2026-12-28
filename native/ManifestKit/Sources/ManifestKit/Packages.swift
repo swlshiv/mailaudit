@@ -74,7 +74,7 @@ public final class PackagesModel {
     public private(set) var received: [String: Int] = [:]
     /// The counts the last `load()` that reached its end drew the rows from. Only `load()` sets it, so a check-in after
     /// a read that failed early cannot hide the drift from `catchUp`. A read that fails inside `refresh` still sets it
-    /// (debt `native-packages-labels-stay-after-failed-refresh`).
+    /// (debt `native-packages-labels-stale`).
     private var loadedReceived: [String: Int] = [:]
     /// "N of M" per item key, from the bundle's countLabel.
     public private(set) var labels: [String: String] = [:]

@@ -3174,7 +3174,7 @@ async function main() {
   }
   let browser;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch({ args: ["--use-mock-keychain", "--password-store=basic"] });
   } catch (e) {
     console.log(`FAIL setup: chromium did not launch (${e.message.split("\n")[0]}); run npx playwright install chromium`);
     console.log("check:screens FAIL: 0 checks run");

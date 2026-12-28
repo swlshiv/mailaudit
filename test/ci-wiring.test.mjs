@@ -28,7 +28,8 @@
 //  13  checks.yml has a job mutation-report, which runs the shared mutation report;
 //  14  its step uses the shared action at @stable with profile: mailaudit;
 //  15  its checkout has fetch-depth: 0 and persist-credentials: false;
-//  16  an actions/setup-node step with node-version 22 runs before the action;
+//  16  an actions/setup-node step that reads .tool-versions runs before the action, and
+//      .tool-versions names a node version;
 //  17  its job-level if: is only the draft guard;
 //  19  ci-done needs mutation-report. The rollup's needs are assertion 4, which already requires
 //      every job it does not exclude, so the job's place in the rollup is not checked twice;
@@ -238,7 +239,7 @@ const steLintAtStable = (text) => {
   const refs = steLintRefsIn(text);
   return refs.length === 1 && refs[0] === ACTION_PIN;
 };
-const ROLLUP_IF = "always() && (github.event_name == 'merge_group' || !github.event.pull_request.draft)";
+const ROLLUP_IF = "always() && (github.event_name == 'merge_group' || (github.event_name == 'pull_request' && !github.event.pull_request.draft))";
 const DRAFT_GUARD = "!github.event.pull_request.draft";
 // A needed job may read the draft guard, since a draft run skips it on purpose. An
 // event name or a job output in its job-level if: skips a run that should pass.
@@ -2069,7 +2070,7 @@ const GREEN = [
   ["bare if: the rollup admits merge_group and a non-draft pull request", wf({ ifLine: ROLLUP_IF }), GOOD_STAMP],
   [
     "if: spacing inside the ${{ }} wrapper is ignored",
-    wf({ ifLine: "${{always()&&(github.event_name=='merge_group'||!github.event.pull_request.draft)}}" }),
+    wf({ ifLine: "${{always()&&(github.event_name=='merge_group'||(github.event_name=='pull_request'&&!github.event.pull_request.draft))}}" }),
     GOOD_STAMP,
   ],
   ["a merge_group trigger with types", mutate(GOOD, MERGE_GROUP, MERGE_GROUP + "\n    types: [checks_requested]"), GOOD_STAMP],
@@ -3405,7 +3406,7 @@ function testflightRefCheck(text) {
   return { id, label, ok: cw.ref === TF_REF, detail: `checkout with: ${JSON.stringify(cw)}` };
 }
 
-function mutationJobChecks(text) {
+function mutationJobChecks(text, toolVersions) {
   const out = [];
   const add = (id, what, ok, detail = "") => out.push({ id, label: `${id} ${what}`, ok: Boolean(ok), detail });
   const jobs = parsedJobs(text);
@@ -3443,13 +3444,13 @@ function mutationJobChecks(text) {
       typeof s.uses === "string" &&
       s.uses.startsWith(SETUP_NODE) &&
       isMap(s.with) &&
-      s.with["node-version"] === "22"
+      s.with["node-version-file"] === ".tool-versions"
   );
   add(
     "16",
-    "an actions/setup-node step with node-version 22 runs before the action",
-    node >= 0 && at >= 0 && node < at,
-    `setup-node at step ${node}; the action at step ${at}`
+    "an actions/setup-node step that reads .tool-versions runs before the action, and it names a node version",
+    node >= 0 && at >= 0 && node < at && /^node +\d+(\.\d+)*[ \t]*$/m.test(toolVersions),
+    `setup-node at step ${node}; the action at step ${at}; .tool-versions: ${JSON.stringify(toolVersions)}`
   );
 
   add(
@@ -3765,7 +3766,7 @@ const show = (r) => {
 
 {
   const wf = WORKFLOW_TEXT;
-  for (const r of [...mutationJobChecks(wf), ...needsChecks(wf)]) show(r);
+  for (const r of [...mutationJobChecks(wf, existsSync(resolve(ROOT, ".tool-versions")) ? readFileSync(resolve(ROOT, ".tool-versions"), "utf8") : ""), ...needsChecks(wf)]) show(r);
   for (const r of knownDefectChecks(readOrNull(KNOWN_DEFECTS), ROOT)) show(r);
 }
 
@@ -3802,9 +3803,10 @@ const MUT_HEAD = [
   "    steps:",
 ];
 const MUT_CHECKOUT = [`      - uses: ${CHECKOUT}${PIN_CHECKOUT} # v7.0.1`, "        with:", "          fetch-depth: 0", "          persist-credentials: false"];
-const MUT_SETUP = [`      - uses: ${SETUP_NODE}${PIN_SETUP} # v7.1.0`, "        with:", '          node-version: "22"'];
+const MUT_SETUP = [`      - uses: ${SETUP_NODE}${PIN_SETUP} # v7.1.0`, "        with:", "          node-version-file: .tool-versions"];
 const MUT_ACTION = [`      - uses: ${MUTATION_ACTION}@${ACTION_PIN} # main`, "        with:", `          profile: ${MUTATION_PROFILE}`];
 const MUT_GOOD = [...MUT_HEAD, ...MUT_CHECKOUT, ...MUT_SETUP, ...MUT_ACTION].join("\n") + "\n";
+const MUT_TOOLS = "node 26\npython 3.15\n";
 const MUT_LATE = [...MUT_HEAD, ...MUT_CHECKOUT, ...MUT_ACTION, ...MUT_SETUP].join("\n") + "\n";
 const MUT_RED = [
   ["the job is missing", mutate(MUT_GOOD, `  ${MUTATION_JOB}:`, "  not-the-report:"), "13"],
@@ -3813,7 +3815,7 @@ const MUT_RED = [
   ["its profile is another", mutate(MUT_GOOD, `profile: ${MUTATION_PROFILE}`, "profile: other"), "14"],
   ["its checkout is shallow", mutate(MUT_GOOD, "fetch-depth: 0", "fetch-depth: 1"), "15"],
   ["its checkout keeps credentials", mutate(MUT_GOOD, "persist-credentials: false", "persist-credentials: true"), "15"],
-  ["its setup-node is node 20", mutate(MUT_GOOD, 'node-version: "22"', 'node-version: "20"'), "16"],
+  ["its setup-node states its own version", mutate(MUT_GOOD, "node-version-file: .tool-versions", 'node-version: "22"'), "16"],
   ["setup-node runs after the action", MUT_LATE, "16"],
   [
     "its if: adds always()",
@@ -3822,10 +3824,14 @@ const MUT_RED = [
   ],
 ];
 for (const [name, text, id] of MUT_RED) {
-  const hit = mutationJobChecks(text).find((r) => r.id === id);
+  const hit = mutationJobChecks(text, MUT_TOOLS).find((r) => r.id === id);
   expect(`fixture red: ${name} fails assertion ${id}`, hit !== undefined && !hit.ok, `assertion ${id}: ${JSON.stringify(hit?.ok ?? null)}`);
 }
-for (const r of mutationJobChecks(MUT_GOOD)) expect(`fixture good: ${r.label}`, r.ok, r.detail);
+for (const r of mutationJobChecks(MUT_GOOD, MUT_TOOLS)) expect(`fixture good: ${r.label}`, r.ok, r.detail);
+{
+  const hit = mutationJobChecks(MUT_GOOD, "python 3.15\n").find((r) => r.id === "16");
+  expect("fixture red: .tool-versions names no node version fails assertion 16", hit !== undefined && !hit.ok, `assertion 16: ${JSON.stringify(hit?.ok ?? null)}`);
+}
 
 const NEEDS_GOOD = [
   "jobs:",

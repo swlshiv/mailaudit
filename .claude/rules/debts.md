@@ -54,8 +54,8 @@ One known gap per file under `docs/debts/`. Each carries a Status line and a Dec
 - `lost-tile-waits-for-first-post` — The lost tile waits for the first POST.
 - `failed-photo-download-no-retry` — A failed photo download is not retried.
 - `half-open-socket-has-no-ping` — A half-open socket has no ping.
-- `hidden-tab-apply-delay-unmeasured` — The apply delay on a hidden tab is unmeasured.
-- `sync-latency-after-fix-unmeasured` — The sync delay with the press guard is unmeasured.
+- `hidden-tab-apply-lag-unmeasured` — The apply delay on a hidden tab is unmeasured.
+- `sync-delay-after-fix-unmeasured` — The sync delay with the press guard is unmeasured.
 - `screens-45px-width-flake` — The screens check once measured every target 45px wide.
 - `screens-touch-context-flake` — The screens check fails the touch context now and then, and passes on a rerun.
 - `tracking-checker-unbuilt` — A future checker that passively checks tracking numbers. It blocks nothing.

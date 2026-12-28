@@ -115,6 +115,11 @@ final class DuoSpreadUITests: XCTestCase {
         return (app, cells().sorted { $0.value < $1.value }.map(\.key))
     }
 
+    /// The card count an envelope cell's heading ends in, which the two envelopes of openFlatOrphanedWithTwo do not share.
+    func cardCountSuffix(of cell: XCUIElement) -> String {
+        cell.label.lowercased().contains("\u{00B7} 2 cards") ? "\u{00B7} 2 cards" : "\u{00B7} 1 card"
+    }
+
     func waitUntilGone(_ element: XCUIElement) -> Bool {
         XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)], timeout: UIWait.hang) == .completed
     }
@@ -309,8 +314,7 @@ final class DuoSpreadUITests: XCTestCase {
         expect(lowerCell, on: .left, in: app, "the lower envelope's list cell \(two.ids[1])")
         let upperBefore = upperCell.frame, lowerBefore = lowerCell.frame
 
-        // The heading ends in its envelope's card count, which the two envelopes do not share (openFlatOrphanedWithTwo).
-        let upperCount = upperCell.label.lowercased().contains("\u{00B7} 2 cards") ? "\u{00B7} 2 cards" : "\u{00B7} 1 card"
+        let upperCount = cardCountSuffix(of: upperCell)
         upperCell.tap()
         expect(title, on: .right, in: app, "the right page's heading orphaned-detail-title")
         XCTAssertTrue(waitUntil { title.label.lowercased().hasSuffix(upperCount) },
@@ -362,19 +366,17 @@ final class DuoSpreadUITests: XCTestCase {
             return count
         }
 
-        var upper: String?  // the upper envelope's heading, from the first attempt
+        let upperCount = cardCountSuffix(of: upperCell)
         for _ in 1...2 {
             guard let before = lapseCount() else { return }
 
             upperCell.tap()
             XCTAssertTrue(title.waitForExistence(timeout: UIWait.hang), "the right page's heading orphaned-detail-title is missing after a tap on the upper cell")
-            if let upper = upper, !waitForLabel(title, upper) {
-                XCTFail("a tap on the upper cell left the right page on \(title.label), not \(upper)")
+            guard waitUntil({ title.label.lowercased().hasSuffix(upperCount) }) else {
+                XCTFail("a tap on the upper cell left the right page on \(title.label), which does not end in \(upperCount)")
                 return
             }
-            Thread.sleep(forTimeInterval: 0.3)
             let shown = title.label
-            if upper == nil { upper = shown }
             let discard = app.firstElement(prefix: "discard:")
             XCTAssertTrue(discard.waitForExistence(timeout: UIWait.hang), "the right page's card has no Discard (discard:<id>)")
 
