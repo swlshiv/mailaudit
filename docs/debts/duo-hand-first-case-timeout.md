@@ -1,6 +1,6 @@
 # A Duo UI wait times out in CI while its value is already right
 
-**What.** In the `duo-ui` CI job, an `XCTNSPredicateExpectation` wait in `DuoHandUITests` (bound `UIWait.hang`, 540 s) can time out even though the label it waits for is already right. A UI query can also time out with "Failed to get matching snapshot". `testARefundStampedFromHandLeavesTally` runs first in the class, and its first check reads Tally before any Card in Hand step. Six runs show it. In three, the xcodebuild retry passed it after a first-try failure. In two, it passed on the first try. In one, it failed both tries:
+**What.** In the `duo-ui` CI job, a 5 s `XCTNSPredicateExpectation` wait in `DuoHandUITests` can time out even though the label it waits for is already right. The bound is now `UIWait.hang` (540 s); no run below was measured with it. A UI query can also time out with "Failed to get matching snapshot". `testARefundStampedFromHandLeavesTally` runs first in the class, and its first check reads Tally before any Card in Hand step. Six runs show it. In three, the xcodebuild retry passed it after a first-try failure. In two, it passed on the first try. In one, it failed both tries:
 
 - Run 42608659920 (duo-ui run, attempt 3, head b00a847), attempt 3, head b00a847 (no chip code): failed in 293.8 s on a snapshot timeout, then passed in 51.3 s.
 - Run 42625642858 (duo-ui run, head 8e65045 (Note three duo-ui findings from lane armed-discard-clock), passed), head 8e65045 (main's batch 31): passed on the first try in 146.4 s.
