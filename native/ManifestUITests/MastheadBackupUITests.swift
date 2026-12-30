@@ -50,6 +50,11 @@ import XCTest
 
 @MainActor
 final class MastheadBackupUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let minHit: CGFloat = 44
     static let checkedId = "checkin:A1|0|pLightningBolt"
     static let checkedPackageId = "package-row:A1::Alpha Cards"
@@ -66,7 +71,7 @@ final class MastheadBackupUITests: XCTestCase {
         if let syncStatus { args += ["-ManifestUITestSyncStatus", String(syncStatus)] }
         // After the seed and its value: launch arguments are read as key-value pairs, and this pair between them would
         // take the seed file's place.
-        args += ["-ManifestUITestAskLapseMs", "30000"]
+        args += ["-ManifestUITestAskLapseMs", String(ScreenKit.longAskLapseMs)]
         app.launchArguments = args
         app.launch()
         return app
@@ -79,7 +84,7 @@ final class MastheadBackupUITests: XCTestCase {
     /// The element, or a failed assertion that names it. Later lines never read a missing frame.
     func need(_ app: XCUIApplication, _ id: String) throws -> XCUIElement {
         let el = find(app, id)
-        return try XCTUnwrap(el.waitForExistence(timeout: 5) ? el : nil, "\(id) is missing")
+        return try XCTUnwrap(el.waitForExistence(timeout: UIWait.hang) ? el : nil, "\(id) is missing")
     }
 
     func openTab(_ app: XCUIApplication, _ title: String) {
@@ -88,7 +93,7 @@ final class MastheadBackupUITests: XCTestCase {
 
     func wait(_ el: XCUIElement, _ format: String, _ arg: String, _ what: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, arg), object: el)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, what)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, what)
     }
 
     func figure(_ el: XCUIElement) -> String? { el.value as? String }
@@ -223,7 +228,7 @@ final class MastheadBackupUITests: XCTestCase {
     func show(_ app: XCUIApplication, _ tab: String) {
         openTab(app, tab)
         let on = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: app.tabBars.buttons[tab])
-        XCTAssertEqual(XCTWaiter.wait(for: [on], timeout: 5), .completed, "the \(tab) tab never became the selected one")
+        XCTAssertEqual(XCTWaiter.wait(for: [on], timeout: UIWait.hang), .completed, "the \(tab) tab never became the selected one")
     }
 
     func partFrames(_ app: XCUIApplication, tab: String) throws -> [String: CGRect] {
@@ -363,7 +368,7 @@ final class MastheadBackupUITests: XCTestCase {
     /// The topmost package row. The first is one of the rows near the screen.
     func topmostPackageRow(_ app: XCUIApplication) throws -> XCUIElement {
         let rows = packageRows(app)
-        _ = try XCTUnwrap(rows.firstMatch.waitForExistence(timeout: 5) ? rows.firstMatch : nil, "Packages has no package row")
+        _ = try XCTUnwrap(rows.firstMatch.waitForExistence(timeout: UIWait.hang) ? rows.firstMatch : nil, "Packages has no package row")
         return try XCTUnwrap(rows.allElementsBoundByIndex.min { $0.frame.minY < $1.frame.minY }, "Packages has no package row")
     }
 
@@ -384,7 +389,7 @@ final class MastheadBackupUITests: XCTestCase {
         case "Tally":
             // The Tally find row sits at the foot now (ledger-tab-holds-options), so the first content is the topmost tally row.
             let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "tally-row:"))
-            _ = try XCTUnwrap(rows.firstMatch.waitForExistence(timeout: 5) ? rows.firstMatch : nil, "Tally has no tally row")
+            _ = try XCTUnwrap(rows.firstMatch.waitForExistence(timeout: UIWait.hang) ? rows.firstMatch : nil, "Tally has no tally row")
             return try XCTUnwrap(rows.allElementsBoundByIndex.min { $0.frame.minY < $1.frame.minY }, "Tally has no tally row").frame.minY
         case "Packages": return try firstRowEdges(app).top
         default:
@@ -430,11 +435,12 @@ final class MastheadBackupUITests: XCTestCase {
     /// Waits until the element's frame stops changing, so a read never lands in the middle of a scroll.
     func settle(_ el: XCUIElement) {
         var last = el.frame
-        for _ in 0..<25 {
-            Thread.sleep(forTimeInterval: 0.2)
+        _ = UIWait.until {
+            Thread.sleep(forTimeInterval: 0.1)  // time-pinned-ok: one step between looks
             let now = el.frame
-            if now == last { return }
+            if now == last { return true }
             last = now
+            return false
         }
     }
 
@@ -487,7 +493,7 @@ final class MastheadBackupUITests: XCTestCase {
         }
         func unmounted(_ when: String) {
             let none = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: running)
-            XCTAssertEqual(XCTWaiter.wait(for: [none], timeout: 5), .completed, "the running head is mounted \(when)")
+            XCTAssertEqual(XCTWaiter.wait(for: [none], timeout: UIWait.hang), .completed, "the running head is mounted \(when)")
         }
         try gap("at rest")
         unmounted("at rest")
@@ -497,7 +503,7 @@ final class MastheadBackupUITests: XCTestCase {
         unmounted("just short of the pin point")
 
         drag(app, up: pastPin)
-        XCTAssertTrue(running.waitForExistence(timeout: 5), "the running head did not pin once the masthead scrolled away")
+        XCTAssertTrue(running.waitForExistence(timeout: UIWait.hang), "the running head did not pin once the masthead scrolled away")
         try gap("while the running head is pinned")
         // The head pins on the list's top edge. The status bar is not in the accessibility tree on this runtime, so
         // app.listTop reads the window's top, 0, and cannot name that edge. The masthead's foot crossed the edge during
@@ -523,7 +529,7 @@ final class MastheadBackupUITests: XCTestCase {
         show(app, "Packages")
         let head = try live(app, "masthead", tab: "Packages")
         drag(app, up: head.frame.height + 40)
-        XCTAssertTrue(find(app, "running-head").waitForExistence(timeout: 5), "the running head did not pin, so the audit reads the unpinned screen")
+        XCTAssertTrue(find(app, "running-head").waitForExistence(timeout: UIWait.hang), "the running head did not pin, so the audit reads the unpinned screen")
         // The head fades and slides 3 pt in as it mounts. Let it come to rest, so the frame read below is the one the audit sees.
         let running = find(app, "running-head")
         settle(running)
@@ -531,6 +537,7 @@ final class MastheadBackupUITests: XCTestCase {
         // owner ruled that one finding skipped on those two texts only (item 160 a, 2026-12-04 22:22 CST; decision
         // audit-skips-measured-flags). Every other element and finding stays audited.
         let headFrame = running.frame, headLabel = running.label
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar(ruled: {
             isRunningHeadTypeFlag($0.auditType, element: $0.element?.frame, label: $0.element?.label, head: headFrame, headLabel: headLabel)
         })
@@ -546,15 +553,16 @@ final class MastheadBackupUITests: XCTestCase {
         show(app, "Packages")
         ScreenKit.tap(app, "stamp-button:A1::Alpha Cards")
         let editor = find(app, "stamp-editor:A1::Alpha Cards")
-        XCTAssertTrue(editor.waitForExistence(timeout: 5), "the stamp editor did not open")
+        XCTAssertTrue(editor.waitForExistence(timeout: UIWait.hang), "the stamp editor did not open")
         // The Stamp tap scrolls only as far as the Find pill needs, so the editor is scrolled whole into reach here: that is what pins the head.
         app.reveal(editor, whole: true)
         let running = find(app, "running-head")
-        guard running.waitForExistence(timeout: 5) else {
+        guard running.waitForExistence(timeout: UIWait.hang) else {
             return XCTFail("the running head did not pin at 375pt, so its text was not read")
         }
         let box = running.frame.insetBy(dx: -0.5, dy: -0.5)
         var clipped: [String] = []
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditContrastFirst(for: [.textClipped, .dynamicType]) { issue in
             guard let f = issue.element?.frame, box.contains(f) else { return true }
             clipped.append("\(issue.compactDescription) on \(issue.element?.identifier ?? "nil") at \(f)")
@@ -583,7 +591,7 @@ final class MastheadBackupUITests: XCTestCase {
             show(app, tab)
             _ = try live(app, "masthead", tab: tab)
             let cards = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: find(app, "tally-cards"))
-            XCTAssertEqual(XCTWaiter.wait(for: [cards], timeout: 5), .completed, "\(tab): the cards cell survived a Reset")
+            XCTAssertEqual(XCTWaiter.wait(for: [cards], timeout: UIWait.hang), .completed, "\(tab): the cards cell survived a Reset")
             XCTAssertFalse(find(app, "masthead-count").exists, "\(tab): the count line survived a Reset")
         }
     }
@@ -614,6 +622,7 @@ final class MastheadBackupUITests: XCTestCase {
         openTab(app, "Packages")
         _ = try need(app, "masthead")
         _ = try need(app, "save-slot")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar()
     }
 
@@ -628,6 +637,7 @@ final class MastheadBackupUITests: XCTestCase {
         _ = try live(app, "masthead", tab: tab)
         _ = try live(app, "save-slot", tab: tab)
         if rowsClear { ScreenKit.assertRowsClearOfTheTabBar(app, prefix: "tally-row:", atLeast: 4) }
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
     }
 
@@ -644,6 +654,7 @@ final class MastheadBackupUITests: XCTestCase {
         let app = launch(width: nil)
         openTab(app, "Ledger")
         _ = try need(app, "backup")
+        continueAfterFailure = true  // the audit reports every issue it finds
         try app.auditContrastFirst { _ in false }  // no issue is ignored
     }
 }
@@ -654,18 +665,16 @@ extension XCUIApplication {
     /// hittable element (a container, or a read-out) falls back to the ones on screen.
     func live(_ id: String, tab: String) throws -> XCUIElement {
         let first = descendants(matching: .any).matching(identifier: id).firstMatch
-        _ = try XCTUnwrap(first.waitForExistence(timeout: 5) ? first : nil, "\(id) is missing")
+        _ = try XCTUnwrap(first.waitForExistence(timeout: UIWait.hang) ? first : nil, "\(id) is missing")
         var pick: [XCUIElement] = []
-        let deadline = Date().addingTimeInterval(5)
-        repeat {
+        _ = UIWait.until {
             let window = windows.firstMatch.frame
             let shown = descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex
                 .filter { !$0.frame.isEmpty && $0.frame.intersects(window) }
             let hit = shown.filter(\.isHittable)
             pick = hit.isEmpty ? shown : hit
-            if pick.count == 1 { break }
-            Thread.sleep(forTimeInterval: 0.1)  // the tab that was left may still be leaving
-        } while Date() < deadline
+            return pick.count == 1
+        }
         XCTAssertEqual(pick.count, 1, "\(tab): \(pick.count) live \(id) elements, not 1")
         return try XCTUnwrap(pick.first, "\(tab): no live \(id)")
     }

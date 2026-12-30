@@ -35,9 +35,9 @@ final class FindPillUITests: XCTestCase {
     func testPillSitsAboveTheTabBarOnPackages() throws {
         let app = ScreenKit.launch(width: 375)
         let bar = app.tabBars.firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "scope: the system tab bar is missing on Packages")
+        XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "scope: the system tab bar is missing on Packages")
         let pill = ScreenKit.el(app, FindPillID.pill)
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "the find pill \(FindPillID.pill) is missing on Packages")
+        XCTAssertTrue(pill.waitForExistence(timeout: UIWait.hang), "the find pill \(FindPillID.pill) is missing on Packages")
         XCTAssertLessThanOrEqual(pill.frame.maxY, bar.frame.minY, "the find pill is not above the tab bar on Packages")
     }
 
@@ -46,7 +46,7 @@ final class FindPillUITests: XCTestCase {
         let app = ScreenKit.launch(width: 375)
         mountSeededPackages(app)
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("Urza")
         XCTAssertEqual(packageRowIds(app), ["package-row:D1::Delta Cards"],
@@ -59,13 +59,13 @@ final class FindPillUITests: XCTestCase {
         let app = ScreenKit.launch(width: 375)
         mountSeededPackages(app)
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         XCTAssertFalse(ScreenKit.el(app, FindPillID.clear).exists, "the find pill draws a clear control over an empty field")
 
         field.tap()
         field.typeText("Urza")
         let clear = ScreenKit.el(app, FindPillID.clear)
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "the find pill has no clear control while the field holds Urza")
+        XCTAssertTrue(clear.waitForExistence(timeout: UIWait.hang), "the find pill has no clear control while the field holds Urza")
         assertHitRegion(clear, "the find pill's clear control")
 
         clear.tap()
@@ -82,9 +82,9 @@ final class FindPillUITests: XCTestCase {
         XCTAssertFalse(before.isEmpty, "scope: no package row to measure before search opens")
 
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the keyboard did not open on the find field")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: UIWait.hang), "the keyboard did not open on the find field")
 
         let after = ScreenKit.snapshot(app, prefixes: ["package-row:"]).mapValues(\.frame)
         let common = before.keys.filter { after[$0] != nil }.sorted()
@@ -99,7 +99,7 @@ final class FindPillUITests: XCTestCase {
     func testFindFieldHitAreaIsAtLeast44ptTall() throws {
         let app = ScreenKit.launch(width: 375)
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "scope: the find field \(FindPillID.field) is missing on Packages")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "scope: the find field \(FindPillID.field) is missing on Packages")
         try app.auditContrastFirst(for: .hitRegion) { issue in
             issue.element?.identifier != FindPillID.field
         }
@@ -115,7 +115,7 @@ final class FindPillUITests: XCTestCase {
     func typeLightning(_ app: XCUIApplication) {
         XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("Lightning")
         _ = ScreenKit.requireKeysUp(app)
@@ -178,7 +178,8 @@ final class FindPillUITests: XCTestCase {
 
         XCTAssertTrue(ScreenKit.el(app, "package-row:" + PackageBulkUITests.a1).exists,
                       "scope: A1 left the list on the check-in of one line; its other two are unreceived")
-        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2),
+        // checkIn has waited for the line to read Undo, and the refocus rides the same press: the keys are read after it.
+        XCTAssertFalse(app.keyboards.firstMatch.exists,
                        "the keys came back after a check-in made with them put away by Return")
     }
 
@@ -244,11 +245,11 @@ final class FindPillUITests: XCTestCase {
     func testFieldFrameIsCentredOnTheClearControl() throws {
         let app = launchPackages()
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("Urza")
         let clear = ScreenKit.el(app, FindPillID.clear)
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the clear control is missing while the field holds Urza")
+        XCTAssertTrue(clear.waitForExistence(timeout: UIWait.hang), "scope: the clear control is missing while the field holds Urza")
         XCTAssertEqual(field.frame.midY, clear.frame.midY, accuracy: 1, "the field's frame is not centred on the clear control")
     }
 
@@ -266,12 +267,12 @@ final class FindPillUITests: XCTestCase {
     func assertTypedInkIsCentred(_ app: XCUIApplication, _ what: String) throws {
         let pill = ScreenKit.el(app, FindPillID.pill)
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "scope: the find pill is missing \(what)")
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "scope: the find field is missing \(what)")
+        XCTAssertTrue(pill.waitForExistence(timeout: UIWait.hang), "scope: the find pill is missing \(what)")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "scope: the find field is missing \(what)")
         field.tap()
         field.typeText("Urza")
         let clear = ScreenKit.el(app, FindPillID.clear)
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the clear control is missing \(what)")
+        XCTAssertTrue(clear.waitForExistence(timeout: UIWait.hang), "scope: the clear control is missing \(what)")
         guard let ink = inkCentreFromTop(of: pill, field: field) else {
             XCTFail("the typed text draws no ink in the pill's screenshot \(what)")
             return
@@ -289,19 +290,19 @@ final class FindPillUITests: XCTestCase {
     func testATypedSearchShowsItsFirstMatchAboveTheKeyboard() throws {
         let app = launchPackages()
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("Urza")
         let keyboard = app.keyboards.firstMatch
         _ = ScreenKit.requireKeysUp(app)
-        XCTAssertTrue(ScreenKit.el(app, "package-row:D1::Delta Cards").waitForExistence(timeout: 5), "scope: the Urza match is missing")
+        XCTAssertTrue(ScreenKit.el(app, "package-row:D1::Delta Cards").waitForExistence(timeout: UIWait.hang), "scope: the Urza match is missing")
         let line = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
-        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: the match shows no line")
+        XCTAssertTrue(line.waitForExistence(timeout: UIWait.hang), "scope: the match shows no line")
         // The list scrolls to the match one turn after the query lands.
         let above = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             line.frame.maxY <= ScreenKit.el(app, FindPillID.pill).frame.minY && line.frame.minY > 0
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: 5), .completed,
+        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: UIWait.hang), .completed,
                        "the first matching line is not above the find pill: line \(line.frame), pill \(ScreenKit.el(app, FindPillID.pill).frame)")
         XCTAssertLessThanOrEqual(line.frame.maxY, keyboard.frame.minY, "the keyboard covers the first matching line")
         XCTAssertTrue(line.isHittable, "the first matching line is not hittable with the keyboard up")
@@ -317,13 +318,13 @@ final class FindPillUITests: XCTestCase {
     func testEmptyListClearSearchIsAboveTheKeyboard() throws {
         let app = launchPackages()
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("zzz-no-such-card")
         let keyboard = app.keyboards.firstMatch
         _ = ScreenKit.requireKeysUp(app)
         let clear = ScreenKit.el(app, "package-clear")
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "scope: the empty list's Clear search is missing for a query no package holds")
+        XCTAssertTrue(clear.waitForExistence(timeout: UIWait.hang), "scope: the empty list's Clear search is missing for a query no package holds")
         XCTAssertTrue(clear.isHittable, "the empty list's Clear search is not hittable with the keyboard up")
         XCTAssertLessThanOrEqual(clear.frame.maxY, keyboard.frame.minY, "the keyboard covers the empty list's Clear search")
         XCTAssertLessThanOrEqual(clear.frame.maxY, ScreenKit.el(app, FindPillID.pill).frame.minY,
@@ -341,14 +342,14 @@ final class FindPillUITests: XCTestCase {
         let app = ScreenKit.launch(width: 375)
         XCTAssertTrue(ScreenKit.mount(app, "package-row:" + PackageBulkUITests.a1), "scope: A1 is not on the Packages list")
         let field = ScreenKit.el(app, FindPillID.field)
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find field \(FindPillID.field) is missing")
+        XCTAssertTrue(field.waitForExistence(timeout: UIWait.hang), "the find field \(FindPillID.field) is missing")
         field.tap()
         field.typeText("Lightning")
         _ = ScreenKit.requireKeysUp(app)
         field.typeText(XCUIKeyboardKey.return.rawValue)
         ScreenKit.wait("exists == false", for: app.keyboards.firstMatch, "Return did not put the keys away")
         let button = ScreenKit.el(app, "checkin:" + PackageBulkUITests.bolt)
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "scope: A1's check-in is missing")
+        XCTAssertTrue(button.waitForExistence(timeout: UIWait.hang), "scope: A1's check-in is missing")
         let pill = ScreenKit.el(app, FindPillID.pill)
         let buttonFrame = button.settledFrame(), pillFrame = pill.settledFrame()  // after the keys' own slide
         let overlap = buttonFrame.maxY - pillFrame.minY
@@ -366,7 +367,7 @@ final class FindPillUITests: XCTestCase {
     /// The topmost check-in line on the Packages list: in view at launch, and a tap at the list's foot never moves it.
     private func topCheckInLine(_ app: XCUIApplication) -> XCUIElement {
         let line = app.descendants(matching: .button).matching(NSPredicate(format: "identifier BEGINSWITH 'checkin:'")).firstMatch
-        XCTAssertTrue(line.waitForExistence(timeout: 5), "scope: no check-in line is on the Packages list")
+        XCTAssertTrue(line.waitForExistence(timeout: UIWait.hang), "scope: no check-in line is on the Packages list")
         return line
     }
 

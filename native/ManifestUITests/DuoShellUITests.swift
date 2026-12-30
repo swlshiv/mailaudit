@@ -27,6 +27,11 @@ import XCTest
 
 @MainActor
 final class DuoShellUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let tabTitles = ["Ledger", "Orphaned", "Tally", "Packages"]
     // The numbers live in DuoMetrics (DuoWindowSupport.swift), shared with the other Duo UI tests.
     static let tolerance = DuoMetrics.tolerance
@@ -56,7 +61,7 @@ final class DuoShellUITests: XCTestCase {
         guard app.requirePose(.flat) else { return }
 
         let bar = customBar(app)
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "the custom tab bar duo-tab-bar is missing on the open Duo")
+        XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "the custom tab bar duo-tab-bar is missing on the open Duo")
         for title in Self.tabTitles {
             XCTAssertTrue(bar.buttons[title].exists, "the custom tab bar has no \(title) button")
         }
@@ -80,13 +85,13 @@ final class DuoShellUITests: XCTestCase {
     func testFlatLedgerFullWidth() {
         let app = launch()
         guard app.requirePose(.flat) else { return }
-        XCTAssertTrue(customBar(app).waitForExistence(timeout: 5), "the custom tab bar duo-tab-bar is missing on the open Duo")
+        XCTAssertTrue(customBar(app).waitForExistence(timeout: UIWait.hang), "the custom tab bar duo-tab-bar is missing on the open Duo")
 
         // Ledger has no running head: the masthead shows on Packages only. The Backup row is drawn on every Ledger page,
         // with or without a sync client or saved versions, and it is the anchor the other Ledger tests use.
         customBar(app).buttons["Ledger"].tap()
         let row = element(app, "backup")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the Ledger Backup row is missing")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the Ledger Backup row is missing")
 
         expectSpansFold(row, in: app, "Ledger page")
     }
@@ -99,20 +104,20 @@ final class DuoShellUITests: XCTestCase {
         continueAfterFailure = false  // a missing button or anchor ends the test, so no later tap lands on nothing
 
         let bar = customBar(app)
-        XCTAssertTrue(bar.waitForExistence(timeout: 5), "the custom tab bar duo-tab-bar is missing on the open Duo")
+        XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "the custom tab bar duo-tab-bar is missing on the open Duo")
         let ledger = bar.buttons["Ledger"]
         let tally = bar.buttons["Tally"]
         XCTAssertTrue(ledger.exists && tally.exists, "the custom tab bar has no Ledger or no Tally button")
         XCTAssertTrue(bar.buttons["Packages"].isSelected, "the app does not open on Packages: its button lacks the selected trait")
         ledger.tap()
-        XCTAssertTrue(element(app, "backup").waitForExistence(timeout: 5), "a tap on the Ledger button did not open Ledger (the Backup row is missing)")
+        XCTAssertTrue(element(app, "backup").waitForExistence(timeout: UIWait.hang), "a tap on the Ledger button did not open Ledger (the Backup row is missing)")
         XCTAssertTrue(ledger.isSelected, "the Ledger button lacks the selected trait on Ledger")
         XCTAssertFalse(tally.isSelected, "the Tally button has the selected trait on Ledger")
         keepShot(app, "flat-ledger")
 
         XCTAssertTrue(tally.isHittable, "the Tally button is not hittable: nothing else on the open Duo can switch tabs")
         tally.tap()
-        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5),
+        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: UIWait.hang),
                       "a tap on the Tally button did not open Tally (tally-row:Lightning Bolt is missing)")
         XCTAssertTrue(tally.isSelected, "the Tally button lacks the selected trait on Tally")
         XCTAssertFalse(ledger.isSelected, "the Ledger button keeps the selected trait on Tally")
@@ -120,7 +125,7 @@ final class DuoShellUITests: XCTestCase {
 
         XCTAssertTrue(ledger.isHittable, "the Ledger button is not hittable on Tally")
         ledger.tap()
-        XCTAssertTrue(element(app, "backup").waitForExistence(timeout: 5), "a tap on the Ledger button did not return to Ledger (the Backup row is missing)")
+        XCTAssertTrue(element(app, "backup").waitForExistence(timeout: UIWait.hang), "a tap on the Ledger button did not return to Ledger (the Backup row is missing)")
         XCTAssertTrue(ledger.isSelected, "the Ledger button lacks the selected trait after the return")
         XCTAssertFalse(tally.isSelected, "the Tally button keeps the selected trait after the return")
     }
@@ -133,7 +138,7 @@ final class DuoShellUITests: XCTestCase {
         guard app.requirePose(.flat) else { return }
 
         let bar = customBar(app)
-        guard bar.waitForExistence(timeout: 5) else {
+        guard bar.waitForExistence(timeout: UIWait.hang) else {
             XCTFail("the custom tab bar duo-tab-bar is missing on the open Duo")
             return
         }
@@ -143,7 +148,7 @@ final class DuoShellUITests: XCTestCase {
         XCTAssertTrue(bar.buttons["Packages"].isHittable, "the Packages button is not hittable on the open Duo")
         bar.buttons["Packages"].tap()
         let packageQuery = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "package-row:"))
-        guard packageQuery.firstMatch.waitForExistence(timeout: 5) else {
+        guard packageQuery.firstMatch.waitForExistence(timeout: UIWait.hang) else {
             XCTFail("the Packages list shows no package row")
             return
         }
@@ -155,7 +160,7 @@ final class DuoShellUITests: XCTestCase {
         // Ledger: its four rows, top to bottom. Reset is the last, and it is drawn when saved versions exist (the seed has them).
         XCTAssertTrue(bar.buttons["Ledger"].isHittable, "the Ledger button is not hittable on Packages")
         bar.buttons["Ledger"].tap()
-        guard element(app, "backup").waitForExistence(timeout: 5) else {
+        guard element(app, "backup").waitForExistence(timeout: UIWait.hang) else {
             XCTFail("a tap on the Ledger button did not return to Ledger (the Backup row is missing)")
             return
         }
@@ -178,11 +183,12 @@ final class DuoShellUITests: XCTestCase {
     /// The frames, read again until two reads in a row agree, so a drag's last glide is over.
     func settled(_ rows: () -> [XCUIElement]) -> [String: CGRect] {
         var last = frames(rows)
-        for _ in 0..<25 {
-            Thread.sleep(forTimeInterval: 0.2)
+        _ = UIWait.until {
+            Thread.sleep(forTimeInterval: 0.1)  // time-pinned-ok: one step between looks
             let now = frames(rows)
-            if now == last { return now }
+            let agreed = now == last
             last = now
+            return agreed
         }
         return last
     }
@@ -242,7 +248,7 @@ final class DuoShellUITests: XCTestCase {
         guard app.requirePose(.closed) else { return }
 
         let system = app.tabBars.firstMatch
-        XCTAssertTrue(system.waitForExistence(timeout: 5), "the system tab bar is missing on the closed Duo")
+        XCTAssertTrue(system.waitForExistence(timeout: UIWait.hang), "the system tab bar is missing on the closed Duo")
         for title in Self.tabTitles {
             XCTAssertTrue(system.buttons[title].exists, "the system tab bar has no \(title) tab")
         }
@@ -272,9 +278,9 @@ final class DuoShellUITests: XCTestCase {
     private func syncLineShots(_ app: XCUIApplication, _ pose: DuoPose) {
         for tab in ["Packages", "Tally", "Orphaned"] {
             let bar = pose == .flat ? customBar(app) : app.tabBars.firstMatch
-            XCTAssertTrue(bar.waitForExistence(timeout: 5), "no tab bar")
+            XCTAssertTrue(bar.waitForExistence(timeout: UIWait.hang), "no tab bar")
             bar.buttons[tab].tap()
-            XCTAssertTrue(element(app, "sync-advisory").waitForExistence(timeout: 10), "no sync line on \(tab)")
+            XCTAssertTrue(element(app, "sync-advisory").waitForExistence(timeout: UIWait.hang), "no sync line on \(tab)")
             let shot = XCTAttachment(screenshot: app.window.screenshot())
             shot.name = "sync-duo-\(pose)-\(tab)"
             shot.lifetime = .keepAlways

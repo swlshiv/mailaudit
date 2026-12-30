@@ -88,7 +88,7 @@ func isRunningHeadTypeFlag(_ type: XCUIAccessibilityAuditType, element: CGRect?,
 /// A frame comes back with float noise (a minHeight 44 row reads 43.99999999999997), so the floor has a thousandth
 /// of a point of slack. A real miss is a third of a point or more short. OrphanedUITests and PackageStampUITests call it.
 @MainActor func assertHitRegion(_ e: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
-    XCTAssertTrue(e.waitForExistence(timeout: 5), "\(what) is not on screen", file: file, line: line)
+    XCTAssertTrue(e.waitForExistence(timeout: UIWait.hang), "\(what) is not on screen", file: file, line: line)
     let f = e.frame
     XCTAssertGreaterThanOrEqual(f.width, 44 - 0.001, "\(what) is \(f.width)pt wide, under 44pt", file: file, line: line)
     XCTAssertGreaterThanOrEqual(f.height, 44 - 0.001, "\(what) is \(f.height)pt high, under 44pt", file: file, line: line)
@@ -172,7 +172,7 @@ extension XCUIApplication {
     }
 
     /// The one scroll helper of these tests. Plain: scroll up until the element is reachable (isReachable), at most 5 times.
-    /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward, a second at a time.
+    /// A lazy list mounts a row only near the screen, so an element not there yet is scrolled toward.
     /// `whole`: for a test that records frames before a tap. A tap on an element that is off screen scrolls the
     /// list and moves every frame, so the element must lie fully between the status bar and listBottom first.
     /// It drags the list by the measured gap, at least `leastDrag` (a drag that holds before it lifts has no fling, so it
@@ -198,11 +198,10 @@ extension XCUIApplication {
                     }
                 }
                 swipes += 1
-                _ = element.waitForExistence(timeout: 1)
             }
             return
         }
-        guard element.waitForExistence(timeout: 5), tabBars.firstMatch.exists || duoBar.exists else {
+        guard element.waitForExistence(timeout: UIWait.hang), tabBars.firstMatch.exists || duoBar.exists else {
             XCTFail("reveal: the element or the bar is missing")
             return
         }
@@ -211,11 +210,12 @@ extension XCUIApplication {
         func inView() -> Bool { element.frame.minY >= top && element.frame.maxY <= bottom }
         func settle() {
             var last = element.frame
-            for _ in 0..<25 {
-                Thread.sleep(forTimeInterval: 0.2)
+            _ = UIWait.until {
+                Thread.sleep(forTimeInterval: 0.1)  // time-pinned-ok: one step between looks
                 let now = element.frame
-                if now == last { return }
+                if now == last { return true }
                 last = now
+                return false
             }
         }
         for _ in 0..<5 where !inView() {
@@ -256,7 +256,7 @@ extension XCUIApplication {
     {
         guard Self.auditsOn else { return ([], [], [], []) }
         let tabBar = tabBars.firstMatch
-        let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: 5) ? override ?? tabBar.frame : nil, "the tab bar is missing")
+        let bar = try XCTUnwrap(tabBar.waitForExistence(timeout: UIWait.hang) ? override ?? tabBar.frame : nil, "the tab bar is missing")
         let window = windowOverride ?? windows.firstMatch.frame
         let pill = pillOverride ?? findPillFrame
         var skipped: [String] = [], failing: [String] = [], ruledText: [String] = [], pillText: [String] = []
@@ -302,6 +302,11 @@ extension XCUIApplication {
 
 @MainActor
 final class AuditSkippingTabBarUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     /// A bar frame no element can reach.
     static let farAway = CGRect(x: 0, y: -10_000, width: 400, height: 100)
 
@@ -310,7 +315,7 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         app.launchArguments = ["-ManifestUITestSeed"]
         app.launch()
         app.tabBars.buttons["Packages"].tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "masthead").firstMatch.waitForExistence(timeout: 5), "masthead is missing")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "masthead").firstMatch.waitForExistence(timeout: UIWait.hang), "masthead is missing")
         return app
     }
 
@@ -589,9 +594,9 @@ final class AuditSkippingTabBarUITests: XCTestCase {
         app.launch()
         app.tabBars.buttons["Orphaned"].tap()
         let record = app.descendants(matching: .any).matching(identifier: "orphaned-record").firstMatch
-        XCTAssertTrue(record.waitForExistence(timeout: 5), "the Orphaned view has no Record control")
+        XCTAssertTrue(record.waitForExistence(timeout: UIWait.hang), "the Orphaned view has no Record control")
         record.tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "orphaned-input").firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "orphaned-input").firstMatch.waitForExistence(timeout: UIWait.hang),
                       "the composer did not open before the audit")
         return app
     }
@@ -604,6 +609,7 @@ final class AuditSkippingTabBarUITests: XCTestCase {
     func testAnIssueOutsideTheBarIsRecorded() throws {
         try XCTSkipUnless(XCUIApplication.auditsOn, "this case needs the audit to run; the run sets TEST_RUNNER_MANIFEST_UI_AUDIT=1")
         let app = launchedOrphanedComposer()
+        continueAfterFailure = true  // the audit reports every issue it finds
         try XCTExpectFailure("an issue outside the tab bar fails the audit", strict: true) {
             try app.auditSkippingTabBar(bar: Self.farAway, window: Self.tallWindow, record: true)
         }

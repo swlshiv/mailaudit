@@ -9,7 +9,7 @@
 //
 // A state is reached by the taps PackageBulkUITests makes, and each asserts that the elements it shows exist before its
 // shot. Nothing else is asserted: no frame, no colour, and a label only where a check-in must land. Clear shows only while
-// a copy is in, so the rest shots take one hand check-in first. An armed ask stays up for its lapse (30 s under ScreenKit.launch), so its shot
+// a copy is in, so the rest shots take one hand check-in first. An armed ask stays up for its lapse (ScreenKit.longAskLapseMs under ScreenKit.launch), so its shot
 // follows the tap at once.
 //
 // The identifiers and seed keys are PackageBulkUITests' contract, and the steps are ScreenKit's. Every key here is fake.
@@ -74,7 +74,7 @@ final class Step7DesignShotsUITests: XCTestCase {
     /// Each id exists now. A shot is kept only when the state it shows is on screen.
     func assertShown(_ app: XCUIApplication, _ ids: [String], file: StaticString = #filePath, line: UInt = #line) {
         for id in ids {
-            XCTAssertTrue(ScreenKit.el(app, id).waitForExistence(timeout: 5), "\(id) is missing from the state this shot shows",
+            XCTAssertTrue(ScreenKit.el(app, id).waitForExistence(timeout: UIWait.hang), "\(id) is missing from the state this shot shows",
                           file: file, line: line)
         }
     }
@@ -83,7 +83,7 @@ final class Step7DesignShotsUITests: XCTestCase {
     /// then one snapshot reads it and its Cancel together. Nothing else is queried before the shot that follows: each query
     /// takes 1 to 3 seconds on the CI runner.
     func assertArmedAsk(_ app: XCUIApplication, confirm: String, cancel: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(ScreenKit.el(app, confirm, .button).waitForExistence(timeout: 5),
+        XCTAssertTrue(ScreenKit.el(app, confirm, .button).waitForExistence(timeout: UIWait.hang),
                       "\(confirm) is missing from the state this shot shows", file: file, line: line)
         let read = ScreenKit.snapshot(app, prefixes: [confirm, cancel], file: file, line: line)
         for id in [confirm, cancel] where read[id] == nil {

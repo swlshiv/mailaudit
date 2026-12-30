@@ -16,6 +16,11 @@ import XCTest
 
 @MainActor
 final class MastheadPaintUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let checkIn = "checkin:A1|0|pLightningBolt"
     static let checkedPackageId = "package-row:A1::Alpha Cards"
     static let cellIds = ["tally-cards", "tally-packages", "tally-value"]
@@ -30,7 +35,7 @@ final class MastheadPaintUITests: XCTestCase {
 
     private func need(_ app: XCUIApplication, _ id: String) throws -> XCUIElement {
         let el = app.descendants(matching: .any).matching(identifier: id).firstMatch
-        return try XCTUnwrap(el.waitForExistence(timeout: 5) ? el : nil, "\(id) is missing")
+        return try XCTUnwrap(el.waitForExistence(timeout: UIWait.hang) ? el : nil, "\(id) is missing")
     }
 
     /// The leading whole number of a value such as "7 percent".
@@ -67,7 +72,7 @@ final class MastheadPaintUITests: XCTestCase {
 
         control.tap()
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value BEGINSWITH %@", "7"), object: bar)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, "the bar never read 7 percent after 1 of 14 cards")
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, "the bar never read 7 percent after 1 of 14 cards")
 
         XCTAssertEqual(percent(bar), 7)
         XCTAssertEqual(bar.frame, before, "the bar moved on a check-in")

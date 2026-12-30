@@ -19,10 +19,10 @@ extension OrphanedUITests {
         recordSaga(app)
 
         let one = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", "1 "), object: count)
-        XCTAssertEqual(XCTWaiter.wait(for: [one], timeout: 5), .completed, "after one envelope the count line reads `\(count.label)`")
+        XCTAssertEqual(XCTWaiter.wait(for: [one], timeout: UIWait.hang), .completed, "after one envelope the count line reads `\(count.label)`")
         tab(app, "Tally").tap()  // the badge is read from another tab, so a selected-state value cannot stand in for it
         let orphaned = tab(app, "Orphaned")
-        for _ in 0..<25 where !badge(orphaned).contains("1") { Thread.sleep(forTimeInterval: 0.2) }
+        _ = UIWait.until { badge(orphaned).contains("1") }
         XCTAssertTrue(badge(orphaned).contains("1"), "the count line reads one envelope, and the Orphaned tab's value is '\(badge(orphaned))'")
     }
 }
