@@ -1,0 +1,1 @@
+- masthead-skip-comment-too-narrow: The comment above `assertAuditMastheadSkippingTabBar` says the tab-bar audit "skips only what the bar covers". The helper also skips an element that lies wholly below the window's bottom edge. A reader thinks such a finding still fails the test, and it does not. Seen: native/ManifestUITests/MastheadBackupUITests.swift:622, 2026-12-30.
