@@ -176,9 +176,10 @@ enum ScreenKit {
         app.tabBars.buttons[tab].tap()
     }
 
-    /// Keeps one screenshot of the app in the test's results under `name`, kept past the run.
-    @MainActor static func attach(_ app: XCUIApplication, _ name: String, to test: XCTestCase) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
+    /// Keeps one screenshot of the app in the test's results under `name`, kept past the run. `window` true shoots the
+    /// app's window: on the open Duo, the app's own screenshot lands on the outer display.
+    @MainActor static func attach(_ app: XCUIApplication, _ name: String, to test: XCTestCase, window: Bool = false) {
+        let shot = XCTAttachment(screenshot: window ? app.window.screenshot() : app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
         test.add(shot)
