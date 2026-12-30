@@ -40,3 +40,5 @@ Local, 2026-11-29, three tries on the iPhone 18 Pro simulator: one passed. One f
 **Fix by:** 2026-12-01 (missed; fix in review).
 
 **Decision:** `orphaned-colours-by-meaning` (Orphaned uses the app's colour meanings).
+
+**Mockup:** `docs/design/orphaned-composer-contrast.html` (page item 84) draws the options that keep Save clear of the keys.

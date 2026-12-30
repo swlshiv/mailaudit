@@ -42,7 +42,7 @@ final class BackupExportTests: XCTestCase {
     // MARK: helpers
 
     func freshDir() throws -> URL {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n8-backup-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir

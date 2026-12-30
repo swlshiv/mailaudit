@@ -33,6 +33,8 @@ On native, the Tally's own "Hide received" toggle became the shared Showing: one
 
 **Pinned by:** `PackagesRefocusTests` pins the setting, its default, which presses move the request, and that a press with the Find pill's keys put away moves none. `native/ManifestUITests/FindPillUITests.swift` pins three UI cases. Each checks in one line of a card that has other unreceived lines, so the card stays listed under Unreceived. With Keep typing on and the keys up at the check-in, the whole query ends up selected. With Keep typing off and the keys up at the check-in, the query is left unselected. With Keep typing on and the keys put away by Return before the check-in, the keyboard stays away. The per-pull-request CI job runs none of the three (`native-ui-tests-not-in-ci`). No test pins the edit menu or the switch's haptic.
 
+**Mockup:** `docs/design/showing-and-refocus.html` drew Showing and the Keep typing setting on the native client.
+
 ## See also
 
 - `ledger-tab-holds-options` — the Find group that holds the setting.

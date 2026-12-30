@@ -79,6 +79,8 @@ On Card in Hand, with the query empty and one card checked in today, the left pa
 
 **Pinned in part by:** native/ManifestKit/Tests/ManifestKitTests/HandModelTests.swift (check-in by name) and DuoSpreadTests.swift (the two-page layout).
 
+**Mockup:** `docs/design/find-pill-packages-duo.html` drew where the Find pill sits on Packages, on the Duo and the iPhone 18 Pro.
+
 ## See also
 
 - `lost-mail-flags-use-order-date` — the amber and red flags that set the 14 and 30 day figures.

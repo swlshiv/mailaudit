@@ -32,7 +32,6 @@
 // each case, not just the ones that need it.
 
 import {
-  mkdtempSync,
   mkdirSync,
   writeFileSync,
   chmodSync,
@@ -40,13 +39,13 @@ import {
   existsSync,
   rmSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
 import { KEY_RE } from "../src/sync-rules.mjs";
 import { failLine } from "./fail-line.mjs";
+import { tempDir } from "./run-folder.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(REPO, "scripts", "send-key.mjs");
@@ -118,7 +117,7 @@ function writeFake(dir, name, body) {
 }
 
 function sandbox() {
-  const root = mkdtempSync(join(tmpdir(), "send-key-test-"));
+  const root = tempDir("send-key-test");
   const sb = {
     root,
     bin: join(root, "bin"),

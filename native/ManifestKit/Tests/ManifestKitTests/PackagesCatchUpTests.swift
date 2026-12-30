@@ -9,10 +9,7 @@
 //   a snapshot only load() sets. checkIn moves `received` without a read, so a failed read must not hide the drift.
 //   It sets received, done, readouts, labels and pills to what a fresh load reads from the same store.
 //
-// Red on a6c69d49, with the no-op stub `public func catchUp() async throws {}` after `tap(key:)` (the stub
-// exception in the brief): each red case fails on an #expect, never on a compile error or a crash. The controls
-// pass on a6c69d49: they load Packages after Tally's write, so the stale copy is fresh there.
-// The failed-read case is red on d85f6dcd: its catchUp finds no drift and leaves the Brainstorm row stale.
+// The controls load Packages after Tally's write, so their copy is fresh.
 //
 // Counts are chosen so the stale and the fresh answer differ. toggleCount (rules.js, Ce) is 0 when a line is
 // done and its qty when it is not. Lightning Bolt A1|0 has qty 1. Brainstorm A1|2 has qty 2.
@@ -182,7 +179,7 @@ struct PackagesCatchUpTests {
                 "toggle un-checked a line Tally had cleared: it counted from Packages' stale copy")
     }
 
-    // MARK: controls (green on a6c69d49): Packages loads after Tally's write, so its copy is fresh
+    // MARK: controls: Packages loads after Tally's write, so its copy is fresh
 
     @Test func controlFreshLoadStepBuildsOnTheTallyCount() async throws {
         let ledger = try CatchUpLedger()
@@ -261,11 +258,11 @@ struct PackagesCatchUpTests {
         #expect(packages.done[CatchUpFixture.bolt] == false, "catchUp still shows Lightning Bolt done after Tally's Undo")
     }
 
-    // MARK: catchUp after a failed read (red): a check-in must not hide the drift
+    // MARK: catchUp after a failed read: a check-in must not hide the drift
 
     /// A failed read leaves `received` behind the store. The check-in on another line then copies the store into
     /// `received`, so the next catchUp sees no drift and never re-reads: the Brainstorm row keeps the count from
-    /// before the write. Red on d85f6dcd.
+    /// before the write.
     @Test func catchUpAfterAFailedReadStillRereadsEveryRow() async throws {
         let ledger = try CatchUpLedger()
         let store = ledger.store
@@ -291,7 +288,7 @@ struct PackagesCatchUpTests {
                 "the Brainstorm readout did not catch up to the write after a failed read")
     }
 
-    // MARK: control (green on a6c69d49): a load after Tally's write matches the store
+    // MARK: control: a load after Tally's write matches the store
 
     @Test func controlLoadAfterTallyBulkMatchesTheStore() async throws {
         let ledger = try CatchUpLedger()
@@ -302,7 +299,7 @@ struct PackagesCatchUpTests {
         try await CatchUpFixture.expectMatchesFreshLoad(packages, ledger.store)
     }
 
-    /// Control (green on d85f6dcd): no read fails, so a check-in after a good catchUp keeps Packages equal to a fresh load.
+    /// Control: no read fails, so a check-in after a good catchUp keeps Packages equal to a fresh load.
     @Test func controlCheckInAfterAGoodCatchUpMatchesAFreshLoad() async throws {
         let ledger = try CatchUpLedger()
         let store = ledger.store

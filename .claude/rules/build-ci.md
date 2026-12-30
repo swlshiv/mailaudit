@@ -32,3 +32,7 @@ What each check asks, and the two traps in the icon pipeline.
 - `icon-paths-and-export-gotchas` — Icon paths stay relative, and iOS caches hard.
 - `screens-checked-headless-in-ci` — Each view is checked headless at the three phone forms.
 - `readme-is-minimal` — The README is minimal, and carries no license.
+
+## Measurements
+
+- `ci-longest-job` — The CI job that ends last by run kind, and why none is split.

@@ -21,6 +21,10 @@ How each was read:
 
 ## Read one by one
 
+- 128e5e3df (no pull request, take back the two cite mends; 2 hits): on purpose. The commit reverts its lane's own cite change in the first-run mockup notes and the compliance page, so that both cites land on main with the stale facts beside them mended. Main holds neither old cite.
+- 5c7bb3317 (no pull request, the pin check's note keeps its three skipped forms; 1 hit): on purpose. The commit puts back three gaps that are still true, which the earlier commit dropped from the note `ci-pin-listing-no-fixture`.
+- 3d840303b (no pull request, join of a compliance pass lane; 2 hits): on purpose. In `DuoSpreadUITests.swift` the card count line moved into the helper `cardCountSuffix`, which both cases call. In `test/screen-tools.test.mjs` the screen-check wait test left with the repo's own screen-check script, which the shared screen check replaced. The `ci-sim.sh` wait test stays.
+- c3b2a4049 (no pull request, cite two renamed debts and rename one note; 1 hit): moved. The note `native-stamp-kind-drops-error` is the note `save-kind-try-drops-error` now.
 - 20b11e927 (PR 507, Native dialog ban gets its test, debt closed; 1 hit): on purpose. PR 507 (CI gap tests) deleted the debt that said nothing pinned the dialog ban. test/repo-config.test.mjs now fails on a native dialog call in src/ or extension/.
 - 4f3f1b4a2 (PR 504, esbuild raised for a security alert; 1 hit): on purpose. PR 504 (security package updates) replaced the esbuild ^0.24.0 pin with ^0.28.2.
 - a5a1f6113 (PR 500, Duo tests start by label or by hand; 2 hits): on purpose. PR 500 (Duo tests by label) rewrote the duo-ui.yml comments because the workflow now has a hand dispatch and no longer runs on every ready pull request. The todo line was reworded to name labelled pull requests.

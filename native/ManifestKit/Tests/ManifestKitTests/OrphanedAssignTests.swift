@@ -138,7 +138,7 @@ final class OrphanedAssignTests: XCTestCase {
     /// so a line of 1 proves assign wrote the bundle's plan and not a count Swift worked out.
     func testAssignWritesThePlanTheBundleGave() async throws {
         let real = try String(contentsOf: RulesGoldenTests.bundleURL, encoding: .utf8)
-        let probe = FileManager.default.temporaryDirectory.appending(path: "n7-plan-probe-\(UUID().uuidString).js")
+        let probe = PhotoTestKit.runFolder.appending(path: "n7-plan-probe-\(UUID().uuidString).js")
         let override = """
 
         ;(function () {

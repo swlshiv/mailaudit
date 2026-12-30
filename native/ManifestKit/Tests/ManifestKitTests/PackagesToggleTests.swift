@@ -43,7 +43,7 @@ final class PackagesToggleTests: XCTestCase {
     /// The real bundle, with toggleCount overridden to return a sentinel.
     func sentinelBundle() throws -> URL {
         let real = try String(contentsOf: RulesGoldenTests.bundleURL, encoding: .utf8)
-        let probe = FileManager.default.temporaryDirectory
+        let probe = PhotoTestKit.runFolder
             .appending(path: "n5-toggle-probe-\(UUID().uuidString).js")
         let override = "\n;Rules.toggleCount=function(){return \(Self.sentinel)};\n"
         try (real + override).write(to: probe, atomically: true, encoding: .utf8)
@@ -228,7 +228,7 @@ final class PackagesToggleTests: XCTestCase {
     /// `Rules` object, so the glue reads the replaced functions.
     func overriddenBundle(_ override: String) throws -> URL {
         let real = try String(contentsOf: RulesGoldenTests.bundleURL, encoding: .utf8)
-        let probe = FileManager.default.temporaryDirectory
+        let probe = PhotoTestKit.runFolder
             .appending(path: "n5-toggle-fault-\(UUID().uuidString).js")
         try (real + "\n" + override + "\n").write(to: probe, atomically: true, encoding: .utf8)
         return probe

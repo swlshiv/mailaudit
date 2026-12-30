@@ -4,8 +4,9 @@
     {
       "name": "mailday",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["dev-server.mjs", "4173"],
-      "port": 4173
+      "runtimeArgs": ["dev-server.mjs"],
+      "port": 4173,
+      "autoPort": true
     }
   ]
 }

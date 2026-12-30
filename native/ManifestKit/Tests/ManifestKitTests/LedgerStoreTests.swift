@@ -63,7 +63,7 @@ final class LedgerStoreTests: XCTestCase {
     var fileURL: URL { dir.appending(path: "ledger.json") }
 
     override func setUpWithError() throws {
-        dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        dir = PhotoTestKit.runFolder.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         clock = Self.t0
     }
