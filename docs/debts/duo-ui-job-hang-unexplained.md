@@ -9,11 +9,16 @@
 - Part 6 closed the hinge. The angle read 0, and the inner display stayed active for all 60 reads.
 - Part 1 lost its test runner before the first test ("operation never finished bootstrapping"). Its hinge then stuck like that of part 6.
 
-**The stuck close.** Three jobs ended with the second close at angle 0 and the inner display active for all 60 reads: jobs 161722884046 and 161722884356 on 2026-12-28, and job 163569518878 on 2026-12-30. Every pose that the logs show as reached was reached at read 1.
+**The stuck close.** A second close after a boot can leave the angle at 0 with the inner display active for every read. Counted over the closed passes of the 24 job logs kept on 2026-12-30:
 
-`pose closed` in `scripts/ci-sim.sh` now retries a stuck second close: a few short open and close rounds, then one simulator restart. Each retry prints a `ci-sim: warning:` line. It is unmeasured whether a new fold or a restart frees the display.
+- The first close after a boot reached the outer display at read 1 each time, 26 of 26, the two restarted simulators included.
+- The second close stuck in 5 of 24 jobs.
+- Opening and closing again never freed the display, 0 of 4 rounds. A simulator restart did, 2 of 2. The second close after that restart stuck again in both jobs (163606090850 and 163606090930).
+- In job 163606090930 the closed pass then ran 2 tests and both passed. Each checks the folded window's size itself (`requirePose` in `native/ManifestUITests/DuoWindowSupport.swift`).
 
-The cause on the runner is unknown. For now, rerun a job that still fails.
+`pose closed` in `scripts/ci-sim.sh` now closes once. When the pose is not reached, it restarts the simulator, prints a `ci-sim: warning:` line, and closes once more. A second miss fails the job with the last posture read.
+
+The cause inside the simulator is still unknown. For now, rerun a job that still fails.
 
 **Status:** open. It closes when a log names the cause and the fix lands.
 
