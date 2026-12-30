@@ -4,7 +4,7 @@
 
 The last job of a run differs by run kind. The rollup `all-jobs-passed` and the comment job `ci-done` only wait, so they are left out.
 
-| Run kind | Job that ends last | Seconds from first job | Runs |
+| Run kind | Job that ends last | Seconds from the run's creation | Runs |
 |---|---|---|---|
 | Draft | `touched`, the one job of `lane-touched-tests` | about 250 with an app test, about 20 without | 52254838434 (draft run with an app test), 52247991078 (draft run without one) |
 | Ready pull request | `native` or a `screens` part, or `docs` when no Mac has work | 205 to 283, and 181 with no Mac work | 52277909559 (ready run of the mailaudit pass), 52176054215 (ready run of the Swift waits), 52171914151 (ready run of the JavaScript waits), 52249906703 (ready run with no Mac work) |
@@ -14,7 +14,7 @@ The last job of a run differs by run kind. The rollup `all-jobs-passed` and the 
 
 ## Why none is split
 
-- `screens` is split in three parts, and they end within 90 s of each other.
+- `screens` is split in three parts, and they end within 110 s of each other.
 - `native` is one `swift test` command on one package. Each extra part is a new Mac start, and Mac slots are shared.
 - `app-build` is one compile.
 - `docs` takes under 25 s. It waits for the three `suite` parts, which are split.
@@ -22,7 +22,7 @@ The last job of a run differs by run kind. The rollup `all-jobs-passed` and the 
 
 ## Suite shard 3
 
-Shard 3 takes 127 to 151 s, against 84 to 105 s for shards 1 and 2. The cause is its extra steps. It runs `test:ci-wiring` (18 to 23 s), `test:tests-for` (15 to 20 s) and `test:fail-line` (4 to 6 s) beside its app part. Its app part is also the longest one (77 to 83 s, against 65 to 77 s).
+Shard 3 takes 113 to 151 s, against 84 to 105 s for shards 1 and 2. The cause is its extra steps. It runs `test:ci-wiring` (18 to 23 s), `test:tests-for` (15 to 20 s) and `test:fail-line` (4 to 6 s) beside its app part. Its app part is also the longest one (77 to 83 s, against 65 to 77 s).
 
 ## How to re-measure
 
