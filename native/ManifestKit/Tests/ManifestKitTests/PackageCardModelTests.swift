@@ -50,7 +50,7 @@ final class PackageCardModelTests: XCTestCase {
     // MARK: helpers
 
     func freshLedgerURL() throws -> URL {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n15-card-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appending(path: "ledger.json")
@@ -71,7 +71,7 @@ final class PackageCardModelTests: XCTestCase {
     /// Object.assign copies the exports' getters into a plain object, which the call glue then reads.
     func shimBundle(_ overrides: String) throws -> URL {
         let real = try String(contentsOf: RulesGoldenTests.bundleURL, encoding: .utf8)
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n15-shim-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appending(path: "rules.js")

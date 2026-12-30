@@ -11,12 +11,12 @@
 //
 // Run: npm run test:check-docs. Exits 1 on any failure.
 
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname, resolve, delimiter } from "node:path";
 import { spawnSync, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { tempDir } from "./run-folder.mjs";
 
 // CHECK_DOCS_SCRIPT lets a run point the cases at another copy of the script,
 // such as an older one, to prove a case red. The copy must sit inside the repo
@@ -69,7 +69,7 @@ const BASE = {
 // suite log texts, written in order and named in CHECK_DOCS_SUITE_LOG joined with the path delimiter,
 // as CI names one log per part. Unset, one log holds a count of 1.
 function runCorpus(files, { logs = ["1 passed, 0 failed\n"] } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "check-docs-strip-"));
+  const dir = tempDir("check-docs-strip");
   try {
     const all = { ...BASE, ...files };
     for (const [p, text] of Object.entries(all)) {

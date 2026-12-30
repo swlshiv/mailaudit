@@ -19,7 +19,7 @@ final class MastheadMoneyTests: XCTestCase {
     static let dot = "\u{00B7}"
 
     private func opened(_ items: [[String: Any]]) throws -> (MastheadModel, LedgerStore) {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n14-money-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appending(path: "ledger.json")

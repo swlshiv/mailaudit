@@ -76,7 +76,7 @@ final class MastheadLiveItemsTests: XCTestCase {
             let gk = try XCTUnwrap(packages.first { ($0["orderId"] as? String) == order }?["gk"] as? String, "no package for \(order)")
             stamped[gk] = ["kind": kind, "note": "", "at": "2026-07-02", "updatedAt": 1_786_543_380_000] as [String: Any]
         }
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n12-masthead-live-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appending(path: "ledger.json")

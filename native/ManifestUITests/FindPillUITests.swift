@@ -1,4 +1,4 @@
-// The Find pill on Packages, one page (lane duo-find: the Packages cases of PR 387's FindPillUITests, ported onto main).
+// The Find pill on Packages, one page.
 // The pill sits above the system tab bar. Its field filters the Packages list. Its clear control shows only while the
 // field holds text (owner item 46, answer a, 2026-11-08 10:55 CST) and is 44 x 44 pt. Opening search moves no package row.
 //

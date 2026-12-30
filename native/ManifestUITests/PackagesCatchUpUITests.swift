@@ -3,7 +3,7 @@
 // One smoke case: a Lightning Bolt copy checked in on Tally reads checked in on Packages once the tab comes back.
 // The tab change calls catchUp (RootView.swift, the builder's change). Until then Packages keeps the counts it loaded.
 //
-// Red-first on a6c69d49: the last label check reads "Check in Lightning Bolt". Launch with -ManifestUITestSeed only,
+// Launch with -ManifestUITestSeed only,
 // through ScreenKit.launch. Every key here is fake. The test reads no Keychain item.
 
 import XCTest

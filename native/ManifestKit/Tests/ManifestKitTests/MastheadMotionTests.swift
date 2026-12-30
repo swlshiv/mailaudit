@@ -115,7 +115,7 @@ final class SaveSlotTests: XCTestCase {
 final class MastheadComposeOnceTests: XCTestCase {
     /// A model with no ledger behind it: the compose flag reads nothing from the store.
     func model() throws -> MastheadModel {
-        let url = FileManager.default.temporaryDirectory.appending(path: "step5-compose-\(UUID().uuidString).json")
+        let url = PhotoTestKit.runFolder.appending(path: "step5-compose-\(UUID().uuidString).json")
         return MastheadModel(engine: try RulesEngine(bundleURL: RulesGoldenTests.bundleURL), store: LedgerStore(fileURL: url, now: { 0 }))
     }
 

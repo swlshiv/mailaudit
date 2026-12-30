@@ -20,12 +20,12 @@
 // CHECK_RECORDS_SCRIPT points the cases at another copy of the checker, such as
 // main's, to prove a case red. Unset, the cases run the repo's own script.
 
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { tempDir } from "./run-folder.mjs";
 
 const CHECK =
   process.env.CHECK_RECORDS_SCRIPT ??
@@ -210,7 +210,7 @@ function runCorpus(
   debts,
   { cited = Object.keys(debts), folderListed = true, prose = [], rules = {}, records = {} } = {}
 ) {
-  const dir = mkdtempSync(join(tmpdir(), "check-records-debts-"));
+  const dir = tempDir("check-records-debts");
   try {
     const files = { ...baseFiles(claudeMd(cited, { folderListed, prose })), ...records, ...rules };
     for (const [slug, text] of Object.entries(debts)) {

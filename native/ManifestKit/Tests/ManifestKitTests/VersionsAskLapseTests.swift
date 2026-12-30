@@ -4,8 +4,7 @@
 // no ledger, no milestone and no error. VersionsModel takes its sleep the way SyncClient and PressGate
 // do, and arming calls sleep(4000).
 //
-// Red on a6c69d49: VersionsModel has no timer, so an armed Reset or Restore stays armed until Cancel
-// or a second press. The fake sleep is SleepGate (StubURLProtocol.swift): it records each delay and
+// An armed Reset or Restore lapses on VersionsModel's timer. The fake sleep is SleepGate (StubURLProtocol.swift): it records each delay and
 // returns when the test calls release(). Waits poll the main actor for a capped number of turns and
 // never sleep, so the 4 s lapse costs no real time. Fake fixtures only.
 
@@ -278,7 +277,7 @@ struct VersionsAskLapseTests {
 
     // MARK: green control
 
-    /// Green on a6c69d49 and after the fix: a first press arms, and a second press performs. The sleep
+    /// Control: a first press arms, and a second press performs. The sleep
     /// is wired in, so the new parameter is in use, and nothing here waits for a lapse.
     @Test func aFirstPressArmsAndASecondPressStillPerforms() async throws {
         let box = try Box()

@@ -1,12 +1,9 @@
-// Packages' Find query (lane duo-find: the query port from PR 387 onto main). PackagesModel narrows its rows to the
+// Packages' Find query. PackagesModel narrows its rows to the
 // packages whose card, set, seller, order id or stamp text holds the query. A query typed while a reload is in flight
 // decides the rows that reload sets: the race case holds the reload inside its refresh with RulesCallGate.
 //
 // Fixture: a copy of the shared golden ledger. A1 Alpha Cards (3 lines), B1 Beta Games (3), C1 Gamma Cards (5),
 // D1 Delta Cards (1 line, Urza's Saga). Fake fixtures only.
-//
-// Names the cases use, as PR 387 names them: `PackagesModel.query` and `setQuery(_:) async throws`. On main these do
-// not exist yet, so this file does not compile until the builder adds them.
 
 import Foundation
 import XCTest

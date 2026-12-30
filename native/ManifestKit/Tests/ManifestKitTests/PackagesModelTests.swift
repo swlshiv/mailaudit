@@ -54,7 +54,7 @@ final class PackagesModelTests: XCTestCase {
 
     /// A ledger file in a fresh temp dir, copied from the shared fixture.
     func freshLedgerURL() throws -> URL {
-        let dir = FileManager.default.temporaryDirectory
+        let dir = PhotoTestKit.runFolder
             .appending(path: "n5-packages-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appending(path: "ledger.json")
@@ -177,7 +177,7 @@ final class PackagesModelTests: XCTestCase {
     /// inside the reload's refresh: `rows` is already replaced and the maps are not yet filled.
     func stallingBundle() throws -> URL {
         let real = try String(contentsOf: RulesGoldenTests.bundleURL, encoding: .utf8)
-        let probe = FileManager.default.temporaryDirectory
+        let probe = PhotoTestKit.runFolder
             .appending(path: "n5-packages-stall-\(UUID().uuidString).js")
         let override = """
         ;(function () {

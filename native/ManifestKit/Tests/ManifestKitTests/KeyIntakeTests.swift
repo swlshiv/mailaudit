@@ -129,7 +129,7 @@ final class KeyIntakeTests: XCTestCase {
     // This probe bundle accepts only the key "x". A handler with its own copy of the
     // alphabet would store the fake key. A handler that delegates refuses it.
     func testHandlerDelegatesTheAlphabetToKeyFromHash() async throws {
-        let bundle = FileManager.default.temporaryDirectory
+        let bundle = PhotoTestKit.runFolder
             .appending(path: "n2-probe-\(UUID().uuidString).js")
         try "var Rules = { keyFromHash: function (h) { return String(h).indexOf('k=x') >= 0 ? 'x' : null; } };"
             .write(to: bundle, atomically: true, encoding: .utf8)

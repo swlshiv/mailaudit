@@ -121,7 +121,7 @@ class SyncTestCase: XCTestCase {
 
     override func setUp() async throws {
         net.reset()
-        dir = FileManager.default.temporaryDirectory.appending(path: "n4a-\(UUID().uuidString)")
+        dir = PhotoTestKit.runFolder.appending(path: "n4a-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         keys = KeyStore(service: "test.manifest.sync.n4a", account: "device-key", backend: FakeKeychain())
         try keys.save(Self.fakeKey)
