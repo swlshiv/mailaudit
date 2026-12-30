@@ -81,7 +81,8 @@ final class LedgerSyncUITests: XCTestCase {
         ScreenKit.wait("label CONTAINS 'Everything'", for: value, "the Showing row did not toggle to Everything again")
         ScreenKit.tap(app, "filters-button", .button)
 
-        XCTAssertTrue(ScreenKit.mount(app, "package-row:\(PackageBulkUITests.a1)"), "Everything does not list the received card A1")
+        // The card returns to the slot it left and no scroll came between, so it is waited for where it is: a scroll before it is back could pass it.
+        XCTAssertTrue(el(app, "package-row:\(PackageBulkUITests.a1)").waitForExistence(timeout: UIWait.hang), "Everything does not list the received card A1")
         ScreenKit.wait("value == 'Received'", for: el(app, "card-slot:\(PackageBulkUITests.a1)"), "A1's slot does not read Received under Everything")
     }
 
@@ -128,14 +129,14 @@ final class LedgerSyncUITests: XCTestCase {
 
     /// The element, scrolled into reach, or a failed assertion that names it.
     func need(_ app: XCUIApplication, _ id: String) throws -> XCUIElement {
-        let found = try XCTUnwrap(el(app, id).waitForExistence(timeout: 10) ? el(app, id) : nil, "\(id) is missing")
+        let found = try XCTUnwrap(el(app, id).waitForExistence(timeout: UIWait.hang) ? el(app, id) : nil, "\(id) is missing")
         app.reveal(found)
         return found
     }
 
-    func wait(_ format: String, for found: XCUIElement, _ message: String, timeout: Double = 10) {
+    func wait(_ format: String, for found: XCUIElement, _ message: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: found)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: timeout), .completed, message)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, message)
     }
 
     // MARK: the Data group
@@ -212,7 +213,7 @@ final class LedgerSyncUITests: XCTestCase {
         let sync = try need(app, "sync")
         let history = try need(app, "history")
         sync.tap()
-        XCTAssertTrue(el(app, "sync-server").waitForExistence(timeout: 5), "the Sync panel did not open")
+        XCTAssertTrue(el(app, "sync-server").waitForExistence(timeout: UIWait.hang), "the Sync panel did not open")
         history.tap()
         XCTAssertEqual(history.value as? String, "expanded")
         XCTAssertEqual(sync.value as? String, "collapsed", "opening History left Sync open")
@@ -230,7 +231,7 @@ final class LedgerSyncUITests: XCTestCase {
             let app = launch(width: width, version: true)
             try need(app, "history").tap()
             let when = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "version-when:")).firstMatch
-            XCTAssertTrue(when.waitForExistence(timeout: 5), "no version-when element at \(width)pt")
+            XCTAssertTrue(when.waitForExistence(timeout: UIWait.hang), "no version-when element at \(width)pt")
             guard when.exists else { return }
             let id = String(when.identifier.dropFirst("version-when:".count))
             let label = el(app, "version-label:\(id)")

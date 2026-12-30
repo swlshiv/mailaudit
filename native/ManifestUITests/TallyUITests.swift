@@ -67,18 +67,18 @@ final class TallyUITests: XCTestCase {
     /// The Tally tab, open, with its rows loaded. `row` is the product whose row proves the load.
     func openTally(_ app: XCUIApplication, row: String = "Lightning Bolt") {
         let tab = app.tabBars.buttons["Tally"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 5), "the Tally tab is missing")
+        XCTAssertTrue(tab.waitForExistence(timeout: UIWait.hang), "the Tally tab is missing")
         tab.tap()
-        XCTAssertTrue(element(app, "tally-row:\(row)").waitForExistence(timeout: 5),
+        XCTAssertTrue(element(app, "tally-row:\(row)").waitForExistence(timeout: UIWait.hang),
                       "the Tally tab shows no rows (tally-row:\(row) is missing)")
     }
 
     /// Opens a row and waits for its copies.
     func open(_ app: XCUIApplication, _ name: String, firstCopy: String) {
         let toggle = element(app, "tally-toggle:\(name)")
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "the header button tally-toggle:\(name) is missing")
+        XCTAssertTrue(toggle.waitForExistence(timeout: UIWait.hang), "the header button tally-toggle:\(name) is missing")
         toggle.tap()
-        XCTAssertTrue(element(app, "tally-copy:\(firstCopy)").waitForExistence(timeout: 5), "row \(name) did not list its copies")
+        XCTAssertTrue(element(app, "tally-copy:\(firstCopy)").waitForExistence(timeout: UIWait.hang), "row \(name) did not list its copies")
     }
 
     func frames(_ app: XCUIApplication) -> [String: CGRect] {
@@ -114,14 +114,14 @@ final class TallyUITests: XCTestCase {
         // The query is typed in the Find pill on the find row. Untyped: typed as a text view the field was not found (3 of 3
         // local tries, 2026-11-29).
         let search = element(app, FindPillID.field)
-        XCTAssertTrue(search.waitForExistence(timeout: 5), "the Find field \(FindPillID.field) is missing on Tally")
+        XCTAssertTrue(search.waitForExistence(timeout: UIWait.hang), "the Find field \(FindPillID.field) is missing on Tally")
         search.tap()
         search.typeText("Lightning\n")  // the return key closes the keyboard, so the tab bar shows
         // A row is a container (TallyView.swift:200-201), typed .other. The row list below reads the same type, and
         // Lightning Bolt must come back in it, so a wrong type fails the test there as well.
         let ponder = element(app, "tally-row:Ponder", .other)
         let ponderGone = NSPredicate(format: "exists == false")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ponderGone, object: ponder)], timeout: 5),
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: ponderGone, object: ponder)], timeout: UIWait.hang),
                        .completed, "the search left the Ponder row on screen")
         XCTAssertEqual(elements(app, prefix: "tally-row:", .other).map(\.identifier), ["tally-row:Lightning Bolt"],
                        "the search should leave one product")
@@ -218,7 +218,7 @@ final class TallyUITests: XCTestCase {
 
         control.tap()
         let undone = NSPredicate(format: "label BEGINSWITH %@", "Undo check in")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: undone, object: control)], timeout: 5),
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: undone, object: control)], timeout: UIWait.hang),
                        .completed, "the check-in did not land")
         let after = frames(app)
 
@@ -244,12 +244,12 @@ final class TallyUITests: XCTestCase {
         openTally(app)
         ScreenKit.tap(app, "filters-button", .button)
         let card = element(app, "filters-popover")
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "the Filters popover did not open on Tally")
+        XCTAssertTrue(card.waitForExistence(timeout: UIWait.hang), "the Filters popover did not open on Tally")
         let inset = (app.windows.firstMatch.frame.width - 375) / 2
 
         for label in Self.sortLabels {
             let option = app.buttons[label]
-            XCTAssertTrue(option.waitForExistence(timeout: 5), "the Sorted by row has no \(label) option")
+            XCTAssertTrue(option.waitForExistence(timeout: UIWait.hang), "the Sorted by row has no \(label) option")
             option.tap()
             XCTAssertTrue(card.exists, "choosing \(label) shut the popover")
             XCTAssertTrue(option.isSelected, "after choosing \(label), that option does not read as the chosen sort")
@@ -274,7 +274,8 @@ final class TallyUITests: XCTestCase {
         for width in [60, 90, 120] {
             let app = launch(width: width)
             let packages = app.tabBars.buttons["Packages"]
-            if packages.waitForExistence(timeout: 5) { packages.tap() }
+            XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: UIWait.hang), "the tab bar is missing")
+            if packages.exists { packages.tap() }
             try app.auditContrastFirst(for: .textClipped) { issue in
                 found.append("\(width)pt: \(issue.compactDescription)")
                 return true
@@ -297,7 +298,7 @@ final class TallyUITests: XCTestCase {
         let row = element(app, "tally-row:Counterspell")
         let meta = row.staticTexts["2 sellers \u{00B7} 2 orders \u{00B7} Test Set"]
         let rate = row.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", "/ copy")).firstMatch
-        XCTAssertTrue(meta.waitForExistence(timeout: 5), "the Counterspell row has no meta line")
+        XCTAssertTrue(meta.waitForExistence(timeout: UIWait.hang), "the Counterspell row has no meta line")
         XCTAssertTrue(rate.exists, "the Counterspell row has no rate line to measure a line by")
         XCTAssertLessThan(meta.frame.height, 1.5 * rate.frame.height,
                           "at \(width)pt the meta line is \(meta.frame.height)pt high, a wrapped line, against a one-line \(rate.frame.height)pt")
@@ -318,7 +319,7 @@ final class TallyUITests: XCTestCase {
     @discardableResult
     func wholeLongSetMeta(_ app: XCUIApplication) -> XCUIElement {
         let meta = element(app, "tally-meta:\(Self.longSetRow)")
-        XCTAssertTrue(meta.waitForExistence(timeout: 5), "the meta element tally-meta:\(Self.longSetRow) is missing")
+        XCTAssertTrue(meta.waitForExistence(timeout: UIWait.hang), "the meta element tally-meta:\(Self.longSetRow) is missing")
         XCTAssertEqual(meta.label, "1 seller \u{00B7} 1 order \u{00B7} \(Self.longSet)", "the meta element's label is not the whole meta text")
         return meta
     }
@@ -338,18 +339,18 @@ final class TallyUITests: XCTestCase {
         let app = launch()
         openTally(app)
         let search = element(app, FindPillID.field)
-        XCTAssertTrue(search.waitForExistence(timeout: 5), "the Find field \(FindPillID.field) is missing on Tally")
+        XCTAssertTrue(search.waitForExistence(timeout: UIWait.hang), "the Find field \(FindPillID.field) is missing on Tally")
         search.tap()
         search.typeText("zzzz")
 
         let clear = clearControls(app)
-        XCTAssertTrue(clear.firstMatch.waitForExistence(timeout: 5), "an empty search shows no Clear control")
+        XCTAssertTrue(clear.firstMatch.waitForExistence(timeout: UIWait.hang), "an empty search shows no Clear control")
         XCTAssertEqual(elements(app, prefix: "tally-row:").count, 0, "rows still show for a search with no hit")
         XCTAssertEqual(clear.count, 1, "an empty search shows \(clear.count) Clear controls: \(clear.allElementsBoundByIndex.map(\.label))")
         XCTAssertEqual(clear.firstMatch.label, "Clear Search")
 
         clear.firstMatch.tap()
-        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5), "Clear Search did not bring the rows back")
+        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: UIWait.hang), "Clear Search did not bring the rows back")
         XCTAssertEqual(clearControls(app).count, 0, "a Clear control remains with the search empty")
     }
 
@@ -360,7 +361,7 @@ final class TallyUITests: XCTestCase {
         let app = launch()
         app.tabBars.buttons["Tally"].tap()
         XCTAssertTrue(app.tabBars.buttons["Tally"].isSelected, "scope: the Tally tab is not on screen")
-        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: 5), "scope: the Tally rows are not listed")
+        XCTAssertTrue(element(app, "tally-row:Lightning Bolt").waitForExistence(timeout: UIWait.hang), "scope: the Tally rows are not listed")
         XCTAssertFalse(app.switches["Hide received"].exists, "Tally has a Hide received switch; Showing is the Ledger row")
         XCTAssertFalse(app.buttons["Hide received"].exists, "Tally has a Hide received button; Showing is the Ledger row")
         XCTAssertEqual(

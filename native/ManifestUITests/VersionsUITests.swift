@@ -44,6 +44,11 @@ import XCTest
 
 @MainActor
 final class VersionsUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let minHit: CGFloat = 44
     static let corruptLine = "That version could not be restored \u{2014} it looks corrupt."
 
@@ -51,7 +56,7 @@ final class VersionsUITests: XCTestCase {
 
     func launch(corruptVersion: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ManifestUITestSeed"] + (corruptVersion ? ["-ManifestUITestCorruptVersion"] : []) + ["-ManifestUITestAskLapseMs", "30000"]
+        app.launchArguments = ["-ManifestUITestSeed"] + (corruptVersion ? ["-ManifestUITestCorruptVersion"] : []) + ["-ManifestUITestAskLapseMs", String(ScreenKit.longAskLapseMs)]
         app.launch()
         return app
     }
@@ -63,7 +68,7 @@ final class VersionsUITests: XCTestCase {
     /// The element, or a failed assertion that names it. Later lines never read a missing frame.
     func need(_ app: XCUIApplication, _ id: String) throws -> XCUIElement {
         let found = el(app, id)
-        return try XCTUnwrap(found.waitForExistence(timeout: 5) ? found : nil, "\(id) is missing")
+        return try XCTUnwrap(found.waitForExistence(timeout: UIWait.hang) ? found : nil, "\(id) is missing")
     }
 
     func openLedger(_ app: XCUIApplication) { app.tabBars.buttons["Ledger"].tap() }
@@ -78,21 +83,23 @@ final class VersionsUITests: XCTestCase {
     /// The masthead's cards cell on Packages, as "received/total". An empty ledger draws no tally
     /// cells (MastheadView), so with the masthead on screen and the cell absent the ledger holds
     /// no cards and the cell reads "0/0". A missing masthead still fails.
-    func mastheadCards(_ app: XCUIApplication) throws -> String? {
+    func mastheadCards(_ app: XCUIApplication, empty: Bool = false) throws -> String? {
         app.tabBars.buttons["Packages"].tap()
         _ = try need(app, "masthead")
         let cards = el(app, "tally-cards")
-        return cards.waitForExistence(timeout: 5) ? cards.value as? String : "0/0"
+        // `empty` says which reading the caller expects, so the wait is for that one: the cell gone, or the cell there.
+        _ = UIWait.until { cards.exists != empty }
+        return cards.exists ? cards.value as? String : "0/0"
     }
 
     func waitFor(_ found: XCUIElement, _ format: String, _ arg: String, _ what: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, arg), object: found)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, what)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, what)
     }
 
     func gone(_ found: XCUIElement, _ what: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: found)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, what)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, what)
     }
 
     /// One element per saved version, top to bottom, one per identifier.
@@ -165,7 +172,7 @@ final class VersionsUITests: XCTestCase {
         el(app, "reset").tap()
         waitFor(el(app, "reset"), "label == %@", "Reset", "a performed reset ends the ask")
         gone(el(app, "reset-cancel"), "and its Cancel")
-        XCTAssertEqual(try mastheadCards(app), "0/0", "every tab reads the cleared ledger")
+        XCTAssertEqual(try mastheadCards(app, empty: true), "0/0", "every tab reads the cleared ledger")
 
         openLedger(app)
         try openHistory(app)

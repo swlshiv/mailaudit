@@ -7,11 +7,11 @@ extension XCUIApplication {
     /// Types `typed` into the composer's one input and taps the suggestion named `name`.
     @MainActor func addEnvelopeCard(typed: String, name: String, file: StaticString = #filePath, line: UInt = #line) {
         let input = byID("orphaned-input")
-        XCTAssertTrue(input.waitForExistence(timeout: 5), "the composer has no input", file: file, line: line)
+        XCTAssertTrue(input.waitForExistence(timeout: UIWait.hang), "the composer has no input", file: file, line: line)
         if !keyboards.element.exists { input.tap() }
         input.typeText(typed)
         let row = byID("suggestion:\(name)")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "typing \(typed) did not suggest \(name)", file: file, line: line)
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "typing \(typed) did not suggest \(name)", file: file, line: line)
         row.tap()
     }
 
@@ -21,18 +21,18 @@ extension XCUIApplication {
         byID("orphaned-record").tap()
         for card in cards { addEnvelopeCard(typed: card.typed, name: card.name, file: file, line: line) }
         let save = byID("orphaned-save")
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "the composer has no Save", file: file, line: line)
+        XCTAssertTrue(save.waitForExistence(timeout: UIWait.hang), "the composer has no Save", file: file, line: line)
         save.tap()
         let pile = descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@", "envelope:", "orphaned-cell:")).firstMatch
-        XCTAssertTrue(pile.waitForExistence(timeout: 5), "Save did not put an envelope in the pile", file: file, line: line)
+        XCTAssertTrue(pile.waitForExistence(timeout: UIWait.hang), "Save did not put an envelope in the pile", file: file, line: line)
     }
 
     /// Opens the composer and types `text` into its one input, with the keys up.
     @MainActor func typeInComposer(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
         byID("orphaned-record").tap()
         let input = byID("orphaned-input")
-        XCTAssertTrue(input.waitForExistence(timeout: 5), "the composer has no input", file: file, line: line)
+        XCTAssertTrue(input.waitForExistence(timeout: UIWait.hang), "the composer has no input", file: file, line: line)
         if !keyboards.element.exists { input.tap() }
         input.typeText(text)
     }
@@ -60,7 +60,7 @@ extension XCUIApplication {
     /// that is missing or off the window proves nothing about the space above it, so each of those fails.
     @MainActor func requireComposerKeysUp(file: StaticString = #filePath, line: UInt = #line) -> CGRect {
         let keys = keyboards.firstMatch
-        XCTAssertTrue(keys.waitForExistence(timeout: 5), "the keys are not up, so the test proves nothing", file: file, line: line)
+        XCTAssertTrue(keys.waitForExistence(timeout: UIWait.hang), "the keys are not up, so the test proves nothing", file: file, line: line)
         guard keys.exists else { return .zero }
         let k = keys.settledFrame()
         let win = window.frame
@@ -77,17 +77,17 @@ extension XCUIApplication {
     @MainActor func composerShots(shot: (String) -> Void) {
         byID("orphaned-record").tap()
         let input = byID("orphaned-input")
-        XCTAssertTrue(input.waitForExistence(timeout: 5), "the composer has no input")
+        XCTAssertTrue(input.waitForExistence(timeout: UIWait.hang), "the composer has no input")
         input.typeText("Urza's Saga\n")
         let first = byID("orphaned-save")
-        XCTAssertTrue(first.waitForExistence(timeout: 5), "the composer has no Save")
+        XCTAssertTrue(first.waitForExistence(timeout: UIWait.hang), "the composer has no Save")
         reveal(first)
         first.tap()
         let edit = descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "orphaned-edit:")).firstMatch
-        guard edit.waitForExistence(timeout: 5) else { return XCTFail("the envelope has no Edit") }
+        guard edit.waitForExistence(timeout: UIWait.hang) else { return XCTFail("the envelope has no Edit") }
         reveal(edit)
         edit.tap()
-        XCTAssertTrue(byID("orphaned-save").waitForExistence(timeout: 5), "Edit opened no composer")
+        XCTAssertTrue(byID("orphaned-save").waitForExistence(timeout: UIWait.hang), "Edit opened no composer")
         shot("composer-edit")
         byID("orphaned-cancel").tap()
         // At a large size on the closed Duo, closing the composer can leave the record button under the head.
@@ -95,15 +95,15 @@ extension XCUIApplication {
         // At a large size on the closed Duo this tap opens no composer, so the two new-composer pictures are left out.
         byID("orphaned-record").tap()
         let again = byID("orphaned-input")
-        guard again.waitForExistence(timeout: 5) else { return }
+        guard again.exists else { return }  // the tap returns once the app is idle, so a composer that opens is up
         if !keyboards.element.exists { again.tap() }
         again.typeText("urza\u{2019}s saga")
         let row = byID("suggestion:Urza's Saga")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the typed name suggests nothing")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the typed name suggests nothing")
         shot("composer-new-quote")
         row.tap()
         let note = byID("orphaned-note")
-        guard note.waitForExistence(timeout: 5), note.isHittable else { return }
+        guard note.exists, note.isHittable else { return }  // the composer is up: its row was just tapped
         note.tap()
         note.typeText("Ann sent a blue bubble mailer with no tracking number on it\n")
         shot("composer-new-note")
@@ -111,16 +111,16 @@ extension XCUIApplication {
 }
 
 extension XCUIElement {
-    /// The element's frame once it has held for 3 reads, 0.2 s apart, or after 8 s at most. A read never lands in a
-    /// scroll or the keys' slide, and the cap keeps a page that never settles from hanging the run.
+    /// The element's frame once it has held for 3 reads, 0.2 s apart. A read never lands in a
+    /// scroll or the keys' slide, and the hang bound ends a page that never settles.
     @MainActor func settledFrame() -> CGRect {
         var last = frame, held = 0
-        for _ in 0..<40 {
-            Thread.sleep(forTimeInterval: 0.2)
+        _ = UIWait.until {
+            Thread.sleep(forTimeInterval: 0.1)  // time-pinned-ok: one step between looks
             let now = frame
             held = now == last ? held + 1 : 0
-            if held >= 3 { break }
             last = now
+            return held >= 3
         }
         return last
     }

@@ -33,6 +33,11 @@ import XCTest
 
 @MainActor
 final class PackageCardUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let package = "A1::Alpha Cards"
     // Lightning Bolt 1 copy, Counterspell 1 copy, Brainstorm 2 copies: a tap checks a line's full quantity,
     // so the three taps leave 1, 2 and then all 4 of the 4 copies in.
@@ -67,7 +72,7 @@ final class PackageCardUITests: XCTestCase {
 
     func wait(_ predicate: String, for el: XCUIElement, _ message: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: el)
-        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 5), .completed, message)
+        XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: UIWait.hang), .completed, message)
     }
 
     // MARK: the order link
@@ -77,7 +82,7 @@ final class PackageCardUITests: XCTestCase {
     /// are collected across the scroll, then each card and its link are mounted before they are read.
     func testEveryPackageHasAnOrderLinkInsideItsCard() throws {
         let app = launch()
-        XCTAssertTrue(element(app, "package-row:\(Self.package)").waitForExistence(timeout: 5), "the Packages rows did not load")
+        XCTAssertTrue(element(app, "package-row:\(Self.package)").waitForExistence(timeout: UIWait.hang), "the Packages rows did not load")
         var gks = Set<String>()
         func collectRows() {
             let rows = app.descendants(matching: .any)
@@ -120,7 +125,7 @@ final class PackageCardUITests: XCTestCase {
         let gk = Self.package
         let clear = element(app, "bulk-clear:\(gk)"), pill = element(app, "card-pill:\(gk)")
         let row = element(app, "package-row:\(gk)")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the A1 row is missing")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the A1 row is missing")
         app.reveal(row, whole: true)
 
         XCTAssertFalse(clear.exists, "nothing is in yet: Clear is not there, and no \"copies in\" fact is spoken")
@@ -132,7 +137,7 @@ final class PackageCardUITests: XCTestCase {
         let copiesIn = [1, 2, 4]  // after each tap: Lightning 1, Counterspell 1, Brainstorm 2
         for (i, key) in Self.lines.enumerated() {
             let control = element(app, "checkin:\(key)")
-            XCTAssertTrue(control.waitForExistence(timeout: 5), "the check-in control \(key) is missing")
+            XCTAssertTrue(control.waitForExistence(timeout: UIWait.hang), "the check-in control \(key) is missing")
             control.tap()
             wait("label BEGINSWITH 'Undo check in'", for: control, "the check-in of \(key) did not land")
 
@@ -142,7 +147,7 @@ final class PackageCardUITests: XCTestCase {
             }
             previous = now
 
-            XCTAssertTrue(clear.waitForExistence(timeout: 3), "a copy is in after \(key): Clear must be there to speak the fact")
+            XCTAssertTrue(clear.waitForExistence(timeout: UIWait.hang), "a copy is in after \(key): Clear must be there to speak the fact")
             let fact = "\(copiesIn[i]) of 4 copies in"
             wait("value == '\(fact)'", for: clear, "Clear's value did not become \(fact) after \(key)")
             XCTAssertEqual(clear.value as? String, fact, "Clear's value after \(key): the progress bar's fact")
@@ -162,7 +167,7 @@ final class PackageCardUITests: XCTestCase {
     func testMultiCopyLinesShowGotOverQtyAndSingleCopyLinesShowNone() throws {
         let app = launch()
         let brainstorm = "A1|2|pBrainstorm"
-        XCTAssertTrue(element(app, "package-row:\(Self.package)").waitForExistence(timeout: 5), "the A1 row is missing")
+        XCTAssertTrue(element(app, "package-row:\(Self.package)").waitForExistence(timeout: UIWait.hang), "the A1 row is missing")
 
         /// The read-out's label and value, or no entries when the line has no read-out.
         func readout(_ key: String) -> [String] {
@@ -173,7 +178,7 @@ final class PackageCardUITests: XCTestCase {
 
         XCTAssertTrue(readout(brainstorm).contains("0/2"), "Brainstorm has 2 copies: its read-out reads 0/2 at rest, got \(readout(brainstorm))")
         let control = element(app, "checkin:\(brainstorm)")
-        XCTAssertTrue(control.waitForExistence(timeout: 5), "the check-in control for Brainstorm is missing")
+        XCTAssertTrue(control.waitForExistence(timeout: UIWait.hang), "the check-in control for Brainstorm is missing")
         control.tap()
         wait("label BEGINSWITH 'Undo check in'", for: control, "the Brainstorm check-in did not land")
         XCTAssertTrue(readout(brainstorm).contains("2/2"), "both copies in: the read-out reads 2/2, got \(readout(brainstorm))")
@@ -197,7 +202,7 @@ final class PackageCardUITests: XCTestCase {
         let app = launch(seed: Self.longSellerSeed)
         ScreenKit.showEverything(app)
         let row = element(app, "package-row:\(Self.longSellerPackage)")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the long-seller row is missing: the seed did not load \(Self.longSellerSeed)")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the long-seller row is missing: the seed did not load \(Self.longSellerSeed)")
         guard row.exists else { return }
 
         let seller = row.descendants(matching: .any).matching(NSPredicate(format: "label == %@", Self.longSeller)).firstMatch
@@ -218,7 +223,7 @@ final class PackageCardUITests: XCTestCase {
         // The slot keeps its frame through the check-in that completes the package.
         let before = slot.frame
         let control = element(app, "checkin:\(Self.longSellerLine)")
-        XCTAssertTrue(control.waitForExistence(timeout: 5), "the check-in control for the long-seller line is missing")
+        XCTAssertTrue(control.waitForExistence(timeout: UIWait.hang), "the check-in control for the long-seller line is missing")
         control.tap()
         wait("label BEGINSWITH 'Undo check in'", for: control, "the check-in of the long-seller line did not land")
         XCTAssertEqual(element(app, "card-slot:\(Self.longSellerPackage)").frame, before,
@@ -233,14 +238,14 @@ final class PackageCardUITests: XCTestCase {
         let app = launch()
         let brainstorm = "A1|2|pBrainstorm"
         let row = element(app, "package-row:\(Self.package)")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the A1 row is missing")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the A1 row is missing")
 
         let readout = element(app, "got-qty:\(brainstorm)")
         XCTAssertEqual(readout.label, "0/2", "Brainstorm reads 0/2 at rest")
         let minus = element(app, "step-minus:\(brainstorm)")
         let plus = element(app, "step-plus:\(brainstorm)")
-        XCTAssertTrue(minus.waitForExistence(timeout: 3), "no − button on the Brainstorm ×2 line")
-        XCTAssertTrue(plus.waitForExistence(timeout: 3), "no + button on the Brainstorm ×2 line")
+        XCTAssertTrue(minus.waitForExistence(timeout: UIWait.hang), "no − button on the Brainstorm ×2 line")
+        XCTAssertTrue(plus.waitForExistence(timeout: UIWait.hang), "no + button on the Brainstorm ×2 line")
         guard minus.exists, plus.exists else { return }
         XCTAssertEqual(minus.elementType, .button, "− must be a button")
         XCTAssertEqual(plus.elementType, .button, "+ must be a button")
@@ -288,11 +293,11 @@ final class PackageCardUITests: XCTestCase {
         let app = launch()
         ScreenKit.showEverything(app)  // Unreceived would drop the card's checked lines
         let row = element(app, "package-row:\(Self.package)")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "the A1 row is missing")
+        XCTAssertTrue(row.waitForExistence(timeout: UIWait.hang), "the A1 row is missing")
         app.reveal(row, whole: true)
         let key = Self.lines[0]
         let box = element(app, "checkin:\(key)")
-        XCTAssertTrue(box.waitForExistence(timeout: 5), "the Lightning Bolt box is missing")
+        XCTAssertTrue(box.waitForExistence(timeout: UIWait.hang), "the Lightning Bolt box is missing")
         XCTAssertTrue(box.label.hasPrefix("Check in"), "Lightning Bolt did not start unchecked")
 
         // The title is the "Lightning Bolt" text level with the box: the card's header may name the item too.
@@ -303,7 +308,7 @@ final class PackageCardUITests: XCTestCase {
         wait("label BEGINSWITH 'Undo check in'", for: box, "a tap on the title did not check the line in")
 
         let detail = element(app, PackageCard.detailID(key: key, state: .done))
-        XCTAssertTrue(detail.waitForExistence(timeout: 5), "the checked line has no detail text")
+        XCTAssertTrue(detail.waitForExistence(timeout: UIWait.hang), "the checked line has no detail text")
         let detailFrame = detail.frame
         ScreenKit.tap(app, at: CGPoint(x: detailFrame.midX, y: detailFrame.midY))
         wait("label BEGINSWITH 'Check in'", for: box, "a tap on the detail line did not take the line out")
@@ -353,14 +358,14 @@ final class PackageCardUITests: XCTestCase {
         let gk = Self.package
         let slot = element(app, "card-slot:\(gk)")
         let pill = element(app, "card-pill:\(gk)")
-        XCTAssertTrue(slot.waitForExistence(timeout: 5), "the A1 status slot is missing")
+        XCTAssertTrue(slot.waitForExistence(timeout: UIWait.hang), "the A1 status slot is missing")
         XCTAssertEqual(pill.label, "4 left \u{00B7} $4.00", "the pill at rest")
         XCTAssertEqual(slot.value as? String, pill.label, "the status slot's value must be the pill's text")
 
         for key in Self.lines {
             // The check-in control is a Button (ItemLine.swift): a typed query, not the whole-tree walk, which timed out on the runner.
             let control = app.descendants(matching: .button).matching(identifier: "checkin:\(key)").firstMatch
-            XCTAssertTrue(control.waitForExistence(timeout: 15), "the check-in control \(key) is missing")
+            XCTAssertTrue(control.waitForExistence(timeout: UIWait.hang), "the check-in control \(key) is missing")
             control.tap()
             wait("label BEGINSWITH 'Undo check in'", for: control, "the check-in of \(key) did not land")
         }

@@ -1,0 +1,1 @@
+- harness-act-fallback-is-dead: `test/harness.mjs` takes `act` from `react-dom/test-utils` when `React.act` is missing. `package.json` asks for React 19.3.1 or later, and React 19 always has `React.act`, so that fallback never runs. A reader may think the test-utils path still runs. Seen: test/harness.mjs:824, 2026-12-30.

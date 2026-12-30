@@ -26,6 +26,11 @@ import XCTest
 
 @MainActor
 final class PackagesShellUITests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        continueAfterFailure = false
+    }
+
     static let tabTitles = ["Ledger", "Orphaned", "Tally", "Packages"]
     static let minHit: CGFloat = 44
 
@@ -69,7 +74,7 @@ final class PackagesShellUITests: XCTestCase {
     func checkedControl(_ app: XCUIApplication) throws -> XCUIElement {
         tab(app, "Packages").tap()
         let control = app.descendants(matching: .any).matching(identifier: Self.checkedId).firstMatch
-        XCTAssertTrue(control.waitForExistence(timeout: 5), "the check-in control \(Self.checkedId) is missing")
+        XCTAssertTrue(control.waitForExistence(timeout: UIWait.hang), "the check-in control \(Self.checkedId) is missing")
         return control
     }
 
@@ -77,7 +82,7 @@ final class PackagesShellUITests: XCTestCase {
     func waitForUndo(_ control: XCUIElement) {
         let undone = NSPredicate(format: "label BEGINSWITH %@", "Undo check in")
         let expectation = XCTNSPredicateExpectation(predicate: undone, object: control)
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 5), .completed, "the check-in did not land")
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: UIWait.hang), .completed, "the check-in did not land")
     }
 
     func attach(_ app: XCUIApplication, _ name: String) { ScreenKit.attach(app, name, to: self) }
@@ -101,9 +106,9 @@ final class PackagesShellUITests: XCTestCase {
     /// The launched app has `title` selected, with `anchor`, an element only that tab draws. No tab is tapped.
     func assertOpens(on title: String, anchor: String, startTab: String?, _ why: String) {
         let app = launch(width: 375, startTab: startTab)
-        XCTAssertTrue(tab(app, title).waitForExistence(timeout: 5), "the tab bar has no \(title) tab")
+        XCTAssertTrue(tab(app, title).waitForExistence(timeout: UIWait.hang), "the tab bar has no \(title) tab")
         XCTAssertTrue(tab(app, title).isSelected, "\(why): the app did not open on \(title)")
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: anchor).firstMatch.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: anchor).firstMatch.waitForExistence(timeout: UIWait.hang),
                       "\(why): \(title) is selected, but its \(anchor) is missing")
     }
 
@@ -156,6 +161,7 @@ final class PackagesShellUITests: XCTestCase {
         tab(app, title).tap()
         XCTAssertTrue(tab(app, title).isSelected, "the \(title) tab did not open before the audit")
         if rowsClear { ScreenKit.assertRowsClearOfTheTabBar(app, prefix: "tally-row:", atLeast: 4) }
+        continueAfterFailure = true  // the audit reports every issue it finds
         if title == "Tally" {
             try app.auditSkippingTabBar(ruled: skipMeasuredContrastFlags)
         } else {

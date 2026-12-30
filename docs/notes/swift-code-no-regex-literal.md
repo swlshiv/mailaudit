@@ -1,0 +1,1 @@
+- swift-code-no-regex-literal: `test/swift-code.mjs` reads no Swift regex literal. A quote inside one opens a string here, so the scan can blank real code after it. A call word in that code can then go unread. Seen: test/swift-code.mjs, 2026-12-30.

@@ -20,7 +20,7 @@ final class PackagesCatchUpUITests: XCTestCase {
     /// The one way this class changes tab: waits for the tab-bar button, then taps it.
     func goTo(_ app: XCUIApplication, _ tab: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.tabBars.buttons[tab]
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "the \(tab) tab is missing", file: file, line: line)
+        XCTAssertTrue(button.waitForExistence(timeout: UIWait.hang), "the \(tab) tab is missing", file: file, line: line)
         button.tap()
     }
 

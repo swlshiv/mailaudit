@@ -1,0 +1,1 @@
+- index-html-grew-80kb-react-19: `index.html` grew by 80,747 bytes in the React 19 move (commit 4bbf1f75), from 329,596 to 410,343 bytes. No record holds the page's byte size, so a later jump has no baseline to compare with. Seen: index.html, 2026-12-30.

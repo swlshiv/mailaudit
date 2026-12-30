@@ -65,14 +65,13 @@ extension XCUIApplication {
     /// The window the app draws on. Frames and taps anchor here: on an open Duo, `app` coordinates land on the outer display.
     var window: XCUIElement { windows.firstMatch }
 
-    /// Waits up to 5 s for the window to reach the size of `pose`. On a mismatch it records a failure and returns false,
+    /// Waits for the window to reach the size of `pose`. On a mismatch it records a failure and returns false,
     /// so the caller returns. It never skips: a wrong pose is a red test.
     @MainActor @discardableResult
     func requirePose(_ pose: DuoPose, file: StaticString = #filePath, line: UInt = #line) -> Bool {
         let want = pose.windowSize
         func fits(_ f: CGRect) -> Bool { abs(f.width - want.width) < 2 && abs(f.height - want.height) < 2 }
-        let deadline = Date().addingTimeInterval(5)
-        while !fits(window.frame) && Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+        _ = UIWait.until { fits(window.frame) }
         let got = window.frame
         guard fits(got) else {
             XCTFail("Wrong hinge pose. This test expects \(pose), a window of \(Int(want.width)) x \(Int(want.height)) pt. The window is \(Int(got.width)) x \(Int(got.height)) pt. Set the pose with the hinge command, then run again.", file: file, line: line)
@@ -152,7 +151,7 @@ extension XCTestCase {
     /// or between the strip and the window's right edge.
     @MainActor func expect(_ element: XCUIElement, on page: DuoPage, in app: XCUIApplication, _ what: String,
                            file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 5), "\(what) is missing", file: file, line: line)
+        XCTAssertTrue(element.waitForExistence(timeout: UIWait.hang), "\(what) is missing", file: file, line: line)
         let win = app.window.frame, f = element.frame, tol = DuoMetrics.tolerance, margin = DuoMetrics.foldMargin
         switch page {
         case .left:
