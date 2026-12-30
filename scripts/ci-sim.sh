@@ -179,7 +179,7 @@ restart_sim() {
 pose_closed() {
   local tol="$1"
   hinge_do close; await_pose 0 "$tol" - LCD try && return 0
-  echo "ci-sim: warning: the closed pose was not reached; restarting simulator $SIM_UDID"
+  echo "ci-sim: warning: the closed pose was not reached; restarting simulator $SIM_UDID; last read: ${LAST_READ:-none}"
   restart_sim
   hinge_do close; await_pose 0 "$tol" - LCD
 }
