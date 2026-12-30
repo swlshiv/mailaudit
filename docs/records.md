@@ -1,6 +1,6 @@
 # Records index
 
-Built from commit 025ef9bd797310bb91a87c94145e4de562523c35
+Built from commit 5a56b265997746ba0cd2069b1c1084722ed181b5
 
 This page lists every record in this repo: the rules in `CLAUDE.md` and the output style, and the files in `docs/decisions/`, `docs/debts/`, `docs/plans/`, `invariants/` and `measurements/`. A script writes it. Do not edit it by hand.
 
@@ -425,6 +425,7 @@ Each row has the slug, the first sentence of the record, and a link to it. A rec
 |---|---|---|
 | `audit-contrast-sampling` | How the audit judges contrast | [`measurements/audit-contrast-sampling.md`](https://github.com/swlshiv/mailaudit/blob/main/measurements/audit-contrast-sampling.md) |
 | `card-reserved-geometry` | Card reserved geometry heights | [`measurements/card-reserved-geometry.md`](https://github.com/swlshiv/mailaudit/blob/main/measurements/card-reserved-geometry.md) |
+| `ci-longest-job` | The CI job that ends last, by run kind | [`measurements/ci-longest-job.md`](https://github.com/swlshiv/mailaudit/blob/main/measurements/ci-longest-job.md) |
 | `cloud-csv-import` | One CSV import from a cloud session | [`measurements/cloud-csv-import.md`](https://github.com/swlshiv/mailaudit/blob/main/measurements/cloud-csv-import.md) |
 | `duo-fold-and-keyboard` | Fold strip, keyboard frame and outer screen on the iPhone Duo simulator | [`measurements/duo-fold-and-keyboard.md`](https://github.com/swlshiv/mailaudit/blob/main/measurements/duo-fold-and-keyboard.md) |
 | `ledger-and-seed-sizes` | Ledger and version sizes | [`measurements/ledger-and-seed-sizes.md`](https://github.com/swlshiv/mailaudit/blob/main/measurements/ledger-and-seed-sizes.md) |
