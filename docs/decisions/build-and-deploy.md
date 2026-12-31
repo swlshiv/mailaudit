@@ -41,6 +41,10 @@ The `mutation-report` job in `checks.yml` starts on every non-draft run, and the
 
 `build.mjs` bundles `src/entry.jsx` with esbuild. It inlines the JavaScript into a self-contained `index.html`, with iOS home-screen-app meta tags. `index.html` is the build output, and it is committed to the repo. `build.mjs` also writes `native/ManifestKit/Sources/ManifestKit/rules.js`, the rules bundle the Swift client loads. It is committed beside `index.html`. When the bundle is stale, `check:rules` goes red. See `rules-run-in-javascriptcore`, why the bundle exists. GitHub Pages serves it at https://swlshiv.github.io/mailaudit/. The owner runs it as an iOS home-screen web app. `dev-server.mjs` is the optional static server behind `npm run serve`.
 
+## iPhone screen pictures
+
+`.claude/screens-ios.json` names the build, the app and the screens for `screen-check`, the shared tool of claude-settings. It runs on the owner's Mac, or on a GitHub Mac through `.github/workflows/screen-check.yml`. Start that workflow by hand, or add the label `iphone-ci` to a pull request. It boots its simulators with the claude-settings action `sim-boot` and uploads the pictures as the artifact `screen-check`. It is not a required check.
+
 ## ios-ship testflight
 
 `ios-ship testflight tools/ios-ship.json --app Manifest` is the iOS fallback path, run on this Mac when the Mac install fails. The ruling is `native-ships-via-testflight`. CI ships through the same tool, as a manual dispatch of the `testflight` workflow, `.github/workflows/testflight.yml`. The shared tool runs `xcodegen generate`, archives Release for `generic/platform=iOS` with a UTC-minute build number, then uploads to App Store Connect. It does not run `npm run build`. Run `npm run check:rules` first. `--export-only` exports without uploading and is the proof run. The upload runs once and is never retried. The key file, key id and issuer id live in the ios-ship account file under ~/.config, off the repo, and are never read or printed. In CI the key comes from the repo secrets `ASC_KEY_P8`, `ASC_KEY_ID` and `ASC_ISSUER_ID`.

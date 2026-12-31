@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The simulator steps of the duo-ui workflow, one home for its five jobs (duo-ui, pro-ui-a, pro-ui-b, pro-ui-c, pro-ui-d).
-# The app-build job of checks.yml uses install-xcodegen too, and boots no simulator.
+# The app-build job of checks.yml and screen-check.yml use install-xcodegen too, and create no simulator here.
 # Each subcommand prints what it reads, so a red run says why. Only a workflow runs this script.
 # Every repo-specific value comes from the env: block of the workflow or job. This script holds none, and a
 # subcommand fails when a value it needs is unset or empty.

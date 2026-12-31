@@ -1,0 +1,69 @@
+# A picture of each native screen at every size and theme, on a GitHub-hosted Mac with Xcode 27: the shared screen-check
+# (claude-settings) over .claude/screens-ios.json, the same tool as on the owner's Mac, which it does not replace.
+# The artifact screen-check holds the pictures. Start it by hand, gh workflow run screen-check.yml --ref <branch>,
+# or add the label iphone-ci to a pull request. It is not in all-jobs-passed. A run started by the label marks the
+# pull request's head, and the merge tool counts it, so a red one blocks the merge. A red run by hand on main
+# opens a CI alarm issue.
+name: screen-check
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The added label is in the group, so another label cancels no running iphone-ci run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
+env:
+  # git ends a transfer that stays under 1 byte a second for 600 seconds, and checkout then tries again: a `uses:`
+  # step has no hang shell (claude-settings decision hang-stop).
+  GIT_HTTP_LOW_SPEED_LIMIT: "1"
+  GIT_HTTP_LOW_SPEED_TIME: "600"
+  # The same Xcode and xcodegen pins as duo-ui.yml.
+  XCODE_APP: /Applications/Xcode_27.1.app
+  XCODEGEN_VERSION: "2.46.0"
+  XCODEGEN_SHA256: "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806"
+
+# Every run step stops on a hang, not on total time (claude-settings decision hang-stop): no job or step sets a cap.
+defaults:
+  run:
+    shell: python3 -I -c "import os,runpy,shutil,subprocess,sys; p=os.path.dirname(os.environ['RUNNER_WORKSPACE'])+'/_actions/swlshiv/claude-settings/stable/bin/hang-shell'; os.path.exists(p) and runpy.run_path(p,run_name='__main__'); print('::warning::bin/hang-shell is missing, this step has no hang stop',flush=True); s=sys.argv[-1]; h=sys.argv[-2]; q=chr(39); n=os.name=='nt'; n and shutil.copy(s,s+'.ps1'); sys.exit(subprocess.call(['powershell' if h=='powershell' else 'pwsh','-command','$ErrorActionPreference='+q+'stop'+q+'; . '+q+s+'.ps1'+q+'; exit $LASTEXITCODE'] if n else ['bash','--noprofile','--norc','-e','-o','pipefail',s] if h=='bash' else ['bash','-e',s]))" {0}
+
+jobs:
+  screen-check:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.label.name == 'iphone-ci' }}
+    # xcode-27 is the runner-images image with the iOS 27.1 SDK and the iPhone Duo device type, which macos-26 lacks.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: select Xcode
+        run: |
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: install xcodegen
+        run: scripts/ci-sim.sh install-xcodegen
+      - name: boot the iPhone Duo and the iPhone 18 Pro
+        uses: swlshiv/claude-settings/actions/sim-boot@stable # tracks claude-settings stable
+        with:
+          devices: duo pro
+      # screen-check writes its pictures to a new folder under TMPDIR, which must exist. The app runs on its seed data
+      # (-ManifestUITestSeed), so the pictures hold no ledger data and the job needs no secret.
+      - name: take the pictures
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          TMPDIR="$RUNNER_TEMP/shots" DUO_FOLD_WORK="$RUNNER_TEMP/duo-fold" screen-check
+      # A red run uploads the pictures it took too.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: screen-check
+          path: ${{ runner.temp }}/shots/screen-check-*/*.png
+          if-no-files-found: error
+          retention-days: 3
