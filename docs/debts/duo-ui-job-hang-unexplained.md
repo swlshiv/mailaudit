@@ -9,7 +9,11 @@
 - Part 6 closed the hinge. The angle read 0, and the inner display stayed active for all 60 reads.
 - Part 1 lost its test runner before the first test ("operation never finished bootstrapping"). Its hinge then stuck like that of part 6.
 
-The cause on the runner is unknown. For now, rerun the failed jobs.
+**The stuck close.** Three jobs ended with the second close at angle 0 and the inner display active for all 60 reads (330 to 430 s); job 163569518878 (the third, 2026-12-30) is one. In each log with a closed pass, the first close reached the outer display at read 1. Every pose that was ever reached was reached at read 1.
+
+`pose closed` in `scripts/ci-sim.sh` now retries a stuck second close: a few short open and close rounds, then one simulator restart. Each retry prints a `ci-sim: warning:` line. It is unmeasured whether a new fold or a restart frees the display.
+
+The cause on the runner is unknown. For now, rerun a job that still fails.
 
 **Status:** open. It closes when a log names the cause and the fix lands.
 

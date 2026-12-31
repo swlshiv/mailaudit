@@ -130,15 +130,20 @@ hinge_do() {
 
 # The most reads of one await_pose, a second apart.
 POSE_TRIES=60
+# A stuck second close in `pose closed` gets this many more rounds before the simulator restarts. A pose that is
+# reached at all has been reached at read 1, so a round needs few reads.
+CLOSE_ROUNDS=2
+ROUND_TRIES=10
 
-# await_pose <angle> <tolerance> <orientation|-> <display> [soft]: reads hinge's posture until all of them read as asked.
+# await_pose <angle> <tolerance> <orientation|-> <display> [soft|retry] [reads]: reads hinge's posture until all of them read as asked.
 # `-` leaves the orientation unread. LCD is the outer display and LCD-1 the inner. `soft` marks a middle step of a pose:
 # a display that never switches there is a warning, because the outer screen may not update after the first close.
+# `retry` returns 1 there and prints nothing, so the caller can try again. An angle never reached fails in each mode.
 # It reads in a loop because no event covers a pose: simctl gives none, and hinge's `--wait` covers only the display
 # switch of a fold, never the orientation, and polls too.
 await_pose() {
-  local want="$1" tol="$2" turn="$3" screen="$4" soft="${5:-}" i out="" angle orientation display posed
-  for ((i = 1; i <= POSE_TRIES; i++)); do
+  local want="$1" tol="$2" turn="$3" screen="$4" mode="${5:-}" tries="${6:-$POSE_TRIES}" i out="" angle orientation display posed
+  for ((i = 1; i <= tries; i++)); do
     posed=0
     if out="$("$HINGE" -d "$SIM_UDID" posture --json)"; then
       angle="$(sed -n 's/.*"angle": \([^,}]*\).*/\1/p' <<<"$out")"
@@ -155,11 +160,39 @@ await_pose() {
     fi
     sleep 1
   done
-  if [[ -n "$soft" && "${posed:-0}" == 1 ]]; then
-    echo "ci-sim: warning: the display did not switch to $screen after $POSE_TRIES reads"
-    return 0
+  if [[ "${posed:-0}" == 1 ]]; then
+    case "$mode" in
+      soft) echo "ci-sim: warning: the display did not switch to $screen after $tries reads"; return 0 ;;
+      retry) return 1 ;;
+    esac
   fi
-  die "pose not reached after $POSE_TRIES reads: asked angle $want, orientation $turn, display $screen; last read: ${out:-none}"
+  die "pose not reached after $tries reads: asked angle $want, orientation $turn, display $screen; last read: ${out:-none}"
+}
+
+# reopen_close <tolerance> [retry] [reads]: opens, then closes. Without `retry` a display that stays inner fails.
+reopen_close() {
+  local tries="${3:-$POSE_TRIES}"
+  hinge_do open; await_pose 180 "$1" - LCD-1 soft "$tries"
+  hinge_do close; await_pose 0 "$1" - LCD "${2:-}" "$tries"
+}
+
+# pose_closed <tolerance>: the outer screen may not update after the first close, so close, open and close again.
+# The second close can stick too. Then open and close a few more times, then restart the simulator once. Each
+# retry prints one warning line, so a reader can count them in the logs.
+pose_closed() {
+  local tol="$1" round
+  hinge_do close; await_pose 0 "$tol" - LCD soft
+  reopen_close "$tol" retry && return 0
+  for ((round = 1; round <= CLOSE_ROUNDS; round++)); do
+    echo "ci-sim: warning: the display stayed off LCD; retry $round of $CLOSE_ROUNDS: open and close again"
+    reopen_close "$tol" retry "$ROUND_TRIES" && return 0
+  done
+  echo "ci-sim: warning: the display stayed off LCD; restarting simulator $SIM_UDID"
+  xcrun simctl shutdown "$SIM_UDID"
+  xcrun simctl boot "$SIM_UDID"
+  xcrun simctl bootstatus "$SIM_UDID" -b
+  hinge_do close; await_pose 0 "$tol" - LCD soft
+  reopen_close "$tol"
 }
 
 pose() {
@@ -172,11 +205,7 @@ pose() {
   local tol="$DUO_FOLD_TOLERANCE" half="$DUO_FOLD_HALF_TOLERANCE"
   case "$1" in
     flat) hinge_do open; await_pose 180 "$tol" - LCD-1 ;;
-    # The outer screen may not update after the first close, so close, open and close again.
-    closed)
-      hinge_do close; await_pose 0 "$tol" - LCD soft
-      hinge_do open; await_pose 180 "$tol" - LCD-1 soft
-      hinge_do close; await_pose 0 "$tol" - LCD ;;
+    closed) pose_closed "$tol" ;;
     # Both stacked poses need a tall window (669 x 951) with the fold across it, which `orient landscape-left` gives.
     laptop) hinge_do half; await_pose 90 "$half" - LCD-1 soft; hinge_do orient landscape-left; await_pose 90 "$half" landscape-left LCD-1 ;;
     tall) hinge_do open; await_pose 180 "$tol" - LCD-1 soft; hinge_do orient landscape-left; await_pose 180 "$tol" landscape-left LCD-1 ;;
