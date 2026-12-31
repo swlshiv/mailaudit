@@ -59,11 +59,13 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           TMPDIR="$RUNNER_TEMP/shots" DUO_FOLD_WORK="$RUNNER_TEMP/duo-fold" screen-check
-      # A red or cancelled run uploads the pictures it took too: they and their times show where it stopped.
+      # A red or cancelled run uploads the pictures it took too, and the command log that names the last command started.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:
           name: screen-check
-          path: ${{ runner.temp }}/shots/screen-check-*/*.png
+          path: |
+            ${{ runner.temp }}/shots/screen-check-*/*.png
+            ${{ runner.temp }}/shots/screen-check-*/commands.log
           if-no-files-found: error
           retention-days: 3
