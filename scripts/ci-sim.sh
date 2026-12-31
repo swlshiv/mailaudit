@@ -130,17 +130,21 @@ hinge_do() {
 
 # The most reads of one await_pose, a second apart.
 POSE_TRIES=60
+LAST_READ=""
 
-# await_pose <angle> <tolerance> <orientation|-> <display> [soft]: reads hinge's posture until all of them read as asked.
-# `-` leaves the orientation unread. LCD is the outer display and LCD-1 the inner. `soft` marks a middle step of a pose:
-# a display that never switches there is a warning, because the outer screen may not update after the first close.
+# await_pose <angle> <tolerance> <orientation|-> <display> [mode]: reads hinge's posture until all of them read as
+# asked. `-` leaves the orientation unread. LCD is the outer display and LCD-1 the inner. A miss fails the job, but for:
+#   soft   a middle step of a pose. A display that never switches is a warning.
+#   try    each miss returns 1 and prints nothing, so the caller can try again.
+# LAST_READ keeps the last posture hinge answered, for a failure outside this function.
 # It reads in a loop because no event covers a pose: simctl gives none, and hinge's `--wait` covers only the display
 # switch of a fold, never the orientation, and polls too.
 await_pose() {
-  local want="$1" tol="$2" turn="$3" screen="$4" soft="${5:-}" i out="" angle orientation display posed
+  local want="$1" tol="$2" turn="$3" screen="$4" mode="${5:-}" i out="" angle orientation display posed
   for ((i = 1; i <= POSE_TRIES; i++)); do
     posed=0
     if out="$("$HINGE" -d "$SIM_UDID" posture --json)"; then
+      LAST_READ="$out"
       angle="$(sed -n 's/.*"angle": \([^,}]*\).*/\1/p' <<<"$out")"
       orientation="$(sed -n 's/.*"orientation": "\([^"]*\)".*/\1/p' <<<"$out")"
       display="$(sed -n 's/.*"activeDisplay": "\([^"]*\)".*/\1/p' <<<"$out")"
@@ -155,11 +159,29 @@ await_pose() {
     fi
     sleep 1
   done
-  if [[ -n "$soft" && "${posed:-0}" == 1 ]]; then
+  if [[ "${posed:-0}" == 1 && "$mode" == soft ]]; then
     echo "ci-sim: warning: the display did not switch to $screen after $POSE_TRIES reads"
     return 0
   fi
+  [[ "$mode" != try ]] || return 1
   die "pose not reached after $POSE_TRIES reads: asked angle $want, orientation $turn, display $screen; last read: ${out:-none}"
+}
+
+# restart_sim: shuts the job's simulator down and boots it again. A step that fails ends the job with the last read.
+restart_sim() {
+  xcrun simctl shutdown "$SIM_UDID" && xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b ||
+    die "simulator $SIM_UDID did not restart; last read: ${LAST_READ:-none}"
+}
+
+# pose_closed <tolerance>: closes once. A second close can leave the inner display active, so a close that reached
+# the pose is never repeated. A missed pose restarts the simulator and closes once more. The warning line lets a
+# reader count the restarts in the logs.
+pose_closed() {
+  local tol="$1"
+  hinge_do close; await_pose 0 "$tol" - LCD try && return 0
+  echo "ci-sim: warning: the closed pose was not reached; restarting simulator $SIM_UDID; last read: ${LAST_READ:-none}"
+  restart_sim
+  hinge_do close; await_pose 0 "$tol" - LCD
 }
 
 pose() {
@@ -172,11 +194,7 @@ pose() {
   local tol="$DUO_FOLD_TOLERANCE" half="$DUO_FOLD_HALF_TOLERANCE"
   case "$1" in
     flat) hinge_do open; await_pose 180 "$tol" - LCD-1 ;;
-    # The outer screen may not update after the first close, so close, open and close again.
-    closed)
-      hinge_do close; await_pose 0 "$tol" - LCD soft
-      hinge_do open; await_pose 180 "$tol" - LCD-1 soft
-      hinge_do close; await_pose 0 "$tol" - LCD ;;
+    closed) pose_closed "$tol" ;;
     # Both stacked poses need a tall window (669 x 951) with the fold across it, which `orient landscape-left` gives.
     laptop) hinge_do half; await_pose 90 "$half" - LCD-1 soft; hinge_do orient landscape-left; await_pose 90 "$half" landscape-left LCD-1 ;;
     tall) hinge_do open; await_pose 180 "$tol" - LCD-1 soft; hinge_do orient landscape-left; await_pose 180 "$tol" landscape-left LCD-1 ;;

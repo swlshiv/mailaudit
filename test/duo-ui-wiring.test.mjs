@@ -44,6 +44,10 @@
 //       the ids that pose's pass runs (sp5), and a pass that selects no test stops make (sp6). Live files only;
 //   kr5  duo-ui.yml sets KNOWN_RED=1 on PRO_A_CMD, PRO_B_CMD, PRO_C_CMD and PRO_D_CMD, the four pro shards;
 //   kr6  KNOWN_RED appears on no workflow line but those four pro command lines, in any workflow file (comment lines aside);
+//   pc1 to pc5  scripts/ci-sim.sh pose closed, run for real with a fake hinge, xcrun and sleep: a healthy close closes
+//       once and never opens (pc1); a stuck first close shuts down and boots the job's own simulator and closes once more
+//       (pc2); one that is stuck after the restart too fails with the last read (pc3, and pc4 for an angle never
+//       reached); a restart command that fails ends the job with the last read (pc5);
 // The workflow reader is a copy of the subset reader in test/ci-wiring.test.mjs. That file runs its
 // checks when it loads and exports nothing, and another lane owns it, so this file carries its own
 // copy. The Swift reader, the make probe and the if: evaluator are new here.
@@ -51,10 +55,11 @@
 // Run: npm run test:duo-ui-wiring (also chained from npm run test:ci-wiring). Exits 1 on any failure.
 
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { failLine } from "./fail-line.mjs";
+import { tempDir } from "./run-folder.mjs";
 import { evalExpr, ifTokens, interpolate, stripWrap } from "./gha-expr.mjs";
 import { matchBrace, swiftCode } from "./swift-code.mjs";
 
@@ -1629,6 +1634,143 @@ const tryParse = (text) => {
     script.includes('$DUO_PART_LIST_CMD POSE="$pose"') && /for pose in flat closed stacked; do/.test(script) && /^\s*DUO_PART_LIST_CMD: make -s duo-part-list$/m.test(readRepo(WORKFLOW_PATH) ?? ""),
     "duo-counts does not count from make -s duo-part-list"
   );
+}
+
+// ---- pose closed, run for real. The fake hinge holds the angle and the active display in files. MODE names what
+// goes wrong:
+//   healthy     nothing
+//   until-boot  each close leaves the inner display active, until xcrun boots the simulator
+//   never       each close leaves the inner display active
+//   no-angle    each close leaves the angle at 180 and the inner display active
+//   boot-fails  as until-boot, and xcrun simctl boot exits 1
+const UDID = "FAKE-UDID-1234";
+const FAKE_HINGE = `#!/usr/bin/env bash
+echo "hinge $*" >> "$FIX/calls"
+shift 2
+case "$1" in
+  close)
+    echo 0 > "$FIX/angle"; stuck=0
+    case "$MODE" in
+      until-boot|boot-fails) [ ! -f "$FIX/booted" ] && stuck=1 ;;
+      never) stuck=1 ;;
+      no-angle) stuck=1; echo 180 > "$FIX/angle" ;;
+    esac
+    if [ "$stuck" = 1 ]; then echo LCD-1 > "$FIX/display"; else echo LCD > "$FIX/display"; fi ;;
+  open) echo 180 > "$FIX/angle"; echo LCD-1 > "$FIX/display" ;;
+  posture)
+    r=$(( $(cat "$FIX/reads") + 1 )); echo "$r" > "$FIX/reads"
+    line="{\\"angle\\": $(cat "$FIX/angle"), \\"orientation\\": \\"portrait\\", \\"activeDisplay\\": \\"$(cat "$FIX/display")\\", \\"read\\": $r}"
+    [ "\${2:-}" != --json ] || echo "$line" > "$FIX/last-read"
+    echo "$line" ;;
+esac
+`;
+const FAKE_XCRUN = `#!/usr/bin/env bash
+echo "xcrun $*" >> "$FIX/calls"
+if [ "$1 $2" = "simctl boot" ]; then [ "$MODE" != boot-fails ] || exit 1; : > "$FIX/booted"; echo 180 > "$FIX/angle"; echo LCD-1 > "$FIX/display"; fi
+`;
+// The three values pose sources from claude-settings bin/duo-fold. CI holds no checkout of that repo to copy it from.
+const FAKE_DUO_FOLD = `DUO_FOLD_TOLERANCE="0.5"
+DUO_FOLD_HALF_TOLERANCE="10"
+DUO_FOLD_ANGLE_RE='^[[:blank:]]*(-?[0-9]+(\\.[0-9]+)?)[[:blank:]]*$'
+`;
+
+function poseClosed(mode) {
+  const fix = tempDir(`pose-${mode}`);
+  const put = (rel, text, exec = false) => {
+    const path = resolve(fix, rel);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+    if (exec) chmodSync(path, 0o755);
+    return path;
+  };
+  // The script is copied so that its out/ folder lands in the fixture.
+  const script = put("repo/scripts/ci-sim.sh", "", true);
+  copyFileSync(resolve(ROOT, SCRIPT_PATH), script);
+  put("work/_actions/swlshiv/claude-settings/stable/bin/duo-fold", FAKE_DUO_FOLD);
+  const hinge = put("bin/hinge", FAKE_HINGE, true);
+  put("bin/xcrun", FAKE_XCRUN, true);
+  put("bin/sleep", "#!/usr/bin/env bash\n", true);
+  for (const [name, text] of [["calls", ""], ["reads", "0"], ["angle", "180"], ["display", "LCD-1"], ["last-read", ""]]) put(name, `${text}\n`);
+  const env = {
+    PATH: `${resolve(fix, "bin")}:${process.env.PATH}`,
+    FIX: fix,
+    MODE: mode,
+    GITHUB_ACTIONS: "true",
+    RUNNER_TEMP: resolve(fix, "temp"),
+    RUNNER_WORKSPACE: resolve(fix, "work/repo"),
+    HINGE: hinge,
+    SIM_UDID: UDID,
+  };
+  // The timeout is a hang guard only: a run takes seconds.
+  const r = spawnSync("bash", [script, "pose", "closed"], { env, encoding: "utf8", timeout: 300000 });
+  const calls = readFileSync(resolve(fix, "calls"), "utf8").split("\n").filter((l) => l !== "");
+  const text = `${r.stdout}${r.stderr}`;
+  return {
+    status: r.status,
+    stderr: r.stderr ?? "",
+    calls,
+    warnings: text.split("\n").filter((l) => l.startsWith("ci-sim: warning:")),
+    display: readFileSync(resolve(fix, "display"), "utf8").trim(),
+    lastRead: readFileSync(resolve(fix, "last-read"), "utf8").trim(),
+    tail: text.trim().split("\n").slice(-2).join(" | "),
+    root: resolve(fix, "repo"),
+  };
+}
+
+const move = (verb) => `hinge -d ${UDID} ${verb}`;
+const MOVE = new RegExp(`^hinge -d ${UDID} (open|close)$`);
+const READ = move("posture --json");
+const movesIn = (calls) => calls.map((c) => MOVE.exec(c)?.[1]).filter(Boolean);
+const simctlIn = (calls) => calls.filter((c) => /^xcrun simctl (shutdown|boot|bootstatus) /.test(c)).map((c) => c.replace(/ -b$/, ""));
+const RESTART = ["shutdown", "boot", "bootstatus"].map((v) => `xcrun simctl ${v} ${UDID}`);
+// The moves before the shutdown and after the bootstatus, so a close inside the restart shows in neither.
+function aroundRestart(calls) {
+  const down = calls.indexOf(`xcrun simctl shutdown ${UDID}`);
+  const ready = calls.findIndex((c) => c.startsWith(`xcrun simctl bootstatus ${UDID}`));
+  const before = movesIn(down < 0 ? calls : calls.slice(0, down)).join(" ");
+  const after = ready < 0 ? "" : movesIn(calls.slice(ready)).join(" ");
+  return { ok: down >= 0 && before === "close" && after === "close" && movesIn(calls).length === 2, text: `moves ${movesIn(calls).join(" ")}; before the shutdown "${before}", after the bootstatus "${after}"` };
+}
+const failed = (r) => typeof r.status === "number" && r.status !== 0;
+// The script's failure line holds the last posture the fake hinge answered.
+const holdsLastRead = (r, field) => r.lastRead.includes(field) && r.stderr.includes(`last read: ${r.lastRead}`);
+const readDetail = (r) => `last read ${r.lastRead}; stderr ends ${r.stderr.trim().split("\n").slice(-1)}`;
+
+{
+  const r = poseClosed("healthy");
+  const shot = (display, side) => `xcrun simctl io ${UDID} screenshot --display=${display} ${r.root}/out/pose/closed-${side}.png`;
+  const want = [move("close"), READ, move("posture"), move("get"), shot("LCD", "outer"), shot("LCD-1", "inner")];
+  expect("pc1 a healthy closed pose exits 0", r.status === 0, `exit ${r.status}: ${r.tail}`);
+  expect("pc1 a healthy closed pose closes once, never opens and makes no more calls than these", JSON.stringify(r.calls) === JSON.stringify(want), `calls ${show(r.calls)}`);
+  expect("pc1 a healthy closed pose warns of nothing", r.warnings.length === 0, r.warnings.join(" | "));
+}
+{
+  const r = poseClosed("until-boot");
+  const moves = aroundRestart(r.calls);
+  expect("pc2 a first close that only a restart frees does not fail the job", r.status === 0, `exit ${r.status}: ${r.tail}`);
+  expect("pc2 it shuts down, boots and waits for the job's own simulator, by UDID, once each", JSON.stringify(simctlIn(r.calls)) === JSON.stringify(RESTART), `simctl calls ${show(simctlIn(r.calls))}`);
+  expect("pc2 it closes once before the restart and once after it, never opens, and ends on the outer display", moves.ok && r.display === "LCD", `${moves.text}, display ${r.display}`);
+  expect("pc2 the restart prints one ci-sim warning line", r.warnings.length === 1, `${r.warnings.length} warning lines: ${r.warnings.join(" | ")}`);
+}
+{
+  const r = poseClosed("never");
+  const moves = aroundRestart(r.calls);
+  expect("pc3 a close that the restart does not free fails the job", failed(r), `exit ${r.status}: ${r.tail}`);
+  expect("pc3 it restarts the simulator once and closes once after it, with no open", JSON.stringify(simctlIn(r.calls)) === JSON.stringify(RESTART) && moves.ok, `simctl calls ${show(simctlIn(r.calls))}; ${moves.text}`);
+  expect("pc3 the failure message holds the last read", holdsLastRead(r, '"activeDisplay": "LCD-1"'), readDetail(r));
+}
+{
+  const r = poseClosed("no-angle");
+  const moves = aroundRestart(r.calls);
+  expect("pc4 an angle that is never reached fails the job", failed(r), `exit ${r.status}: ${r.tail}`);
+  expect("pc4 a missed angle restarts the simulator once and closes once more first", JSON.stringify(simctlIn(r.calls)) === JSON.stringify(RESTART) && moves.ok, `simctl calls ${show(simctlIn(r.calls))}; ${moves.text}`);
+  expect("pc4 the failure message holds the last read, with the missed angle", holdsLastRead(r, '"angle": 180'), readDetail(r));
+}
+{
+  const r = poseClosed("boot-fails");
+  expect("pc5 a restart command that fails fails the job", failed(r), `exit ${r.status}: ${r.tail}`);
+  expect("pc5 it closes once before the failed restart and never after it", movesIn(r.calls).join(" ") === "close" && r.calls.includes(`xcrun simctl boot ${UDID}`), `moves ${movesIn(r.calls).join(" ")}; simctl calls ${show(simctlIn(r.calls))}`);
+  expect("pc5 the failure message names the simulator and holds the last read", r.stderr.includes(UDID) && holdsLastRead(r, '"activeDisplay": "LCD-1"'), readDetail(r));
 }
 
 if (failures) {
